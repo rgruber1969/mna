@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, inArray, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, gte, ilike, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { ErroDeServico } from "@/i18n/servidor";
 import { tradutor } from "@/i18n/servidor";
@@ -636,6 +636,92 @@ export async function recentesDe(a: AcessoTenant, desde?: Date) {
     chave: `${m.dealId}|${chaveDaConversa({ tipo: m.alvoTipo, id: m.alvoId }, m.canal)}`,
     naoLida: naoLida(a, m, leituras.get(chaveDaConversa({ tipo: m.alvoTipo, id: m.alvoId }, m.canal))),
   }));
+}
+
+export type MensagemEncontrada = {
+  dealId: string;
+  negocio: string;
+  alvoTipo: Alvo["tipo"];
+  rotulo: string;
+  canal: { tipo: CanalNaTela["tipo"]; compradora: string | null };
+  autor: string | null;
+  /** Trecho em volta do termo. */
+  trecho: string;
+  em: string;
+  link: string;
+};
+
+/**
+ * Busca no texto das mensagens (V2): só as conversas e os canais que a
+ * pessoa vê, em todos os negócios ou em um. A auditoria registra a busca sem
+ * o termo (o texto das mensagens pode ter dados pessoais).
+ */
+export async function buscarMensagens(
+  acesso: Acesso | null,
+  termo: string,
+  dealId?: string,
+): Promise<MensagemEncontrada[]> {
+  const a = exigirTenant(acesso);
+  const t = termo.trim().slice(0, 100);
+  if (t.length < 2) return [];
+  const padrao = `%${t.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+  const linhas = await comTenant(a.tenant.id, (tx) =>
+    tx
+      .select({
+        dealId: mensagem.dealId,
+        numero: deal.numero,
+        codinome: deal.codinome,
+        alvoTipo: mensagem.alvoTipo,
+        alvoId: mensagem.alvoId,
+        canal: mensagem.canal,
+        autor: usuario.name,
+        texto: mensagem.texto,
+        criadoEm: mensagem.criadoEm,
+      })
+      .from(mensagem)
+      .innerJoin(deal, eq(deal.id, mensagem.dealId))
+      .leftJoin(usuario, eq(usuario.id, mensagem.autorId))
+      .where(
+        and(
+          ilike(mensagem.texto, padrao),
+          dealId && z.uuid().safeParse(dealId).success ? eq(mensagem.dealId, dealId) : undefined,
+        ),
+      )
+      .orderBy(desc(mensagem.criadoEm))
+      .limit(500),
+  );
+  const contextos = new Map<string, Ctx | null>();
+  const achadas: MensagemEncontrada[] = [];
+  const minusculo = t.toLowerCase();
+  for (const l of linhas) {
+    if (!contextos.has(l.dealId)) contextos.set(l.dealId, await contextoSemErro(a, l.dealId));
+    const ctx = contextos.get(l.dealId);
+    const canal = ctx?.canais.find((c) => c.id === l.canal);
+    if (!ctx || !canal) continue;
+    const it = await ctx.item({ tipo: l.alvoTipo, id: l.alvoId });
+    if (!it) continue;
+    const pos = Math.max(0, l.texto.toLowerCase().indexOf(minusculo));
+    const ini = Math.max(0, pos - 60);
+    const trecho = `${ini > 0 ? "…" : ""}${l.texto.slice(ini, pos + t.length + 80)}${pos + t.length + 80 < l.texto.length ? "…" : ""}`;
+    const alvo: Alvo = { tipo: l.alvoTipo, id: l.alvoId };
+    achadas.push({
+      dealId: l.dealId,
+      negocio: nomeVisivel(l.numero, l.codinome),
+      alvoTipo: l.alvoTipo,
+      rotulo: it.rotulo,
+      canal: { tipo: canal.tipo, compradora: canal.compradora },
+      autor: l.autor,
+      trecho,
+      em: l.criadoEm.toISOString(),
+      link: linkDaConversa(l.dealId, alvo, l.canal),
+    });
+    if (achadas.length >= 50) break;
+  }
+  await auditar(a, "mensagens.busca", "tenant", a.tenant.id, {
+    resultados: achadas.length,
+    noNegocio: Boolean(dealId),
+  });
+  return achadas;
 }
 
 /** Últimas conversas com mensagens (tela principal e página de mensagens) e o total de não lidas. */

@@ -2249,6 +2249,17 @@ describe("busca do cabeçalho em registros (item 8 da V2)", () => {
   });
 });
 
+describe("busca no texto das mensagens (V2)", () => {
+  it("acha a mensagem de quem vê o canal; outra compradora não acha", async () => {
+    const { buscarMensagens } = await import("./mensagens");
+    const minhas = await buscarMensagens(acesso("adva"), "Falta 2025");
+    expect(minhas.length).toBeGreaterThan(0);
+    expect(minhas[0].trecho).toContain("Falta 2025");
+    expect(await buscarMensagens(acesso("compb2"), "Falta 2025")).toEqual([]);
+    expect(await buscarMensagens(acesso("adva"), "F")).toEqual([]);
+  });
+});
+
 describe("valuation (item 18, simulado)", () => {
   it("valuation fictício para quem tem Valuations × ver; comparação só com as ofertas que a pessoa vê", async () => {
     const { telaDoValuation } = await import("./valuation");
