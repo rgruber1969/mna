@@ -11,6 +11,7 @@ import {
   gravarVersaoDoValuation,
   salvarValuation,
 } from "@/server/services/valuations";
+import { taxaLivreDeRisco } from "@/server/services/dados-de-mercado";
 
 /** Valuations reais: só repassa para a camada de serviços. */
 const acesso = async () => obterAcesso(new Headers(await headers()));
@@ -38,4 +39,10 @@ export async function definirAcessoDoValuationAcao(
 }
 export async function excluirValuationAcao(id: string) {
   return resposta(await excluirValuation(await acesso(), id));
+}
+
+/** Taxa livre de risco sugerida (Selic meta do Banco Central), para o WACC por componentes. */
+export async function taxaLivreDeRiscoAcao() {
+  const r = await taxaLivreDeRisco(await acesso());
+  return "erro" in r ? { erro: await traduzirErro(r) } : { taxa: r };
 }
