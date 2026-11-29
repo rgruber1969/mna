@@ -120,7 +120,7 @@
     "salvar": "Salvar",
     "editarComentario": "Editar comentário",
     "incluirComentario": "Incluir comentário",
-    "ajudaDaTela": "Baixar: o botão da linha baixa a última versão; abra o documento (▸) para baixar uma versão anterior ou todas as versões num ZIP. Marque vários documentos para baixar as últimas versões num ZIP.\n\nExcluir uma versão: só nas primeiras 24 horas depois do envio e enquanto ninguém além de quem enviou a tiver baixado; pode excluir quem enviou, os administradores e quem edita o negócio. Excluir a única versão apaga o documento. Depois disso, envie uma nova versão corrigida. Editar: título e categoria (quem criou o documento, administradores ou quem edita documentos na etapa) e o comentário da versão (quem a enviou).",
+    "ajudaDaTela": "• Baixar: o botão da linha baixa a última versão. Abra o documento (▸) para baixar uma versão anterior ou todas as versões num ZIP. Marque vários documentos para baixar as últimas versões num ZIP.\n\n• Excluir uma versão: só nas primeiras {horas} horas depois do envio (Configurações → Prazos) e enquanto ninguém além de quem enviou a tiver baixado. Podem excluir quem enviou, os administradores e quem edita o negócio. Excluir a única versão apaga o documento. Depois do prazo, envie uma nova versão corrigida.\n\n• Editar: título e categoria (quem criou o documento, administradores ou quem edita documentos na etapa) e o comentário da versão (quem a enviou).\n\n• Editar no navegador (arquivos Word): ao salvar, vira uma nova versão do mesmo documento.",
     "baixarSelecionados": "Baixar selecionados (ZIP)",
     "selecionar": "Selecionar {titulo}",
     "selecionarTodos": "Selecionar todos desta página",

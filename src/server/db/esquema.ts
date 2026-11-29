@@ -86,6 +86,8 @@ export const tenant = pgTable("tenant", {
     .default(["Imediata", "Alta", "Média", "Baixa"]),
   /** IA externa no "Pergunte ao sistema" (ADR-0023, etapa 1): desligada por padrão; só o administrador liga. */
   iaExterna: boolean("ia_externa").notNull().default(false),
+  /** Data room: horas depois do envio em que quem enviou ainda pode excluir a versão (padrão 24). */
+  horasExclusaoVersao: integer("horas_exclusao_versao").notNull().default(24),
   /** Assinatura eletrônica (ADR-0024): plataforma, ambiente e token (criptografado com a chave do tenant). */
   assinaturaPlataforma: text("assinatura_plataforma").$type<"zapsign">(),
   assinaturaAmbiente: text("assinatura_ambiente").$type<"teste" | "producao">(),

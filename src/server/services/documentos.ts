@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { and, asc, desc, eq, max, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { ErroDeServico } from "@/i18n/servidor";
-import { comTenant } from "@/server/db/cliente";
+import { comTenant, banco } from "@/server/db/cliente";
 import {
   categoriaDocumento,
   documento,
@@ -15,6 +15,7 @@ import {
   pessoa,
   usuario,
   versaoAcesso,
+  tenant,
 } from "@/server/db/esquema";
 import {
   apagarArquivo,
@@ -53,7 +54,14 @@ import { acrescentarVariacoes, nomesPorCodigo, termosDoNegocio, veTabelaDoNegoci
 
 type Resultado = { ok: true } | ErroDeServico;
 export const TAMANHO_MAXIMO_DOCUMENTO = 200 * 1024 * 1024;
-const PRAZO_EXCLUSAO_MS = 24 * 60 * 60 * 1000;
+/** Prazo para excluir uma versão depois do envio (Configurações → Prazos; padrão 24 h). */
+async function prazoDeExclusaoMs(tenantId: string): Promise<number> {
+  const [t] = await banco()
+    .select({ horas: tenant.horasExclusaoVersao })
+    .from(tenant)
+    .where(eq(tenant.id, tenantId));
+  return (t?.horas ?? 24) * 60 * 60 * 1000;
+}
 const EXTENSOES = [
   "pdf",
   "doc",
@@ -347,6 +355,8 @@ export type DataRoom = {
   fechado: boolean;
   /** Edição de DOCX no navegador ligada (ADR-0026). */
   editorDocx: boolean;
+  /** Horas em que uma versão ainda pode ser excluída (para a ajuda da tela). */
+  horasExclusao: number;
 };
 
 /** Documentos do negócio que a pessoa vê (só as versões liberadas a ela). */
@@ -427,6 +437,7 @@ async function dataRoomDoNegocioSemCache(acesso: Acesso | null, dealId: string):
   ]);
   const acessosPor = Map.groupBy(acessos, (x) => x.versaoId);
   const veOriginais = versoes.some(({ v }) => v.anonimizada) && (await veTabelaDoNegocio(a, dealId));
+  const prazoExclusao = await prazoDeExclusaoMs(a.tenant.id);
   const versoesPor = Map.groupBy(versoes, (x) => x.v.documentoId);
   const documentos: DocumentoNaTela[] = [];
   for (const d of docs) {
@@ -482,7 +493,7 @@ async function dataRoomDoNegocioSemCache(acesso: Acesso | null, dealId: string):
         podeExcluir:
           !fechado &&
           !v.baixadaPorOutros &&
-          Date.now() - v.criadoEm.getTime() < PRAZO_EXCLUSAO_MS &&
+          Date.now() - v.criadoEm.getTime() < prazoExclusao &&
           (v.enviadoPor === a.usuario.id || a.administrador || concede(ctx.matrizNa(null), "deal", "editar")),
       })),
     });
@@ -550,6 +561,7 @@ async function dataRoomDoNegocioSemCache(acesso: Acesso | null, dealId: string):
       )
       .map((u) => u.id),
     fechado,
+    horasExclusao: prazoExclusao / 3_600_000,
     editorDocx: Boolean(
       process.env.EDITOR_DOCX_URL?.trim() && (process.env.EDITOR_DOCX_SEGREDO?.trim().length ?? 0) >= 32,
     ),
@@ -898,7 +910,7 @@ export async function excluirVersao(acesso: Acesso | null, versaoId: string): Pr
   const podeQuem =
     x.v.enviadoPor === a.usuario.id || a.administrador || concede(x.ctx.matrizNa(null), "deal", "editar");
   if (!podeQuem) await negar(a, "excluir", x.dealId);
-  if (x.v.baixadaPorOutros || Date.now() - x.v.criadoEm.getTime() >= PRAZO_EXCLUSAO_MS)
+  if (x.v.baixadaPorOutros || Date.now() - x.v.criadoEm.getTime() >= (await prazoDeExclusaoMs(a.tenant.id)))
     return { erro: "documentos.erros.naoExcluivel" };
   await apagarArquivo(x.v.chave).catch(() => null);
   await comTenant(a.tenant.id, (tx) => removerVersaoEDocumentoVazio(tx, versaoId, x.v.documentoId));

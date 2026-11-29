@@ -25,6 +25,7 @@ import {
   prorrogarExclusividade,
   salvarDiasDeAviso,
   salvarDiasDeCompradoraParada,
+  salvarHorasDeExclusaoDeVersao,
   salvarDiasDeLembreteDeTarefa,
   salvarDiasDeAvisoDoPrazo,
   salvarObservacoesDoFunil,
@@ -177,7 +178,9 @@ export async function salvarDiasDeAvisoAcao(_: Estado, f: FormData): Promise<Est
   const r3 = await salvarHorasDoResumo(a, texto(f, "horasResumo"));
   if ("erro" in r3) return { erro: await traduzirErro(r3), campo: r3.campo };
   const r4 = await salvarDiasDeCompradoraParada(a, texto(f, "diasParada"));
-  return "erro" in r4 ? { erro: await traduzirErro(r4), campo: r4.campo } : { ok: t("configuracoesSalvas") };
+  if ("erro" in r4) return { erro: await traduzirErro(r4), campo: r4.campo };
+  const r5 = await salvarHorasDeExclusaoDeVersao(a, texto(f, "horasExclusao"));
+  return "erro" in r5 ? { erro: await traduzirErro(r5), campo: r5.campo } : { ok: t("configuracoesSalvas") };
 }
 
 export async function salvarObservacoesDoFunilAcao(_: Estado, f: FormData): Promise<Estado> {
