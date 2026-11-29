@@ -535,7 +535,22 @@ function abasComConteudo(conteudo: Uint8Array) {
   return lerPlanilha(conteudo).filter((x) => x.linhas.some((l) => l.some((c) => c.trim())));
 }
 
-/** Linhas da planilha (só XLSX ou CSV): da aba escolhida ou da primeira com conteúdo. */
+/**
+ * Aba mais provável de ter a lista de clientes: a que tem cabeçalho com a
+ * razão social reconhecida (entre elas, a com mais colunas reconhecidas e
+ * mais linhas); sem nenhuma, a primeira com conteúdo.
+ */
+function abaProvavel(abas: { nome: string; linhas: string[][] }[]): string | undefined {
+  const nota = (linhas: string[][]) => {
+    const { cabecalho, mapeamento } = interpretarColunas(linhas);
+    if (cabecalho < 0 || !mapeamento.includes("razaoSocial")) return 0;
+    return 1000 + mapeamento.filter((m) => m !== "ignorar").length * 100 + Math.min(linhas.length, 99);
+  };
+  const melhor = [...abas].sort((x, y) => nota(y.linhas) - nota(x.linhas))[0];
+  return melhor && nota(melhor.linhas) > 0 ? melhor.nome : abas[0]?.nome;
+}
+
+/** Linhas da planilha (só XLSX ou CSV): da aba escolhida ou da mais provável. */
 async function linhasDoArquivo(
   conteudo: Uint8Array,
   nomeArquivo: string,
@@ -544,7 +559,8 @@ async function linhasDoArquivo(
   const ext = nomeArquivo.toLowerCase().split(".").pop() ?? "";
   if (ext === "xlsx") {
     const abas = abasComConteudo(conteudo);
-    return (abas.find((x) => x.nome === aba) ?? abas[0])?.linhas ?? [];
+    const escolhida = aba && abas.some((x) => x.nome === aba) ? aba : abaProvavel(abas);
+    return abas.find((x) => x.nome === escolhida)?.linhas ?? [];
   }
   if (ext === "csv") {
     const { texto } = lerTexto(conteudo);
@@ -632,9 +648,9 @@ export async function previaDaImportacao(
   const a = await exigirPermissao(acesso, "anonimizacoes", "criar");
   if (!(await anonimizacaoVisivel(a, anonId))) return { erro: "anonimizacao.erros.naoEncontrada" };
   const linhas = await linhasDoArquivo(conteudo, nomeArquivo, aba);
-  const abas = nomeArquivo.toLowerCase().endsWith(".xlsx")
-    ? abasComConteudo(conteudo).map((x) => x.nome)
-    : [];
+  const lidas = nomeArquivo.toLowerCase().endsWith(".xlsx") ? abasComConteudo(conteudo) : [];
+  const abas = lidas.map((x) => x.nome);
+  const abaUsada = aba && abas.includes(aba) ? aba : abaProvavel(lidas);
   if (!linhas) return { erro: "anonimizacao.erros.formatoDaImportacao" };
   if (!linhas.length) return { erro: "anonimizacao.erros.planilhaVazia" };
   const { cabecalho, mapeamento } = interpretarColunas(linhas);
@@ -646,7 +662,7 @@ export async function previaDaImportacao(
     cabecalho,
     total: Math.min(dados.length, LIMITE_DE_LINHAS),
     abas,
-    aba: abas.length ? (abas.includes(aba ?? "") ? aba! : abas[0]) : null,
+    aba: abaUsada ?? null,
   };
 }
 

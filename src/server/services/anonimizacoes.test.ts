@@ -229,11 +229,12 @@ describe("anonimização de clientes", () => {
     const p1 = await previaDaImportacao(acesso("ana"), anonId, xlsx, "clientes.xlsx");
     if ("erro" in p1) throw new Error(p1.erro);
     expect(p1.abas).toEqual(["Capa", "Clientes"]);
-    expect(p1.aba).toBe("Capa");
-    const p2 = await previaDaImportacao(acesso("ana"), anonId, xlsx, "clientes.xlsx", "Clientes");
+    // Abre sozinho na aba que tem cara de lista de clientes (cabeçalho com razão social).
+    expect(p1.aba).toBe("Clientes");
+    expect(p1.exemplos[0]).toContain("Alfa Ltda.");
+    const p2 = await previaDaImportacao(acesso("ana"), anonId, xlsx, "clientes.xlsx", "Capa");
     if ("erro" in p2) throw new Error(p2.erro);
-    expect(p2.aba).toBe("Clientes");
-    expect(p2.exemplos[0]).toContain("Alfa Ltda.");
+    expect(p2.aba).toBe("Capa");
     expect(await previaDaImportacao(acesso("ana"), anonId, new Uint8Array([1, 2]), "lista.docx")).toEqual({
       erro: "anonimizacao.erros.formatoDaImportacao",
     });
