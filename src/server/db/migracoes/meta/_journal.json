@@ -449,6 +449,13 @@
       "when": 1795958351756,
       "tag": "0063_notas_internas",
       "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1795958796730,
+      "tag": "0064_ebook_link_privado",
+      "breakpoints": true
     }
   ]
 }

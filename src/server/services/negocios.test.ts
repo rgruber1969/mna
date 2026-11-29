@@ -2234,6 +2234,13 @@ describe("e-book e OnePager montados no sistema (item 7 da V2)", () => {
     const proximo = await eb.modeloDoMaterial(g, novo.id, "ebook_teaser");
     if ("erro" in proximo) throw new Error(proximo.erro);
     expect(proximo).toMatchObject({ origem: "versaoAnterior", secoes });
+    // Outros formatos: PPTX da versão montada; link privado só depois de liberada.
+    const formatos = await import("./ebook-formatos");
+    const pptx = await formatos.pptxDaVersao(g, v.id);
+    if ("erro" in pptx) throw new Error(pptx.erro);
+    expect(Buffer.from(pptx.base64, "base64").subarray(0, 2).toString()).toBe("PK");
+    expect(await formatos.criarLinkPrivado(g, v.id)).toEqual({ erro: "ebook.erros.linkSoLiberada" });
+    expect(await formatos.materialPorLink("nao-existe", "x".repeat(32))).toBeNull();
   });
 });
 

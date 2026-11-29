@@ -12,6 +12,9 @@ import {
   excluirVersaoDoEbookAcao,
   liberarVersaoDoEbookAcao,
   pdfDaVersaoDoEbookAcao,
+  pptxDaVersaoAcao,
+  criarLinkPrivadoAcao,
+  revogarLinkPrivadoAcao,
 } from "@/app/acoes/ebook";
 import { AvisoDeSimulacao } from "@/components/ui/aviso-de-simulacao";
 import { Aviso } from "@/components/ui/basicos";
@@ -229,6 +232,30 @@ export function Versao({
       aoMudar();
     });
   };
+  const [link, setLink] = useState<string | null>(null);
+  const baixarPptx = () =>
+    iniciar(async () => {
+      setErro(null);
+      const r = await pptxDaVersaoAcao(v.id);
+      if ("erro" in r && r.erro) return setErro(r.erro);
+      if ("base64" in r)
+        baixarBase64(
+          r.base64,
+          r.nome,
+          "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        );
+    });
+  const gerarLink = () =>
+    iniciar(async () => {
+      setErro(null);
+      const r = await criarLinkPrivadoAcao(v.id);
+      if ("erro" in r && r.erro) return setErro(r.erro);
+      if ("url" in r) {
+        setLink(r.url);
+        await navigator.clipboard?.writeText(r.url).catch(() => undefined);
+        setAviso(t("linkCopiado"));
+      }
+    });
   const abrir = () =>
     iniciar(async () => {
       setErro(null);
@@ -265,6 +292,22 @@ export function Versao({
           .join(" · ")}
       </p>
       {v.observacoes && <p className="text-text mt-1 text-xs whitespace-pre-line">{v.observacoes}</p>}
+      {v.linkAtivoAte && !link && (
+        <p className="text-muted mt-1 text-xs">{t("linkAtivo", { data: quando(v.linkAtivoAte) })}</p>
+      )}
+      {link && (
+        <p className="mt-1 text-xs">
+          <span className="text-muted">{t("linkNovo")} </span>
+          <a
+            href={link}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary break-all hover:underline"
+          >
+            {link}
+          </a>
+        </p>
+      )}
       <div className="mt-2 flex flex-wrap gap-2">
         {v.documentoVersaoId ? (
           <Visualizar
@@ -282,6 +325,26 @@ export function Versao({
           disabled={pendente}
           onClick={abrir}
         />
+        {v.temConteudo && (
+          <button type="button" disabled={pendente} className={botao} onClick={baixarPptx}>
+            {t("baixarPptx")}
+          </button>
+        )}
+        {v.podeCriarLink && (
+          <button type="button" disabled={pendente} className={botao} onClick={gerarLink}>
+            {v.linkAtivoAte ? t("renovarLink") : t("criarLink")}
+          </button>
+        )}
+        {v.podeCriarLink && v.linkAtivoAte && (
+          <button
+            type="button"
+            disabled={pendente}
+            className={botao}
+            onClick={() => executar(() => revogarLinkPrivadoAcao(v.id), t("confirmarRevogarLink"))}
+          >
+            {t("revogarLink")}
+          </button>
+        )}
         {v.podeAprovar && (
           <button
             type="button"

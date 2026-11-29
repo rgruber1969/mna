@@ -124,6 +124,11 @@ export type VersaoDoEbook = {
   podeExcluir: boolean;
   /** Versão do arquivo no data room (para visualizar na tela); vazio nas versões antigas de demonstração. */
   documentoVersaoId: string | null;
+  /** Montada no sistema (tem seções): pode sair em PPTX e em página web. */
+  temConteudo: boolean;
+  /** Link privado da página web ativo até esta data (lado vendedor). */
+  linkAtivoAte: string | null;
+  podeCriarLink: boolean;
 };
 
 export type EbookDoNegocio = {
@@ -208,6 +213,10 @@ export async function ebookDoNegocio(acesso: Acesso | null, dealId: string): Pro
     podeLiberar: aberto && v.situacao === "aprovada" && ctx.pode("liberar"),
     podeExcluir: aberto && v.situacao === "em_revisao" && ctx.pode("excluir"),
     documentoVersaoId: v.documentoVersaoId,
+    temConteudo: Boolean(v.conteudo),
+    linkAtivoAte:
+      ctx.vendedor && v.linkExpiraEm && v.linkExpiraEm > new Date() ? v.linkExpiraEm.toISOString() : null,
+    podeCriarLink: aberto && v.situacao === "disponivel" && Boolean(v.conteudo) && ctx.pode("liberar"),
   }));
   return {
     vendedor: ctx.vendedor,
@@ -386,7 +395,7 @@ export async function concluirVersaoDoEbook(acesso: Acesso | null, versaoId: str
 }
 
 /** Carrega a versão e o contexto do negócio dela (null se a pessoa não a vê). */
-async function versaoVisivel(a: AcessoTenant, versaoId: string) {
+export async function versaoVisivel(a: AcessoTenant, versaoId: string) {
   if (!uuidValido(versaoId)) return null;
   const [v] = await comTenant(a.tenant.id, (tx) =>
     tx.select().from(ebookVersao).where(eq(ebookVersao.id, versaoId)),

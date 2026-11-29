@@ -1873,6 +1873,9 @@ export const ebookVersao = pgTable(
       secoes: { titulo: string; texto: string }[];
       valuationId?: string | null;
     }>(),
+    /** Link privado da página web do material (só o hash do token) e validade. */
+    linkHash: text("link_hash"),
+    linkExpiraEm: timestamp("link_expira_em", { withTimezone: true }),
     criadoPor: uuid("criado_por").references(() => usuario.id, { onDelete: "set null" }),
     criadoEm: criadoEm(),
     aprovadoPor: uuid("aprovado_por").references(() => usuario.id, { onDelete: "set null" }),
