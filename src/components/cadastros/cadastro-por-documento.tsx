@@ -131,7 +131,7 @@ export function CadastroPorDocumento() {
         </div>
       )}
 
-      <p className="text-muted mb-3 text-sm">{t("explicacao")}</p>
+      <p className="text-muted mb-4 text-sm">{t("explicacao")}</p>
       <input
         type="file"
         name="arquivo"
@@ -139,7 +139,7 @@ export function CadastroPorDocumento() {
         accept="application/pdf,.pdf"
         aria-label={t("arquivo")}
         onChange={() => setLida(null)}
-        className="text-muted file:border-border file:bg-background file:text-primary mb-3 block text-xs file:mr-3 file:rounded-md file:border file:px-3 file:py-1.5 file:text-sm file:font-medium"
+        className="text-muted file:border-border file:bg-background file:text-primary mb-4 block text-xs file:mr-4 file:rounded-md file:border file:px-3 file:py-1.5 file:text-sm file:font-medium"
       />
       <Botao type="button" onClick={ler} disabled={pendente}>
         {pendente && !lida ? t("lendo") : t("ler")}
@@ -151,7 +151,7 @@ export function CadastroPorDocumento() {
           {lida.temTexto && nada && <p className="text-muted text-sm">{t("nadaEncontrado")}</p>}
 
           {empresas.map((e, i) => (
-            <fieldset key={e.cnpj} className="border-border mb-4 rounded-md border p-3">
+            <fieldset key={e.cnpj} className="border-border mb-4 rounded-md border p-4">
               <legend className="px-1 text-sm font-medium">
                 <label className="flex items-center gap-2">
                   <input
@@ -202,7 +202,7 @@ export function CadastroPorDocumento() {
               {e.existenteId && <p className="text-text text-sm">{e.razaoSocial}</p>}
               {e.socios.length > 0 && (
                 <>
-                  <p className="text-text mt-3 mb-1 text-xs font-medium">{t("socios")}</p>
+                  <p className="text-text mt-4 mb-1 text-xs font-medium">{t("socios")}</p>
                   <ul className="space-y-2">
                     {e.socios.map((s, k) => (
                       <li key={`${s.nome}-${k}`} className="flex items-start gap-2">
@@ -212,7 +212,7 @@ export function CadastroPorDocumento() {
                           checked={s.incluir && e.incluir}
                           disabled={!e.incluir}
                           onChange={(x) => mudarSocio(i, k, { incluir: x.target.checked })}
-                          className="mt-1.5"
+                          className="mt-2"
                         />
                         <span className="min-w-0 flex-1">
                           {s.existenteId ? (
@@ -245,7 +245,7 @@ export function CadastroPorDocumento() {
           ))}
 
           {pessoas.length > 0 && (
-            <fieldset className="border-border mb-4 rounded-md border p-3">
+            <fieldset className="border-border mb-4 rounded-md border p-4">
               <legend className="px-1 text-sm font-medium">{t("outrasPessoas")}</legend>
               <ul className="space-y-2">
                 {pessoas.map((p, i) => (
@@ -256,7 +256,7 @@ export function CadastroPorDocumento() {
                       checked={p.incluir}
                       disabled={!!p.existenteId}
                       onChange={(x) => mudarPessoa(i, { incluir: x.target.checked })}
-                      className="mt-1.5"
+                      className="mt-2"
                     />
                     <span className="min-w-0 flex-1">
                       {!p.existenteId && (

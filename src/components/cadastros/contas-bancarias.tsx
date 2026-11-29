@@ -33,7 +33,7 @@ const estiloCampo =
 
 function Rotulo({ texto, children }: { texto: string; children: ReactNode }) {
   return (
-    <label className="mb-3 block">
+    <label className="mb-4 block">
       <span className="text-text mb-1 block text-sm font-medium">{texto}</span>
       {children}
     </label>
@@ -98,7 +98,7 @@ function FormConta({
     </Rotulo>
   );
   return (
-    <form action={salvar} className="border-border mt-3 rounded-md border p-3">
+    <form action={salvar} className="border-border mt-4 rounded-md border p-4">
       {estado?.erro && <Aviso>{estado.erro}</Aviso>}
       <input type="hidden" name="alvoTipo" value={alvo.tipo} />
       <input type="hidden" name="alvoId" value={alvo.id} />
@@ -139,11 +139,11 @@ function FormConta({
         </Rotulo>
         <div className="sm:col-span-2">{campo("chavePix", t("chavePix"), { maxLength: 140 })}</div>
       </div>
-      <label className="text-text mb-3 flex items-center gap-2 text-sm">
+      <label className="text-text mb-4 flex items-center gap-2 text-sm">
         <input type="checkbox" name="principal" value="sim" defaultChecked={conta?.principal} />{" "}
         {t("principal")}
       </label>
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap gap-4">
         <button
           type="submit"
           disabled={salvando}
@@ -206,7 +206,7 @@ function ItemDaConta({
       </span>
     ) : null;
   return (
-    <li className="flex flex-wrap items-start justify-between gap-3 py-3 text-sm">
+    <li className="flex flex-wrap items-start justify-between gap-4 py-4 text-sm">
       <span>
         <span className="font-medium">
           {[conta.bancoCodigo, conta.bancoNome].filter(Boolean).join(" · ") || t("soPix")}
@@ -221,7 +221,7 @@ function ItemDaConta({
           legiveis ? chaveFormatada(conta.tipoChavePix, legiveis.chavePix) : conta.chavePix,
         )}
       </span>
-      <span className="flex flex-wrap items-center gap-3">
+      <span className="flex flex-wrap items-center gap-4">
         {podeRevelar && !legiveis && (
           <button
             type="button"
@@ -295,7 +295,7 @@ export function ContasBancarias({
           <button
             type="button"
             onClick={() => setAdicionando(true)}
-            className="text-primary mt-3 text-sm font-medium"
+            className="text-primary mt-4 text-sm font-medium"
           >
             {t("nova")}
           </button>

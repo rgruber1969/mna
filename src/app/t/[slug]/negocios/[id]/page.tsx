@@ -231,7 +231,7 @@ async function Painel({
 
   return (
     <EstruturaDoTenant acesso={acesso}>
-      <main className="flex flex-1 items-start justify-start px-3 py-6 sm:px-6">
+      <main className="flex flex-1 items-start justify-start px-4 py-6 sm:px-6">
         <Cartao largura="max-w-[1600px]">
           <Link href="/negocios" className="text-primary text-sm">
             {t("voltar")}
@@ -499,8 +499,8 @@ async function Painel({
                 <div className="space-y-8">
                   {funil && (
                     <section>
-                      <h3 className="text-text mb-3 text-base font-semibold">
-                        <span className="inline-flex items-center gap-1.5">
+                      <h3 className="text-text mb-4 text-base font-semibold">
+                        <span className="inline-flex items-center gap-2">
                           {`${t("abaFunil")} (${funil.cartoes.length})`}
                           <Ajuda texto={tt(funil.podeEditar ? "funilExplicacao" : "funilSoLeitura")} />
                         </span>
@@ -519,13 +519,13 @@ async function Painel({
                   {/* Sem o funil (lado comprador): os materiais liberados e as ofertas, direto na aba. */}
                   {!funil && ebook && (
                     <section>
-                      <h3 className="text-text mb-3 text-base font-semibold">{tb("aba")}</h3>
+                      <h3 className="text-text mb-4 text-base font-semibold">{tb("aba")}</h3>
                       <AbaDoEbook dealId={n.id} dados={ebook} simulado={estaSimulada("ebook")} />
                     </section>
                   )}
                   {!funil && ofertas && (
                     <section className={funil ? "border-border border-t pt-6" : ""}>
-                      <h3 className="text-text mb-3 text-base font-semibold">
+                      <h3 className="text-text mb-4 text-base font-semibold">
                         {`${to("titulo")} (${ofertas.ofertas.length})`}
                       </h3>
                       <AbaDeOfertas dealId={n.id} dados={ofertas} opcoes={opcoesOferta} />
@@ -607,7 +607,7 @@ async function Painel({
             {mostraContratos && (
               <PainelDeAba id="contratos">
                 {opcoesContrato.podeCriar && (
-                  <div className="mb-3 flex justify-end">
+                  <div className="mb-4 flex justify-end">
                     <Link
                       href={"/contratos/novo?negocio=" + n.id}
                       className="bg-primary text-primary-foreground rounded-md px-3 py-1.5 text-sm font-medium"

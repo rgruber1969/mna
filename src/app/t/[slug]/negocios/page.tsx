@@ -73,13 +73,13 @@ async function Conteudo({ acesso, parametros }: { acesso: AcessoTenant; parametr
   );
 
   return (
-    <main className="entra-em-cascata flex flex-1 items-start justify-start px-3 py-4 sm:px-6">
+    <main className="entra-em-cascata flex flex-1 items-start justify-start px-4 py-4 sm:px-6">
       <Cartao largura={kanban ? "max-w-none" : "max-w-6xl"}>
         <div className="flex items-start justify-between gap-4">
           <Titulo sobre={t("sobre")} ajuda={t("ajuda")}>
             {t("titulo")}
           </Titulo>
-          <span className="flex shrink-0 flex-wrap items-center justify-end gap-3">
+          <span className="flex shrink-0 flex-wrap items-center justify-end gap-4">
             <nav className="flex gap-2" aria-label={t("vista")}>
               {(["lista", "kanban"] as const).map((v) => {
                 const q = new URLSearchParams();
@@ -109,7 +109,7 @@ async function Conteudo({ acesso, parametros }: { acesso: AcessoTenant; parametr
           </span>
         </div>
         {!kanban && (
-          <form className="mb-4 flex flex-wrap items-center gap-3">
+          <form className="mb-4 flex flex-wrap items-center gap-4">
             <input
               name="busca"
               defaultValue={filtro.busca}

@@ -18,7 +18,7 @@ const NOVIDADES = ["a", "b", "c", "d", "e"] as const;
 
 function Linha({ rotulo, children }: { rotulo: string; children: ReactNode }) {
   return (
-    <div className="border-border grid gap-1 border-b py-3 sm:grid-cols-[200px_1fr]">
+    <div className="border-border grid gap-1 border-b py-4 sm:grid-cols-[200px_1fr]">
       <dt className="text-muted text-sm">{rotulo}</dt>
       <dd className="text-text text-sm">{children}</dd>
     </div>
@@ -53,7 +53,7 @@ async function Painel({ aba }: { aba: Promise<string | undefined> }) {
   const p = "text-muted text-sm leading-relaxed";
   return (
     <EstruturaDoTenant acesso={acesso}>
-      <main className="flex flex-1 items-start justify-start px-3 py-6 sm:px-6">
+      <main className="flex flex-1 items-start justify-start px-4 py-6 sm:px-6">
         <Cartao largura="max-w-[1100px]">
           <Titulo sobre={t("subtitulo", { produto: produto.nome })}>{t("titulo")}</Titulo>
           <Abas
@@ -75,7 +75,7 @@ async function Painel({ aba }: { aba: Promise<string | undefined> }) {
                 <Linha rotulo={t("versao.escritorio")}>{acesso.tenant.nomeExibido}</Linha>
                 <Linha rotulo={t("versao.suporte")}>{t("versao.suporteTexto")}</Linha>
                 <Linha rotulo={t("versao.direitos")}>
-                  <span className="flex flex-wrap items-center gap-3">
+                  <span className="flex flex-wrap items-center gap-4">
                     {tRodape("direitos", { ano: new Date().getFullYear(), produto: produto.nome })}
                     <AssinaturaRgruber className="" escuro="auto" />
                   </span>
@@ -95,7 +95,7 @@ async function Painel({ aba }: { aba: Promise<string | undefined> }) {
                 <p className={p}>{t("seguranca.lgpd")}</p>
               </Secao>
               <Secao titulo={t("seguranca.criptografiaTitulo")}>
-                <p className={`${p} mb-3`}>{t("seguranca.criptografia")}</p>
+                <p className={`${p} mb-4`}>{t("seguranca.criptografia")}</p>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm">
                     <thead className="text-muted border-border border-b text-xs uppercase">

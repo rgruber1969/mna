@@ -193,7 +193,7 @@ const normalizar = (t: string) => t.toLowerCase().normalize("NFD").replace(/[̀-
 const botaoRedondo =
   "bg-surface text-text hover:text-primary flex h-10 w-10 items-center justify-center rounded-full";
 const painelSuspenso =
-  "bg-background shadow-cartao border-border absolute right-0 z-40 mt-3 rounded-[10px] border";
+  "bg-background shadow-cartao border-border absolute right-0 z-40 mt-4 rounded-[10px] border";
 
 // --- Paleta de comandos (Ctrl K) ------------------------------------------------------
 //
@@ -295,7 +295,7 @@ function BuscaNoMenu({ itens }: { itens: { item: Item; rotulo: string }[] }) {
           placeholder={t("procurarDica")}
           className="text-text placeholder:text-muted w-full bg-transparent text-sm outline-none"
         />
-        <kbd className="border-border text-muted hidden shrink-0 rounded border px-1.5 text-[10px] font-medium whitespace-nowrap opacity-0 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100 md:inline">
+        <kbd className="border-border text-muted hidden shrink-0 rounded border px-2 text-[10px] font-medium whitespace-nowrap opacity-0 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100 md:inline">
           {t("atalho")}
         </kbd>
       </label>
@@ -329,7 +329,7 @@ function BuscaNoMenu({ itens }: { itens: { item: Item; rotulo: string }[] }) {
                         setTermo("");
                         setAberto(false);
                       }}
-                      className={`${meu === atual ? "bg-primary-soft text-primary font-semibold" : "text-text"} flex items-center gap-3 px-4 py-2 text-sm`}
+                      className={`${meu === atual ? "bg-primary-soft text-primary font-semibold" : "text-text"} flex items-center gap-4 px-4 py-2 text-sm`}
                     >
                       <Icone
                         nome={o.icone}
@@ -367,7 +367,7 @@ function LancadorDeModulos({ itens }: { itens: { item: Item; rotulo: string }[] 
   const caixa = useRef<HTMLDivElement>(null);
   useFecharFora(caixa, aberto, () => setAberto(false));
   const ladrilho =
-    "text-text hover:bg-surface hover:text-primary flex flex-col items-center gap-2 rounded-lg px-2 py-3 text-center text-xs font-medium transition-colors";
+    "text-text hover:bg-surface hover:text-primary flex flex-col items-center gap-2 rounded-lg px-2 py-4 text-center text-xs font-medium transition-colors";
   return (
     <div ref={caixa} className="relative">
       <button
@@ -381,7 +381,7 @@ function LancadorDeModulos({ itens }: { itens: { item: Item; rotulo: string }[] 
         <Icone nome="grade" />
       </button>
       {aberto && (
-        <div className={`${painelSuspenso} w-80 p-3`}>
+        <div className={`${painelSuspenso} w-80 p-4`}>
           <p className="text-muted px-1 pb-2 text-xs font-semibold tracking-widest uppercase">
             {t("modulos")}
           </p>
@@ -486,7 +486,7 @@ function Sino({ inicial }: { inicial: { itens: Notificacao[]; naoLidas: number }
       </button>
       {aberto && (
         <div className={`${painelSuspenso} w-80 overflow-hidden sm:w-96`}>
-          <div className="bg-primary text-primary-foreground flex items-center justify-between px-4 py-3">
+          <div className="bg-primary text-primary-foreground flex items-center justify-between px-4 py-4">
             <span className="font-semibold">{t("titulo")}</span>
             {dados.naoLidas > 0 && (
               <button
@@ -510,7 +510,7 @@ function Sino({ inicial }: { inicial: { itens: Notificacao[]; naoLidas: number }
               {dados.itens.slice(0, 6).map((n) => (
                 <li
                   key={n.id}
-                  className={`flex items-start gap-3 px-4 py-3 ${n.lida ? "" : "bg-primary-soft"}`}
+                  className={`flex items-start gap-4 px-4 py-4 ${n.lida ? "" : "bg-primary-soft"}`}
                 >
                   <span className="bg-surface text-primary mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full">
                     <Icone nome="sino" className="h-4 w-4" />
@@ -545,7 +545,7 @@ function Sino({ inicial }: { inicial: { itens: Notificacao[]; naoLidas: number }
           <Link
             href="/notificacoes"
             onClick={() => setAberto(false)}
-            className="text-primary border-border block border-t py-3 text-center text-sm font-medium"
+            className="text-primary border-border block border-t py-4 text-center text-sm font-medium"
           >
             {t("verTodas")} ›
           </Link>
@@ -633,7 +633,7 @@ function MenuDoUsuario({
           aria-label={t("contaEPreferencias")}
           aria-expanded={aberto}
           title={compacto ? usuario.nome : undefined}
-          className={`hover:bg-surface flex w-full items-center gap-3 rounded-md p-2 text-left transition-colors ${compacto ? "justify-center" : ""}`}
+          className={`hover:bg-surface flex w-full items-center gap-4 rounded-md p-2 text-left transition-colors ${compacto ? "justify-center" : ""}`}
         >
           <Avatar nome={usuario.nome} foto={usuario.foto} tamanho={32} />
           {!compacto && (
@@ -658,7 +658,7 @@ function MenuDoUsuario({
           <Link
             href="/seguranca"
             onClick={() => setAberto(false)}
-            className="text-text hover:bg-surface flex items-center gap-3 px-4 py-2 text-sm"
+            className="text-text hover:bg-surface flex items-center gap-4 px-4 py-2 text-sm"
           >
             <Icone nome="conta" className="text-muted h-4 w-4" />
             {t("minhaConta")}
@@ -679,14 +679,14 @@ function MenuDoUsuario({
                 role="radio"
                 aria-checked={tema === p}
                 onClick={() => escolher(p)}
-                className={`${tema === p ? "text-primary font-semibold" : "text-text"} hover:bg-surface flex w-full items-center gap-3 px-4 py-2 text-sm`}
+                className={`${tema === p ? "text-primary font-semibold" : "text-text"} hover:bg-surface flex w-full items-center gap-4 px-4 py-2 text-sm`}
               >
                 <Icone nome={icone} className="h-4 w-4" />
                 {t(`temas.${p}`)}
               </button>
             ))}
           </div>
-          <label className="text-text hover:bg-surface flex w-full items-center gap-3 px-4 py-2 text-sm">
+          <label className="text-text hover:bg-surface flex w-full items-center gap-4 px-4 py-2 text-sm">
             <input
               type="checkbox"
               checked={invertido}
@@ -709,7 +709,7 @@ function MenuDoUsuario({
                 type="button"
                 role="radio"
                 aria-checked={idioma === localeAtual}
-                className={`${idioma === localeAtual ? "text-primary font-semibold" : "text-text"} hover:bg-surface flex w-full items-center gap-3 px-4 py-2 text-sm`}
+                className={`${idioma === localeAtual ? "text-primary font-semibold" : "text-text"} hover:bg-surface flex w-full items-center gap-4 px-4 py-2 text-sm`}
               >
                 <Icone nome="globo" className="h-4 w-4" />
                 {t(`idiomas.${idioma}`)}
@@ -721,7 +721,7 @@ function MenuDoUsuario({
           <Link
             href="/sobre"
             onClick={() => setAberto(false)}
-            className="text-text hover:bg-surface flex items-center gap-3 px-4 py-2 text-sm"
+            className="text-text hover:bg-surface flex items-center gap-4 px-4 py-2 text-sm"
           >
             <Icone nome="info" className="text-muted h-4 w-4" />
             {t("sobre")}
@@ -894,7 +894,7 @@ export function CascaDoTenant({
           onClick={() => setAberto(false)}
           title={compacto ? nome : undefined}
           aria-current={itemAtivo(item) ? "page" : undefined}
-          className={`${itemAtivo(item) ? `${pilulaPronta ? "" : "bg-primary-soft"} text-primary font-semibold` : "text-text hover:bg-surface"} relative flex items-center gap-3 rounded-md px-3 py-2.5 text-sm ${compacto ? "justify-center" : "pr-9"}`}
+          className={`${itemAtivo(item) ? `${pilulaPronta ? "" : "bg-primary-soft"} text-primary font-semibold` : "text-text hover:bg-surface"} relative flex items-center gap-4 rounded-md px-4 py-2.5 text-sm ${compacto ? "justify-center" : "pr-9"}`}
         >
           <Icone nome={item.icone} />
           <span className={compacto ? "sr-only" : "truncate"}>{nome}</span>
@@ -956,9 +956,9 @@ export function CascaDoTenant({
 
   const tituloDeGrupo = (texto: string) =>
     compacto ? (
-      <div className="border-border mx-3 mb-2 border-t" />
+      <div className="border-border mx-4 mb-2 border-t" />
     ) : (
-      <p className="text-muted flex items-center gap-2 px-3 pb-2 text-xs tracking-wider uppercase">
+      <p className="text-muted flex items-center gap-2 px-4 pb-2 text-xs tracking-wider uppercase">
         <span aria-hidden className="bg-border h-px w-3" />
         {texto}
       </p>
@@ -1010,7 +1010,7 @@ export function CascaDoTenant({
         <nav
           ref={navegacao}
           aria-label={t("rotulo")}
-          className="relative isolate flex-1 overflow-y-auto px-3 pt-2 pb-6"
+          className="relative isolate flex-1 overflow-y-auto px-4 pt-2 pb-6"
         >
           <PilulaDeslizante estilo={pilula} />
           {favoritosVisiveis.length > 0 && (
@@ -1040,7 +1040,7 @@ export function CascaDoTenant({
         className={`${compacto ? "md:pl-[72px]" : "md:pl-60"} flex min-w-0 flex-1 flex-col transition-[padding] duration-200`}
       >
         <header
-          className={`${rolou ? "bg-surface/85 border-border backdrop-blur-md" : "border-transparent"} sticky top-0 z-20 flex h-16 items-center gap-3 border-b px-3 transition-colors duration-200 sm:px-6`}
+          className={`${rolou ? "bg-surface/85 border-border backdrop-blur-md" : "border-transparent"} sticky top-0 z-20 flex h-16 items-center gap-4 border-b px-4 transition-colors duration-200 sm:px-6`}
         >
           {/* No celular, as três linhas abrem o menu (gaveta); no computador, o recolher fica na borda do menu. */}
           <button
@@ -1052,7 +1052,7 @@ export function CascaDoTenant({
             <Icone nome="menu" />
           </button>
           <BuscaNoMenu itens={todos.map((item) => ({ item, rotulo: rotulo(item) }))} />
-          <div className="ml-auto flex items-center gap-3 sm:gap-4">
+          <div className="ml-auto flex items-center gap-4 sm:gap-4">
             <LancadorDeModulos
               itens={todos
                 .filter((item, i) => todos.findIndex((x) => x.id === item.id) === i)
@@ -1065,7 +1065,7 @@ export function CascaDoTenant({
           </div>
         </header>
         <div className="flex flex-1 flex-col">{children}</div>
-        <footer className="text-muted mx-3 mt-4 mb-3 flex flex-wrap items-center justify-end gap-x-3 gap-y-1 text-xs sm:mx-6">
+        <footer className="text-muted mx-4 mt-4 mb-4 flex flex-wrap items-center justify-end gap-x-4 gap-y-1 text-xs sm:mx-6">
           {rodape}
         </footer>
       </div>

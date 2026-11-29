@@ -154,7 +154,7 @@ async function Conteudo({ acesso }: { acesso: AcessoTenant }) {
   };
 
   return (
-    <main className="entra-em-cascata flex flex-1 flex-col gap-4 px-3 py-4 sm:px-6">
+    <main className="entra-em-cascata flex flex-1 flex-col gap-4 px-4 py-4 sm:px-6">
       <h1 className="sr-only">{tp("tituloDaTela")}</h1>
       {p.veNegocios && (
         <p className="text-text text-sm">

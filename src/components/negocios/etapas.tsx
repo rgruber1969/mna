@@ -84,7 +84,7 @@ function FormEtapa({
     </Rotulo>
   );
   return (
-    <form action={salvar} className="border-border bg-background mt-2 rounded-md border p-3">
+    <form action={salvar} className="border-border bg-background mt-2 rounded-md border p-4">
       {estado?.erro && <Aviso>{estado.erro}</Aviso>}
       <input type="hidden" name="dealId" value={dealId} />
       <input type="hidden" name="id" value={etapa.id} />
@@ -134,7 +134,7 @@ function FormEtapa({
           />
         </Rotulo>
       </div>
-      <div className="mt-2 flex gap-3">
+      <div className="mt-2 flex gap-4">
         <button
           type="submit"
           disabled={salvando}
@@ -210,7 +210,7 @@ function LinhaDaEtapa({
   return (
     <li
       {...arrastar?.linha}
-      className={`${sub ? "border-border ml-4 border-l pl-3" : ""} transition-opacity data-[arrastando=sim]:opacity-50`}
+      className={`${sub ? "border-border ml-4 border-l pl-4" : ""} transition-opacity data-[arrastando=sim]:opacity-50`}
     >
       <div className="flex flex-wrap items-start justify-between gap-2 py-2">
         <div className="min-w-0">
@@ -226,7 +226,7 @@ function LinhaDaEtapa({
             <span className={`text-text ${sub ? "text-sm" : "font-medium"}`}>{etapa.nome}</span>
           </span>
           {datas.length > 0 && <span className="text-muted mt-0.5 block text-xs">{datas.join(" · ")}</span>}
-          <span className="flex gap-3">
+          <span className="flex gap-4">
             {documentos && (
               <a href={`?aba=documentos&etapa=${etapa.id}`} className="text-primary block text-xs">
                 {t("documentosDaEtapa", { n: documentos[etapa.id] ?? 0 })}
@@ -243,7 +243,7 @@ function LinhaDaEtapa({
           )}
         </div>
         {etapa.podeEditar && (
-          <span className="flex flex-wrap items-center gap-3">
+          <span className="flex flex-wrap items-center gap-4">
             {etapa.situacao === "nao_iniciada" && botao("andamento", t("iniciar"))}
             {etapa.situacao === "nao_iniciada" && botao("pulada", t("pular"))}
             {etapa.situacao === "andamento" && botao("concluida", t("concluir"))}
@@ -280,7 +280,7 @@ function LinhaDaEtapa({
           className="border-warning bg-warning-surface text-text mb-2 rounded-md border p-2 text-sm"
         >
           {t("avisoDependencia", { nome: estado.etapaAnterior ?? "" })}
-          <span className="mt-1 flex gap-3">
+          <span className="mt-1 flex gap-4">
             <button
               type="button"
               onClick={() => mudar("andamento", true)}
@@ -373,14 +373,14 @@ function NovaEtapa({ dealId, paiId }: { dealId: string; paiId?: string }) {
   });
   if (!aberto)
     return (
-      <li className={paiId ? "ml-4 pl-3" : "pt-2"}>
+      <li className={paiId ? "ml-4 pl-4" : "pt-2"}>
         <button type="button" onClick={() => setAberto(true)} className="text-primary text-xs">
           {paiId ? t("novaSubetapa") : t("novaEtapa")}
         </button>
       </li>
     );
   return (
-    <li className={paiId ? "ml-4 pl-3" : "pt-2"}>
+    <li className={paiId ? "ml-4 pl-4" : "pt-2"}>
       <form action={incluir} className="flex flex-wrap items-center gap-2">
         <input type="hidden" name="dealId" value={dealId} />
         {paiId && <input type="hidden" name="paiId" value={paiId} />}
@@ -481,7 +481,7 @@ function LinhaDoTempo({ etapas, hoje }: { etapas: Etapa[]; hoje: string }) {
           ))}
         </span>
       </div>
-      <ul className="space-y-1.5">
+      <ul className="space-y-2">
         {linhas.map(({ e, sub }, linha) => {
           const i = inicio(e);
           const f = fim(e);
@@ -550,7 +550,7 @@ function LinhaDoTempo({ etapas, hoje }: { etapas: Etapa[]; hoje: string }) {
           );
         })}
       </ul>
-      <p className="text-muted mt-3 text-xs">
+      <p className="text-muted mt-4 text-xs">
         {comEscala.length > 0 && `${t("avisoEscala")} `}
         {t("edicaoGraficaFutura")}
       </p>
@@ -591,7 +591,7 @@ export function EtapasDoNegocio({
   if (soLinhaDoTempo) return <LinhaDoTempo etapas={etapas} hoje={hoje} />;
   return (
     <div>
-      <div className="mb-3 flex gap-2" role="group" aria-label={t("vista")}>
+      <div className="mb-4 flex gap-2" role="group" aria-label={t("vista")}>
         {vistas.map((v) => (
           <button
             key={v}

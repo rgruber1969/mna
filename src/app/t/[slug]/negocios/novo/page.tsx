@@ -26,7 +26,7 @@ async function Painel() {
   const hoje = new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
   return (
     <EstruturaDoTenant acesso={acesso}>
-      <main className="flex flex-1 items-start justify-start px-3 py-6 sm:px-6">
+      <main className="flex flex-1 items-start justify-start px-4 py-6 sm:px-6">
         <Cartao largura="max-w-2xl">
           <Link href="/negocios" className="text-primary text-sm">
             {t("voltar")}

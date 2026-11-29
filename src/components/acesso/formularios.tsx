@@ -61,7 +61,7 @@ export function FormEntrarSoComEmail({ emailPadrao }: { emailPadrao?: string }) 
   const [estado, acao, enviando] = useAcao(entrarSoComEmailAcao);
   return (
     <form action={acao} className="border-warning bg-warning-surface mt-6 rounded-md border p-4">
-      <p className="text-warning mb-3 text-xs font-semibold tracking-wide uppercase">{t("aviso")}</p>
+      <p className="text-warning mb-4 text-xs font-semibold tracking-wide uppercase">{t("aviso")}</p>
       {estado?.erro && <Aviso>{estado.erro}</Aviso>}
       <Campo rotulo={t("rotuloEmail")} name="email" type="email" defaultValue={emailPadrao} required />
       <Botao disabled={enviando}>{enviando ? tGeral("entrando") : t("botao")}</Botao>
@@ -187,7 +187,7 @@ export function FormAutenticador() {
         <summary>{t("semQr")}</summary>
         <code className="break-all">{inicio.uri}</code>
       </details>
-      <div className="border-border mb-4 rounded-md border p-3">
+      <div className="border-border mb-4 rounded-md border p-4">
         <p className="text-text mb-2 text-sm font-medium">{t("codigosDeRecuperacao")}</p>
         <ul className="text-text grid grid-cols-2 gap-1 font-mono text-sm">
           {inicio.codigosRecuperacao?.map((c) => (

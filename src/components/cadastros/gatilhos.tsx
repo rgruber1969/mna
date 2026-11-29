@@ -16,7 +16,7 @@ export function GatilhosDeTarefas() {
   return (
     <div>
       <AvisoDeSimulacao texto={t("aviso")} />
-      <p className="text-muted mb-3 text-sm">{t("explicacao")}</p>
+      <p className="text-muted mb-4 text-sm">{t("explicacao")}</p>
       <div className="-mx-2 overflow-x-auto">
         <table className={estiloTabela.tabela}>
           <thead className={estiloTabela.cabecalho}>
@@ -59,7 +59,7 @@ export function GatilhosDeTarefas() {
         type="button"
         disabled
         title={t("novoEmBreve")}
-        className="border-border text-muted mt-3 cursor-not-allowed rounded-md border border-dashed px-3 py-2 text-sm"
+        className="border-border text-muted mt-4 cursor-not-allowed rounded-md border border-dashed px-3 py-2 text-sm"
       >
         + {t("novo")}
       </button>

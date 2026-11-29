@@ -137,7 +137,7 @@ export function CondicoesDaOfertaEscolhida({ dealId, dados }: { dealId: string; 
 
   return (
     <form onSubmit={salvar} className="space-y-4">
-      <div className="flex flex-wrap items-start gap-3">
+      <div className="flex flex-wrap items-start gap-4">
         <div className="min-w-0 flex-1">
           <h3 className="text-text flex items-center gap-1 text-base font-semibold">
             {tc("titulo")} <Ajuda texto={tc("ajuda")} />

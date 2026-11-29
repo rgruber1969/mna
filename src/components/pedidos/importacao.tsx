@@ -125,7 +125,7 @@ export function ImportacaoDaPlanilha({ detalhe: d, fechar }: { detalhe: PedidoDe
                   </table>
                 </div>
                 {previa.total > 0 && (
-                  <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="grid gap-4 sm:grid-cols-2">
                     <label>
                       <span className={rotulo}>{t("rodada")}</span>
                       <select value={rodada} onChange={(e) => setRodada(e.target.value)} className={campo}>

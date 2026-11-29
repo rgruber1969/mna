@@ -50,7 +50,7 @@ function Campo({
 } & Omit<React.ComponentProps<"input">, "name" | "value" | "onChange">) {
   const idAjuda = useId();
   return (
-    <div className={`mb-3 ${className}`}>
+    <div className={`mb-4 ${className}`}>
       <label className="block">
         <span className="text-text mb-1 block text-sm font-medium">{rotulo}</span>
         <input
@@ -81,7 +81,7 @@ function useCampoComErro(estado: { campo?: string } | undefined) {
 
 function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
-    <fieldset className="border-border mb-4 border-t pt-3">
+    <fieldset className="border-border mb-4 border-t pt-4">
       <legend className="text-muted pr-2 text-xs font-semibold tracking-wider uppercase">{titulo}</legend>
       <div className="grid gap-x-4 sm:grid-cols-2">{children}</div>
     </fieldset>
@@ -213,7 +213,7 @@ export function FormEmpresa({
       {parecida ? (
         <div
           role="alert"
-          className="border-warning bg-warning-surface mb-4 rounded-md border px-3 py-3 text-sm"
+          className="border-warning bg-warning-surface mb-4 rounded-md border px-4 py-4 text-sm"
         >
           <p className="text-text mb-2">{estado?.erro}</p>
           <input type="hidden" name="parecidaId" value={parecida.id} />
@@ -254,12 +254,12 @@ export function FormEmpresa({
                   type="button"
                   onClick={buscarCnpj}
                   disabled={buscando}
-                  className="border-border text-primary shrink-0 rounded-md border px-3 text-sm font-medium"
+                  className="border-border text-primary shrink-0 rounded-md border px-4 text-sm font-medium"
                 >
                   {buscando ? t("buscando") : t("buscarDados")}
                 </button>
               </div>
-              <span className="text-muted mb-3 block text-xs">{aviso ?? t("cnpjAjuda")}</span>
+              <span className="text-muted mb-4 block text-xs">{aviso ?? t("cnpjAjuda")}</span>
             </div>
             <Campo
               rotulo={t("razaoSocial")}
@@ -277,7 +277,7 @@ export function FormEmpresa({
               mudar={mudar}
             />
             <Campo rotulo={t("cnae")} nome="cnae" valores={valores} mudar={mudar} className="sm:col-span-2" />
-            <label className="mb-3 block sm:col-span-2">
+            <label className="mb-4 block sm:col-span-2">
               <span className="text-text mb-1 block text-sm font-medium">{t("grupoEconomico")}</span>
               <select
                 name="grupoId"
@@ -358,7 +358,7 @@ export function SociosDaReceita({
   return (
     <div>
       <Mensagem estado={estado} />
-      {aviso && <p className="text-muted mb-3 text-sm">{aviso}</p>}
+      {aviso && <p className="text-muted mb-4 text-sm">{aviso}</p>}
       {socios === null ? (
         <button
           type="button"
@@ -379,7 +379,7 @@ export function SociosDaReceita({
       ) : (
         <ul className="divide-border divide-y text-sm">
           {socios.map((s) => (
-            <li key={s.nome} className="flex items-center justify-between gap-3 py-2">
+            <li key={s.nome} className="flex items-center justify-between gap-4 py-2">
               <span>
                 {s.nome}
                 <span className="text-muted block text-xs">
@@ -411,7 +411,7 @@ export function SociosDaReceita({
         </ul>
       )}
       {socios && socios.length > 0 && (
-        <p className="text-muted mt-3 text-xs">
+        <p className="text-muted mt-4 text-xs">
           {atualizadoEm
             ? t("baseDaReceitaDe", { data: atualizadoEm.split("-").reverse().join("/") })
             : t("baseDaReceita")}
@@ -425,7 +425,7 @@ export function FormNovoGrupo() {
   const t = useTranslations("cadastros.formularios");
   const [estado, criar, criando] = useAcaoComAtualizacao(criarGrupoAcao);
   return (
-    <form action={criar} className="mt-3">
+    <form action={criar} className="mt-4">
       <Mensagem estado={estado} />
       <div className="flex gap-2">
         <input
@@ -438,7 +438,7 @@ export function FormNovoGrupo() {
         <button
           type="submit"
           disabled={criando}
-          className="bg-primary text-primary-foreground shrink-0 rounded-md px-3 text-sm font-medium"
+          className="bg-primary text-primary-foreground shrink-0 rounded-md px-4 text-sm font-medium"
         >
           {t("criarGrupo")}
         </button>
@@ -466,7 +466,7 @@ function CampoSensivel({
 }) {
   const t = useTranslations("cadastros.formularios");
   return (
-    <div className="mb-3">
+    <div className="mb-4">
       <Campo
         rotulo={t(`sensiveis.${campo}`)}
         nome={campo}
@@ -629,7 +629,7 @@ export function MostrarDadosSensiveis({ pessoaId }: { pessoaId: string }) {
       <div
         role="region"
         aria-label={t("dadosSensiveis")}
-        className="border-warning bg-warning-surface rounded-md border p-3 text-sm"
+        className="border-warning bg-warning-surface rounded-md border p-4 text-sm"
       >
         <p className="text-warning mb-2 text-xs font-medium">{t("visualizacaoRegistrada")}</p>
         <dl className="grid grid-cols-2 gap-1">
@@ -679,7 +679,7 @@ export function FormNovoVinculo({
   const [tipoId, setTipoId] = useState("");
   const comPercentual = tipos.find((t) => t.id === tipoId)?.comPercentual;
   return (
-    <form action={adicionar} className="mt-3">
+    <form action={adicionar} className="mt-4">
       <Mensagem estado={estado} />
       {pessoaId && <input type="hidden" name="pessoaId" value={pessoaId} />}
       {empresaId && <input type="hidden" name="empresaId" value={empresaId} />}
@@ -765,11 +765,11 @@ export function FormNovaParticipacao({
   const t = useTranslations("cadastros.participacoes");
   const [estado, adicionar, adicionando] = useAcaoComAtualizacao(adicionarParticipacaoAcao);
   return (
-    <form action={adicionar} className="border-border mt-4 border-t pt-3">
+    <form action={adicionar} className="border-border mt-4 border-t pt-4">
       <p className="text-text mb-2 text-sm font-medium">{t("adicionarTitulo")}</p>
       <Mensagem estado={estado} />
       <input type="hidden" name="empresaId" value={empresaId} />
-      <label className="mb-3 block">
+      <label className="mb-4 block">
         <span className="text-text mb-1 block text-sm font-medium">{t("socia")}</span>
         <select name="sociaId" required defaultValue="" className={estiloCampo}>
           <option value="" disabled />
@@ -781,11 +781,11 @@ export function FormNovaParticipacao({
         </select>
       </label>
       <div className="grid gap-x-4 sm:grid-cols-2">
-        <label className="mb-3 block">
+        <label className="mb-4 block">
           <span className="text-text mb-1 block text-sm font-medium">{t("qualificacao")}</span>
           <input name="qualificacao" maxLength={120} className={estiloCampo} />
         </label>
-        <label className="mb-3 block">
+        <label className="mb-4 block">
           <span className="text-text mb-1 block text-sm font-medium">{t("percentual")}</span>
           <input name="percentual" inputMode="decimal" className={estiloCampo} />
         </label>

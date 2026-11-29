@@ -29,7 +29,7 @@ async function Painel() {
   ]);
   return (
     <EstruturaDoTenant acesso={acesso}>
-      <main className="flex flex-1 items-start justify-start px-3 py-6 sm:px-6">
+      <main className="flex flex-1 items-start justify-start px-4 py-6 sm:px-6">
         <Cartao largura="max-w-3xl">
           <Titulo sobre={t("paginaAjuda")} ajuda={t("regras")}>
             {t("titulo")}

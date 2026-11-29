@@ -17,7 +17,7 @@ export function FormNovaChave({ perfis }: { perfis: { id: string; nome: string }
         <p className="text-text mb-2 text-sm font-semibold">{t("segredoTitulo")}</p>
         <p className="text-muted mb-2 text-xs">{t("segredoAjuda")}</p>
         <code className="bg-background text-text block rounded p-2 text-xs break-all">{estado.segredo}</code>
-        <div className="mt-2 flex gap-3">
+        <div className="mt-2 flex gap-4">
           <button
             type="button"
             onClick={async () => {
@@ -35,7 +35,7 @@ export function FormNovaChave({ perfis }: { perfis: { id: string; nome: string }
       </div>
     );
   return (
-    <form action={criar} className="grid gap-3 sm:grid-cols-[1fr_1fr_auto_auto] sm:items-end">
+    <form action={criar} className="grid gap-4 sm:grid-cols-[1fr_1fr_auto_auto] sm:items-end">
       {estado?.erro && (
         <div className="sm:col-span-4">
           <Aviso>{estado.erro}</Aviso>

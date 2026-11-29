@@ -39,7 +39,7 @@ function Rampa({ cor }: { cor: string }) {
   if (!corValida(cor)) return null;
   const tons = tonsDaCor(cor);
   return (
-    <span className="mt-1.5 flex h-2 w-48 overflow-hidden rounded" aria-hidden="true">
+    <span className="mt-2 flex h-2 w-48 overflow-hidden rounded" aria-hidden="true">
       {tons.map((t, i) => (
         <span key={i} className="flex-1" style={{ background: t }} />
       ))}
@@ -124,7 +124,7 @@ export function FormIdentidade({ inicial }: { inicial: Inicial }) {
           placeholder={inicial.nome}
           maxLength={80}
         />
-        <p className="text-muted -mt-3 mb-4 text-xs">{t("nomeAjuda", { nome: inicial.nome })}</p>
+        <p className="text-muted -mt-4 mb-4 text-xs">{t("nomeAjuda", { nome: inicial.nome })}</p>
         <div className="flex flex-wrap gap-x-8">
           <CampoDeCor
             rotulo={t("corPrimaria")}
@@ -157,7 +157,7 @@ export function FormIdentidade({ inicial }: { inicial: Inicial }) {
                 type="button"
                 onClick={() => setAcento(c)}
                 aria-label={t("usarSugestao", { cor: c })}
-                className="border-border text-text hover:border-primary flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono"
+                className="border-border text-text hover:border-primary flex items-center gap-2 rounded-full border px-2.5 py-1 font-mono"
               >
                 <span className="h-3 w-3 rounded-sm" style={{ background: c }} />
                 {c}
@@ -227,7 +227,7 @@ export function FormIdentidade({ inicial }: { inicial: Inicial }) {
           style={{ ...tema, zoom: tamanho / TAMANHO_PADRAO }}
           className="border-border mb-4 overflow-hidden rounded-lg border font-sans"
         >
-          <div className="bg-backdrop text-backdrop-foreground px-4 py-3 text-sm font-semibold">
+          <div className="bg-backdrop text-backdrop-foreground px-4 py-4 text-sm font-semibold">
             {nome || inicial.nome}
           </div>
           <div className="bg-background space-y-2 p-4">
@@ -267,7 +267,7 @@ export function FormIdentidade({ inicial }: { inicial: Inicial }) {
           {salvando ? t("salvando") : t("salvar")}
         </Botao>
       </form>
-      <form action={restaurar} className="mt-3 text-center">
+      <form action={restaurar} className="mt-4 text-center">
         <button type="submit" disabled={restaurando} className="text-primary text-sm font-medium">
           {t("restaurar")}
         </button>
@@ -299,11 +299,11 @@ export function FormImagemDaMarca({
   return (
     <div className="border-border border-t py-4 first:border-t-0 first:pt-0">
       <p className="text-text text-sm font-medium">{titulo}</p>
-      <p className="text-muted mb-3 text-xs">{explicacao}</p>
+      <p className="text-muted mb-4 text-xs">{explicacao}</p>
       {mensagem?.erro && <Aviso>{mensagem.erro}</Aviso>}
       {mensagem?.ok && <Aviso tipo="ok">{mensagem.ok}</Aviso>}
       <div
-        className={`${fundoEscuro ? "bg-backdrop" : "bg-surface"} border-border mb-3 flex h-24 items-center justify-center rounded-lg border p-3`}
+        className={`${fundoEscuro ? "bg-backdrop" : "bg-surface"} border-border mb-4 flex h-24 items-center justify-center rounded-lg border p-4`}
       >
         {atual ? (
           <LogoDoTenant
@@ -317,7 +317,7 @@ export function FormImagemDaMarca({
           </span>
         )}
       </div>
-      <form action={enviar} className="flex flex-wrap items-center gap-3">
+      <form action={enviar} className="flex flex-wrap items-center gap-4">
         <input type="hidden" name="tipo" value={tipo} />
         <input
           type="file"
@@ -325,7 +325,7 @@ export function FormImagemDaMarca({
           required
           aria-label={t("arquivo", { titulo })}
           accept="image/png,image/jpeg,image/webp"
-          className="text-muted file:border-border file:bg-background file:text-primary text-xs file:mr-3 file:rounded-md file:border file:px-3 file:py-1.5 file:text-sm file:font-medium"
+          className="text-muted file:border-border file:bg-background file:text-primary text-xs file:mr-4 file:rounded-md file:border file:px-3 file:py-1.5 file:text-sm file:font-medium"
         />
         <button
           type="submit"

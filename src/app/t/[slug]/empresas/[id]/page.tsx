@@ -67,7 +67,7 @@ async function Painel({ id, aba }: { id: Promise<string>; aba: Promise<string | 
 
   return (
     <EstruturaDoTenant acesso={acesso}>
-      <main className="flex flex-1 items-start justify-start px-3 py-6 sm:px-6">
+      <main className="flex flex-1 items-start justify-start px-4 py-6 sm:px-6">
         <Cartao largura="max-w-4xl">
           <Link href="/empresas" className="text-primary text-sm">
             {t("voltar")}
@@ -101,7 +101,7 @@ async function Painel({ id, aba }: { id: Promise<string>; aba: Promise<string | 
             <FormEmpresa id={e.id} inicial={inicial} grupos={grupos} podeSalvar={podeEditar} />
             <PainelDeAba id="dados">
               {(podeEditar || podeExcluir) && !e.doContratante && (
-                <div className="border-border mt-6 flex flex-wrap gap-3 border-t pt-4">
+                <div className="border-border mt-6 flex flex-wrap gap-4 border-t pt-4">
                   {podeEditar && (
                     <BotaoDeAcao
                       acao={inativarEmpresaAcao}
@@ -138,7 +138,7 @@ async function Painel({ id, aba }: { id: Promise<string>; aba: Promise<string | 
                             .join(" · ")}
                         </span>
                       </span>
-                      <span className="flex shrink-0 items-center gap-3">
+                      <span className="flex shrink-0 items-center gap-4">
                         <AcessoDaPessoa
                           acesso={v.acesso}
                           nome={v.pessoa}
@@ -250,7 +250,7 @@ async function Painel({ id, aba }: { id: Promise<string>; aba: Promise<string | 
             {comReceita && (
               <PainelDeAba id="receita">
                 <div className="max-w-xl">
-                  <p className="text-muted mb-3 text-sm">{t("sociosExplicacao")}</p>
+                  <p className="text-muted mb-4 text-sm">{t("sociosExplicacao")}</p>
                   <SociosDaReceita
                     empresaId={e.id}
                     cnpj={e.cnpj!}

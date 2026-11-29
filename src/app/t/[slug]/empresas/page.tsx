@@ -44,7 +44,7 @@ async function Painel({ busca }: { busca: Promise<Record<string, string | string
 
   return (
     <EstruturaDoTenant acesso={acesso}>
-      <main className="flex flex-1 flex-wrap items-start justify-start gap-6 px-3 py-6 sm:px-6">
+      <main className="flex flex-1 flex-wrap items-start justify-start gap-6 px-4 py-6 sm:px-6">
         <Cartao largura="max-w-3xl">
           <div className="flex items-start justify-between gap-4">
             <Titulo sobre={t("sobre")}>{t("titulo")}</Titulo>
@@ -65,7 +65,7 @@ async function Painel({ busca }: { busca: Promise<Record<string, string | string
               </span>
             )}
           </div>
-          <form className="mb-4 flex flex-wrap items-center gap-3">
+          <form className="mb-4 flex flex-wrap items-center gap-4">
             <input
               name="busca"
               defaultValue={filtro.busca}

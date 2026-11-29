@@ -29,10 +29,10 @@ async function Painel({ filtro }: { filtro: Promise<string | undefined> }) {
     `rounded-md px-3 py-1.5 text-sm font-medium ${ativo ? "bg-primary-soft text-primary" : "text-muted"}`;
   return (
     <EstruturaDoTenant acesso={acesso}>
-      <main className="flex flex-1 items-start justify-start px-3 py-6 sm:px-6">
+      <main className="flex flex-1 items-start justify-start px-4 py-6 sm:px-6">
         <Cartao largura="max-w-6xl">
           <Titulo ajuda={t("ajuda")}>{t("titulo")}</Titulo>
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
             <nav className="flex gap-2">
               <Link href="/contratos" className={aba(!soAvulsos)}>
                 {t("todos")}

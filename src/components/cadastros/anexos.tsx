@@ -45,13 +45,13 @@ export function AnexosDoCadastro({
 
   return (
     <div>
-      <p className="text-muted mb-3 text-sm">{t("explicacao")}</p>
+      <p className="text-muted mb-4 text-sm">{t("explicacao")}</p>
       {anexos.length === 0 ? (
-        <p className="text-muted mb-3 text-sm">{t("nenhum")}</p>
+        <p className="text-muted mb-4 text-sm">{t("nenhum")}</p>
       ) : (
-        <ul className="divide-border mb-3 divide-y text-sm">
+        <ul className="divide-border mb-4 divide-y text-sm">
           {anexos.map((a) => (
-            <li key={a.id} className="flex items-start justify-between gap-3 py-2">
+            <li key={a.id} className="flex items-start justify-between gap-4 py-2">
               {podeBaixar && a.situacao === "disponivel" && (
                 <Miniatura
                   id={a.id}
@@ -73,7 +73,7 @@ export function AnexosDoCadastro({
                     })}`}
                 </span>
               </span>
-              <span className="flex shrink-0 items-center gap-3">
+              <span className="flex shrink-0 items-center gap-4">
                 {a.situacao === "disponivel" ? (
                   podeBaixar && (
                     <>
@@ -111,12 +111,12 @@ export function AnexosDoCadastro({
         </ul>
       )}
       {podeEnviar && (
-        <form action={enviar} className="border-border border-t pt-3">
+        <form action={enviar} className="border-border border-t pt-4">
           {estado?.erro && <Aviso>{estado.erro}</Aviso>}
           {estado?.ok && <Aviso tipo="ok">{estado.ok}</Aviso>}
           <input type="hidden" name="alvoTipo" value={alvo.tipo} />
           <input type="hidden" name="alvoId" value={alvo.id} />
-          <label className="mb-3 block">
+          <label className="mb-4 block">
             <span className="text-text mb-1 block text-sm font-medium">{t("categoria")}</span>
             <select
               name="categoria"
@@ -139,7 +139,7 @@ export function AnexosDoCadastro({
             required
             aria-label={t("arquivo")}
             accept=".pdf,.png,.jpg,.jpeg,.webp,.docx,.xlsx"
-            className="text-muted file:border-border file:bg-background file:text-primary mb-3 block text-xs file:mr-3 file:rounded-md file:border file:px-3 file:py-1.5 file:text-sm file:font-medium"
+            className="text-muted file:border-border file:bg-background file:text-primary mb-4 block text-xs file:mr-4 file:rounded-md file:border file:px-3 file:py-1.5 file:text-sm file:font-medium"
           />
           <Botao type="submit" disabled={enviando}>
             {enviando ? t("enviando") : t("enviar")}

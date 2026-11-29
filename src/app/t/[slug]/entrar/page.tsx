@@ -29,7 +29,7 @@ async function Conteudo({ slug }: { slug: Promise<string> }) {
   const logo = marca?.logoEscuro ? (
     <LogoDoTenant src={marca.logoEscuro} nome={tenant.nomeExibido} className="h-16" />
   ) : marca?.logoClaro ? (
-    <span className="bg-background inline-block rounded-lg px-5 py-3">
+    <span className="bg-background inline-block rounded-lg px-5 py-4">
       <LogoDoTenant src={marca.logoClaro} nome={tenant.nomeExibido} className="h-14" />
     </span>
   ) : undefined;

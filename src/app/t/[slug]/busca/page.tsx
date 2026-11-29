@@ -50,10 +50,10 @@ async function Painel({ pedido }: { pedido: Promise<{ q: string; negocio: string
   const campo = "border-border bg-background text-text rounded-md border px-3 py-2 text-sm";
   return (
     <EstruturaDoTenant acesso={acesso}>
-      <main className="flex flex-1 items-start justify-start px-3 py-6 sm:px-6">
+      <main className="flex flex-1 items-start justify-start px-4 py-6 sm:px-6">
         <Cartao largura="max-w-4xl">
           <Titulo ajuda={t("sobre")}>{t("titulo")}</Titulo>
-          <form method="get" className="mb-2 flex flex-wrap items-end gap-3">
+          <form method="get" className="mb-2 flex flex-wrap items-end gap-4">
             <label className="min-w-64 flex-1">
               <span className="text-text mb-1 block text-sm font-medium">{t("termo")}</span>
               <input name="q" defaultValue={q} placeholder={t("dica")} className={`${campo} w-full`} />
@@ -86,7 +86,7 @@ async function Painel({ pedido }: { pedido: Promise<{ q: string; negocio: string
                 <p className="text-muted mb-2 text-sm">{t("quantos", { n: resultados.length })}</p>
                 <ul className="divide-border divide-y">
                   {resultados.map((x) => (
-                    <li key={x.versaoId} className="py-3">
+                    <li key={x.versaoId} className="py-4">
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
                         <Link
                           href={`/negocios/${x.dealId}?aba=documentos`}

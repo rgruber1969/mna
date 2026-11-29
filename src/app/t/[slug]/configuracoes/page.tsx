@@ -118,7 +118,7 @@ async function Painel({ aba }: { aba: Promise<string | undefined> }) {
   const permissoes = { podeCriar, podeEditar, podeExcluir };
   return (
     <EstruturaDoTenant acesso={acesso}>
-      <main className="flex flex-1 items-start justify-start px-3 py-6 sm:px-6">
+      <main className="flex flex-1 items-start justify-start px-4 py-6 sm:px-6">
         <Cartao largura="max-w-[1600px]">
           <Titulo sobre={t("sobre")} ajuda={t("ajuda")}>
             {t("titulo")}
@@ -161,7 +161,7 @@ async function Painel({ aba }: { aba: Promise<string | undefined> }) {
                 </PainelDeAba>
                 {comTemplates && (
                   <PainelDeAba id="templates">
-                    <p className="text-muted mb-3 text-sm">{tt("ajuda")}</p>
+                    <p className="text-muted mb-4 text-sm">{tt("ajuda")}</p>
                     {estaSimulada("templatesDocx") && <AvisoDeSimulacao texto={tt("aviso")} />}
                     <ListaDeTemplates
                       templates={comTemplates.templates}

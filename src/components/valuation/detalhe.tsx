@@ -32,7 +32,7 @@ function Tabela({ cabecalho, children }: { cabecalho: React.ReactNode; children:
 
 function Numero({ rotulo, valor, ajuda }: { rotulo: string; valor: string; ajuda?: string }) {
   return (
-    <div className="border-border rounded-lg border p-3">
+    <div className="border-border rounded-lg border p-4">
       <p className="text-muted flex items-center gap-1 text-xs">
         {rotulo}
         {ajuda && <Ajuda texto={ajuda} />}
@@ -50,7 +50,7 @@ export function PainelDoValuation({
   const t = useTranslations("valuation");
   return (
     <div className="space-y-5">
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-3">
         <Numero rotulo={t("painel.ponderado")} valor={milhoes(resultado.ponderado)} />
         <Numero
           rotulo={t("painel.faixa")}
@@ -151,7 +151,7 @@ export function PremissasDoValuation({ dados }: { dados: DadosDoValuation }) {
           <h3 className="text-text mb-2 text-sm font-semibold">{t("outras")}</h3>
           <dl className="divide-border divide-y text-sm">
             {outras.map(([r, v]) => (
-              <div key={r} className="flex justify-between gap-3 py-1.5">
+              <div key={r} className="flex justify-between gap-4 py-2">
                 <dt className="text-muted">{r}</dt>
                 <dd className="text-text tabular-nums">{v}</dd>
               </div>
@@ -328,7 +328,7 @@ export function RateioDoValuation({
   return (
     <div>
       <p className="text-muted mb-1 text-sm">{t("explicacao")}</p>
-      <p className="text-muted mb-3 text-sm">{t("criterio", { criterio: dados.criterioRateio })}</p>
+      <p className="text-muted mb-4 text-sm">{t("criterio", { criterio: dados.criterioRateio })}</p>
       <Tabela
         cabecalho={
           <>

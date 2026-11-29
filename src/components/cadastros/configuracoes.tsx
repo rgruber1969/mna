@@ -194,8 +194,8 @@ export function TabelaDePapeis({
   const doGrupo = papeis.filter((p) => (p.lado ?? "") === lado);
   return (
     <div>
-      <p className="text-muted mb-3 text-sm">{t("papeisExplicacao")}</p>
-      <div className="mb-3 flex flex-wrap gap-2" role="tablist" aria-label={t("lado")}>
+      <p className="text-muted mb-4 text-sm">{t("papeisExplicacao")}</p>
+      <div className="mb-4 flex flex-wrap gap-2" role="tablist" aria-label={t("lado")}>
         {grupos.map((g) => {
           const n = papeis.filter((p) => (p.lado ?? "") === g.lado).length;
           return (
@@ -341,7 +341,7 @@ export function TabelaDeTipos({
   const rotuloMarca = qual === "categoria" ? t("podeIrSemNda") : t("pedePercentual");
   return (
     <div>
-      <p className="text-muted mb-3 text-sm">
+      <p className="text-muted mb-4 text-sm">
         {qual === "vinculo"
           ? t("vinculosExplicacao")
           : qual === "operacao"
@@ -418,7 +418,7 @@ function LinhaEtapa({
       >
         <td className={`${estiloTabela.td} ${sub ? "pl-8" : ""}`}>
           {l.form({ ...(etapa ? { id: etapa.id } : {}), ...(paiId ? { paiId } : {}) })}
-          <span className="flex items-center gap-1.5">
+          <span className="flex items-center gap-2">
             {arrastar && etapa && podeEditar ? (
               <AlcaDeArrastar rotulo={te("arrastar", { nome: etapa.nome })} {...arrastar.alca} />
             ) : (
@@ -557,7 +557,7 @@ export function TabelaDeEtapas({
   );
   return (
     <div>
-      <p className="text-muted mb-3 text-sm">
+      <p className="text-muted mb-4 text-sm">
         {te("explicacao")} {t("escalaExplicacao")} {te("arrasteExplicacao")}
       </p>
       {erro && <Aviso>{erro}</Aviso>}

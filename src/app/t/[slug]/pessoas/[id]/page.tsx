@@ -61,7 +61,7 @@ async function Painel({
 
   return (
     <EstruturaDoTenant acesso={acesso}>
-      <main className="flex flex-1 items-start justify-start px-3 py-6 sm:px-6">
+      <main className="flex flex-1 items-start justify-start px-4 py-6 sm:px-6">
         <Cartao largura="max-w-4xl">
           <Link href="/pessoas" className="text-primary text-sm">
             {t("voltar")}
@@ -99,7 +99,7 @@ async function Painel({
             />
             <PainelDeAba id="dados">
               {(podeEditar || podeExcluir) && (
-                <div className="border-border mt-6 flex flex-wrap gap-3 border-t pt-4">
+                <div className="border-border mt-6 flex flex-wrap gap-4 border-t pt-4">
                   {podeEditar && (
                     <BotaoDeAcao
                       acao={inativarPessoaAcao}
@@ -123,7 +123,7 @@ async function Painel({
               <PainelDeAba id="documentos">
                 <div className="border-border mt-6 border-t pt-4">
                   <p className="text-text text-sm font-medium">{t("tituloSensiveis")}</p>
-                  <p className="text-muted mb-3 text-sm">{t("sensiveisExplicacao")}</p>
+                  <p className="text-muted mb-4 text-sm">{t("sensiveisExplicacao")}</p>
                   <MostrarDadosSensiveis pessoaId={p.id} />
                 </div>
               </PainelDeAba>
@@ -191,7 +191,7 @@ async function Painel({
               </div>
             </PainelDeAba>
             <PainelDeAba id="acesso">
-              <p className="flex items-center gap-3 text-sm">
+              <p className="flex items-center gap-4 text-sm">
                 <AcessoDaPessoa
                   acesso={p.acesso}
                   nome={p.nome}

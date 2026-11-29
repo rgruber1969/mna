@@ -33,7 +33,7 @@ export function LimpezaDaAuditoria({ meses, antigos }: { meses: number; antigos:
     <section>
       <h2 className="text-text mb-1 text-base font-semibold">{t("titulo")}</h2>
       <AvisoDeSimulacao texto={t("aviso")} />
-      <p className="text-muted mb-3 text-sm">{t("explicacao", { meses, antigos })}</p>
+      <p className="text-muted mb-4 text-sm">{t("explicacao", { meses, antigos })}</p>
       {erro && <Aviso>{erro}</Aviso>}
       <div className="flex flex-wrap gap-2">
         {(["pdf", "xlsx"] as const).map((f) => (

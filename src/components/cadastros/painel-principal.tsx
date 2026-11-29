@@ -38,7 +38,7 @@ export function FormPainelPrincipal({ dias, hoje }: { dias: number; hoje: string
       {estado?.erro && <Aviso>{estado.erro}</Aviso>}
       {estado?.ok && <Aviso tipo="ok">{estado.ok}</Aviso>}
       <p className="text-text text-sm font-medium">{t("titulo")}</p>
-      <p className="text-muted mb-3 text-xs">{t("explicacao")}</p>
+      <p className="text-muted mb-4 text-xs">{t("explicacao")}</p>
       <label className="mb-4 flex items-center gap-2">
         <span className="sr-only">{t("dias")}</span>
         <input
@@ -56,9 +56,9 @@ export function FormPainelPrincipal({ dias, hoje }: { dias: number; hoje: string
       </label>
       <ul className="mb-4 space-y-2">
         {linhas.map((l) => (
-          <li key={l.nivel} className="flex items-center justify-between gap-3 text-xs">
+          <li key={l.nivel} className="flex items-center justify-between gap-4 text-xs">
             <span
-              className={`${CORES_DO_NIVEL[l.nivel].fundo} ${CORES_DO_NIVEL[l.nivel].texto} inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-semibold`}
+              className={`${CORES_DO_NIVEL[l.nivel].fundo} ${CORES_DO_NIVEL[l.nivel].texto} inline-flex items-center gap-2 rounded-full px-2.5 py-0.5 font-semibold`}
             >
               <span className={`${CORES_DO_NIVEL[l.nivel].faixa} h-1.5 w-1.5 rounded-full`} />
               {l.rotulo}

@@ -39,7 +39,7 @@ export function MensagensRecentes({
               <span className="text-text">{c.autor ?? t("removido")}:</span> {c.trecho}
             </span>
             {c.naoLidas > 0 && (
-              <span className="bg-danger text-primary-foreground mt-0.5 inline-block rounded-full px-1.5 text-xs font-semibold">
+              <span className="bg-danger text-primary-foreground mt-0.5 inline-block rounded-full px-2 text-xs font-semibold">
                 {t("naoLidas", { n: c.naoLidas })}
               </span>
             )}
@@ -55,7 +55,7 @@ export function OpcaoDoResumo({ ligado, horas }: { ligado: boolean; horas: numbe
   const t = useTranslations("mensagens");
   const [valor, setValor] = useState(ligado);
   return (
-    <label className="border-border bg-surface mb-4 flex items-start gap-2 rounded-md border p-3 text-sm">
+    <label className="border-border bg-surface mb-4 flex items-start gap-2 rounded-md border p-4 text-sm">
       <input
         type="checkbox"
         checked={valor}

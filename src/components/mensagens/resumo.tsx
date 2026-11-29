@@ -14,7 +14,7 @@ export function ResumoDeMensagens({ resumo }: { resumo: ResumoDasMensagens }) {
   return (
     <section
       aria-label={t("titulo")}
-      className="border-border bg-primary-soft mb-4 rounded-md border p-3 text-sm"
+      className="border-border bg-primary-soft mb-4 rounded-md border p-4 text-sm"
     >
       <p className="text-text">
         <span className="font-semibold">{t("titulo")}: </span>

@@ -128,7 +128,7 @@ export function JanelaDoItem({
     >
       <form onSubmit={salvar} className="space-y-5">
         {erro && <Aviso>{erro.texto}</Aviso>}
-        <fieldset disabled={somenteLeitura} className="grid gap-3 sm:grid-cols-6">
+        <fieldset disabled={somenteLeitura} className="grid gap-4 sm:grid-cols-6">
           <legend className="text-muted mb-2 text-xs font-semibold uppercase">{t("grupoPedido")}</legend>
           <label className="sm:col-span-2">
             <span className={`${rotulo} flex items-center gap-1`}>
@@ -231,11 +231,11 @@ export function JanelaDoItem({
           </label>
         </fieldset>
 
-        <fieldset disabled={somenteLeitura} className="border-border grid gap-3 border-t pt-4 sm:grid-cols-6">
+        <fieldset disabled={somenteLeitura} className="border-border grid gap-4 border-t pt-4 sm:grid-cols-6">
           <legend className="text-muted mb-2 text-xs font-semibold uppercase">{t("grupoResposta")}</legend>
           <div className="sm:col-span-6">
             <span className={rotulo}>{d.periodos.length ? t("situacoesPorPeriodo") : t("situacoes")}</span>
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap gap-4">
               {Object.keys(situacoes).map((p) => (
                 <label key={p} className="flex items-center gap-2 text-sm">
                   {p !== SEM_PERIODO && <span className="text-muted tabular-nums">{p}</span>}
@@ -321,7 +321,7 @@ export function JanelaDoItem({
               ) : (
                 <ul className="divide-border divide-y text-sm">
                   {item.documentos.map((doc) => (
-                    <li key={doc.id} className="flex items-center justify-between gap-2 py-1.5">
+                    <li key={doc.id} className="flex items-center justify-between gap-2 py-2">
                       <span className="min-w-0">
                         <a href="?aba=documentos" className="text-primary block truncate hover:underline">
                           {doc.titulo}
