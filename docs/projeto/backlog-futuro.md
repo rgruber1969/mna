@@ -51,9 +51,9 @@ Detalhes em `dominio.md`.
 
 ## Dúvidas pendentes
 
-* **IA externa no "Pergunte ao sistema" e na busca por assunto** (exige
-  ADR e decisão do responsável; riscos e opções apresentados em
-  2026-11-29). Ver também a unificação com o Ctrl K.
+* **IA externa, etapa 2 (IA completa)** e **busca por assunto com IA**:
+  exigem novo ADR, contrato com retenção zero e revisão jurídica (a etapa 1
+  foi decidida no ADR-0023).
 
 ## V2
 
@@ -86,9 +86,9 @@ Detalhes em `dominio.md`.
       ou PIN (passkey):** antes de excluir, baixar ou mostrar dados
       sensíveis e trocar permissões, pedir a passkey de novo (confirmação
       recente), com auditoria.
-- [ ] [IA] **"Pergunte ao sistema" com IA de verdade** (depende da decisão
-      sobre IA externa): o bloco manda a pergunta a uma IA, que responde
-      usando as consultas do MCP, com as permissões de quem pergunta.
+- [x] [IA] **"Pergunte ao sistema" com IA de verdade** (ADR-0023, etapa 1):
+      só dados não pessoais, com apelidos; ligado por tenant; porta única
+      no Ctrl K.
 - [ ] [Materiais] **Envio para fora do sistema:** mandar documentos,
       pedidos de documentos, e-book e OnePager por e-mail a quem não usa o
       sistema, com aprovação antes do envio, registro do que foi enviado e

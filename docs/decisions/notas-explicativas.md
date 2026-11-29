@@ -574,3 +574,30 @@ As **cores de situação** (vermelho, amarelo e verde dos prazos) não fazem
 parte da marca: são iguais em todos os tenants para que "vermelho = vencido"
 signifique sempre a mesma coisa, e sempre vêm acompanhadas de texto, para
 quem não distingue cores.
+
+
+## IA externa, etapa 1 (ADR-0023)
+
+* **IA externa:** um serviço na nuvem (aqui, o Claude, da Anthropic) que
+  entende perguntas em português. O sistema manda a pergunta e a IA pede
+  consultas ao sistema ("liste os negócios abertos", "mostre as ofertas do
+  negócio X"), como um assistente que pede relatórios a quem tem a chave do
+  arquivo. Ela nunca entra no banco: só recebe o que o sistema entrega.
+* **Ferramentas (tool use):** são as consultas que a IA pode pedir. Cada uma
+  chama os mesmos serviços das telas, com as permissões de quem perguntou,
+  então a IA nunca vê mais do que a pessoa.
+* **Lista fechada de campos:** cada consulta entrega só campos escolhidos um
+  a um (codinome, datas, prazos, valores). É o contrário de "mandar tudo e
+  apagar o que é sensível": o que não está na lista não sai.
+* **Apelidos (pseudonimização):** nomes de pessoas, empresas, compradoras e
+  documentos saem como "[Pessoa 1]", "[Compradora 2]". A tabela que liga o
+  apelido ao nome fica só na memória do servidor durante a pergunta; quando
+  a resposta volta, o sistema troca os apelidos pelos nomes antes de mostrar.
+  Analogia: o jornalista que publica "a fonte A disse…" e guarda na gaveta
+  quem é a fonte A.
+* **Motor local:** a resposta por palavras-chave, sem IA, que já existia.
+  Continua de reserva: sem chave, tenant desligado, limite diário atingido
+  ou provedor fora do ar.
+* **Porta única:** o Ctrl K continua achando nomes e páginas na hora, sem
+  IA. Quando o texto parece uma pergunta, aparece "Perguntar ao sistema",
+  que usa a IA.
