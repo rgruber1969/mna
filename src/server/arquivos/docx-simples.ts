@@ -2,9 +2,9 @@ import { strToU8, zipSync } from "fflate";
 
 /**
  * DOCX simples (Word), sem dependências além do fflate: um .docx é um ZIP
- * com alguns XML. Usado pelos templates de demonstração (item 13, simulado);
- * a geração real a partir de arquivos .docx enviados pelo tenant vai usar
- * um preenchedor de modelos completo.
+ * com alguns XML. Usado nos testes dos templates (ADR-0027), que geram
+ * modelos de exemplo; o preenchimento real dos modelos do tenant usa a
+ * biblioteca docxtemplater (src/server/templates/motor.ts).
  */
 export type ParagrafoDocx = { texto: string; estilo?: "titulo" | "subtitulo" | "negrito" | "pequeno" };
 
