@@ -29,7 +29,7 @@ pessoas, com "Perguntar ao sistema"; IA externa no "Pergunte ao sistema",
 etapa 1 (ADR-0023); aba "APIs e IA" (APIs; IA e MCP); assinatura
 eletrônica pela ZapSign (ADR-0024); editor completo de tema (ADR-0025);
 edição de DOCX no navegador com OnlyOffice (ADR-0026); filtro por grupo
-econômico na anonimização. Detalhes em `dominio.md`.
+econômico na anonimização; templates de documentos com tags (ADR-0027). Detalhes em `dominio.md`.
 
 ## Decisões tomadas (a implementar)
 
@@ -148,7 +148,8 @@ econômico na anonimização. Detalhes em `dominio.md`.
       de qual etapa da IA externa vale para o texto do e-book (etapa 1 só
       com dados não pessoais e apelidos, ADR-0023; texto completo exige a
       etapa 2).
-- [ ] [Documentos] Templates reais (ADR-0027): modelos Word ou PDF convertido, tags propostas com revisão, gerar a partir de Negócio e Contrato, edição no navegador.
+- [ ] [Contratos] Editar no navegador os arquivos DOCX do contrato (o editor da ADR-0026 atende o data room e os templates; o documento gerado de template no contrato hoje só é baixado).
+- [ ] [Documentos] Templates ligados aos documentos padrão das etapas e endereços das partes no catálogo de tags.
 
 ### Esforço G
 

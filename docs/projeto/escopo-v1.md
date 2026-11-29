@@ -32,7 +32,7 @@ será definida depois da demonstração, conforme a reação do cliente.
 | 10 | Etapas com subetapas, dependências e paralelismo, com manuseio gráfico | Alto | G | 9 | Simulado |
 | 11 | Documentos com versões, comentários, classificação, filtros e lista de acesso por versão (data room) | Essencial | G | 8, Armazenamento | Real |
 | 12 | Cadastro de documentos com obrigatório/opcional por deal, etapa/subetapa e valuation; lista padrão por etapa | Alto | M | 9, 11 | Real |
-| 13 | Templates DOCX com preenchimento de campos | Médio | M | 12 | Simulado |
+| 13 | Templates DOCX com preenchimento de campos | Médio | M | 12 | Real (ADR-0027, 2026-11-29) |
 | 14 | Tela principal: KPIs e gráficos, pendências, prazos, status dos deals, últimas mensagens | Alto | M | 8, 9 | Real |
 | 15 | Kanban de deals (funil por etapa principal) + visão em tabela + histórico do deal | Alto | M | 9 | Real |
 | 16 | Mensageria em deal, etapa, versão de documento e tarefa (sem tempo real, imutável, anexos) + configuração de avisos do tenant | Médio | G | 11, 14 | Real |

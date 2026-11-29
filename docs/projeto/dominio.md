@@ -749,19 +749,37 @@ Etapas padrão:
   podem ser atrelados aos documentos padrão. Na versão 1, por
   **preenchimento de campos** (o sistema gera o DOCX preenchido; a edição
   acontece no Word).
-* **Templates na demonstração** (item 13, simulado, construído em
-  2026-11-23; modelos da resposta D7): aba **Templates** em Configurações
-  › Cadastros auxiliares (quem vê os cadastros gerais; antes era item do
-  menu, mudado a pedido em 2026-11-23), com lista fixa de modelos: para o **negócio**, NDA, Term Sheet
-  e Procuração (negócio, tipo, vendedoras com CNPJ, compradoras, valor
-  estimado, previsão de fechamento, escritório, data); para o
-  **contrato**, mandato de venda e carta de honorários (partes, objeto,
-  vigência, honorário fixo, success fee, data). "Gerar DOCX" devolve um
-  Word de demonstração preenchido só com o que a pessoa vê no negócio ou
-  no contrato escolhido; geração auditada (`template.gerado`). API:
-  `GET /v1/templates` e `POST /v1/templates/{codigo}/gerar`. Ainda não:
-  envio dos modelos do escritório com campos marcados no Word, ligação
-  com os documentos padrão das etapas e endereços das partes.
+* **Templates de documentos** (ADR-0027, construído em 2026-11-29; substitui
+  a demonstração do item 13): modelos Word do tenant em Configurações ›
+  Documentos › Templates, com tags `{{grupo.campo}}` de um catálogo
+  fechado por destino (**Negócio**: número, codinome, tipo, valor estimado,
+  previsão de fechamento, data de início, vendedoras e compradoras com
+  CNPJ; **Contrato**: título, tipo, objeto, vigência, assinatura, honorário
+  fixo, success fee, contratantes e contratadas com CNPJ; nos dois:
+  escritório e data de hoje). Listas por repetição
+  (`{{#vendedoras}}{{nome}} – {{cnpj}}{{/vendedoras}}`). Catálogo completo
+  na ajuda da tela, com uma aba por destino.
+  * **Envio em duas etapas:** nome, destino e arquivo (DOCX ou PDF até
+    10 MB; PDF convertido em Word pelo servidor de edição, com aviso de
+    revisar; sem servidor de edição, PDF recusado). Quem envia escolhe
+    como propor as tags: **registro de base** (negócio ou contrato que já
+    aparece preenchido: os valores dele no texto viram tags propostas) ou
+    **genérico** (CNPJs, datas e valores em R$, cada um com a tag a
+    escolher). A revisão lista cada valor, a tag (editável) e "Aplicar";
+    só os confirmados são trocados, e o modelo só é gravado depois.
+    Tags fora do catálogo são apontadas; tags mal montadas recusam o
+    modelo.
+  * **Lista:** baixar, editar no navegador (salvar substitui o arquivo do
+    modelo), renomear ou trocar o destino e excluir (com confirmação).
+    Permissão "Cadastros gerais" (ver, criar, editar, excluir).
+  * **Gerar de template:** no negócio (acima do data room; quem pode
+    enviar documentos: escolhe o template e a etapa) e no contrato (nos
+    arquivos, quem edita o contrato). O documento é preenchido só com o
+    que quem gera vê e vai para o data room (lista de acesso: o lado de
+    quem gera; antivírus, busca e anonimização de sempre; editável no
+    navegador) ou para os arquivos do contrato. Tudo auditado
+    (`template.*`), sem conteúdo. API: `GET /v1/templates?alvo=` e
+    `POST /v1/templates/{id}/gerar`.
 * **Lista de acesso por versão:** quem envia uma versão escolhe, por perfil
   e/ou usuário, quem pode **ver e baixar** aquela versão (regras em
   `perfis-e-permissoes.md`). Quem quiser alterar baixa, edita (ex.:
