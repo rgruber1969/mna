@@ -64,7 +64,8 @@
       "acoes": "Ações",
       "paginas": "Páginas",
       "documentos": "Documentos",
-      "registros": "Negócios, empresas e pessoas"
+      "registros": "Negócios, empresas e pessoas",
+      "perguntar": "Perguntar"
     },
     "acoes": {
       "novoNegocio": "Novo negócio",
@@ -76,7 +77,8 @@
     "modulos": "Módulos",
     "outrasAplicacoes": "Outras aplicações",
     "semOutrasAplicacoes": "Nenhuma outra aplicação disponível por enquanto.",
-    "aplicacoes": {}
+    "aplicacoes": {},
+    "perguntarAoSistema": "Perguntar ao sistema: “{pergunta}”"
   },
   "notificacoes": {
     "titulo": "Notificações",

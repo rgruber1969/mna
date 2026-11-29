@@ -33,6 +33,8 @@ import { TabelaDeEtapas, TabelaDePapeis, TabelaDeTipos } from "@/components/cada
 import { Abas, PainelDeAba } from "@/components/ui/abas";
 import { PainelDeIdentidade } from "@/components/identidade/painel";
 import { PainelDeChaves } from "@/components/chaves/painel";
+import { PainelDeIa } from "@/components/cadastros/inteligencia-artificial";
+import { configuracaoDaIa } from "@/server/services/assistente-ia";
 import { Cartao, Titulo } from "@/components/ui/basicos";
 
 /**
@@ -68,6 +70,7 @@ async function Painel({ aba }: { aba: Promise<string | undefined> }) {
     prioridades,
     templates,
     diasParada,
+    configIa,
   ] = await Promise.all([
     acesso.administrador ? obterDiasDeAviso(acesso) : null,
     verCadastros ? listarPapeis(acesso) : [],
@@ -83,6 +86,7 @@ async function Painel({ aba }: { aba: Promise<string | undefined> }) {
     verCadastros ? obterPrioridades(acesso) : [],
     verCadastros && estaLigada("templatesDocx") ? telaDeTemplates(acesso) : null,
     acesso.administrador ? obterDiasDeCompradoraParada(acesso) : 30,
+    acesso.administrador ? configuracaoDaIa(acesso) : null,
   ]);
   const tt = await getTranslations("templates");
   const comTemplates = templates && !("erro" in templates) ? templates : null;
@@ -94,6 +98,7 @@ async function Painel({ aba }: { aba: Promise<string | undefined> }) {
         { id: "painel", rotulo: t("abaPainel") },
         { id: "identidade", rotulo: t("abaIdentidade") },
         { id: "chaves", rotulo: t("abaChaves") },
+        { id: "ia", rotulo: t("abaIa") },
         ...(estaLigada("gatilhosDeTarefas") ? [{ id: "gatilhos", rotulo: t("abaGatilhos") }] : []),
       ].sort(porNome)
     : [];
@@ -190,6 +195,11 @@ async function Painel({ aba }: { aba: Promise<string | undefined> }) {
                 <PainelDeAba id="chaves">
                   <PainelDeChaves acesso={acesso} />
                 </PainelDeAba>
+                {configIa && (
+                  <PainelDeAba id="ia">
+                    <PainelDeIa config={configIa} />
+                  </PainelDeAba>
+                )}
               </>
             )}
           </Abas>

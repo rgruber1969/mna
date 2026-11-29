@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { perguntarAoSistemaAcao } from "@/app/acoes/assistente";
-import { AvisoDeSimulacao } from "@/components/ui/aviso-de-simulacao";
 import type { RespostaDoAssistente } from "@/server/services/assistente";
 
 type Conversa = { pergunta: string; resposta?: RespostaDoAssistente; erro?: string };
@@ -22,11 +22,13 @@ function Digitando({ texto }: { texto: string }) {
 }
 
 /**
- * Bloco "Pergunte ao sistema" da tela principal (simulado, sem IA): campo
- * para a pergunta, sugestões em botões e as respostas com links, a mais
- * recente em cima. Responde com os dados que a pessoa já vê nas telas.
+ * Bloco "Pergunte ao sistema" da tela principal: campo para a pergunta,
+ * sugestões em botões e as respostas com links, a mais recente em cima.
+ * Responde com os dados que a pessoa já vê nas telas, pela IA externa
+ * (tenant ligado, ADR-0023) ou pelo motor local. A paleta (Ctrl K) abre a
+ * tela principal com "?pergunta=…", e a pergunta é feita sozinha.
  */
-export function PergunteAoSistema({ simulado }: { simulado: boolean }) {
+export function PergunteAoSistema({ ia }: { ia: boolean }) {
   const t = useTranslations("assistente");
   const [texto, setTexto] = useState("");
   const [conversas, setConversas] = useState<Conversa[]>([]);
@@ -40,8 +42,22 @@ export function PergunteAoSistema({ simulado }: { simulado: boolean }) {
     t("sugestoes.documentos"),
   ];
 
+  const secao = useRef<HTMLElement>(null);
+  // Pergunta vinda da paleta de comandos (Ctrl K): faz uma vez e limpa o endereço.
+  const vinda = useSearchParams().get("pergunta");
+  const router = useRouter();
+  const feita = useRef<string | null>(null);
+  useEffect(() => {
+    if (!vinda || feita.current === vinda) return;
+    feita.current = vinda;
+    router.replace("/", { scroll: false });
+    secao.current?.scrollIntoView({ block: "start" });
+    perguntar(vinda);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vinda]);
+
   function perguntar(pergunta: string) {
-    const p = pergunta.trim();
+    const p = pergunta.trim().slice(0, 300);
     if (p.length < 3 || pensando) return;
     setTexto("");
     setConversas((c) => [{ pergunta: p }, ...c].slice(0, 5));
@@ -53,6 +69,8 @@ export function PergunteAoSistema({ simulado }: { simulado: boolean }) {
 
   return (
     <section
+      ref={secao}
+      id="pergunte-ao-sistema"
       aria-labelledby="pergunte-titulo"
       className="bg-background border-border shadow-cartao rounded-2xl border p-4 sm:p-5"
     >
@@ -60,7 +78,7 @@ export function PergunteAoSistema({ simulado }: { simulado: boolean }) {
         {t("titulo")}
       </h2>
       <p className="text-muted mb-3 text-sm">{t("subtitulo")}</p>
-      {simulado && <AvisoDeSimulacao compacto texto={t("aviso")} />}
+      <p className="text-muted text-xs">{ia ? t("avisoIa") : t("avisoLocal")}</p>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -124,6 +142,12 @@ export function PergunteAoSistema({ simulado }: { simulado: boolean }) {
                         c.resposta.texto
                       )}
                     </p>
+                    {c.resposta.motor === "ia" && (
+                      <p className="text-muted mt-2 text-[11px]">{t("geradaPorIa")}</p>
+                    )}
+                    {c.resposta.semIa && (
+                      <p className="text-muted mt-2 text-[11px]">{t(`semIa.${c.resposta.semIa}`)}</p>
+                    )}
                     {c.resposta.itens.length > 0 && (
                       <ul className="divide-border mt-2 divide-y">
                         {c.resposta.itens.map((it, j) => (

@@ -2,6 +2,7 @@ import { estaLigada } from "@/config/funcionalidades";
 import { tradutor, type ErroDeServico } from "@/i18n/servidor";
 import { exigirTenant, type Acesso, type AcessoTenant } from "./acesso";
 import { buscarDocumentos } from "./busca-de-documentos";
+import { perguntarComIa } from "./assistente-ia";
 import { auditar } from "./empresas";
 import { quadroDeNegocios, type CartaoDoQuadro } from "./negocios-kanban";
 import { ofertasDoNegocio } from "./ofertas";
@@ -10,7 +11,9 @@ import { pedidosDoNegocio } from "./pedidos";
 import { totalNominal } from "@/config/ofertas";
 
 /**
- * "Pergunte ao sistema" (tela principal), **simulado**: sem IA. Reconhece por
+ * "Pergunte ao sistema" (tela principal). Com a IA externa ligada no tenant
+ * (ADR-0023), responde pelo motor de IA (assistente-ia.ts); senão, ou se a IA
+ * falhar, pelo motor **local**, sem IA, descrito a seguir. Reconhece por
  * palavras-chave alguns tipos de pergunta e responde com os dados reais da
  * pessoa, pelos mesmos serviços e permissões das telas (nada sai do
  * servidor). Pergunta que não reconhece recebe a lista do que sabe
@@ -24,6 +27,10 @@ export type RespostaDoAssistente = {
   tipo: TipoDePergunta;
   texto: string;
   itens: ItemDaResposta[];
+  /** Motor que respondeu: IA externa (ADR-0023) ou local (palavras-chave, sem IA). */
+  motor: "ia" | "local";
+  /** Por que a IA não respondeu (tenant com IA ligada): limite do dia ou provedor fora do ar. */
+  semIa?: "limite" | "falha";
 };
 export type TipoDePergunta =
   | "atrasados"
@@ -34,6 +41,7 @@ export type TipoDePergunta =
   | "closing"
   | "negocio"
   | "carteira"
+  | "ia"
   | "ajuda";
 
 const sem = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -106,19 +114,42 @@ export async function responderPergunta(
   if (texto.length < 3) return { erro: "assistente.erros.curta" };
   const tr = await tradutor();
   const t = (k: string, p?: Record<string, string | number>) => tr(`assistente.respostas.${k}`, p);
+  const ia = await perguntarComIa(a, texto);
+  if (!("semIa" in ia)) {
+    // Auditoria sem o texto da pergunta nem da resposta: motor, modelo e consultas feitas.
+    await auditar(a, "assistente.pergunta", "tenant", a.tenant.id, {
+      tipo: "ia",
+      motor: "ia",
+      modelo: ia.modelo,
+      ferramentas: ia.ferramentas.join(","),
+    });
+    return {
+      tipo: "ia",
+      motor: "ia",
+      texto: ia.texto,
+      itens: ia.negocios.map((n) => ({ rotulo: n.nome, href: `/negocios/${n.id}` })),
+    };
+  }
   const tipo = tipoDaPergunta(texto);
   const resposta = await responder(a, tipo, texto, t);
+  const semIa = ia.semIa === "limite" || ia.semIa === "falha" ? ia.semIa : undefined;
   // Auditoria sem o texto da pergunta (pode conter dados pessoais): só o tipo reconhecido.
-  await auditar(a, "assistente.pergunta", "tenant", a.tenant.id, { tipo: resposta.tipo, simulada: true });
-  return resposta;
+  await auditar(a, "assistente.pergunta", "tenant", a.tenant.id, {
+    tipo: resposta.tipo,
+    motor: "local",
+    semIa: ia.semIa,
+  });
+  return { ...resposta, motor: "local", ...(semIa ? { semIa } : {}) };
 }
+
+type RespostaLocal = Omit<RespostaDoAssistente, "motor" | "semIa">;
 
 async function responder(
   a: AcessoTenant,
   tipo: TipoDePergunta,
   pergunta: string,
   t: (k: string, p?: Record<string, string | number>) => string,
-): Promise<RespostaDoAssistente> {
+): Promise<RespostaLocal> {
   const quadro = await quadroDeNegocios(a, { situacao: "abertos" }).catch(() => null);
   const cartoes = quadro?.cartoes ?? [];
   const citado = negocioCitado(pergunta, cartoes);

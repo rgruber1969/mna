@@ -79,6 +79,8 @@ export const tenant = pgTable("tenant", {
     .$type<string[]>()
     .notNull()
     .default(["Imediata", "Alta", "Média", "Baixa"]),
+  /** IA externa no "Pergunte ao sistema" (ADR-0023, etapa 1): desligada por padrão; só o administrador liga. */
+  iaExterna: boolean("ia_externa").notNull().default(false),
   criadoEm: timestamp("criado_em", { withTimezone: true }).notNull().defaultNow(),
 });
 

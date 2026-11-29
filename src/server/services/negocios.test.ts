@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import pg from "pg";
 import { auth } from "@/server/auth/auth";
+import { perguntarComIa } from "./assistente-ia";
 import { AcessoNegado, type AcessoTenant } from "./acesso";
 import { completarCadastrosPadrao } from "./cadastros-padrao";
 import { criarEmpresa, criarGrupo, excluirEmpresa } from "./empresas";
@@ -1076,6 +1077,57 @@ describe("tela principal", () => {
     expect(p.porEtapa.reduce((s, e) => s + e.total, 0)).toBe(p.numeros.negocios);
     // Quem não participa de negócio nenhum vê o painel vazio.
     expect((await painelDoUsuario(acesso("curioso"))).numeros.negocios).toBe(0);
+  });
+});
+
+describe("IA externa, etapa 1 (ADR-0023)", () => {
+  it("desligada no tenant: não chama a IA", async () => {
+    let chamou = false;
+    const r = await perguntarComIa(acesso("gestor"), "quem coordena o Gadol?", {
+      chamar: async () => {
+        chamou = true;
+        throw new Error("não deveria chamar");
+      },
+    });
+    expect(r).toEqual({ semIa: "desligada" });
+    expect(chamou).toBe(false);
+  });
+
+  it("ligada: só apelidos e campos permitidos saem; os nomes voltam na resposta", async () => {
+    await dono.query(`update tenant set ia_externa = true where id = $1`, [tenantId]);
+    const enviados: string[] = [];
+    let rodada = 0;
+    const r = await perguntarComIa(
+      acesso("gestor"),
+      "Quem coordena o Gadol? Meu CPF é 123.456.789-09 e o e-mail gestor@exemplo.test",
+      {
+        ignorarLimite: true,
+        chamar: async (p) => {
+          enviados.push(JSON.stringify(p.messages));
+          rodada++;
+          if (rodada === 1)
+            return {
+              stop_reason: "tool_use",
+              content: [{ type: "tool_use", id: "t1", name: "negocios_em_aberto", input: {} }],
+            } as never;
+          return {
+            stop_reason: "end_turn",
+            content: [{ type: "text", text: "O [Pessoa 1] coordena o Projeto Gadol.", citations: null }],
+          } as never;
+        },
+      },
+    );
+    await dono.query(`update tenant set ia_externa = false where id = $1`, [tenantId]);
+    // A pergunta sai sem CPF e e-mail; o resultado da consulta, com apelidos e sem o nome interno.
+    expect(enviados[0]).not.toContain("123.456.789-09");
+    expect(enviados[0]).not.toContain("gestor@exemplo.test");
+    expect(enviados[1]).toContain("Projeto Gadol");
+    expect(enviados[1]).toContain("[Pessoa 1]");
+    expect(enviados[1]).not.toContain('\\"gestor\\"');
+    expect(enviados[1]).not.toContain("Venda da Vendedora Exemplo");
+    expect(enviados[1]).not.toContain("Vendedora Exemplo Ltda");
+    expect(r).toMatchObject({ texto: "O gestor coordena o Projeto Gadol.", ferramentas: ["negocios_em_aberto"] });
+    expect("negocios" in r && r.negocios.map((n) => n.id)).toEqual([negocioId]);
   });
 });
 

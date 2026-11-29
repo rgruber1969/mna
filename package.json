@@ -32,6 +32,7 @@
     "api:exemplos": "tsx --env-file=.env scripts/api-gerar-exemplos.mts && prettier --write src/server/api/exemplos-da-api.json"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
     "@aws-sdk/client-s3": "^3.1169.0",
     "@aws-sdk/s3-request-presigner": "^3.1169.0",
     "@better-auth/passkey": "1.7.25",

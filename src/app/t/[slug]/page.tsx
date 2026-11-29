@@ -12,7 +12,8 @@ import { portaoDeDoisFatores } from "@/components/acesso/telas";
 import { EstadoVazio } from "@/components/ui/estado-vazio";
 import { PrecisaDeVoce } from "@/components/painel/precisa-de-voce";
 import { PergunteAoSistema } from "@/components/painel/assistente";
-import { estaLigada, estaSimulada } from "@/config/funcionalidades";
+import { estaLigada } from "@/config/funcionalidades";
+import { iaAtivaPara } from "@/server/services/assistente-ia";
 import { EsqueletoDoPainel, EsqueletoDoPainelConteudo } from "@/components/ui/esqueletos";
 import { CORES_DO_NIVEL, diasAte, type NivelDoPrazo } from "@/config/prazos";
 
@@ -123,7 +124,11 @@ async function Conteudo({ acesso }: { acesso: AcessoTenant }) {
   const tp = await getTranslations("painel");
   const tk = await getTranslations("negocios.kanban");
   const ts = await getTranslations("negocios.situacoes");
-  const [p, mensagens] = await Promise.all([painelDoUsuario(acesso), minhasMensagens(acesso, 10)]);
+  const [p, mensagens, ia] = await Promise.all([
+    painelDoUsuario(acesso),
+    minhasMensagens(acesso, 10),
+    iaAtivaPara(acesso),
+  ]);
   const { numeros: q, diasDeAviso: dias } = p;
   const primeiro = p.prazos.find((z) => z.nivel !== "emDia");
   const tituloDoItem = (z: (typeof p.prazos)[number]) => tp(`precisa.titulos.${z.tipo}`, { texto: z.texto });
@@ -270,7 +275,7 @@ async function Conteudo({ acesso }: { acesso: AcessoTenant }) {
           <PrecisaDeVoce hoje={p.hoje} semana={p.semana} prazos={p.prazos} mensagens={novas} />
         </Bloco>
       </div>
-      {estaLigada("assistente") && <PergunteAoSistema simulado={estaSimulada("assistente")} />}
+      {estaLigada("assistente") && <PergunteAoSistema ia={ia} />}
     </main>
   );
 }

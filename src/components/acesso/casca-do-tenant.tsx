@@ -23,6 +23,7 @@ import { PilulaDeslizante, useIndicadorDeslizante } from "@/components/ui/indica
 import { Avatar, LogoDoTenant } from "@/components/ui/basicos";
 import { FormSair } from "./formularios";
 import { OUTRAS_APLICACOES } from "@/config/aplicacoes";
+import { parecePergunta } from "@/config/perguntas";
 import { aplicarMenuInvertido, aplicarTema, resolverTema, type PreferenciaDeTema } from "./tema";
 
 type Item = { id: string; href: string; icone: string; tambem?: string[] };
@@ -288,11 +289,22 @@ function BuscaNoMenu({ itens }: { itens: { item: Item; rotulo: string }[] }) {
           },
         ]
       : [];
+  // Porta única (ADR-0023): texto com cara de pergunta ganha "Perguntar ao sistema" no fim.
+  const perguntar = parecePergunta(termo)
+    ? [
+        {
+          href: `/?pergunta=${encodeURIComponent(termo.trim().slice(0, 300))}`,
+          rotulo: t("perguntarAoSistema", { pergunta: termo.trim().slice(0, 60) }),
+          icone: "lupa" as const,
+        },
+      ]
+    : [];
   const grupos = [
     { chave: "acoes", lista: acoes },
     { chave: "paginas", lista: paginas },
     { chave: "registros", lista: encontrados },
     { chave: "documentos", lista: documentos },
+    { chave: "perguntar", lista: perguntar },
   ].filter((g) => g.lista.length);
   const todos = grupos.flatMap((g) => g.lista);
   const atual = Math.min(selecionado, Math.max(todos.length - 1, 0));
