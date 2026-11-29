@@ -76,8 +76,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await dono.query(`delete from tenant where slug like 'ta-%' or slug like 'tb-%' or slug like 'tc-%'`);
-  await dono.query(`delete from usuario where email like '%@exemplo.test'`);
+  await dono.query(`delete from tenant where slug in ($1, $2, $3)`, [slugA, slugB, `tc-${sufixo}`]);
+  // Só o que este arquivo criou (outros testes rodam ao mesmo tempo no mesmo banco).
+  await dono.query(`delete from usuario where email like $1`, [`%-${sufixo}@exemplo.test`]);
   await dono.end();
 });
 
