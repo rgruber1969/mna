@@ -2409,6 +2409,13 @@ describe("e-book e OnePager montados no sistema (item 7 da V2)", () => {
     const proximo = await eb.modeloDoMaterial(g, novo.id, "ebook_teaser");
     if ("erro" in proximo) throw new Error(proximo.erro);
     expect(proximo).toMatchObject({ origem: "versaoAnterior", secoes });
+    // Editar a própria versão em revisão: o conteúdo muda nela mesma (sem nova versão).
+    const editadas = [...secoes, { titulo: "Mercado", texto: "Mercado em expansão." }];
+    expect(await eb.editarVersaoDoEbook(g, v.id, { conteudo: { secoes: editadas } })).toEqual({ ok: true });
+    const depois = await eb.ebookDoNegocio(g, novo.id);
+    const teasers = depois?.materiais.find((x) => x.material === "ebook_teaser")?.versoes ?? [];
+    expect(teasers).toHaveLength(1);
+    expect(teasers[0]).toMatchObject({ numero: 1, podeEditar: true, conteudo: { secoes: editadas } });
     // Outros formatos: PPTX da versão montada; link privado só depois de liberada.
     const formatos = await import("./ebook-formatos");
     const pptx = await formatos.pptxDaVersao(g, v.id);

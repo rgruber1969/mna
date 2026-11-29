@@ -136,6 +136,10 @@ export type VersaoDoEbook = {
   dealId: string;
   /** Montada no sistema (tem seções): pode sair em PPTX e em página web. */
   temConteudo: boolean;
+  /** Seções da versão montada (lado vendedor), para editar ou partir dela numa nova versão. */
+  conteudo: { secoes: { titulo: string; texto: string }[]; valuationId: string | null } | null;
+  /** Pode editar a própria versão (montada, em revisão, sem download por outros). */
+  podeEditar: boolean;
   /** Link privado da página web ativo até esta data (lado vendedor). */
   linkAtivoAte: string | null;
   podeCriarLink: boolean;
@@ -259,6 +263,11 @@ export async function ebookDoNegocio(acesso: Acesso | null, dealId: string): Pro
     dealId: v.dealId,
     arquivo: v.documentoVersaoId ? (arquivos.get(v.documentoVersaoId) ?? null) : null,
     temConteudo: Boolean(v.conteudo),
+    conteudo:
+      ctx.vendedor && v.conteudo
+        ? { secoes: v.conteudo.secoes, valuationId: v.conteudo.valuationId ?? null }
+        : null,
+    podeEditar: aberto && v.situacao === "em_revisao" && Boolean(v.conteudo) && ctx.pode("criar"),
     linkAtivoAte:
       ctx.vendedor && v.linkExpiraEm && v.linkExpiraEm > new Date() ? v.linkExpiraEm.toISOString() : null,
     podeCriarLink: aberto && v.situacao === "disponivel" && Boolean(v.conteudo) && ctx.pode("liberar"),
@@ -420,6 +429,76 @@ export async function criarVersaoDoEbook(
   }
   await auditar(a, "ebook.versao_criada", "deal", dealId, { material: d.material, numero: criada.numero });
   return exemplo ? criada : { ...criada, url: envio.url };
+}
+
+/**
+ * Edita a própria versão (2026-11-29): só versão montada no sistema e ainda
+ * "Em revisão" (ninguém aprovou nem recebeu). Gera o PDF de novo, envia como
+ * nova versão do arquivo no data room (antivírus, anonimização e busca de
+ * sempre), aponta a versão do material para ela e remove a anterior quando
+ * ninguém mais a baixou. Depois de aprovada ou liberada, só "nova versão".
+ */
+export async function editarVersaoDoEbook(
+  acesso: Acesso | null,
+  versaoId: string,
+  dados: { conteudo: unknown; observacoes?: string },
+): Promise<Resultado> {
+  const a = exigirTenant(acesso);
+  const r = await exigirVersao(a, versaoId, "criar", "em_revisao");
+  if ("erro" in r) return r;
+  const { v } = r;
+  if (!v.conteudo) return { erro: "ebook.erros.semConteudo" };
+  const p = DadosVersao.pick({ conteudo: true, observacoes: true }).safeParse({
+    conteudo: dados.conteudo,
+    observacoes: dados.observacoes ?? v.observacoes ?? "",
+  });
+  if (!p.success || !p.data.conteudo)
+    return { erro: p.success ? "ebook.erros.semSecoes" : p.error.issues[0].message };
+  const conteudo = { secoes: p.data.conteudo.secoes, valuationId: p.data.conteudo.valuationId ?? null };
+  const pdf = await montarPdfDoConteudo(a, { ...v, conteudo });
+  const tr = await tradutor();
+  const anterior = v.documentoVersaoId;
+  const [doc] = anterior
+    ? await comTenant(a.tenant.id, (tx) =>
+        tx
+          .select({ documentoId: documentoVersao.documentoId })
+          .from(documentoVersao)
+          .where(eq(documentoVersao.id, anterior)),
+      )
+    : [];
+  const dr = await dataRoomDoNegocio(a, v.dealId).catch(() => null);
+  let envio;
+  try {
+    envio = await iniciarEnvio(a, v.dealId, {
+      documentoId: doc?.documentoId,
+      titulo: tr(`ebook.materiais.${v.material}`),
+      nomeArquivo: pdf.nome,
+      tamanho: pdf.conteudo.length,
+      comentario: tr("ebook.versaoEditada", { numero: v.numero }),
+      usuarios: dr?.meuLado ?? [],
+    });
+  } catch (e) {
+    if (e instanceof AcessoNegado) return { erro: "ebook.erros.semPermissaoDocumentos" };
+    throw e;
+  }
+  if ("erro" in envio) return envio;
+  await gravarArquivo(
+    chaveDoArquivo(a.tenant.id, "documentos", v.dealId, envio.versaoId),
+    pdf.conteudo,
+    "application/pdf",
+  );
+  const fim = await concluirEnvio(a, envio.versaoId);
+  if ("erro" in fim) return fim;
+  await comTenant(a.tenant.id, (tx) =>
+    tx
+      .update(ebookVersao)
+      .set({ conteudo, documentoVersaoId: envio.versaoId, observacoes: p.data.observacoes || null })
+      .where(eq(ebookVersao.id, versaoId)),
+  );
+  // A versão anterior do arquivo sai do data room quando ninguém mais a baixou (regra de exclusão de sempre).
+  if (anterior) await excluirVersao(a, anterior).catch(() => null);
+  await auditar(a, "ebook.versao_editada", "deal", v.dealId, { material: v.material, numero: v.numero });
+  return { ok: true };
 }
 
 /** Depois que o navegador enviou o arquivo: conclui a versão de documento (ou desfaz a versão do e-book). */

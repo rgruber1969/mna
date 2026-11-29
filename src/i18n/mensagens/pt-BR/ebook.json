@@ -167,6 +167,32 @@
     },
     "arquivoAnonimizacao": "O PDF cita clientes de uma anonimização: revise no data room antes de abrir ou liberar.",
     "revisarNoDataRoom": "Revisar no data room",
-    "arquivoVerificando": "PDF em verificação pelo antivírus."
+    "arquivoVerificando": "PDF em verificação pelo antivírus.",
+    "versaoEditada": "Versão {numero} (editada)",
+    "editarComoNova": "Editar como nova versão",
+    "gaveta": {
+      "versao": "Versão",
+      "situacao": "Situação",
+      "criada": "Criada",
+      "proximoPasso": "Próximo passo",
+      "acoes": "Ações",
+      "montada": "montada",
+      "pdf": "PDF",
+      "revisarAnonimizacao": "revisar anonimização",
+      "editar": "Editar esta versão",
+      "editarComoNova": "Editar como nova versão",
+      "editarPdf": "Veio de um PDF: para mudar, envie um novo arquivo em Nova versão",
+      "comentarios": "Comentários ({n})",
+      "mais": "Mais ações",
+      "excluir": "Excluir versão",
+      "vazioTitulo": "Nenhuma versão de {material} ainda",
+      "vazioTexto": "Crie montando no sistema ou enviando um PDF pronto (botão Nova versão).",
+      "escreverComentario": "Escrever comentário…",
+      "detalhes": "Detalhes",
+      "editarTitulo": "Editar a versão {numero} · {material}",
+      "editarExplica": "A versão ainda está em revisão: as mudanças ficam nela mesma, o PDF é gerado de novo e os comentários continuam. Depois de aprovada ou liberada, as mudanças viram uma nova versão.",
+      "salvar": "Salvar as mudanças",
+      "salvando": "Salvando…"
+    }
   }
 }
