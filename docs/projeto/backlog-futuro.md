@@ -47,11 +47,40 @@ seguir para o próximo.
    padrão ou da versão anterior, números de um valuation real do negócio,
    PDF gerado no servidor) dentro do fluxo de versões existente.
 
+8. ~~MCP + buscas~~ — **feito em 2026-11-29** (servidor MCP só de leitura
+   em `/api/mcp` com chave de API; Ctrl K em negócios, empresas e pessoas;
+   aba "APIs e MCP" com o guia de conexão). Pendentes de decisão: OAuth para
+   claude.ai e ChatGPT, e IA externa no "Pergunte ao sistema" (ver "Dúvidas
+   pendentes").
+
 Em suspenso (não fazer por ora): API — pendências (escrita de cadastros,
-webhooks, chave somente leitura, limite por chave); MCP + buscas;
-edição de DOCX no navegador.
+webhooks, chave somente leitura, limite por chave); edição de DOCX no
+navegador.
 
 ### Dúvidas pendentes
+
+* **OAuth 2.1 no servidor MCP** (item 8; decisão de arquitetura). Os
+  conectores do claude.ai (web) e do ChatGPT só aceitam servidores MCP com
+  login OAuth; hoje o MCP aceita só a chave de API (funciona no Claude Code e
+  no Claude Desktop). Alternativas:
+  * **A. OAuth pelo Better Auth** (plugin de provedor OIDC/OAuth do próprio
+    Better Auth, no nosso banco). Prós: mesma conta e 2FA do sistema, a IA
+    age como a pessoa (com as permissões dela), sem fornecedor novo.
+    Contras: mais superfície de segurança para manter (registro dinâmico de
+    clientes, telas de consentimento, revogação).
+  * **B. Provedor de identidade externo** (Auth0, WorkOS e similares).
+    Prós: OAuth pronto e auditado. Contras: custo, dados de login fora e
+    dependência de fornecedor.
+  * **C. Ficar só com a chave de API** por enquanto. Prós: zero trabalho.
+    Contras: sem claude.ai web nem ChatGPT.
+  * **Recomendação:** C agora e A quando houver demanda dos escritórios.
+* **IA externa no "Pergunte ao sistema"** (exige ADR, LGPD). Ligar o bloco
+  da tela principal (e a busca por assunto) a uma IA externa envia dados de
+  negócios ao provedor. Alternativas: (A) API da Anthropic com contrato e
+  política de não retenção, usando as mesmas ferramentas do MCP; (B) IA só
+  com dados não pessoais (codinomes, números), mascarando o resto; (C)
+  continuar simulado. Recomendação: B como primeira etapa e A depois do ADR
+  e da revisão jurídica.
 
 * **Fonte dos dados de mercado do WACC** (item 6; decisão de arquitetura).
   Hoje os componentes são digitados. Alternativas:

@@ -172,7 +172,7 @@ api.get("/v1", (c) => {
   return c.json({
     api: `API ${produto.nome}`,
     versao: "v1",
-    autenticacao: "Authorization: Bearer chv_... (chave criada em Configurações › Chaves de API)",
+    autenticacao: "Authorization: Bearer chv_... (chave criada em Configurações › APIs e MCP)",
     ...(docs ? { documentacao: "/api/referencia", swagger: "/api/docs", openapi: "/api/openapi.json" } : {}),
     exemplo: "GET /api/v1/negocios",
   });

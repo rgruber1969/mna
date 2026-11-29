@@ -8,6 +8,7 @@ import { BotaoDeAcao } from "@/components/usuarios/formularios";
 import { Ajuda, Etiqueta, estiloTabela } from "@/components/ui/basicos";
 import { dominio, protocolo } from "@/server/enderecos";
 import { BotaoComoUsarAApi } from "@/components/chaves/como-usar";
+import { GuiaDoMcp } from "@/components/chaves/guia-mcp";
 
 /**
  * Bloco "Como usar a API": endereço deste tenant, documentação interativa,
@@ -117,6 +118,17 @@ export async function PainelDeChaves({ acesso }: { acesso: AcessoTenant }) {
         {t("titulo")}
         <BotaoComoUsarAApi rotulo={t("api.titulo")} rotuloFechar={t("api.fechar")}>
           <SobreAApi slug={acesso.tenant.slug} t={t} />
+        </BotaoComoUsarAApi>
+        <BotaoComoUsarAApi rotulo={t("mcp.titulo")} rotuloFechar={t("api.fechar")}>
+          <a
+            href="/configuracoes/mcp"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="bg-primary text-primary-foreground mb-4 inline-flex rounded-full px-4 py-2 text-sm font-semibold"
+          >
+            {t("mcp.abrirGuia")} ↗
+          </a>
+          <GuiaDoMcp origem={`${protocolo()}://${acesso.tenant.slug}.${dominio()}`} />
         </BotaoComoUsarAApi>
       </div>
       <div className="mb-6">
