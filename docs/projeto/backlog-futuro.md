@@ -138,6 +138,8 @@ econômico na anonimização. Detalhes em `dominio.md`.
 - [ ] [LGPD] Anonimização a pedido do titular (escopo-v1.md, item 23):
       apagar ou tornar irreconhecíveis os dados pessoais de quem pede, com
       registro do pedido; até lá, atendimento manual.
+- [ ] [Assinatura] **Atualização automática das assinaturas:** em Configurações → Prazos, campo com a frequência (ex.: a cada 1, 4 ou 24 horas) e o horário permitido para o sistema consultar sozinho a situação dos envios pendentes (o mesmo que o botão "Atualizar situação"), por tarefa em segundo plano (ADR-0015); para de consultar quando o envio termina ou expira.
+- [ ] [Assinatura] **Assinatura pelo GOV.BR:** acompanhar a abertura da API do assinador do ITI para empresas privadas (anunciada, ainda sem regras publicadas); quando houver, entra como outra plataforma do módulo único (ADR-0024).
 - [ ] [Assinatura] Guardar o PDF assinado como nova versão no data room
       (hoje é baixado da plataforma sob pedido).
 - [ ] [Materiais] **Gerar o OnePager a partir do e-book usando a IA:** a IA
