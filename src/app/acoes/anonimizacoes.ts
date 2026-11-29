@@ -97,6 +97,7 @@ export async function modeloDaPlanilhaAcao(): Promise<string> {
   return Buffer.from(
     modeloDaPlanilha({
       razao: t("razaoSocial"),
+      cnpj: t("cnpj"),
       fantasia: t("nomeFantasia"),
       variacoes: t("variacoes"),
       grupo: t("grupo"),

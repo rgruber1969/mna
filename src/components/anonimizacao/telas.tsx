@@ -193,10 +193,12 @@ export function DetalheDaAnonimizacao({ detalhe, aba }: { detalhe: Detalhe; aba?
   );
 }
 
-type Rascunho = { razaoSocial: string; nomeFantasia: string; variacoes: string; grupo: string };
-const VAZIO: Rascunho = { razaoSocial: "", nomeFantasia: "", variacoes: "", grupo: "" };
+type Rascunho = { razaoSocial: string; cnpj: string; nomeFantasia: string; variacoes: string; grupo: string };
+const VAZIO: Rascunho = { razaoSocial: "", cnpj: "", nomeFantasia: "", variacoes: "", grupo: "" };
+const cnpjNaTela = (v: string) =>
+  v.length === 14 ? v.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5") : v;
 
-type CampoDeOrdem = "codigo" | "razaoSocial" | "nomeFantasia" | "variacoes" | "grupo";
+type CampoDeOrdem = "codigo" | "razaoSocial" | "cnpj" | "nomeFantasia" | "variacoes" | "grupo";
 
 function Clientes({ detalhe }: { detalhe: Detalhe }) {
   const t = useTranslations("anonimizacao.clientes");
@@ -230,7 +232,7 @@ function Clientes({ detalhe }: { detalhe: Detalhe }) {
     const doGrupo = grupo ? ordenada.filter((c) => c.grupo === grupo) : ordenada;
     if (!f) return doGrupo;
     return doGrupo.filter((c) =>
-      [c.codigo, c.razaoSocial, c.nomeFantasia, ...c.variacoes, c.grupo]
+      [c.codigo, c.razaoSocial, c.cnpj, cnpjNaTela(c.cnpj), c.nomeFantasia, ...c.variacoes, c.grupo]
         .join(" ")
         .normalize("NFD")
         .replace(/\p{M}/gu, "")
@@ -259,6 +261,7 @@ function Clientes({ detalhe }: { detalhe: Detalhe }) {
   );
   const paraEnviar = (r: Rascunho) => ({
     razaoSocial: r.razaoSocial,
+    cnpj: r.cnpj,
     nomeFantasia: r.nomeFantasia,
     variacoes: r.variacoes.split(";"),
     grupo: r.grupo,
@@ -326,6 +329,7 @@ function Clientes({ detalhe }: { detalhe: Detalhe }) {
             <tr>
               {cabecalho("codigo", t("codigo"))}
               {cabecalho("razaoSocial", t("razaoSocial"))}
+              {cabecalho("cnpj", t("cnpj"))}
               {cabecalho("nomeFantasia", t("nomeFantasia"))}
               {cabecalho("variacoes", t("variacoes"), t("variacoesDica"))}
               {cabecalho("grupo", t("grupo"), t("grupoDica"))}
@@ -335,7 +339,7 @@ function Clientes({ detalhe }: { detalhe: Detalhe }) {
           <tbody>
             {lista.length === 0 && (
               <tr>
-                <td colSpan={6} className={`${estiloTabela.td} text-muted`}>
+                <td colSpan={7} className={`${estiloTabela.td} text-muted`}>
                   {t("nenhum")}
                 </td>
               </tr>
@@ -347,6 +351,7 @@ function Clientes({ detalhe }: { detalhe: Detalhe }) {
                   <td className={estiloTabela.td}>
                     {entrada(rascunho, setRascunho, "razaoSocial", t("razaoSocial"))}
                   </td>
+                  <td className={estiloTabela.td}>{entrada(rascunho, setRascunho, "cnpj", t("cnpj"))}</td>
                   <td className={estiloTabela.td}>
                     {entrada(rascunho, setRascunho, "nomeFantasia", t("nomeFantasia"))}
                   </td>
@@ -374,6 +379,9 @@ function Clientes({ detalhe }: { detalhe: Detalhe }) {
                 <tr key={c.id} className={estiloTabela.linha}>
                   <td className={`${estiloTabela.td} font-mono text-xs`}>{c.codigo}</td>
                   <td className={`${estiloTabela.td} text-text`}>{c.razaoSocial}</td>
+                  <td className={`${estiloTabela.td} text-muted font-mono text-xs whitespace-nowrap`}>
+                    {cnpjNaTela(c.cnpj) || "—"}
+                  </td>
                   <td className={`${estiloTabela.td} text-muted`}>{c.nomeFantasia || "—"}</td>
                   <td className={`${estiloTabela.td} text-muted text-xs`}>{c.variacoes.join("; ") || "—"}</td>
                   <td className={`${estiloTabela.td} text-muted`}>{c.grupo || "—"}</td>
@@ -387,6 +395,7 @@ function Clientes({ detalhe }: { detalhe: Detalhe }) {
                             setEditando(c.id);
                             setRascunho({
                               razaoSocial: c.razaoSocial,
+                              cnpj: cnpjNaTela(c.cnpj),
                               nomeFantasia: c.nomeFantasia,
                               variacoes: c.variacoes.join("; "),
                               grupo: c.grupo,
@@ -408,6 +417,7 @@ function Clientes({ detalhe }: { detalhe: Detalhe }) {
               <tr className={estiloTabela.linha}>
                 <td className={`${estiloTabela.td} text-muted text-xs`}>—</td>
                 <td className={estiloTabela.td}>{entrada(novo, setNovo, "razaoSocial", t("razaoSocial"))}</td>
+                <td className={estiloTabela.td}>{entrada(novo, setNovo, "cnpj", t("cnpj"))}</td>
                 <td className={estiloTabela.td}>
                   {entrada(novo, setNovo, "nomeFantasia", t("nomeFantasia"))}
                 </td>
@@ -578,13 +588,13 @@ function Importar({ anonId }: { anonId: string }) {
                         className={`${campo} mt-1 w-full`}
                         aria-label={t("coluna", { n: i + 1 })}
                       >
-                        {(["razaoSocial", "nomeFantasia", "variacoes", "grupo", "ignorar"] as const).map(
-                          (c) => (
-                            <option key={c} value={c}>
-                              {t(`colunas.${c}`)}
-                            </option>
-                          ),
-                        )}
+                        {(
+                          ["razaoSocial", "cnpj", "nomeFantasia", "variacoes", "grupo", "ignorar"] as const
+                        ).map((c) => (
+                          <option key={c} value={c}>
+                            {t(`colunas.${c}`)}
+                          </option>
+                        ))}
                       </select>
                     </th>
                   ))}

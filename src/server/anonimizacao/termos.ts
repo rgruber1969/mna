@@ -36,7 +36,10 @@ const VARIANTES = (() => {
   return mapa;
 })();
 
-const escaparRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\/-]/g, "\\$&");
+// Só os caracteres especiais da expressão regular: "/" e "-" fora de colchetes
+// não precisam de escape, e escapá-los é inválido com a opção "u" (nomes com
+// hífen ou barra, como "Ltda - ME" e CNPJ formatado, quebravam o buscador).
+const escaparRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** Expressão de um termo: letras com qualquer acento ou caixa, espaços flexíveis. */
 function fonteDoTermo(termo: string): string {

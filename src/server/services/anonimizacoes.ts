@@ -35,6 +35,8 @@ import { nomeVisivel } from "./negocios";
 
 export type DadosDoCliente = {
   razaoSocial: string;
+  /** CNPJ (só dígitos; vazio = não informado). Também é trocado pelo código nos documentos. */
+  cnpj: string;
   nomeFantasia: string;
   variacoes: string[];
   grupo: string;
@@ -94,6 +96,7 @@ async function lerDados(tenantId: string, cifrado: string): Promise<DadosDoClien
   const d = JSON.parse(await descriptografar(tenantId, cifrado)) as Partial<DadosDoCliente>;
   return {
     razaoSocial: d.razaoSocial ?? "",
+    cnpj: d.cnpj ?? "",
     nomeFantasia: d.nomeFantasia ?? "",
     variacoes: d.variacoes ?? [],
     grupo: d.grupo ?? "",
@@ -285,6 +288,11 @@ const limparLista = (v: string[]) =>
 
 const DadosCliente = z.object({
   razaoSocial: z.string().trim().min(3, "anonimizacao.erros.razaoSocial").max(300),
+  cnpj: z
+    .string()
+    .default("")
+    .transform((v) => v.replace(/\D/g, ""))
+    .refine((v) => v === "" || v.length === 14, "anonimizacao.erros.cnpj"),
   nomeFantasia: z.string().trim().max(300).default(""),
   variacoes: z.array(z.string().max(300)).max(200).default([]).transform(limparLista),
   grupo: z.string().trim().max(200).default(""),
@@ -501,10 +509,16 @@ export async function termosDoNegocio(tenantId: string, dealId: string): Promise
   const termos: Termo[] = [];
   for (const c of clientes) {
     const d = await lerDados(tenantId, c.dados);
-    for (const termo of [d.razaoSocial, d.nomeFantasia, ...d.variacoes])
+    for (const termo of [d.razaoSocial, d.nomeFantasia, ...d.variacoes, ...formasDoCnpj(d.cnpj)])
       if (termo.trim()) termos.push({ termo, codigo: c.codigo, clienteId: c.id });
   }
   return termos;
+}
+
+/** CNPJ como aparece nos documentos: com pontuação e só dígitos. */
+function formasDoCnpj(cnpj: string): string[] {
+  if (cnpj.length !== 14) return [];
+  return [cnpj.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5"), cnpj];
 }
 
 /** Nomes por código (para quem vê a tabela, na revisão do envio). */
@@ -517,10 +531,18 @@ export async function nomesPorCodigo(tenantId: string, dealId: string): Promise<
 
 // --- Importação de planilha (também fora do modelo, V2) --------------------------------------
 
-export const CAMPOS_DA_IMPORTACAO = ["razaoSocial", "nomeFantasia", "variacoes", "grupo", "ignorar"] as const;
+export const CAMPOS_DA_IMPORTACAO = [
+  "razaoSocial",
+  "cnpj",
+  "nomeFantasia",
+  "variacoes",
+  "grupo",
+  "ignorar",
+] as const;
 export type CampoDaImportacao = (typeof CAMPOS_DA_IMPORTACAO)[number];
 
 const PALAVRAS: [CampoDaImportacao, RegExp][] = [
+  ["cnpj", /cnpj|cgc/],
   ["nomeFantasia", /fantasia|apelido|marca|nome comercial/],
   ["variacoes", /varia|grafia|outros nomes|tamb[eé]m conhecid|alias|abrevia|sigla/],
   ["grupo", /grupo|holding|conglomerado/],
@@ -703,6 +725,7 @@ export async function importarClientes(
         .join(campo === "variacoes" ? ";" : " ");
     const d = DadosCliente.safeParse({
       razaoSocial: valor("razaoSocial"),
+      cnpj: valor("cnpj"),
       nomeFantasia: valor("nomeFantasia"),
       variacoes: valor("variacoes").split(/[;|\n]/),
       grupo: valor("grupo"),
@@ -727,18 +750,20 @@ export async function importarClientes(
 /** Modelo padrão da planilha de importação (XLSX). */
 export function modeloDaPlanilha(rotulos: {
   razao: string;
+  cnpj: string;
   fantasia: string;
   variacoes: string;
   grupo: string;
 }) {
   return planilhaSimples("Clientes", [
-    [rotulos.razao, rotulos.fantasia, rotulos.variacoes, rotulos.grupo],
+    [rotulos.razao, rotulos.cnpj, rotulos.fantasia, rotulos.variacoes, rotulos.grupo],
     [
       "Exemplo Comércio de Alimentos Ltda",
+      "11.222.333/0001-81",
       "Exemplo Alimentos",
       "Exemplo Com.; Ex. Alimentos",
       "Grupo Exemplo",
     ],
-    ["Exemplo Logística S.A.", "Exemplo Log", "", "Grupo Exemplo"],
+    ["Exemplo Logística S.A.", "", "Exemplo Log", "", "Grupo Exemplo"],
   ]);
 }
