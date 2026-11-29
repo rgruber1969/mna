@@ -18,6 +18,7 @@ import {
 import { Abas, PainelDeAba } from "@/components/ui/abas";
 import { Janela } from "@/components/ui/janela";
 import { Aviso, Titulo, estiloTabela } from "@/components/ui/basicos";
+import { BotaoDeIcone } from "@/components/ui/icone-de-acao";
 import type { DetalheDaAnonimizacao as Detalhe, PreviaDaImportacao } from "@/server/services/anonimizacoes";
 
 /**
@@ -195,6 +196,8 @@ export function DetalheDaAnonimizacao({ detalhe, aba }: { detalhe: Detalhe; aba?
 type Rascunho = { razaoSocial: string; nomeFantasia: string; variacoes: string; grupo: string };
 const VAZIO: Rascunho = { razaoSocial: "", nomeFantasia: "", variacoes: "", grupo: "" };
 
+type CampoDeOrdem = "codigo" | "razaoSocial" | "nomeFantasia" | "variacoes" | "grupo";
+
 function Clientes({ detalhe }: { detalhe: Detalhe }) {
   const t = useTranslations("anonimizacao.clientes");
   const router = useRouter();
@@ -204,10 +207,20 @@ function Clientes({ detalhe }: { detalhe: Detalhe }) {
   const [novo, setNovo] = useState<Rascunho>(VAZIO);
   const [erro, setErro] = useState<string | null>(null);
   const [gravando, setGravando] = useState(false);
+  const [ordem, setOrdem] = useState<{ campo: CampoDeOrdem; asc: boolean }>({ campo: "codigo", asc: true });
+  const ordenar = (campo: CampoDeOrdem) =>
+    setOrdem((o) => ({ campo, asc: o.campo === campo ? !o.asc : true }));
   const lista = useMemo(() => {
     const f = filtro.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-    if (!f) return detalhe.clientes;
-    return detalhe.clientes.filter((c) =>
+    const texto = (c: Detalhe["clientes"][number]) =>
+      ordem.campo === "variacoes" ? c.variacoes.join("; ") : String(c[ordem.campo] ?? "");
+    const ordenada = [...detalhe.clientes].sort(
+      (x, y) =>
+        (ordem.asc ? 1 : -1) *
+        texto(x).localeCompare(texto(y), "pt-BR", { numeric: true, sensitivity: "base" }),
+    );
+    if (!f) return ordenada;
+    return ordenada.filter((c) =>
       [c.codigo, c.razaoSocial, c.nomeFantasia, ...c.variacoes, c.grupo]
         .join(" ")
         .normalize("NFD")
@@ -215,7 +228,26 @@ function Clientes({ detalhe }: { detalhe: Detalhe }) {
         .toLowerCase()
         .includes(f),
     );
-  }, [detalhe.clientes, filtro]);
+  }, [detalhe.clientes, filtro, ordem]);
+  const cabecalho = (campo: CampoDeOrdem, rotulo: string, dica?: string) => (
+    <th
+      className={estiloTabela.th}
+      title={dica}
+      aria-sort={ordem.campo === campo ? (ordem.asc ? "ascending" : "descending") : "none"}
+    >
+      <button
+        type="button"
+        onClick={() => ordenar(campo)}
+        title={t("ordenarPor", { coluna: rotulo })}
+        className="hover:text-primary inline-flex items-center gap-1"
+      >
+        {rotulo}
+        <span aria-hidden="true" className={ordem.campo === campo ? "text-primary" : "opacity-30"}>
+          {ordem.campo === campo && !ordem.asc ? "▼" : "▲"}
+        </span>
+      </button>
+    </th>
+  );
   const paraEnviar = (r: Rascunho) => ({
     razaoSocial: r.razaoSocial,
     nomeFantasia: r.nomeFantasia,
@@ -264,15 +296,11 @@ function Clientes({ detalhe }: { detalhe: Detalhe }) {
         <table className={estiloTabela.tabela}>
           <thead className={estiloTabela.cabecalho}>
             <tr>
-              <th className={estiloTabela.th}>{t("codigo")}</th>
-              <th className={estiloTabela.th}>{t("razaoSocial")}</th>
-              <th className={estiloTabela.th}>{t("nomeFantasia")}</th>
-              <th className={estiloTabela.th} title={t("variacoesDica")}>
-                {t("variacoes")}
-              </th>
-              <th className={estiloTabela.th} title={t("grupoDica")}>
-                {t("grupo")}
-              </th>
+              {cabecalho("codigo", t("codigo"))}
+              {cabecalho("razaoSocial", t("razaoSocial"))}
+              {cabecalho("nomeFantasia", t("nomeFantasia"))}
+              {cabecalho("variacoes", t("variacoes"), t("variacoesDica"))}
+              {cabecalho("grupo", t("grupo"), t("grupoDica"))}
               <th className={estiloTabela.th} />
             </tr>
           </thead>
@@ -306,10 +334,10 @@ function Clientes({ detalhe }: { detalhe: Detalhe }) {
                         onClick={() => salvar(c.id, rascunho)}
                         className={botaoPrimario}
                       >
-                        {t("editar")}
+                        {t("salvar")}
                       </button>
                       <button type="button" onClick={() => setEditando(null)} className={botaoSecundario}>
-                        ✕
+                        {t("cancelar")}
                       </button>
                     </span>
                   </td>
@@ -323,9 +351,10 @@ function Clientes({ detalhe }: { detalhe: Detalhe }) {
                   <td className={`${estiloTabela.td} text-muted`}>{c.grupo || "—"}</td>
                   <td className={`${estiloTabela.td} whitespace-nowrap`}>
                     {detalhe.podeEditar && (
-                      <span className="flex gap-2">
-                        <button
-                          type="button"
+                      <span className="flex gap-1">
+                        <BotaoDeIcone
+                          tipo="editar"
+                          rotulo={t("editar")}
                           onClick={() => {
                             setEditando(c.id);
                             setRascunho({
@@ -335,17 +364,12 @@ function Clientes({ detalhe }: { detalhe: Detalhe }) {
                               grupo: c.grupo,
                             });
                           }}
-                          className="text-primary text-sm"
-                        >
-                          {t("editar")}
-                        </button>
-                        <button
-                          type="button"
+                        />
+                        <BotaoDeIcone
+                          tipo="excluir"
+                          rotulo={t("excluir")}
                           onClick={() => excluir(c.id, c.codigo)}
-                          className="text-danger text-sm"
-                        >
-                          ✕
-                        </button>
+                        />
                       </span>
                     )}
                   </td>
@@ -392,20 +416,27 @@ function Importar({ anonId }: { anonId: string }) {
   const [erro, setErro] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
   const [trabalhando, setTrabalhando] = useState(false);
+  const [abas, setAbas] = useState<string[]>([]);
+  const [aba, setAba] = useState<string | null>(null);
   const formulario = (aba?: string | null) => {
     const f = new FormData();
     if (arquivo) f.set("arquivo", arquivo);
     if (aba) f.set("aba", aba);
     return f;
   };
-  async function ler(aba?: string) {
+  async function ler(escolhida?: string) {
     setErro(null);
     setOk(null);
+    // O conteúdo antigo some na hora; "Carregando" até chegar a prévia nova.
+    setPrevia(null);
+    if (escolhida) setAba(escolhida);
     setTrabalhando(true);
-    const r = await previaDaImportacaoAcao(anonId, formulario(aba));
+    const r = await previaDaImportacaoAcao(anonId, formulario(escolhida));
     setTrabalhando(false);
     if (r.erro || !r.previa) return setErro(r.erro ?? "");
     setPrevia(r.previa);
+    setAbas(r.previa.abas);
+    setAba(r.previa.aba);
     setMapa(r.previa.mapeamento);
   }
   async function importar() {
@@ -450,6 +481,8 @@ function Importar({ anonId }: { anonId: string }) {
             onChange={(e) => {
               setArquivo(e.target.files?.[0] ?? null);
               setPrevia(null);
+              setAbas([]);
+              setAba(null);
             }}
           />
         </label>
@@ -457,25 +490,46 @@ function Importar({ anonId }: { anonId: string }) {
           type="button"
           disabled={!arquivo || trabalhando}
           onClick={() => ler()}
-          className={botaoSecundario}
+          className={
+            arquivo && !previa && !trabalhando && abas.length === 0
+              ? `${botaoPrimario} ring-primary/30 ring-4`
+              : botaoSecundario
+          }
         >
           {trabalhando && !previa ? t("lendo") : t("ler")}
         </button>
+        {arquivo && !previa && !trabalhando && abas.length === 0 && (
+          <span className="text-primary text-xs font-medium">{t("cliqueParaLer")}</span>
+        )}
       </div>
+      {abas.length > 1 && (
+        <label className="block max-w-sm">
+          <span className="text-muted mb-1 block">{t("qualAba")}</span>
+          <select
+            value={aba ?? ""}
+            disabled={trabalhando}
+            onChange={(e) => ler(e.target.value)}
+            className={campo}
+          >
+            {abas.map((a) => (
+              <option key={a} value={a}>
+                {a}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {trabalhando && !previa && abas.length > 0 && (
+        <p className="text-muted inline-flex items-center gap-2" role="status">
+          <span
+            aria-hidden="true"
+            className="border-primary h-3.5 w-3.5 animate-spin rounded-full border-2 border-t-transparent motion-reduce:animate-none"
+          />
+          {t("carregando")}
+        </p>
+      )}
       {previa && (
         <div>
-          {previa.abas.length > 1 && (
-            <label className="mb-3 block max-w-sm">
-              <span className="text-muted mb-1 block">{t("qualAba")}</span>
-              <select value={previa.aba ?? ""} onChange={(e) => ler(e.target.value)} className={campo}>
-                {previa.abas.map((a) => (
-                  <option key={a} value={a}>
-                    {a}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
           <p className="text-text mb-2 font-medium">{t("previa", { n: previa.total })}</p>
           {previa.cabecalho < 0 && <p className="text-muted mb-2 text-xs">{t("semCabecalho")}</p>}
           <div className="overflow-x-auto">
