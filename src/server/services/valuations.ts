@@ -13,6 +13,7 @@ import {
   type ResultadoDoValuation,
 } from "@/config/valuation";
 import { pdfDeTexto } from "@/server/arquivos/pdf-simples";
+import { aplicarImportacao, lerPlanilhaDoValuation, planilhaModeloDoValuation } from "./valuation-planilha";
 import { planilhaComAbas } from "@/server/arquivos/planilha-simples";
 import { comTenant } from "@/server/db/cliente";
 import {
@@ -626,4 +627,28 @@ export async function exportarValuation(
       : []),
   ];
   return { nome: `${nomeBase}.pdf`, tipo: "application/pdf", conteudo: pdfDeTexto([linhas]) };
+}
+
+/** Planilha-modelo com os números atuais (base64, para o navegador baixar). */
+export async function planilhaDoValuation(acesso: Acesso | null, id: string): Promise<string | null> {
+  const a = await exigirPermissao(acesso, "valuations", "ver");
+  const v = await linhaVisivel(a, id);
+  if (!v) return null;
+  return Buffer.from(planilhaModeloDoValuation(dadosDe(v))).toString("base64");
+}
+
+/** Lê a planilha e devolve os números aplicados (sem gravar: quem monta confere e salva). */
+export async function importarPlanilhaDoValuation(
+  acesso: Acesso | null,
+  id: string,
+  conteudo: Uint8Array,
+): Promise<{ dados: DadosDoValuation } | ErroDeServico> {
+  const a = await exigirPermissao(acesso, "valuations", "editar");
+  const v = await linhaVisivel(a, id);
+  if (!v) return naoEncontrado;
+  if (conteudo.length > 5 * 1024 * 1024) return { erro: "valuation.erros.planilha" };
+  const r = lerPlanilhaDoValuation(conteudo);
+  if ("erro" in r) return r;
+  await auditar(a, "valuation.planilha_importada", "valuation", v.id, { titulo: v.titulo });
+  return { dados: aplicarImportacao(dadosDe(v), r) };
 }
