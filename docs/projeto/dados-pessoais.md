@@ -31,6 +31,7 @@ novo com dado pessoal é registrado aqui no mesmo commit.
 | Clientes das empresas (quando pessoa física) | Nome e variações de grafia | Pessoal | Contrato (a validar) | Clientes das anonimizações (dominio.md); razão social de pessoa jurídica não é dado pessoal. Desde 2026-11-29: razão social, nome fantasia, variações e grupo criptografados com a chave do tenant (tabela `anonimizacao_cliente`; só o código e o índice cego do grupo ficam legíveis); vistos só por quem criou a anonimização, quem recebeu acesso e os administradores, com auditoria da visualização; nunca na auditoria nem em logs (só os códigos) |
 | Funcionários das empresas-alvo | Nome, cargo, data de admissão | Pessoal | Contrato (a validar) | Circulam sobretudo dentro de arquivos de diligência |
 | Funcionários das empresas-alvo | CPF, salário | **Sensível** | Contrato (a validar) | Idem; salário **não** é cadastrado na V1 (só nos arquivos) |
+| Signatários de documentos | Nome, e-mail | Pessoal | Contrato | Tabela `assinatura` (ADR-0024); enviados à plataforma de assinatura junto com o arquivo, que guarda o documento assinado |
 
 "A validar": para terceiros que não são parte do contrato (ex.:
 funcionários da empresa-alvo), confirmar com o jurídico se a base é
