@@ -1897,3 +1897,63 @@ export const ebookComentario = pgTable(
   },
   (t) => [index("ebook_comentario_versao_idx").on(t.tenantId, t.versaoId), isolamento()],
 ).enableRLS();
+
+// --- Valuations reais (V2, 2026-11-29; dominio.md, "Valuation") --------------------------------
+
+/**
+ * Valuation: avulso ou ligado a um negócio; os números ficam em `dados`
+ * (mesmo formato de src/config/valuation.ts). Visibilidade definida por quem
+ * criou (valuation_acesso); administradores veem todos, com auditoria.
+ */
+export const valuation = pgTable(
+  "valuation",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: doTenant(),
+    titulo: text("titulo").notNull(),
+    dealId: uuid("deal_id").references(() => deal.id, { onDelete: "set null" }),
+    dados: jsonb("dados").$type<Record<string, unknown>>().notNull(),
+    /** Última versão gravada (0 = ainda nenhuma). */
+    versaoAtual: integer("versao_atual").notNull().default(0),
+    situacao: text("situacao").$type<"rascunho" | "aprovado">().notNull().default("rascunho"),
+    aprovadoPor: uuid("aprovado_por").references(() => usuario.id, { onDelete: "set null" }),
+    aprovadoEm: timestamp("aprovado_em", { withTimezone: true }),
+    criadoPor: uuid("criado_por").references(() => usuario.id, { onDelete: "set null" }),
+    criadoEm: criadoEm(),
+    atualizadoEm: atualizadoEm(),
+  },
+  (t) => [index("valuation_deal_idx").on(t.tenantId, t.dealId), isolamento()],
+).enableRLS();
+
+/** Versão gravada do valuation (fotografia dos números), com comentário. */
+export const valuationVersao = pgTable(
+  "valuation_versao",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: doTenant(),
+    valuationId: uuid("valuation_id")
+      .notNull()
+      .references(() => valuation.id, { onDelete: "cascade" }),
+    numero: integer("numero").notNull(),
+    dados: jsonb("dados").$type<Record<string, unknown>>().notNull(),
+    comentario: text("comentario"),
+    criadoPor: uuid("criado_por").references(() => usuario.id, { onDelete: "set null" }),
+    criadoEm: criadoEm(),
+  },
+  (t) => [uniqueIndex("valuation_versao_uq").on(t.tenantId, t.valuationId, t.numero), isolamento()],
+).enableRLS();
+
+/** Quem vê o valuation além de quem criou: um usuário ou um perfil do tenant. */
+export const valuationAcesso = pgTable(
+  "valuation_acesso",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: doTenant(),
+    valuationId: uuid("valuation_id")
+      .notNull()
+      .references(() => valuation.id, { onDelete: "cascade" }),
+    usuarioId: uuid("usuario_id").references(() => usuario.id, { onDelete: "cascade" }),
+    perfilId: uuid("perfil_id").references(() => perfil.id, { onDelete: "cascade" }),
+  },
+  (t) => [index("valuation_acesso_idx").on(t.tenantId, t.valuationId), isolamento()],
+).enableRLS();

@@ -428,6 +428,13 @@
       "when": 1795941535404,
       "tag": "0060_anonimizacao_nos_perfis",
       "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1795942561279,
+      "tag": "0061_valuations",
+      "breakpoints": true
     }
   ]
 }
