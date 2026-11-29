@@ -214,10 +214,15 @@ function EnvioDeTemplate({
   const mudar = (i: number, x: Partial<Ocorrencia>) =>
     setOcorrencias((os) => os.map((o, j) => (j === i ? { ...o, ...x } : o)));
   /** Tags do mesmo tipo primeiro (ajuda no modo genérico). */
-  const ordenadas = (tipo: TipoDaTag) => [
-    ...opcoes.filter((o) => o.tipo === tipo),
-    ...opcoes.filter((o) => o.tipo !== tipo),
-  ];
+  /** Tags por assunto; as do mesmo tipo do valor (CNPJ, data, R$) primeiro em cada assunto. */
+  const porAssunto = (tipo: TipoDaTag) =>
+    ASSUNTOS.map((as) => ({
+      assunto: as,
+      itens: [
+        ...opcoes.filter((o) => o.assunto === as && o.tipo === tipo),
+        ...opcoes.filter((o) => o.assunto === as && o.tipo !== tipo),
+      ],
+    })).filter((g) => g.itens.length);
 
   return (
     <Janela titulo={t("envio.titulo")} rotuloFechar={t("editar.fechar")} fechar={fechar} largura="max-w-4xl">
@@ -373,10 +378,14 @@ function EnvioDeTemplate({
                             className={`${campo} min-w-64 font-mono text-xs`}
                           >
                             <option value="">{t("envio.ignorar")}</option>
-                            {ordenadas(o.tipo).map((x) => (
-                              <option key={x.codigo} value={x.codigo}>
-                                {x.codigo} – {t(`catalogo.${x.chave}.descricao` as never)}
-                              </option>
+                            {porAssunto(o.tipo).map((g) => (
+                              <optgroup key={g.assunto} label={t(`assuntos.${g.assunto}`)}>
+                                {g.itens.map((x) => (
+                                  <option key={x.codigo} value={x.codigo}>
+                                    {x.codigo} – {t(`catalogo.${x.chave}.descricao` as never)}
+                                  </option>
+                                ))}
+                              </optgroup>
                             ))}
                           </select>
                         </td>
