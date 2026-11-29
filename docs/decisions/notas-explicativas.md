@@ -621,3 +621,27 @@ quem não distingue cores.
 * **Módulo único:** as telas pedem "envie para assinatura" sem saber qual
   plataforma está por trás, como uma tomada que aceita aparelhos de
   marcas diferentes. Trocar de plataforma é ligar outro aparelho.
+
+
+## Editor completo de tema (ADR-0025)
+
+* **Token de cor:** um "nome de papel" para uma cor (fundo, texto, botão
+  principal), em vez da cor em si. As telas pedem "a cor do texto" e o
+  tema de cada escritório responde qual é. Mudar o tema é trocar as
+  respostas, sem mexer nas telas.
+* **Contraste (WCAG AA):** a diferença de luminosidade entre o texto e o
+  fundo, numa escala de 1:1 (igual) a 21:1 (preto no branco). Texto precisa
+  de pelo menos 4,5:1 para ser lido com conforto; bordas de campos, 3:1. O
+  editor calcula isso e não deixa salvar combinações ilegíveis.
+
+## Edição de DOCX no navegador (ADR-0026)
+
+* **OnlyOffice Docs:** um "Word" que roda num servidor e aparece dentro da
+  página. A aplicação entrega o arquivo ao editor e recebe de volta a
+  versão editada.
+* **Servidor próprio (Docker):** o editor roda num contêiner, uma "caixa"
+  com tudo o que ele precisa, no nosso computador ou num servidor nosso. O
+  documento não vai para empresas de terceiros.
+* **Token assinado (JWT):** um bilhete com carimbo que só quem tem o
+  segredo consegue produzir. Aplicação e editor conferem o carimbo em cada
+  troca, então ninguém de fora consegue fingir ser o editor.
