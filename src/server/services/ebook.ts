@@ -16,6 +16,7 @@ import {
   participacaoDeal,
   pessoa,
   usuario,
+  tipoOperacao,
   type IdentidadeDoEbook,
   type MaterialDoEbook,
   type SituacaoDoEbook,
@@ -36,6 +37,7 @@ import { concluirEnvio, dataRoomDoNegocio, excluirVersao, iniciarEnvio, linkDeDo
 import { AcessoNegado } from "./acesso";
 import type { Acao } from "./permissoes/catalogo";
 import { pode } from "./permissoes/verificador";
+import { valuationsDoNegocio } from "./valuations";
 
 /**
  * E-book e OnePager (item 19; dominio.md, "E-book e OnePager"): o fluxo de
@@ -230,6 +232,24 @@ const DadosVersao = z.object({
     .default("tenant"),
   incluiValuation: z.boolean().default(false),
   observacoes: z.string().trim().max(2000, "ebook.erros.observacoesLongas").default(""),
+  /**
+   * Conteúdo montado no sistema (item 7 da V2): seções editáveis e, se marcado
+   * "inclui valuation", o valuation do negócio de onde vêm os números.
+   */
+  conteudo: z
+    .object({
+      secoes: z
+        .array(
+          z.object({
+            titulo: z.string().trim().min(1, "ebook.erros.secaoSemTitulo").max(120, "ebook.erros.secaoLonga"),
+            texto: z.string().max(8000, "ebook.erros.secaoLonga"),
+          }),
+        )
+        .min(1, "ebook.erros.semSecoes")
+        .max(30, "ebook.erros.secaoLonga"),
+      valuationId: z.string().nullable().optional(),
+    })
+    .optional(),
   /** Arquivo que o navegador vai enviar (PDF); sem ele, a versão recebe o PDF de exemplo. */
   arquivo: z
     .object({ nomeArquivo: z.string().trim().min(1).max(200), tamanho: z.number().int().positive() })
@@ -288,7 +308,11 @@ export async function criarVersaoDoEbook(
   const numero = (ultimo ?? 0) + 1;
   const tr = await tradutor();
   const { categoriaId, documentoId } = await documentoDoMaterial(a, dealId, d.material);
-  const exemplo = d.arquivo ? null : await montarPdfDeExemplo(a, { ...d, numero, dealId });
+  const exemplo = d.arquivo
+    ? null
+    : d.conteudo
+      ? await montarPdfDoConteudo(a, { ...d, conteudo: d.conteudo, numero, dealId })
+      : await montarPdfDeExemplo(a, { ...d, numero, dealId });
   const dr = await dataRoomDoNegocio(a, dealId).catch(() => null);
   let envio;
   try {
@@ -317,6 +341,10 @@ export async function criarVersaoDoEbook(
         identidade: d.identidade,
         incluiValuation: d.incluiValuation,
         observacoes: d.observacoes || null,
+        conteudo:
+          d.conteudo && !d.arquivo
+            ? { secoes: d.conteudo.secoes, valuationId: d.conteudo.valuationId ?? null }
+            : null,
         criadoPor: a.usuario.id,
         documentoVersaoId: envio.versaoId,
       })
@@ -512,6 +540,153 @@ export async function excluirVersaoDoEbook(acesso: Acesso | null, versaoId: stri
   await comTenant(a.tenant.id, (tx) => tx.delete(ebookVersao).where(eq(ebookVersao.id, versaoId)));
   await auditar(a, "ebook.excluido", "deal", r.v.dealId, { material: r.v.material, numero: r.v.numero });
   return { ok: true };
+}
+
+// --- Conteúdo montado no sistema (item 7 da V2) ---------------------------------------------
+
+export type ModeloDoMaterial = {
+  secoes: { titulo: string; texto: string }[];
+  /** De onde veio: a última versão montada deste material ou o modelo padrão. */
+  origem: "versaoAnterior" | "padrao";
+  valuations: { id: string; titulo: string; ponderado: number; faixa: { minimo: number; maximo: number } }[];
+  valuationId: string | null;
+};
+
+/**
+ * Ponto de partida para montar o material: as seções da última versão
+ * montada no sistema ou, sem ela, a estrutura padrão (teaser sem estrutura
+ * societária; OnePager com sumário, tese e próximos passos) com textos
+ * iniciais do negócio. Teaser nunca leva o nome real da vendedora.
+ */
+export async function modeloDoMaterial(
+  acesso: Acesso | null,
+  dealId: string,
+  material: string,
+): Promise<ModeloDoMaterial | ErroDeServico> {
+  const a = exigirTenant(acesso);
+  if (!estaLigada("ebook")) return desligada;
+  const ctx = await contexto(a, dealId);
+  if (!ctx || !ctx.pode("criar")) return { erro: "ebook.erros.semPermissao" };
+  if (!(MATERIAIS as readonly string[]).includes(material)) return { erro: "ebook.erros.materialInvalido" };
+  const m = material as MaterialDoEbook;
+  const [ultima] = await comTenant(a.tenant.id, (tx) =>
+    tx
+      .select({ conteudo: ebookVersao.conteudo })
+      .from(ebookVersao)
+      .where(
+        and(
+          eq(ebookVersao.dealId, dealId),
+          eq(ebookVersao.material, m),
+          sql`${ebookVersao.conteudo} is not null`,
+        ),
+      )
+      .orderBy(desc(ebookVersao.numero))
+      .limit(1),
+  );
+  const valuations = await valuationsDoNegocio(a, dealId);
+  if (ultima?.conteudo)
+    return {
+      secoes: ultima.conteudo.secoes,
+      origem: "versaoAnterior",
+      valuations,
+      valuationId: ultima.conteudo.valuationId ?? null,
+    };
+  const [n] = await comTenant(a.tenant.id, (tx) =>
+    tx
+      .select({ codinome: deal.codinome, tipo: tipoOperacao.nome })
+      .from(deal)
+      .leftJoin(tipoOperacao, eq(tipoOperacao.id, deal.tipoOperacaoId))
+      .where(eq(deal.id, dealId)),
+  );
+  const tr = await tradutor();
+  const teaser = m.endsWith("_teaser");
+  const lista = m.startsWith("onepager")
+    ? (["sumario", "tese", "proximos"] as const)
+    : SECOES.filter((x) => !(teaser && x === "societaria"));
+  const inicial = (x: (typeof SECOES)[number]) =>
+    x === "capa"
+      ? tr("ebook.montar.textoCapa", { codinome: n?.codinome ?? "" })
+      : x === "transacao" && n?.tipo
+        ? tr("ebook.montar.textoTransacao", { tipo: n.tipo })
+        : x === "avisoLegal"
+          ? tr("ebook.montar.textoAvisoLegal")
+          : "";
+  return {
+    secoes: lista.map((x) => ({ titulo: tr(`ebook.secoes.${x}`), texto: inicial(x) })),
+    origem: "padrao",
+    valuations,
+    valuationId: valuations[0]?.id ?? null,
+  };
+}
+
+/** Quebra o texto em linhas de até `largura` caracteres (o PDF simples não quebra sozinho). */
+function quebrar(texto: string, largura = 92): string[] {
+  const saida: string[] = [];
+  for (const paragrafo of texto.split(/\r?\n/)) {
+    if (!paragrafo.trim()) {
+      saida.push("");
+      continue;
+    }
+    let linha = "";
+    for (const palavra of paragrafo.split(/\s+/)) {
+      if ((linha + " " + palavra).trim().length > largura) {
+        if (linha) saida.push(linha);
+        linha = palavra;
+      } else linha = (linha + " " + palavra).trim();
+    }
+    if (linha) saida.push(linha);
+  }
+  return saida;
+}
+
+/** PDF do material montado no sistema: cabeçalho, seções e (se marcado) números do valuation real. */
+async function montarPdfDoConteudo(
+  a: AcessoTenant,
+  v: {
+    dealId: string;
+    material: MaterialDoEbook;
+    numero: number;
+    identidade: IdentidadeDoEbook;
+    incluiValuation: boolean;
+    conteudo: { secoes: { titulo: string; texto: string }[]; valuationId?: string | null };
+  },
+): Promise<{ nome: string; conteudo: Uint8Array }> {
+  const [n] = await comTenant(a.tenant.id, (tx) =>
+    tx.select({ codinome: deal.codinome }).from(deal).where(eq(deal.id, v.dealId)),
+  );
+  const tr = await tradutor();
+  const mi = (x: number) => `R$ ${(x / 1_000_000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mi`;
+  const escolhido = v.incluiValuation
+    ? (await valuationsDoNegocio(a, v.dealId)).find((x) => x.id === v.conteudo.valuationId)
+    : undefined;
+  const linhas = [
+    v.identidade === "tenant" ? a.tenant.nomeExibido : tr(`ebook.identidades.${v.identidade}`),
+    "",
+    tr(`ebook.materiais.${v.material}`).toUpperCase(),
+    // O codinome já vem como "Projeto X".
+    n?.codinome ?? "",
+    tr("ebook.montar.versaoNoPdf", { numero: String(v.numero) }),
+    "",
+    ...v.conteudo.secoes.flatMap((x) => [
+      x.titulo.toUpperCase(),
+      ...quebrar(x.texto).map((l) => `  ${l}`),
+      "",
+    ]),
+    ...(escolhido
+      ? [
+          tr("ebook.montar.valuationNoPdf").toUpperCase(),
+          `  ${tr("ebook.montar.valuationLinha", {
+            ponderado: mi(escolhido.ponderado),
+            minimo: mi(escolhido.faixa.minimo),
+            maximo: mi(escolhido.faixa.maximo),
+          })}`,
+        ]
+      : []),
+  ];
+  const paginas: string[][] = [];
+  for (let i = 0; i < linhas.length; i += 50) paginas.push(linhas.slice(i, i + 50));
+  const nome = `${v.material.replace("_", "-")}-v${v.numero}-${(n?.codinome ?? "projeto").replace(/[^\p{L}\p{N}]+/gu, "-").toLowerCase()}.pdf`;
+  return { nome, conteudo: pdfDeTexto(paginas) };
 }
 
 // --- PDF de exemplo --------------------------------------------------------------------------

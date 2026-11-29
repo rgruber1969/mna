@@ -1082,6 +1082,23 @@ Aba **Pedidos** no negócio, sem recortes da proposta acima:
 * Tabela própria (`tarefa_geral`), separada das tarefas de negócio, que
   continuam com as regras de lado e compradora.
 
+### E-book e OnePager montados no sistema (construído em 2026-11-29)
+
+* Na nova versão de um material, o conteúdo pode ser **montado no sistema**,
+  **enviado como PDF pronto** ou (demonstração) o PDF de exemplo.
+* **Montar no sistema:** começa com as seções da **última versão montada**
+  daquele material ou, na primeira vez, com a **estrutura padrão** (teaser sem
+  estrutura societária; OnePager com sumário, tese e próximos passos) e
+  textos iniciais do negócio (capa com o codinome, aviso legal, tipo de
+  operação). O teaser nunca leva o nome real da vendedora. As seções podem
+  ser editadas, incluídas, removidas e reordenadas.
+* Com "incluir os números do valuation", escolhe-se um **valuation real do
+  negócio que a pessoa vê**; o PDF leva o ponderado e a faixa dele.
+* O servidor gera o PDF (cabeçalho com o nome do escritório ou da
+  identidade escolhida) e a versão segue o fluxo de sempre: revisão,
+  comentários, aprovação e liberação no data room. As seções ficam gravadas
+  na versão para a próxima começar delas.
+
 ## Pendências de domínio
 
 * Gatilhos de tarefas automáticas (a informar).

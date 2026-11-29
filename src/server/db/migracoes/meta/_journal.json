@@ -435,6 +435,13 @@
       "when": 1795942561279,
       "tag": "0061_valuations",
       "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1795943595645,
+      "tag": "0062_ebook_conteudo",
+      "breakpoints": true
     }
   ]
 }

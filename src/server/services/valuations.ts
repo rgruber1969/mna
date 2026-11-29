@@ -132,6 +132,25 @@ export async function listarValuations(acesso: Acesso | null): Promise<{
   };
 }
 
+/** Valuations ligados ao negócio que a pessoa vê (para puxar números no e-book). */
+export async function valuationsDoNegocio(
+  a: AcessoTenant,
+  dealId: string,
+): Promise<{ id: string; titulo: string; ponderado: number; faixa: { minimo: number; maximo: number } }[]> {
+  if (!uuidValido(dealId) || !(await pode(a, "valuations", "ver"))) return [];
+  const filtro = await filtroVisivel(a);
+  const linhas = await comTenant(a.tenant.id, (tx) =>
+    tx
+      .select()
+      .from(valuation)
+      .where(and(eq(valuation.dealId, dealId), filtro)),
+  );
+  return linhas.map((v) => {
+    const d = dadosDe(v);
+    return { id: v.id, titulo: v.titulo, ponderado: resultadoDoValuation(d).ponderado, faixa: d.faixa };
+  });
+}
+
 const Novo = z.object({
   titulo: z.string().trim().min(2, "valuation.erros.titulo").max(160, "valuation.erros.titulo"),
   empresa: z.string().trim().min(2, "valuation.erros.empresa").max(200, "valuation.erros.empresa"),
