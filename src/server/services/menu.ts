@@ -55,6 +55,7 @@ const GRUPOS: { chave: string; itens: Definicao[] }[] = [
     itens: [
       { id: "empresas", href: "/empresas", icone: "predio", recurso: "empresas" },
       { id: "pessoas", href: "/pessoas", icone: "pessoas", recurso: "empresas" },
+      { id: "anonimizacoes", href: "/anonimizacoes", icone: "mascara", recurso: "anonimizacoes" },
     ],
   },
   {

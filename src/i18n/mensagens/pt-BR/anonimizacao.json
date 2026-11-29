@@ -1,0 +1,88 @@
+{
+  "anonimizacao": {
+    "sobre": "Cadastros",
+    "titulo": "Anonimização de clientes",
+    "ajuda": "Troca os nomes dos clientes pelos códigos (C00001...) nos documentos enviados aos negócios escolhidos, para não revelar quem são os clientes. A tabela de correspondência (código × nome) é sigilosa: só quem criou a anonimização, quem recebeu acesso e os administradores a veem.",
+    "nova": "Nova anonimização",
+    "nome": "Nome",
+    "criar": "Criar",
+    "cancelar": "Cancelar",
+    "salvar": "Salvar",
+    "excluir": "Excluir",
+    "fechar": "Fechar",
+    "nenhuma": "Nenhuma anonimização que você possa ver.",
+    "colunas": {
+      "nome": "Nome",
+      "clientes": "Clientes",
+      "negocios": "Negócios",
+      "criadoPor": "Criada por"
+    },
+    "voltar": "Anonimizações",
+    "renomear": "Renomear",
+    "confirmarExclusao": "Excluir a anonimização \"{nome}\"? Os documentos já anonimizados continuam como estão.",
+    "soLeitura": "Você recebeu acesso a esta anonimização: vê e edita os clientes; negócios e acesso só quem a criou ou um administrador.",
+    "abas": {
+      "clientes": "Clientes",
+      "importar": "Importar planilha",
+      "negocios": "Negócios",
+      "acesso": "Quem vê a tabela"
+    },
+    "clientes": {
+      "codigo": "Código",
+      "razaoSocial": "Razão social",
+      "nomeFantasia": "Nome fantasia",
+      "variacoes": "Variações de grafia",
+      "variacoesDica": "Abreviações e outras formas como o nome aparece nos documentos, separadas por ponto e vírgula.",
+      "grupo": "Grupo econômico",
+      "grupoDica": "Clientes do mesmo grupo compartilham a raiz do código (C00087.001, C00087.002). Definido só na inclusão: o código não muda depois.",
+      "adicionar": "Adicionar",
+      "editar": "Editar",
+      "nenhum": "Nenhum cliente ainda. Inclua na última linha ou importe uma planilha.",
+      "confirmarExclusao": "Excluir o cliente {codigo}? Documentos futuros não terão mais esse nome trocado.",
+      "filtrar": "Filtrar por nome ou código",
+      "total": "{n, plural, one {# cliente} other {# clientes}}"
+    },
+    "importar": {
+      "texto": "Envie a planilha no modelo padrão ou em outro formato: o sistema procura o cabeçalho e interpreta as colunas; confira e ajuste antes de importar. Também aceita CSV, TXT, Word e PDF com um cliente por linha. Nomes já cadastrados são ignorados.",
+      "modelo": "Baixar o modelo padrão",
+      "arquivo": "Arquivo (XLSX, CSV, TXT, DOCX ou PDF, até 10 MB)",
+      "ler": "Ler o arquivo",
+      "lendo": "Lendo…",
+      "previa": "Confira como as colunas foram entendidas ({n, plural, one {# linha} other {# linhas}}):",
+      "semCabecalho": "Sem cabeçalho reconhecido: as colunas foram deduzidas pelo conteúdo.",
+      "coluna": "Coluna {n}",
+      "importar": "Importar",
+      "importando": "Importando…",
+      "feito": "{criados, plural, =0 {Nenhum cliente novo} one {# cliente incluído} other {# clientes incluídos}}; {repetidos, plural, =0 {nenhum repetido} one {# já existia} other {# já existiam}}{invalidos, plural, =0 {} one {; # linha sem razão social válida} other {; # linhas sem razão social válida}}.",
+      "colunas": {
+        "razaoSocial": "Razão social",
+        "nomeFantasia": "Nome fantasia",
+        "variacoes": "Variações (separadas por ;)",
+        "grupo": "Grupo econômico",
+        "ignorar": "Ignorar"
+      }
+    },
+    "negocios": {
+      "texto": "A troca dos nomes é oferecida nos documentos enviados a estes negócios (a qualquer pessoa que envie, inclusive do lado comprador).",
+      "nenhum": "Nenhum negócio disponível.",
+      "salvar": "Salvar negócios",
+      "salvo": "Negócios atualizados."
+    },
+    "acesso": {
+      "texto": "Além de você e dos administradores, estas pessoas veem a tabela de correspondência e podem baixar o original dos documentos anonimizados.",
+      "nenhum": "Nenhuma outra pessoa no tenant.",
+      "salvar": "Salvar acesso",
+      "salvo": "Acesso atualizado."
+    },
+    "erros": {
+      "nome": "Informe um nome de 2 a 120 letras.",
+      "razaoSocial": "Informe a razão social (pelo menos 3 letras).",
+      "naoEncontrada": "Anonimização não encontrada.",
+      "soQuemCriou": "Só quem criou a anonimização ou um administrador pode fazer isso.",
+      "formatoDaImportacao": "Formato não aceito: XLSX, CSV, TXT, DOCX ou PDF.",
+      "planilhaVazia": "O arquivo não tem linhas.",
+      "semRazaoSocial": "Indique qual coluna tem a razão social.",
+      "arquivo": "Escolha um arquivo de até 10 MB."
+    }
+  }
+}

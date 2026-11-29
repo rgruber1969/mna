@@ -13,7 +13,9 @@ import {
   excluirVersaoAcao,
   iniciarEnvioAcao,
   linkDeDownloadAcao,
+  linkDoOriginalAcao,
 } from "@/app/acoes/documentos";
+import { RevisaoDeAnonimizacao } from "@/components/negocios/revisao-de-anonimizacao";
 import { BotaoDeAcao } from "@/components/usuarios/formularios";
 import { temPrevia, Visualizar } from "@/components/cadastros/previa-do-anexo";
 import { usePaginacao } from "@/components/ui/paginacao-local";
@@ -33,7 +35,7 @@ type Versao = {
   nomeArquivo: string;
   tamanho: number;
   tipo: string | null;
-  situacao: "enviando" | "disponivel" | "bloqueado";
+  situacao: "enviando" | "disponivel" | "bloqueado" | "anonimizacao";
   enviadoPor: string | null;
   criadoEm: Date;
   comentario: string | null;
@@ -43,6 +45,9 @@ type Versao = {
   podeEditarComentario: boolean;
   podeBaixar: boolean;
   podeExcluir: boolean;
+  anonimizada: boolean;
+  podeBaixarOriginal: boolean;
+  podeRevisarAnonimizacao: boolean;
 };
 type Documento = {
   id: string;
@@ -341,7 +346,7 @@ function FormEnvio({
   fechar,
   aoEnviar,
 }: {
-  aoEnviar?: (gravados: number) => void;
+  aoEnviar?: (gravados: number, paraRevisar: string[]) => void;
   dealId: string;
   dr: DataRoom;
   documento?: Documento;
@@ -371,6 +376,7 @@ function FormEnvio({
     const tituloDigitado = String(f.get("titulo") ?? "").trim();
     const falhas: string[] = [];
     let gravados = 0;
+    const paraRevisar: string[] = [];
     for (let i = 0; i < lista.length; i++) {
       const arquivo = lista[i];
       setAtual({ n: i + 1, total: lista.length, nome: arquivo.name });
@@ -402,12 +408,13 @@ function FormEnvio({
       }
       const concluido = await concluirEnvioAcao(inicio.versaoId);
       if (concluido.erro) falhas.push(`${arquivo.name}: ${concluido.erro}`);
+      else if (concluido.anonimizacao) paraRevisar.push(inicio.versaoId);
       else gravados++;
     }
     setProgresso(null);
     setAtual(null);
     router.refresh();
-    aoEnviar?.(gravados);
+    aoEnviar?.(gravados, paraRevisar);
     if (falhas.length) return setErro(falhas.join(" · "));
     fechar();
   }
@@ -573,6 +580,8 @@ export function DataRoomDoNegocio({
   const [erro, setErro] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
   const [editandoAcesso, setEditandoAcesso] = useState<string | null>(null);
+  /** Versões que citam clientes de uma anonimização, esperando a decisão de quem enviou. */
+  const [revisar, setRevisar] = useState<string[]>([]);
   const router = useRouter();
   const etapas = dr.etapas.map((e) => [e.id, e.nome] as const);
   const lista = dr.documentos.filter((d) =>
@@ -622,6 +631,11 @@ export function DataRoomDoNegocio({
   };
   async function baixar(versaoId: string) {
     const r = await linkDeDownloadAcao(versaoId);
+    if (r.erro || !r.url) return setErro(r.erro ?? t("erros.download"));
+    window.location.assign(r.url);
+  }
+  async function baixarOriginal(versaoId: string) {
+    const r = await linkDoOriginalAcao(versaoId);
     if (r.erro || !r.url) return setErro(r.erro ?? t("erros.download"));
     window.location.assign(r.url);
   }
@@ -697,9 +711,23 @@ export function DataRoomDoNegocio({
           }
           inicial={envio.inicial}
           fechar={() => setEnvio(null)}
-          aoEnviar={(gravados) => {
+          aoEnviar={(gravados, paraRevisar) => {
             setErro(null);
             setOk(gravados > 0 ? t("gravados", { n: gravados }) : null);
+            setRevisar(paraRevisar);
+            aoMudar?.();
+          }}
+        />
+      )}
+      {revisar.length > 0 && (
+        <RevisaoDeAnonimizacao
+          key={revisar[0]}
+          versaoId={revisar[0]}
+          fechar={() => setRevisar((x) => x.slice(1))}
+          aoDecidir={(mensagem) => {
+            setOk(mensagem);
+            setRevisar((x) => x.slice(1));
+            router.refresh();
             aoMudar?.();
           }}
         />
@@ -763,7 +791,14 @@ export function DataRoomDoNegocio({
                         >
                           {aberto === d.id ? "▾" : "▸"} {d.titulo}
                         </button>
-                        <span className="text-muted block text-xs">{ultima.nomeArquivo}</span>
+                        <span className="text-muted block text-xs">
+                          {ultima.nomeArquivo}
+                          {ultima.anonimizada && (
+                            <span className="bg-primary-soft text-primary ml-2 rounded px-2 py-0.5 text-xs font-medium">
+                              {t("anonimizacao.selo")}
+                            </span>
+                          )}
+                        </span>
                       </td>
                       <td className={`${estiloTabela.td} text-muted text-xs`}>{d.categoria ?? "—"}</td>
                       <td className={`${estiloTabela.td} text-xs`}>{d.etapa ?? t("geral")}</td>
@@ -775,6 +810,15 @@ export function DataRoomDoNegocio({
                         })}
                         {ultima.situacao !== "disponivel" && (
                           <span className="text-warning block">{t(`situacoes.${ultima.situacao}`)}</span>
+                        )}
+                        {ultima.podeRevisarAnonimizacao && (
+                          <button
+                            type="button"
+                            onClick={() => setRevisar([ultima.id])}
+                            className="text-primary block font-medium"
+                          >
+                            {t("anonimizacao.revisar")}
+                          </button>
                         )}
                       </td>
                       <td className={`${estiloTabela.td} whitespace-nowrap`}>
@@ -897,6 +941,15 @@ export function DataRoomDoNegocio({
                                       rotulo={t("baixar")}
                                       onClick={() => baixar(v.id)}
                                     />
+                                  )}
+                                  {v.podeBaixarOriginal && (
+                                    <button
+                                      type="button"
+                                      onClick={() => baixarOriginal(v.id)}
+                                      className="text-primary"
+                                    >
+                                      {t("anonimizacao.baixarOriginal")}
+                                    </button>
                                   )}
                                   <a
                                     href={`/negocios/${dealId}?aba=mensagens&conversa=versao:${v.id}`}

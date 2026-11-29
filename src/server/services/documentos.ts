@@ -21,6 +21,7 @@ import {
   chaveDoArquivo,
   gerarLinkDeDownload,
   gerarLinkDeEnvio,
+  gravarArquivo,
   lerArquivo,
 } from "@/server/arquivos/armazenamento";
 import { AcessoNegado, exigirTenant, type Acesso, type AcessoTenant } from "./acesso";
@@ -33,6 +34,8 @@ import { compradoraDaEmpresa, empresasDoNegocio, ladoDaParticipacao, negocioFech
 import { notificar } from "./notificacoes";
 import { concede, type Acao } from "./permissoes/catalogo";
 import { exigirPermissao, pode } from "./permissoes/verificador";
+import { analisarArquivo, anonimizarArquivo, tipoSuportado } from "@/server/anonimizacao";
+import { acrescentarVariacoes, nomesPorCodigo, termosDoNegocio, veTabelaDoNegocio } from "./anonimizacoes";
 
 /**
  * Data room do negócio (item 11; dominio.md, "Documentos"; respostas D1–D8).
@@ -292,7 +295,7 @@ export type VersaoNaTela = {
   numero: number;
   nomeArquivo: string;
   tamanho: number;
-  situacao: "enviando" | "disponivel" | "bloqueado";
+  situacao: "enviando" | "disponivel" | "bloqueado" | "anonimizacao";
   enviadoPor: string | null;
   criadoEm: Date;
   comentario: string | null;
@@ -305,6 +308,12 @@ export type VersaoNaTela = {
   podeEditarComentario: boolean;
   podeBaixar: boolean;
   podeExcluir: boolean;
+  /** Nomes de clientes trocados pelos códigos (anonimização de clientes). */
+  anonimizada: boolean;
+  /** Original guardado e a pessoa pode baixá-lo (quem enviou, administradores e quem vê a tabela). */
+  podeBaixarOriginal: boolean;
+  /** Espera a decisão de quem enviou sobre trocar os nomes dos clientes. */
+  podeRevisarAnonimizacao: boolean;
 };
 
 export type DocumentoNaTela = {
@@ -413,6 +422,7 @@ async function dataRoomDoNegocioSemCache(acesso: Acesso | null, dealId: string):
     empresasDoNegocio(a, dealId),
   ]);
   const acessosPor = Map.groupBy(acessos, (x) => x.versaoId);
+  const veOriginais = versoes.some(({ v }) => v.anonimizada) && (await veTabelaDoNegocio(a, dealId));
   const versoesPor = Map.groupBy(versoes, (x) => x.v.documentoId);
   const documentos: DocumentoNaTela[] = [];
   for (const d of docs) {
@@ -453,6 +463,14 @@ async function dataRoomDoNegocioSemCache(acesso: Acesso | null, dealId: string):
         podeAlterarAcesso: !fechado && (v.enviadoPor === a.usuario.id || a.administrador),
         podeEditarComentario: !fechado && (v.enviadoPor === a.usuario.id || a.administrador),
         podeBaixar: v.situacao === "disponivel" && ctx.podeDoc(d.etapaId, "baixar"),
+        anonimizada: v.anonimizada,
+        podeBaixarOriginal:
+          v.anonimizada &&
+          Boolean(v.chaveOriginal) &&
+          (v.enviadoPor === a.usuario.id || a.administrador || veOriginais) &&
+          ctx.podeDoc(d.etapaId, "baixar"),
+        podeRevisarAnonimizacao:
+          !fechado && v.situacao === "anonimizacao" && (v.enviadoPor === a.usuario.id || a.administrador),
         podeExcluir:
           !fechado &&
           !v.baixadaPorOutros &&
@@ -637,7 +655,10 @@ export async function iniciarEnvio(
 }
 
 /** Depois do envio: confere o tamanho, o tipo real e o antivírus; libera ou bloqueia a versão. */
-export async function concluirEnvio(acesso: Acesso | null, versaoId: string): Promise<Resultado> {
+export async function concluirEnvio(
+  acesso: Acesso | null,
+  versaoId: string,
+): Promise<{ ok: true; anonimizacao?: boolean } | ErroDeServico> {
   const a = exigirTenant(acesso);
   if (!uuidValido(versaoId)) return { erro: "documentos.erros.naoEncontrado" };
   const [linha] = await comTenant(a.tenant.id, (tx) =>
@@ -674,6 +695,23 @@ export async function concluirEnvio(acesso: Acesso | null, versaoId: string): Pr
       for (const ad of admins.rows) await notificar(tx, a.tenant.id, ad.usuario_id, "arquivo_bloqueado");
     });
     return recusar("documentos.erros.bloqueado", "bloqueado");
+  }
+  // Anonimização de clientes: se o documento cita clientes de uma anonimização do
+  // negócio, fica esperando a decisão de quem enviou (ninguém mais vê até lá).
+  if (await citaClientes(a.tenant.id, linha.dealId, conteudo, tipo)) {
+    await comTenant(a.tenant.id, (tx) =>
+      tx
+        .update(documentoVersao)
+        .set({ situacao: "anonimizacao", tipoDeConteudo: tipo })
+        .where(eq(documentoVersao.id, versaoId)),
+    );
+    await auditar(a, "documento.enviado", "deal", linha.dealId, {
+      documentoId: linha.v.documentoId,
+      versao: linha.v.numero,
+      titulo: linha.titulo,
+      anonimizacao: true,
+    });
+    return { ok: true, anonimizacao: true };
   }
   await comTenant(a.tenant.id, (tx) =>
     tx
@@ -984,3 +1022,170 @@ export async function acessoDaUltimaVersao(acesso: Acesso | null, documentoId: s
 
 /** Reaproveitado dentro do mesmo carregamento de página (React cache; gravações não usam). */
 export const dataRoomDoNegocio = cache(dataRoomDoNegocioSemCache);
+
+// --- Anonimização de clientes nos documentos (item 33 e V2) ---------------------------------
+
+async function citaClientes(tenantId: string, dealId: string, conteudo: Uint8Array, tipo: string) {
+  if (!tipoSuportado(tipo)) return false;
+  const termos = await termosDoNegocio(tenantId, dealId);
+  if (!termos.length) return false;
+  const r = await analisarArquivo(conteudo, tipo, termos);
+  return r.porCodigo.size > 0 || r.parecidos.length > 0;
+}
+
+/** Versão esperando a decisão sobre a anonimização, de quem enviou (ou administrador). */
+async function versaoEmRevisao(a: AcessoTenant, versaoId: string) {
+  if (!uuidValido(versaoId)) return null;
+  const [linha] = await comTenant(a.tenant.id, (tx) =>
+    tx
+      .select({ v: documentoVersao, dealId: documento.dealId, titulo: documento.titulo })
+      .from(documentoVersao)
+      .innerJoin(documento, eq(documento.id, documentoVersao.documentoId))
+      .where(eq(documentoVersao.id, versaoId)),
+  );
+  if (!linha || linha.v.situacao !== "anonimizacao") return null;
+  if (linha.v.enviadoPor !== a.usuario.id && !a.administrador) return null;
+  if (await negocioFechado(a, linha.dealId)) return null;
+  return linha;
+}
+
+export type RevisaoDaAnonimizacao = {
+  versaoId: string;
+  titulo: string;
+  nomeArquivo: string;
+  /** Quem vê a tabela de correspondência vê os nomes; os demais, só os códigos e os trechos. */
+  veTabela: boolean;
+  clientes: { codigo: string; nome: string | null; ocorrencias: number }[];
+  parecidos: {
+    trecho: string;
+    codigo: string | null;
+    nome: string | null;
+    semelhanca: number;
+    ocorrencias: number;
+  }[];
+};
+
+export async function revisaoDaAnonimizacao(
+  acesso: Acesso | null,
+  versaoId: string,
+): Promise<RevisaoDaAnonimizacao | null> {
+  const a = exigirTenant(acesso);
+  const x = await versaoEmRevisao(a, versaoId);
+  if (!x) return null;
+  const conteudo = await lerArquivo(x.v.chave);
+  if (!conteudo || !x.v.tipoDeConteudo) return null;
+  const termos = await termosDoNegocio(a.tenant.id, x.dealId);
+  const analise = await analisarArquivo(conteudo, x.v.tipoDeConteudo, termos);
+  const veTabela = await veTabelaDoNegocio(a, x.dealId);
+  const nomes = veTabela ? await nomesPorCodigo(a.tenant.id, x.dealId) : new Map<string, string>();
+  return {
+    versaoId,
+    titulo: x.titulo,
+    nomeArquivo: x.v.nomeArquivo,
+    veTabela,
+    clientes: [...analise.porCodigo]
+      .sort((p, q) => q[1] - p[1])
+      .map(([codigo, ocorrencias]) => ({ codigo, nome: nomes.get(codigo) ?? null, ocorrencias })),
+    parecidos: analise.parecidos.slice(0, 50).map((p) => ({
+      trecho: p.trecho,
+      codigo: veTabela ? p.codigo : null,
+      nome: veTabela ? p.termo : null,
+      semelhanca: p.semelhanca,
+      ocorrencias: p.ocorrencias,
+    })),
+  };
+}
+
+const Decisao = z.object({
+  substituir: z.boolean(),
+  /** Trechos parecidos que a pessoa aprovou para trocar também. */
+  parecidos: z.array(z.string().max(300)).max(50).default([]),
+  /** Guardar os parecidos aprovados como variações de grafia dos clientes. */
+  guardarVariacoes: z.boolean().default(false),
+});
+
+/**
+ * Decide a anonimização de uma versão: troca os nomes pelos códigos (guarda o
+ * original com acesso restrito) ou mantém o arquivo como foi enviado.
+ * Libera a versão nos dois casos e registra na auditoria (sem os nomes).
+ */
+export async function decidirAnonimizacao(
+  acesso: Acesso | null,
+  versaoId: string,
+  dados: z.input<typeof Decisao>,
+): Promise<{ ok: true; substituicoes: number } | ErroDeServico> {
+  const a = exigirTenant(acesso);
+  const d = Decisao.safeParse(dados);
+  if (!d.success) return { erro: "documentos.erros.dadosInvalidos" };
+  const x = await versaoEmRevisao(a, versaoId);
+  if (!x || !x.v.tipoDeConteudo) return { erro: "documentos.erros.naoEncontrado" };
+  const tipo = x.v.tipoDeConteudo;
+  const conteudo = await lerArquivo(x.v.chave);
+  if (!conteudo) return { erro: "documentos.erros.naoEncontrado" };
+  const liberar = async (final: Uint8Array, campos: Partial<typeof documentoVersao.$inferInsert>) => {
+    await comTenant(a.tenant.id, (tx) =>
+      tx
+        .update(documentoVersao)
+        .set({ situacao: "disponivel", ...campos })
+        .where(eq(documentoVersao.id, versaoId)),
+    );
+    await guardarTextoDaVersao(a.tenant.id, versaoId, final, tipo);
+  };
+  if (!d.data.substituir) {
+    await liberar(conteudo, {});
+    await auditar(a, "documento.anonimizacao_recusada", "deal", x.dealId, {
+      documentoId: x.v.documentoId,
+      versao: x.v.numero,
+    });
+    return { ok: true, substituicoes: 0 };
+  }
+  const termos = await termosDoNegocio(a.tenant.id, x.dealId);
+  const analise = await analisarArquivo(conteudo, tipo, termos);
+  const aceitos = new Set(d.data.parecidos);
+  const extras = analise.parecidos.filter((p) => aceitos.has(p.trecho));
+  const r = await anonimizarArquivo(conteudo, tipo, [
+    ...termos,
+    ...extras.map((p) => ({ termo: p.trecho, codigo: p.codigo, clienteId: p.clienteId })),
+  ]);
+  if ("erro" in r) return { erro: `documentos.erros.anonimizacao.${r.erro}` };
+  // Original guardado à parte (acesso restrito); o anonimizado é o que circula.
+  const chaveOriginal = chaveDoArquivo(a.tenant.id, "documentos", x.dealId, versaoId, "original");
+  await gravarArquivo(chaveOriginal, conteudo, "application/octet-stream");
+  await gravarArquivo(x.v.chave, r.conteudo, "application/octet-stream");
+  await liberar(r.conteudo, { chaveOriginal, anonimizada: true, tamanho: r.conteudo.length });
+  if (d.data.guardarVariacoes && extras.length) {
+    const porCliente = new Map<string, string[]>();
+    for (const p of extras)
+      if (p.clienteId) porCliente.set(p.clienteId, [...(porCliente.get(p.clienteId) ?? []), p.trecho]);
+    await acrescentarVariacoes(a, porCliente);
+  }
+  const substituicoes = [...r.porCodigo.values()].reduce((soma, n) => soma + n, 0);
+  await auditar(a, "documento.anonimizado", "deal", x.dealId, {
+    documentoId: x.v.documentoId,
+    versao: x.v.numero,
+    substituicoes,
+    clientes: r.porCodigo.size,
+    parecidos: extras.length,
+  });
+  return { ok: true, substituicoes };
+}
+
+/** Link do arquivo original de uma versão anonimizada (acesso restrito; auditado). */
+export async function linkDoOriginal(
+  acesso: Acesso | null,
+  versaoId: string,
+): Promise<{ url: string } | ErroDeServico> {
+  const a = exigirTenant(acesso);
+  const x = await versaoAcessivel(a, versaoId);
+  if (!x || x.v.situacao !== "disponivel" || !x.v.anonimizada || !x.v.chaveOriginal)
+    return { erro: "documentos.erros.naoEncontrado" };
+  if (!x.ctx.podeDoc(x.etapaId, "baixar")) await negar(a, "baixar", x.dealId);
+  const permitido =
+    x.v.enviadoPor === a.usuario.id || a.administrador || (await veTabelaDoNegocio(a, x.dealId));
+  if (!permitido) await negar(a, "baixar", x.dealId);
+  await auditar(a, "documento.original_baixado", "deal", x.dealId, {
+    documentoId: x.v.documentoId,
+    versao: x.v.numero,
+  });
+  return { url: await gerarLinkDeDownload(x.v.chaveOriginal, x.v.nomeArquivo) };
+}

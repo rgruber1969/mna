@@ -1049,8 +1049,18 @@ export const documentoVersao = pgTable(
     tipoDeConteudo: text("tipo_de_conteudo"),
     tamanho: bigint("tamanho", { mode: "number" }).notNull(),
     chave: text("chave").notNull(),
-    /** enviando, disponivel ou bloqueado. */
-    situacao: text("situacao").$type<"enviando" | "disponivel" | "bloqueado">().notNull().default("enviando"),
+    /**
+     * enviando, disponivel, bloqueado ou anonimizacao (cita clientes de uma
+     * anonimização do negócio e espera a decisão de quem enviou).
+     */
+    situacao: text("situacao")
+      .$type<"enviando" | "disponivel" | "bloqueado" | "anonimizacao">()
+      .notNull()
+      .default("enviando"),
+    /** Arquivo original, guardado quando a versão foi anonimizada (acesso restrito). */
+    chaveOriginal: text("chave_original"),
+    /** Nomes de clientes trocados pelos códigos (anonimização de clientes). */
+    anonimizada: boolean("anonimizada").notNull().default(false),
     comentario: text("comentario"),
     /** Visível a todos os participantes do negócio (os dois lados, inclusive quem entrar depois). */
     todos: boolean("todos").notNull().default(false),
@@ -1079,6 +1089,89 @@ export const versaoAcesso = pgTable(
     index("versao_acesso_versao_idx").on(t.tenantId, t.versaoId),
     isolamento(),
   ],
+).enableRLS();
+
+// --- Anonimização de clientes (item 33; dominio.md, "Anonimização de clientes") ---
+
+/** Anonimização: lista de clientes com códigos, aplicada aos negócios escolhidos por quem a criou. */
+export const anonimizacao = pgTable(
+  "anonimizacao",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: doTenant(),
+    nome: text("nome").notNull(),
+    /** Próximo número de código (C00001, C00002...), único dentro da anonimização. */
+    proximoNumero: integer("proximo_numero").notNull().default(1),
+    criadoPor: uuid("criado_por").references(() => usuario.id, { onDelete: "set null" }),
+    criadoEm: criadoEm(),
+    atualizadoEm: atualizadoEm(),
+  },
+  (t) => [index("anonimizacao_idx").on(t.tenantId), isolamento()],
+).enableRLS();
+
+/** Negócios em que a anonimização vale. */
+export const anonimizacaoDeal = pgTable(
+  "anonimizacao_deal",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: doTenant(),
+    anonimizacaoId: uuid("anonimizacao_id")
+      .notNull()
+      .references(() => anonimizacao.id, { onDelete: "cascade" }),
+    dealId: uuid("deal_id")
+      .notNull()
+      .references(() => deal.id, { onDelete: "cascade" }),
+  },
+  (t) => [
+    uniqueIndex("anonimizacao_deal_uq").on(t.tenantId, t.anonimizacaoId, t.dealId),
+    index("anonimizacao_deal_deal_idx").on(t.tenantId, t.dealId),
+    isolamento(),
+  ],
+).enableRLS();
+
+/**
+ * Cliente da anonimização. Nomes, variações e grupo ficam criptografados
+ * (tabela de correspondência sigilosa); o código e o índice cego do grupo,
+ * legíveis. Grupo econômico: mesma raiz, sufixo .001, .002...
+ */
+export const anonimizacaoCliente = pgTable(
+  "anonimizacao_cliente",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: doTenant(),
+    anonimizacaoId: uuid("anonimizacao_id")
+      .notNull()
+      .references(() => anonimizacao.id, { onDelete: "cascade" }),
+    codigo: text("codigo").notNull(),
+    raiz: integer("raiz").notNull(),
+    sufixo: integer("sufixo"),
+    /** Índice cego do nome do grupo (acha o grupo sem descriptografar). */
+    grupoIndice: text("grupo_indice"),
+    /** JSON criptografado: razão social, nome fantasia, variações e grupo. */
+    dados: text("dados").notNull(),
+    criadoEm: criadoEm(),
+    atualizadoEm: atualizadoEm(),
+  },
+  (t) => [
+    uniqueIndex("anonimizacao_cliente_codigo_uq").on(t.tenantId, t.anonimizacaoId, t.codigo),
+    isolamento(),
+  ],
+).enableRLS();
+
+/** Quem vê a tabela de correspondência (além de quem criou e dos administradores). */
+export const anonimizacaoAcesso = pgTable(
+  "anonimizacao_acesso",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: doTenant(),
+    anonimizacaoId: uuid("anonimizacao_id")
+      .notNull()
+      .references(() => anonimizacao.id, { onDelete: "cascade" }),
+    usuarioId: uuid("usuario_id")
+      .notNull()
+      .references(() => usuario.id, { onDelete: "cascade" }),
+  },
+  (t) => [uniqueIndex("anonimizacao_acesso_uq").on(t.tenantId, t.anonimizacaoId, t.usuarioId), isolamento()],
 ).enableRLS();
 
 // --- Tarefas (item 27; dominio.md, "Tarefas e pendências"; respostas T1–T5) ---
