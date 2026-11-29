@@ -752,13 +752,25 @@ Etapas padrão:
 * **Templates de documentos** (ADR-0027, construído em 2026-11-29; substitui
   a demonstração do item 13): modelos Word do tenant em Configurações ›
   Documentos › Templates, com tags `{{grupo.campo}}` de um catálogo
-  fechado por destino (**Negócio**: número, codinome, tipo, valor estimado,
-  previsão de fechamento, data de início, vendedoras e compradoras com
-  CNPJ; **Contrato**: título, tipo, objeto, vigência, assinatura, honorário
-  fixo, success fee, contratantes e contratadas com CNPJ; nos dois:
-  escritório e data de hoje). Listas por repetição
-  (`{{#vendedoras}}{{nome}} – {{cnpj}}{{/vendedoras}}`). Catálogo completo
-  na ajuda da tela, com uma aba por destino.
+  fechado por destino. **Negócio** (ampliado em 2026-11-29 a partir de uma
+  carta de intenções real): dados do negócio (etapa atual, situação,
+  percentual adquirido, valor estimado), compradora escolhida e
+  vendedora principal com CNPJ e endereço, listas de compradoras,
+  vendedoras e sócios/representantes da vendedora (destinatários), preço
+  e estrutura das condições da oferta escolhida (valuation, equity, à
+  vista, parcelas em lista, retenção, earn-out, correção, condições
+  precedentes, garantias, transição, exclusividade, não-concorrência,
+  validade), valuation do negócio (ponderado e faixa), prazos
+  (exclusividade, closing, prazo estimado), signatários de cada lado,
+  assessores, contratos ligados, coordenadores, escritório e datas.
+  **Contrato**: título, tipo, objeto, honorários, success fee, vigência,
+  partes com CNPJ e endereço. Valores em reais e percentuais também por
+  extenso (módulo único `src/config/extenso.ts`). O que quem gera não vê
+  fica vazio (vendedora e nome interno só para o lado vendedor; condições
+  só da oferta que a pessoa vê; endereços, sócios, cargos e e-mails só com
+  "Empresas × ver"); CPF e RG nunca viram tag. Listas por repetição
+  (`{{#parcelas}}{{numero}}ª parcela: {{valor}}{{/parcelas}}`). Catálogo
+  completo na ajuda da tela, com uma aba por destino e grupos por assunto.
   * **Envio em duas etapas:** nome, destino e arquivo (DOCX ou PDF até
     10 MB; PDF convertido em Word pelo servidor de edição, com aviso de
     revisar; sem servidor de edição, PDF recusado). Quem envia escolhe
