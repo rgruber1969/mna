@@ -37,7 +37,7 @@
   },
   "cabecalho": {
     "procurar": "Procurar no menu",
-    "procurarDica": "Procurar ou digitar um comando",
+    "procurarDica": "Procurar páginas, negócios, empresas e pessoas",
     "menuDoUsuario": "Menu do usuário",
     "administrador": "Administrador",
     "usuario": "Usuário",
@@ -63,7 +63,8 @@
     "grupos": {
       "acoes": "Ações",
       "paginas": "Páginas",
-      "documentos": "Documentos"
+      "documentos": "Documentos",
+      "registros": "Negócios, empresas e pessoas"
     },
     "acoes": {
       "novoNegocio": "Novo negócio",

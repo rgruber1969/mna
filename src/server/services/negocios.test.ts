@@ -2237,6 +2237,18 @@ describe("e-book e OnePager montados no sistema (item 7 da V2)", () => {
   });
 });
 
+describe("busca do cabeçalho em registros (item 8 da V2)", () => {
+  it("acha negócios e empresas que a pessoa vê; termo curto não busca", async () => {
+    const { buscarRegistros } = await import("./busca-geral");
+    expect(await buscarRegistros(acesso("gestor"), "P")).toEqual([]);
+    const r = await buscarRegistros(acesso("gestor"), "Projeto Montado");
+    expect(r.some((x) => x.tipo === "negocio" && x.href.startsWith("/negocios/"))).toBe(true);
+    // Quem não participa do negócio não o encontra pela busca.
+    const deFora = await buscarRegistros(acesso("externo"), "Projeto Montado");
+    expect(deFora.some((x) => x.tipo === "negocio")).toBe(false);
+  });
+});
+
 describe("valuation (item 18, simulado)", () => {
   it("valuation fictício para quem tem Valuations × ver; comparação só com as ofertas que a pessoa vê", async () => {
     const { telaDoValuation } = await import("./valuation");
