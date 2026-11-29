@@ -1,0 +1,29 @@
+{
+  "notas": {
+    "aba": "Notas internas",
+    "explicacao": "Anotações internas do seu lado no negócio. Só o seu lado vê (o lado vendedor ou a equipe da sua compradora); você pode restringir a pessoas escolhidas. A outra parte nunca vê.",
+    "nova": "Nova nota",
+    "nenhuma": "Nenhuma nota interna que você possa ver.",
+    "editar": "Editar",
+    "excluir": "Excluir",
+    "confirmarExcluir": "Excluir a nota \"{titulo}\"?",
+    "fechar": "Fechar",
+    "titulo": "Título",
+    "texto": "Texto",
+    "quemVe": "Quem vê",
+    "todoMeuLado": "Todo o meu lado no negócio",
+    "soEscolhidas": "Só as pessoas escolhidas do meu lado",
+    "quemVeAjuda": "Você e os administradores sempre veem. Evite dados pessoais desnecessários.",
+    "visivelLado": "Visível para todo o lado de quem criou",
+    "visivelPara": "Restrita a: {nomes}",
+    "salvar": "Salvar",
+    "salvando": "Salvando…",
+    "erros": {
+      "titulo": "O título precisa ter de 2 a 160 caracteres.",
+      "texto": "Escreva o texto da nota (até 20.000 caracteres).",
+      "semAcesso": "Você não participa deste negócio.",
+      "naoEncontrada": "Nota não encontrada.",
+      "soQuemCriou": "Só quem criou a nota (ou um administrador) pode alterá-la."
+    }
+  }
+}

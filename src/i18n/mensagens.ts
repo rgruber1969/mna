@@ -24,6 +24,7 @@ export const AREAS = [
   "pedidos",
   "assistente",
   "sobre",
+  "notas",
   "templates",
   "ebook",
   "valuation",

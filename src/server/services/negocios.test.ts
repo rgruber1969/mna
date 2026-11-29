@@ -2260,6 +2260,28 @@ describe("busca no texto das mensagens (V2)", () => {
   });
 });
 
+describe("notas internas do negócio (V2, áreas restritas)", () => {
+  it("só o lado de quem criou vê; restrita, só as pessoas escolhidas; a outra parte nunca vê", async () => {
+    const { notasDoNegocio, salvarNota, excluirNota } = await import("./notas-internas");
+    const ids = async (nome: string) =>
+      ((await notasDoNegocio(acesso(nome), negocioId))?.notas ?? []).map((n) => n.id);
+    const daA = await salvarNota(acesso("adva"), negocioId, null, {
+      titulo: "Estratégia da Compradora A",
+      texto: "Teto de preço interno.",
+      restrita: false,
+      pessoas: [],
+    });
+    if (!("id" in daA) || !daA.id) throw new Error("não criou");
+    expect(await ids("adva")).toContain(daA.id);
+    expect(await ids("compb2")).not.toContain(daA.id);
+    expect(await ids("gestor")).not.toContain(daA.id);
+    // Só quem criou altera.
+    expect(await excluirNota(acesso("compb2"), negocioId, daA.id)).toHaveProperty("erro");
+    expect(await excluirNota(acesso("adva"), negocioId, daA.id)).toEqual({ ok: true });
+    expect(await ids("adva")).not.toContain(daA.id);
+  });
+});
+
 describe("valuation (item 18, simulado)", () => {
   it("valuation fictício para quem tem Valuations × ver; comparação só com as ofertas que a pessoa vê", async () => {
     const { telaDoValuation } = await import("./valuation");

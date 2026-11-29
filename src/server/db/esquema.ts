@@ -1962,3 +1962,32 @@ export const valuationAcesso = pgTable(
   },
   (t) => [index("valuation_acesso_idx").on(t.tenantId, t.valuationId), isolamento()],
 ).enableRLS();
+
+// --- Notas internas do negócio (V2, 2026-11-29: "áreas restritas") ------------------------------
+
+/**
+ * Nota interna: vista só pelo lado de quem criou (vendedor, ou a equipe de uma
+ * compradora) e, se restrita, só pelas pessoas escolhidas desse lado; quem
+ * criou e os administradores sempre veem. Texto livre (pode ter dado pessoal:
+ * inventário em dados-pessoais.md); nada do texto na auditoria.
+ */
+export const notaInterna = pgTable(
+  "nota_interna",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: doTenant(),
+    dealId: uuid("deal_id")
+      .notNull()
+      .references(() => deal.id, { onDelete: "cascade" }),
+    titulo: text("titulo").notNull(),
+    texto: text("texto").notNull(),
+    lado: text("lado").$type<"vendedor" | "comprador">().notNull(),
+    compradoraId: uuid("compradora_id").references(() => empresa.id, { onDelete: "set null" }),
+    restrita: boolean("restrita").notNull().default(false),
+    pessoas: jsonb("pessoas").$type<string[]>().notNull().default([]),
+    criadoPor: uuid("criado_por").references(() => usuario.id, { onDelete: "set null" }),
+    criadoEm: criadoEm(),
+    atualizadoEm: atualizadoEm(),
+  },
+  (t) => [index("nota_interna_deal_idx").on(t.tenantId, t.dealId), isolamento()],
+).enableRLS();

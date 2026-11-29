@@ -63,6 +63,8 @@ import { Alternador } from "@/components/ui/alternador";
 import { AbaDeOfertas } from "@/components/ofertas/aba";
 import { obterPedido, pedidosDoNegocio } from "@/server/services/pedidos";
 import { AbaDePedidos } from "@/components/pedidos/aba";
+import { notasDoNegocio } from "@/server/services/notas-internas";
+import { NotasInternas } from "@/components/negocios/notas";
 import { Ajuda, Cartao, Titulo } from "@/components/ui/basicos";
 
 /** Abas antigas (links já enviados, e-mails, avisos) → aba nova que as reúne. */
@@ -145,7 +147,7 @@ async function Painel({
       podeCriarEmpresa,
       grupos,
     ],
-    [etapas, alcances, dataRoom, tarefas, ebook, tb],
+    [etapas, alcances, dataRoom, tarefas, ebook, tb, notas, tn],
   ] = await Promise.all([
     Promise.all([
       listarTiposDeOperacao(acesso),
@@ -180,6 +182,8 @@ async function Painel({
       tarefasDoNegocio(acesso, n.id),
       ebookDoNegocio(acesso, n.id),
       getTranslations("ebook"),
+      notasDoNegocio(acesso, n.id),
+      getTranslations("notas"),
     ]),
   ]);
   const mostraContratos = contratos.length > 0 || opcoesContrato.podeCriar;
@@ -314,6 +318,9 @@ async function Painel({
                       grupo: t("grupoTrabalho"),
                     },
                   ]
+                : []),
+              ...(notas
+                ? [{ id: "notas", rotulo: `${tn("aba")} (${notas.notas.length})`, grupo: t("grupoTrabalho") }]
                 : []),
               ...(funil || ofertas || ebook
                 ? [
@@ -593,6 +600,11 @@ async function Painel({
             {dataRoom && (
               <PainelDeAba id="documentos">
                 <DataRoomDoNegocio dealId={n.id} dr={dataRoom} etapaFiltro={(await etapa) ?? ""} />
+              </PainelDeAba>
+            )}
+            {notas && (
+              <PainelDeAba id="notas">
+                <NotasInternas dealId={n.id} dados={notas} />
               </PainelDeAba>
             )}
             {pedidos && (
