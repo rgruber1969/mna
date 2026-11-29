@@ -1,0 +1,278 @@
+import { z } from "zod";
+import { produto } from "@/config/produto";
+import { VERSAO } from "@/config/versao";
+import {
+  AcessoNegado,
+  obterAcesso,
+  PREFIXO_DA_CHAVE,
+  type Acesso,
+  type AcessoTenant,
+} from "@/server/services/acesso";
+import { buscarDocumentos } from "@/server/services/busca-de-documentos";
+import { dataRoomDoNegocio } from "@/server/services/documentos";
+import { auditar, ORDENS_DE_EMPRESAS, obterEmpresa, paginaDeEmpresas } from "@/server/services/empresas";
+import { etapasDoNegocio } from "@/server/services/etapas";
+import { ORDENS_DE_NEGOCIOS, obterNegocio, paginaDeNegocios } from "@/server/services/negocios";
+import { ofertasDoNegocio } from "@/server/services/ofertas";
+import { obterPedido, pedidosDoNegocio } from "@/server/services/pedidos";
+import { ORDENS_DE_PESSOAS, obterPessoa, paginaDePessoas } from "@/server/services/pessoas";
+import { tarefasDoNegocio } from "@/server/services/tarefas";
+
+/**
+ * Servidor MCP (Model Context Protocol), só de leitura (V2, item 8 do plano):
+ * permite perguntar ao sistema por um assistente de IA (Claude Code, Claude
+ * Desktop e outros clientes MCP). Transporte HTTP "streamable" simples: cada
+ * POST traz uma mensagem JSON-RPC 2.0 e recebe a resposta em JSON.
+ *
+ * Regras (as mesmas da API v1): autenticação só pela chave de API
+ * (Authorization: Bearer chv_...), no endereço do tenant da chave; cada
+ * ferramenta chama a camada de serviços com o acesso da chave, então valem
+ * as mesmas permissões e o mesmo sigilo entre lados e compradoras; toda
+ * chamada de ferramenta é auditada (sem os argumentos de texto livre).
+ * Nada de escrita nesta rodada.
+ */
+
+export const VERSAO_DO_PROTOCOLO = "2025-06-18";
+const PROTOCOLOS_ACEITOS = ["2025-06-18", "2025-03-26", "2024-11-05"];
+
+const Id = z.object({ id: z.uuid() });
+const DoNegocio = z.object({ negocio_id: z.uuid() });
+const Lista = z.object({
+  busca: z.string().max(200).optional(),
+  pagina: z.number().int().min(1).max(1000).optional(),
+});
+
+type Ferramenta = {
+  nome: string;
+  descricao: string;
+  entrada: z.ZodObject;
+  executar: (a: Acesso, args: Record<string, unknown>) => Promise<unknown>;
+};
+
+const pagina = (p?: number) => ({ pagina: p ?? 1, porPagina: 25 });
+
+/** As ferramentas: cada uma é uma consulta já existente na API v1. */
+export const FERRAMENTAS: Ferramenta[] = [
+  {
+    nome: "listar_negocios",
+    descricao:
+      "Lista os negócios (processos de M&A) que a chave pode ver, 25 por página. Filtros opcionais: busca (número, codinome, nome ou empresa) e situacao (andamento, suspenso, concluido, encerrado).",
+    entrada: Lista.extend({
+      situacao: z.enum(["andamento", "suspenso", "concluido", "encerrado"]).optional(),
+    }),
+    executar: (a, x) =>
+      paginaDeNegocios(
+        a,
+        { busca: x.busca as string | undefined, situacao: x.situacao as string | undefined },
+        { ...pagina(x.pagina as number | undefined), ordem: ORDENS_DE_NEGOCIOS[0], direcao: "asc" },
+      ),
+  },
+  {
+    nome: "ver_negocio",
+    descricao: "Detalhe de um negócio: dados gerais, empresas e participantes que a chave pode ver.",
+    entrada: Id,
+    executar: (a, x) => obterNegocio(a, x.id as string),
+  },
+  {
+    nome: "listar_etapas",
+    descricao: "Etapas e subetapas de um negócio, com situação, datas e responsáveis.",
+    entrada: DoNegocio,
+    executar: async (a, x) => {
+      const r = await etapasDoNegocio(a, x.negocio_id as string);
+      return r && { etapas: r.etapas };
+    },
+  },
+  {
+    nome: "listar_tarefas",
+    descricao: "Tarefas de um negócio que a chave pode ver (título, prazo, situação, responsáveis).",
+    entrada: DoNegocio,
+    executar: async (a, x) => {
+      const r = await tarefasDoNegocio(a, x.negocio_id as string);
+      return r && { tarefas: r.tarefas };
+    },
+  },
+  {
+    nome: "listar_documentos",
+    descricao:
+      "Documentos e versões do data room de um negócio que a chave pode ver (títulos, categorias, etapas, datas). Não devolve o conteúdo dos arquivos.",
+    entrada: DoNegocio,
+    executar: async (a, x) => {
+      const dr = await dataRoomDoNegocio(a, x.negocio_id as string);
+      return dr && { documentos: dr.documentos, categorias: dr.categorias, etapas: dr.etapas };
+    },
+  },
+  {
+    nome: "buscar_documentos",
+    descricao:
+      "Busca documentos por nome ou conteúdo (texto dos arquivos), só nas versões que a chave pode ver. Opcional: negocio_id para buscar num negócio só.",
+    entrada: z.object({ termo: z.string().min(2).max(200), negocio_id: z.uuid().optional() }),
+    executar: (a, x) =>
+      buscarDocumentos(a, { termo: x.termo as string, dealId: (x.negocio_id as string | undefined) ?? null }),
+  },
+  {
+    nome: "listar_pedidos",
+    descricao:
+      "Pedidos de documentos (listas de diligência) de um negócio, com a contagem de itens por situação. Do lado comprador, só os da própria compradora.",
+    entrada: DoNegocio,
+    executar: (a, x) => pedidosDoNegocio(a, x.negocio_id as string),
+  },
+  {
+    nome: "ver_pedido",
+    descricao: "Itens de um pedido de documentos, com situação, prazos e respostas.",
+    entrada: Id,
+    executar: (a, x) => obterPedido(a, x.id as string),
+  },
+  {
+    nome: "listar_ofertas",
+    descricao:
+      "Ofertas recebidas num negócio (rodadas, valores, estrutura de pagamento e condições). Do lado comprador, só as da própria compradora.",
+    entrada: DoNegocio,
+    executar: (a, x) => ofertasDoNegocio(a, x.negocio_id as string),
+  },
+  {
+    nome: "listar_empresas",
+    descricao: "Empresas cadastradas, 25 por página. Filtro opcional: busca (nome ou CNPJ).",
+    entrada: Lista,
+    executar: (a, x) =>
+      paginaDeEmpresas(
+        a,
+        { busca: x.busca as string | undefined },
+        { ...pagina(x.pagina as number | undefined), ordem: ORDENS_DE_EMPRESAS[0], direcao: "asc" },
+      ),
+  },
+  {
+    nome: "ver_empresa",
+    descricao: "Detalhe de uma empresa: dados cadastrais, endereço, pessoas e grupo econômico.",
+    entrada: Id,
+    executar: (a, x) => obterEmpresa(a, x.id as string),
+  },
+  {
+    nome: "listar_pessoas",
+    descricao: "Pessoas cadastradas, 25 por página. Filtro opcional: busca (nome ou e-mail).",
+    entrada: Lista,
+    executar: (a, x) =>
+      paginaDePessoas(
+        a,
+        { busca: x.busca as string | undefined },
+        { ...pagina(x.pagina as number | undefined), ordem: ORDENS_DE_PESSOAS[0], direcao: "asc" },
+      ),
+  },
+  {
+    nome: "ver_pessoa",
+    descricao: "Detalhe de uma pessoa (dados sensíveis como CPF e RG vêm mascarados).",
+    entrada: Id,
+    executar: (a, x) => obterPessoa(a, x.id as string),
+  },
+];
+
+// --- JSON-RPC ---------------------------------------------------------------------------------
+
+type Mensagem = {
+  jsonrpc?: string;
+  id?: string | number | null;
+  method?: string;
+  params?: Record<string, unknown>;
+};
+type Resposta = {
+  jsonrpc: "2.0";
+  id: string | number | null;
+  result?: unknown;
+  error?: { code: number; message: string };
+};
+
+const erro = (id: Mensagem["id"], code: number, message: string): Resposta => ({
+  jsonrpc: "2.0",
+  id: id ?? null,
+  error: { code, message },
+});
+const ok = (id: Mensagem["id"], result: unknown): Resposta => ({ jsonrpc: "2.0", id: id ?? null, result });
+const texto = (dados: unknown, isError = false) => ({
+  content: [{ type: "text", text: typeof dados === "string" ? dados : JSON.stringify(dados) }],
+  isError,
+});
+
+/** Executa uma ferramenta com o acesso da chave; erros viram resultado com isError (padrão do MCP). */
+export async function chamarFerramenta(a: AcessoTenant, nome: string, args: unknown) {
+  const f = FERRAMENTAS.find((x) => x.nome === nome);
+  if (!f) return null;
+  const entrada = f.entrada.safeParse(args ?? {});
+  if (!entrada.success)
+    return texto(
+      `Parâmetros inválidos: ${entrada.error.issues.map((i) => i.path.join(".") || i.message).join(", ")}`,
+      true,
+    );
+  await auditar(a, "mcp.ferramenta", "tenant", a.tenant.id, { ferramenta: nome });
+  try {
+    const r = await f.executar(a, entrada.data as Record<string, unknown>);
+    if (r === null || r === undefined) return texto("Não encontrado (ou a chave não tem acesso).", true);
+    if (typeof r === "object" && r && "erro" in r)
+      return texto(`Erro: ${String((r as { erro: string }).erro)}`, true);
+    return texto(r);
+  } catch (e) {
+    if (e instanceof AcessoNegado) return texto("Sem permissão para esta consulta.", true);
+    throw e;
+  }
+}
+
+/** Responde a uma mensagem JSON-RPC (null para notificações, que não têm resposta). */
+export async function responder(a: AcessoTenant, m: Mensagem): Promise<Resposta | null> {
+  if (m.jsonrpc !== "2.0" || typeof m.method !== "string") return erro(m.id, -32600, "Pedido inválido");
+  const notificacao = m.id === undefined;
+  switch (m.method) {
+    case "initialize": {
+      const pedida = String(m.params?.protocolVersion ?? "");
+      return ok(m.id, {
+        protocolVersion: PROTOCOLOS_ACEITOS.includes(pedida) ? pedida : VERSAO_DO_PROTOCOLO,
+        capabilities: { tools: { listChanged: false } },
+        serverInfo: { name: produto.nome, version: VERSAO.numero },
+        instructions: `Consultas somente de leitura ao ${a.tenant.nomeExibido}, com as permissões do usuário da chave de API. Valores em reais (R$). "Negócio" é o processo de M&A.`,
+      });
+    }
+    case "ping":
+      return notificacao ? null : ok(m.id, {});
+    case "tools/list":
+      return ok(m.id, {
+        tools: FERRAMENTAS.map((f) => ({
+          name: f.nome,
+          description: f.descricao,
+          inputSchema: z.toJSONSchema(f.entrada),
+          annotations: { readOnlyHint: true },
+        })),
+      });
+    case "tools/call": {
+      const r = await chamarFerramenta(a, String(m.params?.name ?? ""), m.params?.arguments);
+      return r ? ok(m.id, r) : erro(m.id, -32602, "Ferramenta desconhecida");
+    }
+    default:
+      if (notificacao) return null; // notifications/initialized e outras: só confirma.
+      return erro(m.id, -32601, "Método não suportado");
+  }
+}
+
+/** Atende o pedido HTTP do endereço /api/mcp. */
+export async function atenderMcp(pedido: Request): Promise<Response> {
+  const json = (corpo: unknown, status = 200) =>
+    new Response(JSON.stringify(corpo), { status, headers: { "content-type": "application/json" } });
+  if (pedido.method === "GET" || pedido.method === "DELETE")
+    // Sem fluxo de eventos do servidor nem sessões: só POST.
+    return new Response(null, { status: 405, headers: { allow: "POST" } });
+  if (pedido.method !== "POST") return new Response(null, { status: 405, headers: { allow: "POST" } });
+  // Só chave de API (nunca o cookie da sessão das telas).
+  if (!pedido.headers.get("authorization")?.startsWith(`Bearer ${PREFIXO_DA_CHAVE}`))
+    return json(erro(null, -32001, "Use uma chave de API: Authorization: Bearer chv_..."), 401);
+  const acesso = await obterAcesso(pedido.headers);
+  if (!acesso || acesso.area !== "tenant")
+    return json(erro(null, -32001, "Chave inválida, revogada ou de outro endereço"), 401);
+  let corpo: unknown;
+  try {
+    corpo = await pedido.json();
+  } catch {
+    return json(erro(null, -32700, "JSON inválido"), 400);
+  }
+  if (Array.isArray(corpo)) {
+    const respostas = (await Promise.all(corpo.map((m) => responder(acesso, m as Mensagem)))).filter(Boolean);
+    return respostas.length ? json(respostas) : new Response(null, { status: 202 });
+  }
+  const r = await responder(acesso, corpo as Mensagem);
+  return r ? json(r) : new Response(null, { status: 202 });
+}
