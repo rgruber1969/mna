@@ -52,3 +52,10 @@ export async function removerImagemAcao(_: Estado, f: FormData): Promise<Estado>
   if ("erro" in r) return { erro: await traduzirErro(r) };
   return { ok: (await getTranslations("administracao"))("acoes.imagemRemovida") };
 }
+
+/** Modo avançado do tema (ADR-0025): null volta ao modo simples. */
+export async function salvarTemaAvancadoAcao(tema: unknown): Promise<{ erro?: string }> {
+  const { salvarTemaAvancado } = await import("@/server/services/identidade-visual");
+  const r = await salvarTemaAvancado(await acesso(), tema);
+  return "erro" in r ? { erro: await traduzirErro(r) } : {};
+}

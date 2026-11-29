@@ -64,6 +64,11 @@ export const tenant = pgTable("tenant", {
   logoClaro: text("logo_claro"),
   logoEscuro: text("logo_escuro"),
   icone: text("icone"),
+  /** Editor completo de tema (ADR-0025): tokens de cor por modo (claro/escuro), só #RRGGBB. */
+  temaAvancado: jsonb("tema_avancado").$type<{
+    claro: Record<string, string>;
+    escuro: Record<string, string>;
+  }>(),
   /** Configurações gerais do tenant: dias de antecedência dos avisos de fim da exclusividade. */
   diasAvisoExclusividade: jsonb("dias_aviso_exclusividade").$type<number[]>().notNull().default([15, 5]),
   /** Dias antes do prazo para lembrar os responsáveis por uma tarefa (0 = no dia). */

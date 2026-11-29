@@ -3,6 +3,7 @@ import { enderecoDaImagem } from "@/config/marca";
 import type { AcessoTenant } from "@/server/services/acesso";
 import { obterIdentidade } from "@/server/services/identidade-visual";
 import { FormIdentidade, FormImagemDaMarca } from "@/components/identidade/formularios";
+import { EditorDeTemaAvancado } from "@/components/identidade/editor-avancado";
 
 /** Identidade visual do tenant (white label, ADR-0010), dentro de Configurações: só administradores. */
 export async function PainelDeIdentidade({ acesso }: { acesso: AcessoTenant }) {
@@ -15,6 +16,14 @@ export async function PainelDeIdentidade({ acesso }: { acesso: AcessoTenant }) {
         <h2 className="text-text mb-1 text-base font-semibold">{t("titulo")}</h2>
         <p className="text-muted mb-4 text-sm">{t("texto")}</p>
         <FormIdentidade inicial={id} />
+        <EditorDeTemaAvancado
+          cores={{
+            primaria: id.corPrimaria ?? undefined,
+            destaque: id.corDestaque ?? undefined,
+            acento: id.corAcento ?? undefined,
+          }}
+          atual={id.temaAvancado}
+        />
       </section>
       <section>
         <h2 className="text-text mb-1 text-base font-semibold">{t("logosTitulo")}</h2>

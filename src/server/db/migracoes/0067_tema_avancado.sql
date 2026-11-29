@@ -1,0 +1,1 @@
+ALTER TABLE "tenant" ADD COLUMN "tema_avancado" jsonb;

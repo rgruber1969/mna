@@ -49,7 +49,8 @@ Regras:
 4. **Contraste verificado ao salvar** nos pares que importam (texto sobre
    fundo e superfície; texto discreto sobre fundo; texto da primária, do
    destaque e da ação sobre a própria cor; borda de campo sobre fundo):
-   mínimo 4,5:1 para texto e 3:1 para bordas de campo. Par reprovado
+   mínimo 4,5:1 para texto e 3:1 para bordas de campo e para a cor
+   secundária (elemento gráfico, como no ADR-0010). Par reprovado
    impede salvar e é apontado na tela.
 5. **Prévia ao vivo** de uma tela-amostra antes de salvar; **voltar ao
    padrão** apaga as personalizações avançadas.
