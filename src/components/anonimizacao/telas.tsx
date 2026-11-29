@@ -202,6 +202,14 @@ function Clientes({ detalhe }: { detalhe: Detalhe }) {
   const t = useTranslations("anonimizacao.clientes");
   const router = useRouter();
   const [filtro, setFiltro] = useState("");
+  const [grupo, setGrupo] = useState("");
+  const grupos = useMemo(
+    () =>
+      [...new Set(detalhe.clientes.map((c) => c.grupo).filter(Boolean))].sort((x, y) =>
+        x.localeCompare(y, "pt-BR"),
+      ),
+    [detalhe.clientes],
+  );
   const [editando, setEditando] = useState<string | null>(null);
   const [rascunho, setRascunho] = useState<Rascunho>(VAZIO);
   const [novo, setNovo] = useState<Rascunho>(VAZIO);
@@ -219,8 +227,9 @@ function Clientes({ detalhe }: { detalhe: Detalhe }) {
         (ordem.asc ? 1 : -1) *
         texto(x).localeCompare(texto(y), "pt-BR", { numeric: true, sensitivity: "base" }),
     );
-    if (!f) return ordenada;
-    return ordenada.filter((c) =>
+    const doGrupo = grupo ? ordenada.filter((c) => c.grupo === grupo) : ordenada;
+    if (!f) return doGrupo;
+    return doGrupo.filter((c) =>
       [c.codigo, c.razaoSocial, c.nomeFantasia, ...c.variacoes, c.grupo]
         .join(" ")
         .normalize("NFD")
@@ -228,7 +237,7 @@ function Clientes({ detalhe }: { detalhe: Detalhe }) {
         .toLowerCase()
         .includes(f),
     );
-  }, [detalhe.clientes, filtro, ordem]);
+  }, [detalhe.clientes, filtro, grupo, ordem]);
   const cabecalho = (campo: CampoDeOrdem, rotulo: string, dica?: string) => (
     <th
       className={estiloTabela.th}
@@ -289,7 +298,26 @@ function Clientes({ detalhe }: { detalhe: Detalhe }) {
           aria-label={t("filtrar")}
           className={`${campo} w-72`}
         />
-        <span className="text-muted text-xs">{t("total", { n: detalhe.clientes.length })}</span>
+        {grupos.length > 0 && (
+          <select
+            value={grupo}
+            onChange={(e) => setGrupo(e.target.value)}
+            aria-label={t("filtrarGrupo")}
+            className={`${campo} w-56`}
+          >
+            <option value="">{t("todosOsGrupos")}</option>
+            {grupos.map((g) => (
+              <option key={g} value={g}>
+                {g}
+              </option>
+            ))}
+          </select>
+        )}
+        <span className="text-muted ml-auto text-xs">
+          {lista.length === detalhe.clientes.length
+            ? t("total", { n: detalhe.clientes.length })
+            : t("mostrando", { n: lista.length, total: detalhe.clientes.length })}
+        </span>
       </div>
       {erro && <Aviso>{erro}</Aviso>}
       <div className="overflow-x-auto">
