@@ -5,6 +5,7 @@ import { perguntarComIa } from "./assistente-ia";
 import {
   assinaturasDaVersao,
   cancelarAssinatura,
+  candidatosASignatario,
   configuracaoDaAssinatura,
   enviarParaAssinatura,
   linkDoArquivoAssinado,
@@ -1070,6 +1071,9 @@ describe("data room", () => {
         signers: [{ email: "sig@exemplo.test" }],
       });
 
+      const cand = await candidatosASignatario(acesso("gestor"), v.versaoId);
+      if ("erro" in cand) throw new Error(cand.erro);
+      expect(cand.candidatos[0]).toMatchObject({ nome: "gestor", usuario: true, veDocumento: true });
       let lista = await assinaturasDaVersao(acesso("gestor"), v.versaoId);
       expect(lista).toMatchObject({
         configurada: true,
