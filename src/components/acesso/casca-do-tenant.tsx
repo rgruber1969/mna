@@ -6,7 +6,12 @@ import { Suspense, useEffect, useRef, useState, useTransition, type ReactNode, t
 import { useFormatter, useLocale, useNow, useTranslations } from "next-intl";
 import { IDIOMAS } from "@/i18n/idiomas";
 import { definirMenuInvertidoAcao, definirTemaAcao } from "@/app/acoes/conta";
-import { alternarFavoritoAcao, definirMenuRecolhidoAcao, ordenarFavoritosAcao } from "@/app/acoes/menu";
+import {
+  alternarFavoritoAcao,
+  buscarRegistrosAcao,
+  definirMenuRecolhidoAcao,
+  ordenarFavoritosAcao,
+} from "@/app/acoes/menu";
 import {
   marcarTodasComoLidasAcao,
   minhasNotificacoesAcao,
@@ -238,6 +243,33 @@ function BuscaNoMenu({ itens }: { itens: { item: Item; rotulo: string }[] }) {
     return () => document.removeEventListener("keydown", atalho);
   }, []);
   const q = normalizar(termo.trim());
+  // Registros (negócios, empresas, pessoas) vêm do servidor, 250 ms depois da última tecla.
+  const [registros, setRegistros] = useState<{
+    termo: string;
+    lista: { href: string; rotulo: string; icone: string }[];
+  }>({ termo: "", lista: [] });
+  useEffect(() => {
+    const procurado = termo.trim();
+    if (procurado.length < 2) return;
+    let ativo = true;
+    const id = setTimeout(() => {
+      buscarRegistrosAcao(procurado)
+        .then((r) => {
+          if (!ativo) return;
+          const icone = { negocio: "maleta", empresa: "predio", pessoa: "pessoas" } as const;
+          setRegistros({
+            termo: procurado,
+            lista: r.map((x) => ({ href: x.href, rotulo: x.rotulo, icone: icone[x.tipo] })),
+          });
+        })
+        .catch(() => undefined);
+    }, 250);
+    return () => {
+      ativo = false;
+      clearTimeout(id);
+    };
+  }, [termo]);
+  const encontrados = termo.trim().length >= 2 && registros.termo === termo.trim() ? registros.lista : [];
   const ids = new Set(itens.map((i) => i.item.id));
   const acoes = ACOES.filter((a) => ids.has(a.item))
     .map((a) => ({ href: a.href, rotulo: t(`acoes.${a.chave}`), icone: "mais" as const }))
@@ -259,6 +291,7 @@ function BuscaNoMenu({ itens }: { itens: { item: Item; rotulo: string }[] }) {
   const grupos = [
     { chave: "acoes", lista: acoes },
     { chave: "paginas", lista: paginas },
+    { chave: "registros", lista: encontrados },
     { chave: "documentos", lista: documentos },
   ].filter((g) => g.lista.length);
   const todos = grupos.flatMap((g) => g.lista);
