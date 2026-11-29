@@ -1113,6 +1113,14 @@ Aba **Pedidos** no negócio, sem recortes da proposta acima:
 * **Ctrl K:** além de páginas e ações, acha até 5 negócios, 5 empresas e 5
   pessoas pelo termo, só entre o que a pessoa vê nas listas.
 
+### Notas internas do negócio (construído em 2026-11-29: áreas restritas)
+
+* Aba **Notas internas** no grupo Trabalho: anotações de um lado do negócio.
+  Cada nota é vista só pelo lado de quem criou (lado vendedor, ou a equipe da
+  compradora dele); quem cria pode restringir a pessoas escolhidas desse
+  lado. Quem criou e os administradores sempre veem; só eles editam e
+  excluem. A outra parte nunca vê. Auditado, sem o texto.
+
 ## Pendências de domínio
 
 * Gatilhos de tarefas automáticas (a informar).
