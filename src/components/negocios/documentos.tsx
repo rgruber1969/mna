@@ -1,7 +1,7 @@
 "use client";
 
 import { BotaoDeAssinatura } from "@/components/negocios/assinatura";
-import { BotaoDeIcone, EspacoDeIcone } from "@/components/ui/icone-de-acao";
+import { BotaoDeIcone, EspacoDeIcone, LinkDeIcone } from "@/components/ui/icone-de-acao";
 import { Fragment, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -949,14 +949,13 @@ export function DataRoomDoNegocio({
                                     v.podeBaixar &&
                                     v.tipo ===
                                       "application/vnd.openxmlformats-officedocument.wordprocessingml.document" && (
-                                      <a
+                                      <LinkDeIcone
+                                        tipo="editarDocumento"
+                                        rotulo={t("editarNoNavegador")}
                                         href={`/documentos/editar/${v.id}`}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="text-primary"
-                                      >
-                                        {t("editarNoNavegador")}
-                                      </a>
+                                      />
                                     )}
                                   {v.tipo === "application/pdf" && v.podeBaixar && (
                                     <BotaoDeAssinatura
@@ -965,37 +964,30 @@ export function DataRoomDoNegocio({
                                     />
                                   )}
                                   {v.podeBaixarOriginal && (
-                                    <button
-                                      type="button"
+                                    <BotaoDeIcone
+                                      tipo="original"
+                                      rotulo={t("anonimizacao.baixarOriginal")}
                                       onClick={() => baixarOriginal(v.id)}
-                                      className="text-primary"
-                                    >
-                                      {t("anonimizacao.baixarOriginal")}
-                                    </button>
+                                    />
                                   )}
-                                  <a
+                                  <LinkDeIcone
+                                    tipo="conversa"
+                                    rotulo={t("conversa")}
                                     href={`/negocios/${dealId}?aba=mensagens&conversa=versao:${v.id}`}
-                                    className="text-primary"
-                                  >
-                                    {t("conversa")}
-                                  </a>
+                                  />
                                   {v.podeEditarComentario && editandoComentario !== v.id && (
-                                    <button
-                                      type="button"
+                                    <BotaoDeIcone
+                                      tipo="comentar"
+                                      rotulo={v.comentario ? t("editarComentario") : t("incluirComentario")}
                                       onClick={() => setEditandoComentario(v.id)}
-                                      className="text-primary"
-                                    >
-                                      {v.comentario ? t("editarComentario") : t("incluirComentario")}
-                                    </button>
+                                    />
                                   )}
                                   {v.podeAlterarAcesso && editandoAcesso !== v.id && (
-                                    <button
-                                      type="button"
+                                    <BotaoDeIcone
+                                      tipo="acesso"
+                                      rotulo={t("alterarQuemVe")}
                                       onClick={() => setEditandoAcesso(v.id)}
-                                      className="text-primary"
-                                    >
-                                      {t("alterarQuemVe")}
-                                    </button>
+                                    />
                                   )}
                                   {v.podeExcluir && (
                                     <BotaoDeAcao
@@ -1026,6 +1018,13 @@ export function DataRoomDoNegocio({
                               </li>
                             )}
                           </VersoesPaginadas>
+                          <button
+                            type="button"
+                            onClick={() => setAberto(null)}
+                            className="text-primary mt-1 text-xs font-medium"
+                          >
+                            ▴ {t("recolher")}
+                          </button>
                         </td>
                       </tr>
                     )}

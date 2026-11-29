@@ -7,7 +7,18 @@ import type { ComponentProps } from "react";
  * (title) e nome acessível (aria-label) iguais ao texto que substituem. Os
  * botões principais dos formulários (Salvar, Criar) continuam com texto.
  */
-export type TipoDeAcao = "editar" | "excluir" | "baixar" | "visualizar" | "novaVersao" | "assinar";
+export type TipoDeAcao =
+  | "editar"
+  | "excluir"
+  | "baixar"
+  | "visualizar"
+  | "novaVersao"
+  | "assinar"
+  | "editarDocumento"
+  | "original"
+  | "conversa"
+  | "comentar"
+  | "acesso";
 
 const DESENHOS: Record<TipoDeAcao, string> = {
   editar: "M4 20h4l11-11-4-4L4 16zM13 7l4 4",
@@ -16,6 +27,11 @@ const DESENHOS: Record<TipoDeAcao, string> = {
   visualizar: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4",
   novaVersao: "M12 20V9M7 14l5-5 5 5M5 4h14",
   assinar: "M3 21c3 0 4-3 6-3s2 2 4 2 3-2 4-2M14 4l4 4-8 8H6v-4z",
+  editarDocumento: "M14 3H6v18h12V7zM14 3v4h4M9 17l1-3 5-5 2 2-5 5z",
+  original: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z",
+  conversa: "M4 5h16v11H9l-5 4zM8 9h8M8 12h5",
+  comentar: "M4 5h16v11H9l-5 4zM12 8v6M9 11h6",
+  acesso: "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3 3-5 6-5s6 2 6 5M16 5a3 3 0 0 1 0 6M18 15c2 .5 3 2 3 5",
 };
 
 export function IconeDeAcao({ tipo }: { tipo: TipoDeAcao }) {
@@ -32,6 +48,25 @@ export function IconeDeAcao({ tipo }: { tipo: TipoDeAcao }) {
     >
       <path d={DESENHOS[tipo]} />
     </svg>
+  );
+}
+
+/** Link só com o ícone (mesmo visual do botão), para ações que abrem outra página. */
+export function LinkDeIcone({
+  tipo,
+  rotulo,
+  className = "",
+  ...props
+}: { tipo: TipoDeAcao; rotulo: string } & Omit<ComponentProps<"a">, "children">) {
+  return (
+    <a
+      title={rotulo}
+      aria-label={rotulo}
+      {...props}
+      className={`text-muted hover:bg-primary-soft hover:text-primary inline-grid h-7 w-7 place-items-center rounded-md transition-colors ${className}`}
+    >
+      <IconeDeAcao tipo={tipo} />
+    </a>
   );
 }
 
