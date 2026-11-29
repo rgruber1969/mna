@@ -11,6 +11,8 @@ import {
   gravarVersaoDoValuationAcao,
   salvarValuationAcao,
   taxaLivreDeRiscoAcao,
+  importarPlanilhaDoValuationAcao,
+  planilhaDoValuationAcao,
 } from "@/app/acoes/valuations";
 import { Janela } from "@/components/ui/janela";
 import { Aviso } from "@/components/ui/basicos";
@@ -94,6 +96,22 @@ export function EditorDoValuation({ id, inicial }: { id: string; inicial: DadosD
   const [rfVersao, setRfVersao] = useState(0);
   const co = d.comprador!;
   const somaPesos = METODOS.reduce((s, m) => s + d.pesos[m], 0);
+  // Importar a planilha troca os números de uma vez: a "versão" remonta os campos.
+  const [versaoDosCampos, setVersaoDosCampos] = useState(0);
+  async function baixarModelo() {
+    const base64 = await planilhaDoValuationAcao(id);
+    if (!base64) return;
+    const url = URL.createObjectURL(
+      new Blob([Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      }),
+    );
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "valuation-modelo.xlsx";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
 
   return (
     <form
@@ -108,489 +126,535 @@ export function EditorDoValuation({ id, inicial }: { id: string; inicial: DadosD
       }}
     >
       {msg && <Aviso tipo={msg.tipo === "ok" ? "ok" : undefined}>{msg.texto}</Aviso>}
-      <Secao titulo={t("gerais")}>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Rotulo texto={t("titulo")}>
-            <input value={d.titulo} onChange={(e) => muda({ titulo: e.target.value })} className={campo} />
-          </Rotulo>
-          <Rotulo texto={t("empresa")}>
-            <input value={d.empresa} onChange={(e) => muda({ empresa: e.target.value })} className={campo} />
-          </Rotulo>
-          <Rotulo texto={t("dataBase")}>
-            <input
-              type="date"
-              value={d.dataBase}
-              onChange={(e) => muda({ dataBase: e.target.value })}
-              className={campo}
-            />
-          </Rotulo>
-          <Rotulo texto={t("regime")}>
-            <input
-              value={d.regimeTributario}
-              onChange={(e) => muda({ regimeTributario: e.target.value })}
-              className={campo}
-            />
-          </Rotulo>
-        </div>
-      </Secao>
+      <div className="border-border mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-dashed p-4 text-sm">
+        <span className="text-text font-medium">{t("planilha")}</span>
+        <button type="button" onClick={baixarModelo} className="text-primary font-medium">
+          {t("baixarModelo")}
+        </button>
+        <label className="text-primary cursor-pointer font-medium">
+          {t("importarPlanilha")}
+          <input
+            type="file"
+            accept=".xlsx"
+            className="sr-only"
+            onChange={(e) => {
+              const arquivo = e.target.files?.[0];
+              e.target.value = "";
+              if (!arquivo) return;
+              const fd = new FormData();
+              fd.set("arquivo", arquivo);
+              iniciar(async () => {
+                const r = await importarPlanilhaDoValuationAcao(id, fd);
+                if (r.erro || !r.dados) return setMsg({ tipo: "erro", texto: r.erro ?? "" });
+                setD(r.dados);
+                setVersaoDosCampos((n) => n + 1);
+                setMsg({ tipo: "ok", texto: t("planilhaImportada") });
+              });
+            }}
+          />
+        </label>
+        <span className="text-muted text-xs">{t("planilhaAjuda")}</span>
+      </div>
+      <div key={versaoDosCampos}>
+        <Secao titulo={t("gerais")}>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Rotulo texto={t("titulo")}>
+              <input value={d.titulo} onChange={(e) => muda({ titulo: e.target.value })} className={campo} />
+            </Rotulo>
+            <Rotulo texto={t("empresa")}>
+              <input
+                value={d.empresa}
+                onChange={(e) => muda({ empresa: e.target.value })}
+                className={campo}
+              />
+            </Rotulo>
+            <Rotulo texto={t("dataBase")}>
+              <input
+                type="date"
+                value={d.dataBase}
+                onChange={(e) => muda({ dataBase: e.target.value })}
+                className={campo}
+              />
+            </Rotulo>
+            <Rotulo texto={t("regime")}>
+              <input
+                value={d.regimeTributario}
+                onChange={(e) => muda({ regimeTributario: e.target.value })}
+                className={campo}
+              />
+            </Rotulo>
+          </div>
+        </Secao>
 
-      <Secao titulo={t("dre")}>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="text-muted text-xs">
-              <tr>
-                <th className="py-2 text-left">{t("ano")}</th>
-                <th className="py-2">{t("receita")}</th>
-                <th className="py-2">{t("ebitda")}</th>
-                <th className="py-2">{t("lucro")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {d.dre.map((linha, i) => {
-                const mudaLinha = (p: Partial<typeof linha>) =>
-                  muda({ dre: d.dre.map((x, j) => (j === i ? { ...x, ...p } : x)) });
-                return (
-                  <tr key={i}>
-                    <td className="w-24 py-1 pr-2">
-                      <Numero valor={linha.ano} mudar={(ano) => mudaLinha({ ano })} rotulo={t("ano")} />
-                    </td>
-                    <td className="py-1 pr-2">
-                      <Reais
-                        valor={linha.receita}
-                        mudar={(receita) => mudaLinha({ receita })}
-                        rotulo={`${t("receita")} ${linha.ano}`}
-                      />
-                    </td>
-                    <td className="py-1 pr-2">
-                      <Reais
-                        valor={linha.ebitda}
-                        mudar={(ebitda) => mudaLinha({ ebitda })}
-                        rotulo={`${t("ebitda")} ${linha.ano}`}
-                      />
-                    </td>
-                    <td className="py-1">
-                      <Reais
-                        valor={linha.lucroLiquido}
-                        mudar={(lucroLiquido) => mudaLinha({ lucroLiquido })}
-                        rotulo={`${t("lucro")} ${linha.ano}`}
-                      />
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </Secao>
+        <Secao titulo={t("dre")}>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="text-muted text-xs">
+                <tr>
+                  <th className="py-2 text-left">{t("ano")}</th>
+                  <th className="py-2">{t("receita")}</th>
+                  <th className="py-2">{t("ebitda")}</th>
+                  <th className="py-2">{t("lucro")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {d.dre.map((linha, i) => {
+                  const mudaLinha = (p: Partial<typeof linha>) =>
+                    muda({ dre: d.dre.map((x, j) => (j === i ? { ...x, ...p } : x)) });
+                  return (
+                    <tr key={i}>
+                      <td className="w-24 py-1 pr-2">
+                        <Numero valor={linha.ano} mudar={(ano) => mudaLinha({ ano })} rotulo={t("ano")} />
+                      </td>
+                      <td className="py-1 pr-2">
+                        <Reais
+                          valor={linha.receita}
+                          mudar={(receita) => mudaLinha({ receita })}
+                          rotulo={`${t("receita")} ${linha.ano}`}
+                        />
+                      </td>
+                      <td className="py-1 pr-2">
+                        <Reais
+                          valor={linha.ebitda}
+                          mudar={(ebitda) => mudaLinha({ ebitda })}
+                          rotulo={`${t("ebitda")} ${linha.ano}`}
+                        />
+                      </td>
+                      <td className="py-1">
+                        <Reais
+                          valor={linha.lucroLiquido}
+                          mudar={(lucroLiquido) => mudaLinha({ lucroLiquido })}
+                          rotulo={`${t("lucro")} ${linha.ano}`}
+                        />
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Secao>
 
-      <Secao titulo={t("projecao")}>
-        <div className="grid gap-4 sm:grid-cols-5">
-          {d.projecao.map((p, i) => (
-            <div key={i} className="space-y-2">
-              <p className="text-text text-sm font-semibold">{p.ano}</p>
-              <Rotulo texto={t("crescimento")}>
+        <Secao titulo={t("projecao")}>
+          <div className="grid gap-4 sm:grid-cols-5">
+            {d.projecao.map((p, i) => (
+              <div key={i} className="space-y-2">
+                <p className="text-text text-sm font-semibold">{p.ano}</p>
+                <Rotulo texto={t("crescimento")}>
+                  <Numero
+                    valor={p.crescimento}
+                    mudar={(crescimento) =>
+                      muda({ projecao: d.projecao.map((x, j) => (j === i ? { ...x, crescimento } : x)) })
+                    }
+                    rotulo={`${t("crescimento")} ${p.ano}`}
+                  />
+                </Rotulo>
+                <Rotulo texto={t("margem")}>
+                  <Numero
+                    valor={p.margemEbitda}
+                    mudar={(margemEbitda) =>
+                      muda({ projecao: d.projecao.map((x, j) => (j === i ? { ...x, margemEbitda } : x)) })
+                    }
+                    rotulo={`${t("margem")} ${p.ano}`}
+                  />
+                </Rotulo>
+              </div>
+            ))}
+          </div>
+          <div className="mt-4 grid gap-4 sm:grid-cols-3">
+            <Rotulo texto={t("conversao")}>
+              <Numero
+                valor={d.conversaoDeCaixa}
+                mudar={(conversaoDeCaixa) => muda({ conversaoDeCaixa })}
+                rotulo={t("conversao")}
+              />
+            </Rotulo>
+            <Rotulo texto={t("perpetuidade")}>
+              <Numero
+                valor={d.crescimentoPerpetuo}
+                mudar={(crescimentoPerpetuo) => muda({ crescimentoPerpetuo })}
+                rotulo={t("perpetuidade")}
+              />
+            </Rotulo>
+            <Rotulo texto={t("waccDigitado")}>
+              <Numero valor={d.wacc} mudar={(wacc) => muda({ wacc })} rotulo={t("waccDigitado")} />
+            </Rotulo>
+          </div>
+        </Secao>
+
+        <Secao titulo={t("wacc")}>
+          <label className="text-text mb-3 flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={wc.usar}
+              onChange={(e) => muda({ waccComponentes: { ...wc, usar: e.target.checked } })}
+            />
+            {t("usarComponentes")}
+          </label>
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={buscandoRf}
+              onClick={() =>
+                iniciarRf(async () => {
+                  const r = await taxaLivreDeRiscoAcao();
+                  if (r.erro || !r.taxa) return setRf({ erro: r.erro ?? "" });
+                  muda({ waccComponentes: { ...wc, taxaLivreDeRisco: r.taxa.valor } });
+                  setRf({
+                    texto: t("rfBuscada", {
+                      valor: String(r.taxa.valor).replace(".", ","),
+                      data: r.taxa.data.split("-").reverse().join("/"),
+                    }),
+                  });
+                  setRfVersao((n) => n + 1);
+                })
+              }
+              className="border-primary text-primary hover:bg-primary-soft rounded-full border px-3 py-1 text-xs font-semibold disabled:opacity-60"
+            >
+              {buscandoRf ? t("buscandoRf") : t("buscarRf")}
+            </button>
+            {rf?.texto && <span className="text-muted text-xs">{rf.texto}</span>}
+            {rf?.erro && <span className="text-danger text-xs">{rf.erro}</span>}
+          </div>
+          <div className="grid gap-4 sm:grid-cols-4">
+            {(
+              [
+                "taxaLivreDeRisco",
+                "beta",
+                "premioDeMercado",
+                "riscoPais",
+                "premioEspecifico",
+                "custoDaDivida",
+                "aliquota",
+                "pesoDaDivida",
+              ] as const
+            ).map((k) => (
+              <Rotulo key={k} texto={t(`componentes.${k}`)}>
                 <Numero
-                  valor={p.crescimento}
-                  mudar={(crescimento) =>
-                    muda({ projecao: d.projecao.map((x, j) => (j === i ? { ...x, crescimento } : x)) })
-                  }
-                  rotulo={`${t("crescimento")} ${p.ano}`}
+                  key={k === "taxaLivreDeRisco" ? `rf-${rfVersao}` : k}
+                  valor={wc[k]}
+                  mudar={(n) => muda({ waccComponentes: { ...wc, [k]: n } })}
+                  rotulo={t(`componentes.${k}`)}
                 />
               </Rotulo>
-              <Rotulo texto={t("margem")}>
-                <Numero
-                  valor={p.margemEbitda}
-                  mudar={(margemEbitda) =>
-                    muda({ projecao: d.projecao.map((x, j) => (j === i ? { ...x, margemEbitda } : x)) })
-                  }
-                  rotulo={`${t("margem")} ${p.ano}`}
-                />
-              </Rotulo>
+            ))}
+          </div>
+          <p className="text-muted mt-3 text-xs">{t("waccAjuda")}</p>
+        </Secao>
+
+        <Secao titulo={t("ponte")}>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Rotulo texto={t("dividaLiquida")}>
+              <Reais
+                valor={d.dividaLiquida}
+                mudar={(dividaLiquida) => muda({ dividaLiquida })}
+                rotulo={t("dividaLiquida")}
+              />
+            </Rotulo>
+            <Rotulo texto={t("contingencias")}>
+              <Reais
+                valor={d.contingencias}
+                mudar={(contingencias) => muda({ contingencias })}
+                rotulo={t("contingencias")}
+              />
+            </Rotulo>
+            <Rotulo texto={t("capitalDeGiro")}>
+              <Numero
+                valor={d.ajusteCapitalDeGiro ?? 0}
+                mudar={(ajusteCapitalDeGiro) => muda({ ajusteCapitalDeGiro })}
+                rotulo={t("capitalDeGiro")}
+              />
+            </Rotulo>
+          </div>
+          <p className="text-muted mt-3 text-xs">{t("ponteAjuda")}</p>
+        </Secao>
+
+        <Secao titulo={t("outrosMetodos")}>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Rotulo texto={t("evEbitda")}>
+              <Numero
+                valor={d.multiplos.evEbitda}
+                mudar={(evEbitda) => muda({ multiplos: { ...d.multiplos, evEbitda } })}
+                rotulo={t("evEbitda")}
+              />
+            </Rotulo>
+            <Rotulo texto={t("evReceita")}>
+              <Numero
+                valor={d.multiplos.evReceita}
+                mudar={(evReceita) => muda({ multiplos: { ...d.multiplos, evReceita } })}
+                rotulo={t("evReceita")}
+              />
+            </Rotulo>
+            <Rotulo texto={t("evArr")}>
+              <Numero
+                valor={d.multiplos.evArr}
+                mudar={(evArr) => muda({ multiplos: { ...d.multiplos, evArr } })}
+                rotulo={t("evArr")}
+              />
+            </Rotulo>
+            <Rotulo texto={t("arr")}>
+              <Reais
+                valor={d.receitaRecorrenteAnual}
+                mudar={(receitaRecorrenteAnual) => muda({ receitaRecorrenteAnual })}
+                rotulo={t("arr")}
+              />
+            </Rotulo>
+            <Rotulo texto={t("regraDeBolso")}>
+              <Numero
+                valor={d.regraDeBolso}
+                mudar={(regraDeBolso) => muda({ regraDeBolso })}
+                rotulo={t("regraDeBolso")}
+              />
+            </Rotulo>
+            <Rotulo texto={t("patrimonial")}>
+              <Reais
+                valor={d.patrimonioLiquidoAjustado}
+                mudar={(patrimonioLiquidoAjustado) => muda({ patrimonioLiquidoAjustado })}
+                rotulo={t("patrimonial")}
+              />
+            </Rotulo>
+          </div>
+          <p className="text-text mt-4 mb-2 text-sm font-medium">{t("transacoes")}</p>
+          {d.transacoes.map((x, i) => (
+            <div key={i} className="mb-2 grid grid-cols-[1fr_96px_96px_auto] items-center gap-2">
+              <input
+                aria-label={t("alvo")}
+                placeholder={t("alvo")}
+                value={x.alvo}
+                onChange={(e) =>
+                  muda({
+                    transacoes: d.transacoes.map((y, j) => (j === i ? { ...y, alvo: e.target.value } : y)),
+                  })
+                }
+                className={campo}
+              />
+              <Numero
+                valor={x.ano}
+                mudar={(ano) =>
+                  muda({ transacoes: d.transacoes.map((y, j) => (j === i ? { ...y, ano } : y)) })
+                }
+                rotulo={t("ano")}
+              />
+              <Numero
+                valor={x.evEbitda}
+                mudar={(evEbitda) =>
+                  muda({ transacoes: d.transacoes.map((y, j) => (j === i ? { ...y, evEbitda } : y)) })
+                }
+                rotulo={t("evEbitda")}
+              />
+              <button
+                type="button"
+                onClick={() => muda({ transacoes: d.transacoes.filter((_, j) => j !== i) })}
+                className="text-danger text-xs"
+              >
+                {t("remover")}
+              </button>
             </div>
           ))}
-        </div>
-        <div className="mt-4 grid gap-4 sm:grid-cols-3">
-          <Rotulo texto={t("conversao")}>
-            <Numero
-              valor={d.conversaoDeCaixa}
-              mudar={(conversaoDeCaixa) => muda({ conversaoDeCaixa })}
-              rotulo={t("conversao")}
-            />
-          </Rotulo>
-          <Rotulo texto={t("perpetuidade")}>
-            <Numero
-              valor={d.crescimentoPerpetuo}
-              mudar={(crescimentoPerpetuo) => muda({ crescimentoPerpetuo })}
-              rotulo={t("perpetuidade")}
-            />
-          </Rotulo>
-          <Rotulo texto={t("waccDigitado")}>
-            <Numero valor={d.wacc} mudar={(wacc) => muda({ wacc })} rotulo={t("waccDigitado")} />
-          </Rotulo>
-        </div>
-      </Secao>
-
-      <Secao titulo={t("wacc")}>
-        <label className="text-text mb-3 flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={wc.usar}
-            onChange={(e) => muda({ waccComponentes: { ...wc, usar: e.target.checked } })}
-          />
-          {t("usarComponentes")}
-        </label>
-        <div className="mb-3 flex flex-wrap items-center gap-2">
           <button
             type="button"
-            disabled={buscandoRf}
             onClick={() =>
-              iniciarRf(async () => {
-                const r = await taxaLivreDeRiscoAcao();
-                if (r.erro || !r.taxa) return setRf({ erro: r.erro ?? "" });
-                muda({ waccComponentes: { ...wc, taxaLivreDeRisco: r.taxa.valor } });
-                setRf({
-                  texto: t("rfBuscada", {
-                    valor: String(r.taxa.valor).replace(".", ","),
-                    data: r.taxa.data.split("-").reverse().join("/"),
-                  }),
-                });
-                setRfVersao((n) => n + 1);
+              muda({
+                transacoes: [...d.transacoes, { alvo: "", ano: new Date().getFullYear(), evEbitda: 0 }],
               })
             }
-            className="border-primary text-primary hover:bg-primary-soft rounded-full border px-3 py-1 text-xs font-semibold disabled:opacity-60"
+            className="text-primary text-sm font-medium"
           >
-            {buscandoRf ? t("buscandoRf") : t("buscarRf")}
+            + {t("adicionarTransacao")}
           </button>
-          {rf?.texto && <span className="text-muted text-xs">{rf.texto}</span>}
-          {rf?.erro && <span className="text-danger text-xs">{rf.erro}</span>}
-        </div>
-        <div className="grid gap-4 sm:grid-cols-4">
-          {(
-            [
-              "taxaLivreDeRisco",
-              "beta",
-              "premioDeMercado",
-              "riscoPais",
-              "premioEspecifico",
-              "custoDaDivida",
-              "aliquota",
-              "pesoDaDivida",
-            ] as const
-          ).map((k) => (
-            <Rotulo key={k} texto={t(`componentes.${k}`)}>
-              <Numero
-                key={k === "taxaLivreDeRisco" ? `rf-${rfVersao}` : k}
-                valor={wc[k]}
-                mudar={(n) => muda({ waccComponentes: { ...wc, [k]: n } })}
-                rotulo={t(`componentes.${k}`)}
-              />
-            </Rotulo>
-          ))}
-        </div>
-        <p className="text-muted mt-3 text-xs">{t("waccAjuda")}</p>
-      </Secao>
+        </Secao>
 
-      <Secao titulo={t("ponte")}>
-        <div className="grid gap-4 sm:grid-cols-3">
-          <Rotulo texto={t("dividaLiquida")}>
-            <Reais
-              valor={d.dividaLiquida}
-              mudar={(dividaLiquida) => muda({ dividaLiquida })}
-              rotulo={t("dividaLiquida")}
-            />
-          </Rotulo>
-          <Rotulo texto={t("contingencias")}>
-            <Reais
-              valor={d.contingencias}
-              mudar={(contingencias) => muda({ contingencias })}
-              rotulo={t("contingencias")}
-            />
-          </Rotulo>
-          <Rotulo texto={t("capitalDeGiro")}>
-            <Numero
-              valor={d.ajusteCapitalDeGiro ?? 0}
-              mudar={(ajusteCapitalDeGiro) => muda({ ajusteCapitalDeGiro })}
-              rotulo={t("capitalDeGiro")}
-            />
-          </Rotulo>
-        </div>
-        <p className="text-muted mt-3 text-xs">{t("ponteAjuda")}</p>
-      </Secao>
-
-      <Secao titulo={t("outrosMetodos")}>
-        <div className="grid gap-4 sm:grid-cols-3">
-          <Rotulo texto={t("evEbitda")}>
-            <Numero
-              valor={d.multiplos.evEbitda}
-              mudar={(evEbitda) => muda({ multiplos: { ...d.multiplos, evEbitda } })}
-              rotulo={t("evEbitda")}
-            />
-          </Rotulo>
-          <Rotulo texto={t("evReceita")}>
-            <Numero
-              valor={d.multiplos.evReceita}
-              mudar={(evReceita) => muda({ multiplos: { ...d.multiplos, evReceita } })}
-              rotulo={t("evReceita")}
-            />
-          </Rotulo>
-          <Rotulo texto={t("evArr")}>
-            <Numero
-              valor={d.multiplos.evArr}
-              mudar={(evArr) => muda({ multiplos: { ...d.multiplos, evArr } })}
-              rotulo={t("evArr")}
-            />
-          </Rotulo>
-          <Rotulo texto={t("arr")}>
-            <Reais
-              valor={d.receitaRecorrenteAnual}
-              mudar={(receitaRecorrenteAnual) => muda({ receitaRecorrenteAnual })}
-              rotulo={t("arr")}
-            />
-          </Rotulo>
-          <Rotulo texto={t("regraDeBolso")}>
-            <Numero
-              valor={d.regraDeBolso}
-              mudar={(regraDeBolso) => muda({ regraDeBolso })}
-              rotulo={t("regraDeBolso")}
-            />
-          </Rotulo>
-          <Rotulo texto={t("patrimonial")}>
-            <Reais
-              valor={d.patrimonioLiquidoAjustado}
-              mudar={(patrimonioLiquidoAjustado) => muda({ patrimonioLiquidoAjustado })}
-              rotulo={t("patrimonial")}
-            />
-          </Rotulo>
-        </div>
-        <p className="text-text mt-4 mb-2 text-sm font-medium">{t("transacoes")}</p>
-        {d.transacoes.map((x, i) => (
-          <div key={i} className="mb-2 grid grid-cols-[1fr_96px_96px_auto] items-center gap-2">
-            <input
-              aria-label={t("alvo")}
-              placeholder={t("alvo")}
-              value={x.alvo}
-              onChange={(e) =>
-                muda({
-                  transacoes: d.transacoes.map((y, j) => (j === i ? { ...y, alvo: e.target.value } : y)),
-                })
-              }
-              className={campo}
-            />
-            <Numero
-              valor={x.ano}
-              mudar={(ano) => muda({ transacoes: d.transacoes.map((y, j) => (j === i ? { ...y, ano } : y)) })}
-              rotulo={t("ano")}
-            />
-            <Numero
-              valor={x.evEbitda}
-              mudar={(evEbitda) =>
-                muda({ transacoes: d.transacoes.map((y, j) => (j === i ? { ...y, evEbitda } : y)) })
-              }
-              rotulo={t("evEbitda")}
-            />
-            <button
-              type="button"
-              onClick={() => muda({ transacoes: d.transacoes.filter((_, j) => j !== i) })}
-              className="text-danger text-xs"
-            >
-              {t("remover")}
-            </button>
+        <Secao titulo={t("pesosECenarios")}>
+          <div className="grid gap-4 sm:grid-cols-5">
+            {METODOS.map((m) => (
+              <Rotulo key={m} texto={tm(m)}>
+                <Numero
+                  valor={d.pesos[m]}
+                  mudar={(n) => muda({ pesos: { ...d.pesos, [m]: n } })}
+                  rotulo={tm(m)}
+                />
+              </Rotulo>
+            ))}
           </div>
-        ))}
-        <button
-          type="button"
-          onClick={() =>
-            muda({ transacoes: [...d.transacoes, { alvo: "", ano: new Date().getFullYear(), evEbitda: 0 }] })
-          }
-          className="text-primary text-sm font-medium"
-        >
-          + {t("adicionarTransacao")}
-        </button>
-      </Secao>
+          <p
+            className={`mt-2 text-xs ${Math.abs(somaPesos - 100) > 0.01 ? "text-danger font-medium" : "text-muted"}`}
+          >
+            {t("somaPesos", { soma: somaPesos })}
+          </p>
+          <div className="mt-4 grid gap-4 sm:grid-cols-3">
+            {(["pessimista", "otimista"] as const).map((c) => (
+              <div key={c} className="grid grid-cols-2 gap-2">
+                <Rotulo texto={t(`cenario.${c}Crescimento`)}>
+                  <Numero
+                    valor={d.cenarios[c].crescimento}
+                    mudar={(crescimento) =>
+                      muda({ cenarios: { ...d.cenarios, [c]: { ...d.cenarios[c], crescimento } } })
+                    }
+                    rotulo={t(`cenario.${c}Crescimento`)}
+                  />
+                </Rotulo>
+                <Rotulo texto={t(`cenario.${c}Margem`)}>
+                  <Numero
+                    valor={d.cenarios[c].margem}
+                    mudar={(margem) =>
+                      muda({ cenarios: { ...d.cenarios, [c]: { ...d.cenarios[c], margem } } })
+                    }
+                    rotulo={t(`cenario.${c}Margem`)}
+                  />
+                </Rotulo>
+              </div>
+            ))}
+          </div>
+        </Secao>
 
-      <Secao titulo={t("pesosECenarios")}>
-        <div className="grid gap-4 sm:grid-cols-5">
-          {METODOS.map((m) => (
-            <Rotulo key={m} texto={tm(m)}>
-              <Numero
-                valor={d.pesos[m]}
-                mudar={(n) => muda({ pesos: { ...d.pesos, [m]: n } })}
-                rotulo={tm(m)}
+        <Secao titulo={t("faixaETese")}>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Rotulo texto={t("minimo")}>
+              <Reais
+                valor={d.faixa.minimo}
+                mudar={(minimo) => muda({ faixa: { ...d.faixa, minimo } })}
+                rotulo={t("minimo")}
               />
             </Rotulo>
-          ))}
-        </div>
-        <p
-          className={`mt-2 text-xs ${Math.abs(somaPesos - 100) > 0.01 ? "text-danger font-medium" : "text-muted"}`}
-        >
-          {t("somaPesos", { soma: somaPesos })}
-        </p>
-        <div className="mt-4 grid gap-4 sm:grid-cols-3">
-          {(["pessimista", "otimista"] as const).map((c) => (
-            <div key={c} className="grid grid-cols-2 gap-2">
-              <Rotulo texto={t(`cenario.${c}Crescimento`)}>
-                <Numero
-                  valor={d.cenarios[c].crescimento}
-                  mudar={(crescimento) =>
-                    muda({ cenarios: { ...d.cenarios, [c]: { ...d.cenarios[c], crescimento } } })
-                  }
-                  rotulo={t(`cenario.${c}Crescimento`)}
-                />
-              </Rotulo>
-              <Rotulo texto={t(`cenario.${c}Margem`)}>
-                <Numero
-                  valor={d.cenarios[c].margem}
-                  mudar={(margem) => muda({ cenarios: { ...d.cenarios, [c]: { ...d.cenarios[c], margem } } })}
-                  rotulo={t(`cenario.${c}Margem`)}
-                />
-              </Rotulo>
+            <Rotulo texto={t("maximo")}>
+              <Reais
+                valor={d.faixa.maximo}
+                mudar={(maximo) => muda({ faixa: { ...d.faixa, maximo } })}
+                rotulo={t("maximo")}
+              />
+            </Rotulo>
+            <Rotulo texto={t("setor")}>
+              <input
+                value={d.tese.setor}
+                onChange={(e) => muda({ tese: { ...d.tese, setor: e.target.value } })}
+                className={campo}
+              />
+            </Rotulo>
+            <Rotulo texto={t("teseEbitda")}>
+              <input
+                value={d.tese.ebitda}
+                onChange={(e) => muda({ tese: { ...d.tese, ebitda: e.target.value } })}
+                className={campo}
+              />
+            </Rotulo>
+            <Rotulo texto={t("teseFaturamento")}>
+              <input
+                value={d.tese.faturamento}
+                onChange={(e) => muda({ tese: { ...d.tese, faturamento: e.target.value } })}
+                className={campo}
+              />
+            </Rotulo>
+            <Rotulo texto={t("fontes")}>
+              <textarea
+                rows={2}
+                value={d.tese.fontes.join("\n")}
+                onChange={(e) =>
+                  muda({
+                    tese: {
+                      ...d.tese,
+                      fontes: e.target.value
+                        .split("\n")
+                        .map((x) => x.trim())
+                        .filter(Boolean),
+                    },
+                  })
+                }
+                className={campo}
+              />
+            </Rotulo>
+          </div>
+        </Secao>
+
+        <Secao titulo={t("rateio")}>
+          {d.vendedoras.map((x, i) => (
+            <div key={i} className="mb-2 grid grid-cols-[1fr_96px_auto] items-center gap-2">
+              <input
+                aria-label={t("vendedora")}
+                placeholder={t("vendedora")}
+                value={x.nome}
+                onChange={(e) =>
+                  muda({
+                    vendedoras: d.vendedoras.map((y, j) => (j === i ? { ...y, nome: e.target.value } : y)),
+                  })
+                }
+                className={campo}
+              />
+              <Numero
+                valor={x.percentual}
+                mudar={(percentual) =>
+                  muda({ vendedoras: d.vendedoras.map((y, j) => (j === i ? { ...y, percentual } : y)) })
+                }
+                rotulo={t("percentual")}
+              />
+              <button
+                type="button"
+                onClick={() => muda({ vendedoras: d.vendedoras.filter((_, j) => j !== i) })}
+                className="text-danger text-xs"
+              >
+                {t("remover")}
+              </button>
             </div>
           ))}
-        </div>
-      </Secao>
+          <button
+            type="button"
+            onClick={() => muda({ vendedoras: [...d.vendedoras, { nome: "", percentual: 0 }] })}
+            className="text-primary text-sm font-medium"
+          >
+            + {t("adicionarVendedora")}
+          </button>
+          <Rotulo texto={t("criterio")}>
+            <input
+              value={d.criterioRateio}
+              onChange={(e) => muda({ criterioRateio: e.target.value })}
+              className={`${campo} mt-2`}
+            />
+          </Rotulo>
+        </Secao>
 
-      <Secao titulo={t("faixaETese")}>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Rotulo texto={t("minimo")}>
-            <Reais
-              valor={d.faixa.minimo}
-              mudar={(minimo) => muda({ faixa: { ...d.faixa, minimo } })}
-              rotulo={t("minimo")}
-            />
-          </Rotulo>
-          <Rotulo texto={t("maximo")}>
-            <Reais
-              valor={d.faixa.maximo}
-              mudar={(maximo) => muda({ faixa: { ...d.faixa, maximo } })}
-              rotulo={t("maximo")}
-            />
-          </Rotulo>
-          <Rotulo texto={t("setor")}>
+        <Secao titulo={t("comprador")}>
+          <label className="text-text mb-3 flex items-center gap-2 text-sm">
             <input
-              value={d.tese.setor}
-              onChange={(e) => muda({ tese: { ...d.tese, setor: e.target.value } })}
-              className={campo}
+              type="checkbox"
+              checked={co.ativo}
+              onChange={(e) => muda({ comprador: { ...co, ativo: e.target.checked } })}
             />
-          </Rotulo>
-          <Rotulo texto={t("teseEbitda")}>
-            <input
-              value={d.tese.ebitda}
-              onChange={(e) => muda({ tese: { ...d.tese, ebitda: e.target.value } })}
-              className={campo}
-            />
-          </Rotulo>
-          <Rotulo texto={t("teseFaturamento")}>
-            <input
-              value={d.tese.faturamento}
-              onChange={(e) => muda({ tese: { ...d.tese, faturamento: e.target.value } })}
-              className={campo}
-            />
-          </Rotulo>
-          <Rotulo texto={t("fontes")}>
-            <textarea
-              rows={2}
-              value={d.tese.fontes.join("\n")}
-              onChange={(e) =>
-                muda({
-                  tese: {
-                    ...d.tese,
-                    fontes: e.target.value
-                      .split("\n")
-                      .map((x) => x.trim())
-                      .filter(Boolean),
-                  },
-                })
-              }
-              className={campo}
-            />
-          </Rotulo>
-        </div>
-      </Secao>
-
-      <Secao titulo={t("rateio")}>
-        {d.vendedoras.map((x, i) => (
-          <div key={i} className="mb-2 grid grid-cols-[1fr_96px_auto] items-center gap-2">
-            <input
-              aria-label={t("vendedora")}
-              placeholder={t("vendedora")}
-              value={x.nome}
-              onChange={(e) =>
-                muda({
-                  vendedoras: d.vendedoras.map((y, j) => (j === i ? { ...y, nome: e.target.value } : y)),
-                })
-              }
-              className={campo}
-            />
-            <Numero
-              valor={x.percentual}
-              mudar={(percentual) =>
-                muda({ vendedoras: d.vendedoras.map((y, j) => (j === i ? { ...y, percentual } : y)) })
-              }
-              rotulo={t("percentual")}
-            />
-            <button
-              type="button"
-              onClick={() => muda({ vendedoras: d.vendedoras.filter((_, j) => j !== i) })}
-              className="text-danger text-xs"
-            >
-              {t("remover")}
-            </button>
-          </div>
-        ))}
-        <button
-          type="button"
-          onClick={() => muda({ vendedoras: [...d.vendedoras, { nome: "", percentual: 0 }] })}
-          className="text-primary text-sm font-medium"
-        >
-          + {t("adicionarVendedora")}
-        </button>
-        <Rotulo texto={t("criterio")}>
-          <input
-            value={d.criterioRateio}
-            onChange={(e) => muda({ criterioRateio: e.target.value })}
-            className={`${campo} mt-2`}
-          />
-        </Rotulo>
-      </Secao>
-
-      <Secao titulo={t("comprador")}>
-        <label className="text-text mb-3 flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={co.ativo}
-            onChange={(e) => muda({ comprador: { ...co, ativo: e.target.checked } })}
-          />
-          {t("usarComprador")}
-        </label>
-        <div className="grid gap-4 sm:grid-cols-4">
-          <Rotulo texto={t("compradorCampos.sinergiasAnuais")}>
-            <Reais
-              valor={co.sinergiasAnuais}
-              mudar={(sinergiasAnuais) => muda({ comprador: { ...co, sinergiasAnuais } })}
-              rotulo={t("compradorCampos.sinergiasAnuais")}
-            />
-          </Rotulo>
-          <Rotulo texto={t("compradorCampos.custosDeIntegracao")}>
-            <Reais
-              valor={co.custosDeIntegracao}
-              mudar={(custosDeIntegracao) => muda({ comprador: { ...co, custosDeIntegracao } })}
-              rotulo={t("compradorCampos.custosDeIntegracao")}
-            />
-          </Rotulo>
-          {(
-            ["anosDeSinergia", "tirAlvo", "prazoDeRetorno", "capitalProprio", "custoDoFinanciamento"] as const
-          ).map((k) => (
-            <Rotulo key={k} texto={t(`compradorCampos.${k}`)}>
-              <Numero
-                valor={co[k]}
-                mudar={(n) => muda({ comprador: { ...co, [k]: n } })}
-                rotulo={t(`compradorCampos.${k}`)}
+            {t("usarComprador")}
+          </label>
+          <div className="grid gap-4 sm:grid-cols-4">
+            <Rotulo texto={t("compradorCampos.sinergiasAnuais")}>
+              <Reais
+                valor={co.sinergiasAnuais}
+                mudar={(sinergiasAnuais) => muda({ comprador: { ...co, sinergiasAnuais } })}
+                rotulo={t("compradorCampos.sinergiasAnuais")}
               />
             </Rotulo>
-          ))}
-        </div>
-      </Secao>
-
+            <Rotulo texto={t("compradorCampos.custosDeIntegracao")}>
+              <Reais
+                valor={co.custosDeIntegracao}
+                mudar={(custosDeIntegracao) => muda({ comprador: { ...co, custosDeIntegracao } })}
+                rotulo={t("compradorCampos.custosDeIntegracao")}
+              />
+            </Rotulo>
+            {(
+              [
+                "anosDeSinergia",
+                "tirAlvo",
+                "prazoDeRetorno",
+                "capitalProprio",
+                "custoDoFinanciamento",
+              ] as const
+            ).map((k) => (
+              <Rotulo key={k} texto={t(`compradorCampos.${k}`)}>
+                <Numero
+                  valor={co[k]}
+                  mudar={(n) => muda({ comprador: { ...co, [k]: n } })}
+                  rotulo={t(`compradorCampos.${k}`)}
+                />
+              </Rotulo>
+            ))}
+          </div>
+        </Secao>
+      </div>
       <div className="flex justify-end">
         <button type="submit" disabled={pendente} className={botao}>
           {pendente ? t("salvando") : t("salvar")}

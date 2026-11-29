@@ -9,6 +9,8 @@ import {
   definirAcessoDoValuation,
   excluirValuation,
   gravarVersaoDoValuation,
+  importarPlanilhaDoValuation,
+  planilhaDoValuation,
   salvarValuation,
 } from "@/server/services/valuations";
 import { taxaLivreDeRisco } from "@/server/services/dados-de-mercado";
@@ -45,4 +47,20 @@ export async function excluirValuationAcao(id: string) {
 export async function taxaLivreDeRiscoAcao() {
   const r = await taxaLivreDeRisco(await acesso());
   return "erro" in r ? { erro: await traduzirErro(r) } : { taxa: r };
+}
+
+export async function planilhaDoValuationAcao(id: string) {
+  return planilhaDoValuation(await acesso(), id);
+}
+
+export async function importarPlanilhaDoValuationAcao(id: string, f: FormData) {
+  const arquivo = f.get("arquivo");
+  if (!(arquivo instanceof File) || !arquivo.name.toLowerCase().endsWith(".xlsx"))
+    return { erro: await traduzirErro({ erro: "valuation.erros.planilha" }) };
+  const r = await importarPlanilhaDoValuation(
+    await acesso(),
+    id,
+    new Uint8Array(await arquivo.arrayBuffer()),
+  );
+  return "erro" in r ? { erro: await traduzirErro(r) } : { dados: r.dados };
 }

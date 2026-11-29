@@ -142,7 +142,10 @@
       "pesos": "Os pesos dos métodos precisam somar 100%.",
       "semVersao": "Grave uma versão antes de aprovar.",
       "soQuemCriou": "Só quem criou o valuation (ou um administrador) pode fazer isso.",
-      "mercadoForaDoAr": "Não foi possível consultar o Banco Central agora. Digite a taxa ou tente mais tarde."
+      "mercadoForaDoAr": "Não foi possível consultar o Banco Central agora. Digite a taxa ou tente mais tarde.",
+      "planilha": "Envie a planilha-modelo do valuation (XLSX).",
+      "planilhaDre": "A aba DRE precisa ter os 3 anos (ano, receita, EBITDA e lucro líquido).",
+      "planilhaProjecao": "A aba Projeção precisa ter ao menos um ano."
     },
     "colNegocio": "Negócio",
     "colSituacao": "Situação",
@@ -300,7 +303,12 @@
       "versaoLista": "Versão {numero}",
       "buscarRf": "Buscar a taxa livre de risco no Banco Central",
       "buscandoRf": "Buscando…",
-      "rfBuscada": "Selic meta de {valor}% a.a. em {data} (Banco Central). Ajuste se preferir outra referência, como a NTN-B longa."
+      "rfBuscada": "Selic meta de {valor}% a.a. em {data} (Banco Central). Ajuste se preferir outra referência, como a NTN-B longa.",
+      "planilha": "Planilha:",
+      "baixarModelo": "Baixar planilha-modelo (com os números atuais)",
+      "importarPlanilha": "Importar planilha",
+      "planilhaAjuda": "Abas DRE, Projeção e Premissas. Os números entram aqui para você conferir; nada é gravado antes de \"Salvar números\".",
+      "planilhaImportada": "Planilha lida. Confira os números e clique em \"Salvar números\"."
     }
   }
 }
