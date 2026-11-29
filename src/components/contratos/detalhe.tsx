@@ -13,6 +13,7 @@ import {
 } from "@/app/acoes/contratos";
 import { successFeeEstimado } from "@/config/success-fee";
 import { Aviso, estiloTabela } from "@/components/ui/basicos";
+import { GerarDoTemplate } from "@/components/templates/gerar";
 
 type Arquivo = {
   id: string;
@@ -41,11 +42,14 @@ export function ArquivosDoContrato({
   arquivos,
   podeEnviar,
   podeBaixar,
+  templates = false,
 }: {
   contratoId: string;
   arquivos: Arquivo[];
   podeEnviar: boolean;
   podeBaixar: boolean;
+  /** Mostra "Gerar de template" (ADR-0027; funcionalidade ligada). */
+  templates?: boolean;
 }) {
   const t = useTranslations("contratos");
   const td = useTranslations("documentos");
@@ -110,6 +114,7 @@ export function ArquivosDoContrato({
               }}
             />
           </label>
+          {templates && <GerarDoTemplate alvo="contrato" alvoId={contratoId} />}
         </div>
       )}
       {arquivos.length === 0 ? (

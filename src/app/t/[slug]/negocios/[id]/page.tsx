@@ -39,6 +39,7 @@ import { listarGrupos } from "@/server/services/empresas";
 import { etapasDoNegocio, opcoesDeAlcance } from "@/server/services/etapas";
 import { EtapasDoNegocio } from "@/components/negocios/etapas";
 import { DataRoomDoNegocio } from "@/components/negocios/documentos";
+import { GerarDoTemplate } from "@/components/templates/gerar";
 import { TarefasDoNegocio } from "@/components/negocios/tarefas";
 import { AbaDeMensagens } from "@/components/negocios/mensagens";
 import { ListaPaginada } from "@/components/ui/paginacao-local";
@@ -599,6 +600,17 @@ async function Painel({
             </PainelDeAba>
             {dataRoom && (
               <PainelDeAba id="documentos">
+                {/* Gerar de template (ADR-0027): quem pode enviar documentos ao data room. */}
+                {estaLigada("templatesDocx") && !dataRoom.fechado && dataRoom.destinos.length > 0 && (
+                  <div className="mb-4 flex justify-end">
+                    <GerarDoTemplate
+                      alvo="negocio"
+                      alvoId={n.id}
+                      destinos={dataRoom.destinos}
+                      editorDocx={dataRoom.editorDocx}
+                    />
+                  </div>
+                )}
                 <DataRoomDoNegocio dealId={n.id} dr={dataRoom} etapaFiltro={(await etapa) ?? ""} />
               </PainelDeAba>
             )}

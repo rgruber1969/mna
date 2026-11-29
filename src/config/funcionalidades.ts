@@ -16,8 +16,8 @@ export const FUNCIONALIDADES = {
   loginSocial: { item: 3, real: false },
   /** Item 10: diagrama navegável das etapas. */
   diagramaDeEtapas: { item: 10, real: false },
-  /** Item 13: templates DOCX com preenchimento de campos. */
-  templatesDocx: { item: 13, real: false },
+  /** Item 13: templates de documentos com tags (ADR-0027). */
+  templatesDocx: { item: 13, real: true },
   /** Item 18: valuation. */
   valuation: { item: 18, real: true },
   /** Item 19: e-book e OnePager. */
