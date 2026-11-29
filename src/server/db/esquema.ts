@@ -2045,3 +2045,28 @@ export const assinatura = pgTable(
     isolamento(),
   ],
 ).enableRLS();
+
+// --- Templates de documentos (ADR-0027) -------------------------------------------------------
+
+/**
+ * Modelo DOCX do tenant com tags `{{grupo.campo}}` (catálogo fechado por
+ * destino). PDF enviado é convertido em DOCX antes de gravar (`origem`).
+ * O arquivo fica no armazenamento (`chave`); salvar no editor substitui.
+ */
+export const templateDocumento = pgTable(
+  "template_documento",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: doTenant(),
+    nome: text("nome").notNull(),
+    alvo: text("alvo").$type<"negocio" | "contrato">().notNull(),
+    chave: text("chave").notNull(),
+    nomeArquivo: text("nome_arquivo").notNull(),
+    tamanho: bigint("tamanho", { mode: "number" }).notNull(),
+    origem: text("origem").$type<"docx" | "pdf">().notNull().default("docx"),
+    criadoPor: uuid("criado_por").references(() => usuario.id, { onDelete: "set null" }),
+    criadoEm: criadoEm(),
+    atualizadoEm: atualizadoEm(),
+  },
+  (t) => [index("template_documento_alvo_idx").on(t.tenantId, t.alvo), isolamento()],
+).enableRLS();

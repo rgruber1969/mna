@@ -477,6 +477,13 @@
       "when": 1795965451183,
       "tag": "0067_tema_avancado",
       "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1795984838153,
+      "tag": "0068_templates",
+      "breakpoints": true
     }
   ]
 }
