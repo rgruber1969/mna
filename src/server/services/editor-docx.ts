@@ -1,17 +1,22 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { eq } from "drizzle-orm";
 import type { ErroDeServico } from "@/i18n/servidor";
-import { lerArquivo } from "@/server/arquivos/armazenamento";
+import { estaLigada } from "@/config/funcionalidades";
+import { apagarArquivo, chaveDoArquivo, gravarArquivo, lerArquivo } from "@/server/arquivos/armazenamento";
 import { comTenant } from "@/server/db/cliente";
-import { documentoVersao, versaoAcesso } from "@/server/db/esquema";
-import { acessoDoEditorDeDocumentos, exigirTenant, type Acesso } from "./acesso";
+import { documentoVersao, templateDocumento, versaoAcesso } from "@/server/db/esquema";
+import { acessoDoEditorDeDocumentos, exigirTenant, type Acesso, type AcessoTenant } from "./acesso";
+import { pode } from "./permissoes/verificador";
 import { concluirEnvio, iniciarEnvio, versaoAcessivel } from "./documentos";
 import { auditar } from "./empresas";
 
 /**
  * Edição de DOCX no navegador (ADR-0026): módulo único; implementação
  * OnlyOffice Docs em servidor próprio. Toda troca é assinada (JWT HS256)
- * com EDITOR_DOCX_SEGREDO. Salvar cria nova versão no data room.
+ * com EDITOR_DOCX_SEGREDO. Salvar cria nova versão no data room. Dois
+ * alvos: versão de documento do data room e template de documento
+ * (ADR-0027; salvar substitui o arquivo do template). Também converte PDF
+ * em DOCX para os templates (ConvertService do mesmo servidor).
  *
  * Variáveis: EDITOR_DOCX_URL (endereço do editor visto pelo navegador),
  * EDITOR_DOCX_SEGREDO (o mesmo JWT_SECRET do contêiner) e
@@ -23,6 +28,8 @@ export const TIPO_DOCX = "application/vnd.openxmlformats-officedocument.wordproc
 
 const segredo = () => process.env.EDITOR_DOCX_SEGREDO?.trim() ?? "";
 const servidor = () => process.env.EDITOR_DOCX_URL?.trim().replace(/\/$/, "") ?? "";
+/** Endereço do editor visto pela aplicação (no Docker local pode ser outro). */
+const servidorInterno = () => (process.env.EDITOR_DOCX_URL_INTERNA?.trim() || servidor()).replace(/\/$/, "");
 const aplicacao = () =>
   (process.env.EDITOR_DOCX_APLICACAO?.trim() || "http://host.docker.internal:3000").replace(/\/$/, "");
 
@@ -110,10 +117,12 @@ export async function abrirNoEditor(
 /** Arquivo para o editor (link assinado de 1 hora). */
 export async function arquivoParaOEditor(
   token: string | null,
-): Promise<{ conteudo: Uint8Array; nome: string } | null> {
+): Promise<{ conteudo: Uint8Array; nome: string; tipo?: string } | null> {
   const t = conferir(token);
-  if (!t || t.tipo !== "arquivo" || typeof t.tenantId !== "string" || typeof t.versaoId !== "string")
-    return null;
+  if (!t || typeof t.tenantId !== "string") return null;
+  if (t.tipo === "temporario") return arquivoTemporario(t.tenantId, t.chave);
+  if (t.tipo === "arquivo_template") return arquivoDoTemplate(t.tenantId, t.templateId);
+  if (t.tipo !== "arquivo" || typeof t.versaoId !== "string") return null;
   const [v] = await comTenant(t.tenantId, (tx) =>
     tx
       .select()
@@ -153,7 +162,7 @@ export async function salvarDoEditor(
   baixar: typeof fetch = fetch,
 ): Promise<{ error: number }> {
   const t = conferir(tokenDoEndereco);
-  if (!t || t.tipo !== "salvar") return { error: 1 };
+  if (!t || (t.tipo !== "salvar" && t.tipo !== "salvar_template")) return { error: 1 };
   const doEditor = conferir(corpo.token) ?? conferir(autorizacao?.replace(/^Bearer\s+/i, ""));
   if (!doEditor) return { error: 1 };
   const aviso = ((doEditor.payload as AvisoDoEditor | undefined) ??
@@ -162,6 +171,7 @@ export async function salvarDoEditor(
   if (!aviso.url || !origemPermitida(aviso.url)) return { error: 1 };
   const a = await acessoDoEditorDeDocumentos(String(t.tenantId), String(t.usuarioId));
   if (!a) return { error: 1 };
+  if (t.tipo === "salvar_template") return salvarTemplate(a, String(t.templateId), aviso.url, baixar);
   const x = await versaoAcessivel(a, String(t.versaoId));
   if (!x || !x.ctx.podeDoc(x.etapaId, "editar")) return { error: 1 };
   const r = await baixar(aviso.url, { signal: AbortSignal.timeout(60_000) });
@@ -196,4 +206,140 @@ export async function salvarDoEditor(
     versao: x.v.numero,
   });
   return { error: 0 };
+}
+
+// --- Templates de documentos (ADR-0027) ------------------------------------------------------
+
+const prefixoTemporario = (tenantId: string) => `tenant/${tenantId}/templates/temporarios/`;
+
+async function arquivoTemporario(tenantId: string, chave: unknown) {
+  if (typeof chave !== "string" || !chave.startsWith(prefixoTemporario(tenantId))) return null;
+  const conteudo = await lerArquivo(chave);
+  return conteudo ? { conteudo, nome: "modelo.pdf", tipo: "application/pdf" } : null;
+}
+
+async function linhaDoTemplate(tenantId: string, templateId: unknown) {
+  if (typeof templateId !== "string" || !/^[0-9a-f-]{36}$/i.test(templateId)) return null;
+  const [x] = await comTenant(tenantId, (tx) =>
+    tx.select().from(templateDocumento).where(eq(templateDocumento.id, templateId)),
+  );
+  return x ?? null;
+}
+
+async function arquivoDoTemplate(tenantId: string, templateId: unknown) {
+  const x = await linhaDoTemplate(tenantId, templateId);
+  if (!x) return null;
+  const conteudo = await lerArquivo(x.chave);
+  return conteudo ? { conteudo, nome: x.nomeArquivo } : null;
+}
+
+/** Configuração assinada do editor para um template (quem edita os cadastros gerais). */
+export async function abrirTemplateNoEditor(
+  acesso: Acesso | null,
+  templateId: string,
+): Promise<ConfiguracaoDoEditor | ErroDeServico> {
+  const a = exigirTenant(acesso);
+  if (!editorDocxLigado() || !estaLigada("templatesDocx")) return { erro: "documentos.editor.desligado" };
+  if (!(await pode(a, "cadastros", "editar"))) return { erro: "documentos.editor.semPermissao" };
+  const x = await linhaDoTemplate(a.tenant.id, templateId);
+  if (!x) return { erro: "templates.erros.templateInexistente" };
+  const base = { tenantId: a.tenant.id, templateId: x.id, usuarioId: a.usuario.id };
+  const config: Record<string, unknown> = {
+    documentType: "word",
+    document: {
+      fileType: "docx",
+      // Muda a cada gravação: o editor não reaproveita o arquivo antigo.
+      key: `${x.id}-${x.atualizadoEm.getTime()}`,
+      title: x.nomeArquivo,
+      url: `${aplicacao()}/api/editor-docx/arquivo?t=${assinar({ ...base, tipo: "arquivo_template", exp: daqui(3600) })}`,
+      permissions: { edit: true, download: true, print: true },
+    },
+    editorConfig: {
+      callbackUrl: `${aplicacao()}/api/editor-docx/salvar?t=${assinar({ ...base, tipo: "salvar_template", exp: daqui(86_400) })}`,
+      lang: "pt-BR",
+      region: "pt-BR",
+      user: { id: a.usuario.id, name: a.usuario.nome },
+      customization: { forcesave: true, compactHeader: true },
+    },
+  };
+  config.token = assinar(config);
+  await auditar(a, "template.editor_aberto", "template", x.id);
+  return { servidor: servidor(), config };
+}
+
+/** Salvar no editor substitui o arquivo do template (com auditoria). */
+async function salvarTemplate(
+  a: AcessoTenant,
+  templateId: string,
+  url: string,
+  baixar: typeof fetch,
+): Promise<{ error: number }> {
+  if (!(await pode(a, "cadastros", "editar"))) return { error: 1 };
+  const x = await linhaDoTemplate(a.tenant.id, templateId);
+  if (!x) return { error: 1 };
+  const r = await baixar(url, { signal: AbortSignal.timeout(60_000) });
+  if (!r.ok) return { error: 1 };
+  const conteudo = new Uint8Array(await r.arrayBuffer());
+  if (!conteudo.length) return { error: 1 };
+  await gravarArquivo(x.chave, conteudo, TIPO_DOCX);
+  await comTenant(a.tenant.id, (tx) =>
+    tx
+      .update(templateDocumento)
+      .set({ tamanho: conteudo.length, atualizadoEm: new Date() })
+      .where(eq(templateDocumento.id, x.id)),
+  );
+  await auditar(a, "template.editado_no_navegador", "template", x.id);
+  return { error: 0 };
+}
+
+/**
+ * Converte um PDF em DOCX pelo servidor de edição (ConvertService). O PDF
+ * fica no armazenamento só durante a conversão, num link assinado de 10
+ * minutos; o resultado só é baixado de origem permitida.
+ */
+export async function converterPdfEmDocx(
+  tenantId: string,
+  conteudo: Uint8Array,
+  nomeArquivo: string,
+  chamar: typeof fetch = fetch,
+): Promise<Uint8Array | ErroDeServico> {
+  if (!editorDocxLigado()) return { erro: "templates.erros.pdfSemEditor" };
+  const falhou = { erro: "templates.erros.conversao" };
+  const id = randomUUID();
+  const chave = chaveDoArquivo(tenantId, "templates", "temporarios", `${id}.pdf`);
+  await gravarArquivo(chave, conteudo, "application/pdf");
+  try {
+    const pedido = {
+      async: false,
+      filetype: "pdf",
+      outputtype: "docx",
+      key: id,
+      title: nomeArquivo.slice(0, 200),
+      url: `${aplicacao()}/api/editor-docx/arquivo?t=${assinar({ tipo: "temporario", tenantId, chave, exp: daqui(600) })}`,
+    };
+    const r = await chamar(`${servidorInterno()}/ConvertService.ashx`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        accept: "application/json",
+        authorization: `Bearer ${assinar({ payload: pedido })}`,
+      },
+      body: JSON.stringify({ ...pedido, token: assinar(pedido) }),
+      signal: AbortSignal.timeout(120_000),
+    });
+    if (!r.ok) return falhou;
+    const j = (await r.json().catch(() => ({}))) as {
+      endConvert?: boolean;
+      fileUrl?: string;
+      error?: number;
+    };
+    if (j.error || !j.endConvert || !j.fileUrl || !origemPermitida(j.fileUrl)) return falhou;
+    const arquivo = await chamar(j.fileUrl, { signal: AbortSignal.timeout(60_000) });
+    if (!arquivo.ok) return falhou;
+    return new Uint8Array(await arquivo.arrayBuffer());
+  } catch {
+    return falhou;
+  } finally {
+    await apagarArquivo(chave).catch(() => undefined);
+  }
 }

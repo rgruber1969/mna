@@ -20,10 +20,9 @@ import {
 } from "@/server/services/negocios-andamento";
 import { FormPainelPrincipal } from "@/components/cadastros/painel-principal";
 import { GatilhosDeTarefas } from "@/components/cadastros/gatilhos";
-import { estaLigada, estaSimulada } from "@/config/funcionalidades";
+import { estaLigada } from "@/config/funcionalidades";
 import { telaDeTemplates } from "@/server/services/templates";
-import { ListaDeTemplates } from "@/components/templates/lista";
-import { AvisoDeSimulacao } from "@/components/ui/aviso-de-simulacao";
+import { PainelDeTemplates } from "@/components/templates/lista";
 import { pode } from "@/server/services/permissoes/verificador";
 import { EstruturaDoTenant } from "@/components/acesso/cabecalho";
 import { portaoDeDoisFatores } from "@/components/acesso/telas";
@@ -199,13 +198,7 @@ async function Painel({
                     </PainelDeAba>
                     {comTemplates && (
                       <PainelDeAba id="templates">
-                        <p className="text-muted mb-4 text-sm">{tt("ajuda")}</p>
-                        {estaSimulada("templatesDocx") && <AvisoDeSimulacao texto={tt("aviso")} />}
-                        <ListaDeTemplates
-                          templates={comTemplates.templates}
-                          negocios={comTemplates.negocios}
-                          contratos={comTemplates.contratos}
-                        />
+                        <PainelDeTemplates tela={comTemplates} {...permissoes} />
                       </PainelDeAba>
                     )}
                     <PainelDeAba id="fontes">
