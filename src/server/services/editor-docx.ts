@@ -102,15 +102,53 @@ export type ConfiguracaoDoEditor = { servidor: string; config: Record<string, un
 export async function abrirNoEditor(
   acesso: Acesso | null,
   versaoId: string,
+  modo: "editar" | "ver" = "editar",
 ): Promise<ConfiguracaoDoEditor | ErroDeServico> {
   const a = exigirTenant(acesso);
   if (!editorDocxLigado()) return { erro: "documentos.editor.desligado" };
   const x = await versaoAcessivel(a, versaoId);
   if (!x) return { erro: "documentos.erros.naoEncontrado" };
-  if (!x.ctx.podeDoc(x.etapaId, "editar")) return { erro: "documentos.editor.semPermissao" };
-  if (x.v.situacao !== "disponivel" || x.v.tipoDeConteudo !== TIPO_DOCX)
-    return { erro: "documentos.editor.soDocx" };
+  if (x.v.tipoDeConteudo !== TIPO_DOCX) return { erro: "documentos.editor.soDocx" };
+  // "Ver" (somente leitura): também a versão que espera a revisão da anonimização,
+  // só para o lado de quem enviou (o arquivo ainda é o original).
+  const ladoDeQuemEnviou =
+    x.v.enviadoPor === a.usuario.id || a.administrador || x.ctx.mesmoGrupo(x.v.enviadoPor);
+  if (modo === "ver") {
+    const ok =
+      x.ctx.podeDoc(x.etapaId, "baixar") &&
+      (x.v.situacao === "disponivel" || (x.v.situacao === "anonimizacao" && ladoDeQuemEnviou));
+    if (!ok) return { erro: "documentos.editor.semPermissao" };
+  } else {
+    if (!x.ctx.podeDoc(x.etapaId, "editar")) return { erro: "documentos.editor.semPermissao" };
+    if (x.v.situacao !== "disponivel") return { erro: "documentos.editor.soDocx" };
+  }
   const base = { tenantId: a.tenant.id, versaoId, usuarioId: a.usuario.id };
+  if (modo === "ver") {
+    const config: Record<string, unknown> = {
+      documentType: "word",
+      document: {
+        fileType: "docx",
+        key: `${versaoId}-ver`,
+        title: x.v.nomeArquivo,
+        url: `${aplicacao()}/api/editor-docx/arquivo?t=${assinar({ ...base, tipo: "arquivo", ver: true, exp: daqui(3600) })}`,
+        permissions: { edit: false, download: false, print: false, comment: false },
+      },
+      editorConfig: {
+        mode: "view",
+        lang: "pt-BR",
+        region: "pt-BR",
+        user: { id: a.usuario.id, name: a.usuario.nome },
+        customization: { compactHeader: true },
+      },
+    };
+    config.token = assinar(config);
+    await auditar(a, "documento.visualizado", "deal", x.dealId, {
+      documentoId: x.v.documentoId,
+      versao: x.v.numero,
+      editor: true,
+    });
+    return { servidor: servidor(), config };
+  }
   const config: Record<string, unknown> = {
     documentType: "word",
     document: {
@@ -154,7 +192,8 @@ export async function arquivoParaOEditor(
       .from(documentoVersao)
       .where(eq(documentoVersao.id, t.versaoId as string)),
   );
-  if (!v || v.situacao !== "disponivel") return null;
+  // Somente leitura ("ver"): também a versão que espera a revisão da anonimização.
+  if (!v || !(v.situacao === "disponivel" || (t.ver === true && v.situacao === "anonimizacao"))) return null;
   const conteudo = await lerArquivo(v.chave);
   return conteudo ? { conteudo, nome: v.nomeArquivo } : null;
 }
