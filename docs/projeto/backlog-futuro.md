@@ -1,13 +1,15 @@
-# MNA: backlog para versões futuras (versão 2 do arquivo, 2026-11-29)
+# MNA: backlog da versão cliente (versão 3 do arquivo, 2026-11-29)
 
 Checklist do que ficou fora da versão 1. Todo item declarado "fora da
-versão 1" é anotado aqui. A versão anterior deste arquivo (com o plano da
-V2 item a item) fica no histórico do git.
+versão 1" é anotado aqui. As antigas V2 e V3 viraram uma lista só, a
+**versão cliente** (a que vai para os primeiros clientes pagantes),
+dividida por esforço. As versões anteriores deste arquivo ficam no
+histórico do git.
 
-Itens em ordem de esforço estimado, na escala do `escopo-v1.md`: **P**
-(pequeno), **M** (médio) e **G** (grande). Entre colchetes, o assunto.
+Esforço estimado na escala do `escopo-v1.md`: **P** (pequeno), **M**
+(médio) e **G** (grande). Entre colchetes, o assunto.
 
-## Concluído na V2 (até 2026-11-29)
+## Concluído depois da V1 (até 2026-11-29)
 
 Esqueci minha senha; tela "Sobre"; foto no topo; título da aba com o nome
 do tenant; "Concluir" no Próximo passo; bordas dos campos 3:1 no escuro;
@@ -16,22 +18,27 @@ antivírus na foto e nas logos; entrada com rosto, digital ou PIN
 Diligência e sem NDA (categoria "Pode ir sem NDA" + Coordenador); grade de
 8; kanban de tarefas gerais; guia e referência da API (`/api/referencia`,
 com exemplos); anonimização real (CSV, DOCX, XLSX, PPTX e PDF; importação
-só de planilhas, com escolha da aba); valuations reais (WACC por
-componentes, ponte EV → equity, visão do comprador, ofertas em valor
-presente, versões, quem vê, PDF e Excel); e-book e OnePager montados no
-sistema (janela com as seções como abas); servidor MCP só de leitura; Ctrl
-K em negócios, empresas e pessoas; aba "APIs e MCP" com o guia de conexão.
-Detalhes em `dominio.md`.
+só de planilhas, com escolha da aba, prévia e tabela ordenável); valuations
+reais (WACC por componentes, ponte EV → equity, visão do comprador, ofertas
+em valor presente, versões, quem vê, PDF e Excel), com taxa livre de risco
+do Banco Central e planilha-modelo para baixar e importar; e-book e
+OnePager montados no sistema, também em PPTX e em página web com link
+privado; notas internas do negócio (áreas restritas); busca no texto das
+mensagens; servidor MCP só de leitura; Ctrl K em negócios, empresas e
+pessoas, com "Perguntar ao sistema"; IA externa no "Pergunte ao sistema",
+etapa 1 (ADR-0023); aba "APIs e IA" (APIs; IA e MCP); assinatura
+eletrônica pela ZapSign (ADR-0024). Detalhes em `dominio.md`.
 
 ## Decisões tomadas (a implementar)
 
 * **WACC — dados de mercado** (decisão de 2026-11-29: seguir a
   recomendação):
-  * **Agora (V2):** taxa livre de risco buscada automaticamente na API
-    gratuita do Banco Central (SGS) e **tabela de referência** de beta e
-    prêmios (de mercado, risco país, específico) mantida pela RGRUBER no
-    console, com data e fonte de cada número; o valuation sugere os valores
-    e quem monta pode mudar.
+  * **Feito:** taxa livre de risco buscada na API gratuita do Banco
+    Central (SGS).
+  * **A fazer:** **tabela de referência** de beta e prêmios (de mercado,
+    risco país, específico) mantida pela RGRUBER no console, com data e
+    fonte de cada número; o valuation sugere os valores e quem monta pode
+    mudar.
   * **Quando houver o primeiro cliente pagante — opção B, provedor pago de
     dados de mercado:** contratar um provedor com API de dados brasileiros
     (curva de juros e NTN-B, betas setoriais de empresas listadas na B3,
@@ -54,41 +61,50 @@ Detalhes em `dominio.md`.
 * **IA externa, etapa 2 (IA completa)** e **busca por assunto com IA**:
   exigem novo ADR, contrato com retenção zero e revisão jurídica (a etapa 1
   foi decidida no ADR-0023).
+* **Editor completo de tema** e **edição de DOCX no navegador**: pedidos
+  para implementar (2026-11-29); alternativas apresentadas, aguardando a
+  escolha para o ADR.
 
-## V2
+## Versão cliente
+
+### Para colocar no ar (configuração, sem código)
+
+- [ ] [IA] Configurar `ANTHROPIC_API_KEY` (chave paga da Anthropic) no
+      ambiente do cliente e assinar o contrato de tratamento de dados com o
+      provedor antes de ligar a IA para clientes (ADR-0023, regra 13).
+      Opcionais: `IA_MODELO` e `IA_LIMITE_DIARIO`.
+- [ ] [Assinatura] Plano com API na ZapSign para o ambiente de produção e
+      token de produção em Configurações → Assinatura Eletrônica de cada
+      escritório (ADR-0024); cadastrar o endereço do aviso automático.
+- [ ] [Acesso] Contas de desenvolvedor no Google e na Microsoft para o
+      login social (item abaixo).
 
 ### Esforço P
 
 - [ ] [Acesso] Login com Google e Microsoft (item 3 da V1, simulado na
       demonstração): contas OAuth nos consoles do Google e da Microsoft,
       só para e-mails já convidados (cadastro continua só por convite).
-      Depende de o responsável criar as contas de desenvolvedor.
 - [ ] [Sobre] Outras abas da tela "Sobre": Termos de uso e Política de
       privacidade, Componentes de código aberto e licenças; versão também
       no console.
-- [ ] [Valuation] Taxa livre de risco pela API do Banco Central (decisão
-      acima).
+- [ ] [Mensagens] Mensagens na exportação do negócio.
+- [ ] [Mensagens] Opção "Enviar também por e-mail" na tela da mensagem
+      (a decidir: o texto vai no e-mail ou só o link).
+- [ ] [White label] Logo em SVG (higienizado); hoje só PNG, JPG ou WebP.
 
 ### Esforço M
 
 - [ ] [Valuation] Tabela de referência de beta e prêmios no console da
       RGRUBER, sugerida no WACC por componentes (decisão acima).
-- [ ] [Valuation] Importação da planilha-modelo do valuation (DRE e
-      projeção).
 - [ ] [Primeiro acesso] **Tour guiado no primeiro acesso:** balões em
       passos ("Passo 1 de 7"), com título, explicação curta, "Próximo" e
       "Pular tour", apontando as áreas principais (painel, menu, negócios,
       documentos, mensagens). Aparece uma vez por pessoa; "Ver o tour de
       novo" nas preferências da conta o reapresenta.
-- [ ] [Documentos] Áreas restritas dentro de um negócio (ex.: notas
-      internas dos assessores).
 - [ ] [Autenticação] **Confirmar operações sensíveis com rosto, digital
       ou PIN (passkey):** antes de excluir, baixar ou mostrar dados
       sensíveis e trocar permissões, pedir a passkey de novo (confirmação
       recente), com auditoria.
-- [x] [IA] **"Pergunte ao sistema" com IA de verdade** (ADR-0023, etapa 1):
-      só dados não pessoais, com apelidos; ligado por tenant; porta única
-      no Ctrl K.
 - [ ] [Materiais] **Envio para fora do sistema:** mandar documentos,
       pedidos de documentos, e-book e OnePager por e-mail a quem não usa o
       sistema, com aprovação antes do envio, registro do que foi enviado e
@@ -97,8 +113,7 @@ Detalhes em `dominio.md`.
       PDF (DOCX; imagens dependem do OCR, abaixo).
 - [ ] [Cadastro por documento, ADR-0021] Leitura por IA (contratos sociais,
       documentos de identidade, nomes, cargos e participações), quando
-      houver provedor aprovado para dados pessoais (mesma decisão de IA
-      externa).
+      houver provedor aprovado para dados pessoais (etapa 2 da IA externa).
 - [ ] [OCR] **Leitura de PDFs escaneados e imagens (OCR local)**, feita uma
       vez e aproveitada por três funções: cadastro por documento
       (ADR-0021), busca por conteúdo dos escaneados (ADR-0022) e
@@ -107,12 +122,33 @@ Detalhes em `dominio.md`.
       ChatGPT (decisão acima: quando houver demanda).
 - [ ] [Integrações] Sistemas externos consumindo a API (a identificar; o
       esforço depende de quais forem).
+- [ ] [Contratos] Lançamento das apurações mensais dos honorários
+      variáveis (horas ou base do mês, limite mensal, aviso ao financeiro).
+- [ ] [Acesso] Redefinição de 2FA aprovada pelos administradores dos outros
+      tenants que exigem 2FA da pessoa, sem precisar da RGRUBER.
+- [ ] [Acesso] Modelos de perfis mantidos pela RGRUBER no console, que os
+      tenants existentes podem importar ou atualizar.
+- [ ] [White label] Envio de e-mails pelo domínio do próprio cliente (DNS
+      do lado dele).
+- [ ] [White label] **Editor completo de tema ("modo avançado")** — pedido
+      para implementar; aguardando a escolha da alternativa (exige ADR,
+      ajuste do ADR-0010).
+- [ ] [Idiomas] Traduções para inglês e espanhol (base pronta, ADR-0020).
+- [ ] [White label] Domínio próprio do cliente (ex.: `mna.cliente.com.br`).
+- [ ] [LGPD] Anonimização a pedido do titular (escopo-v1.md, item 23):
+      apagar ou tornar irreconhecíveis os dados pessoais de quem pede, com
+      registro do pedido; até lá, atendimento manual.
+- [ ] [Assinatura] Guardar o PDF assinado como nova versão no data room
+      (hoje é baixado da plataforma sob pedido).
 
 ### Esforço G
 
+- [ ] [Documentos] **Edição de DOCX no navegador** (OnlyOffice ou
+      Collabora) — pedido para implementar; aguardando a escolha da
+      alternativa (exige ADR e servidor próprio de edição).
 - [ ] [Busca] Busca por assunto com IA (perguntas em linguagem natural
-      sobre os documentos, além da palavra exata). Depende da decisão
-      sobre IA externa.
+      sobre os documentos, além da palavra exata). Depende da etapa 2 da
+      IA externa.
 - [ ] [Valuation] Integração direta com sistemas contábeis para importar
       números.
 - [ ] [Valuation] Provedor pago de dados de mercado (opção B do WACC, com o
@@ -123,39 +159,3 @@ Detalhes em `dominio.md`.
 - [ ] [API] Pendências: escrita de cadastros (empresas, pessoas, negócios)
       e envio de arquivos pela API, webhooks, chave somente leitura e
       limite de chamadas por chave.
-- [ ] [Documentos] Edição de modelos DOCX no navegador (ex.: OnlyOffice,
-      Collabora).
-
-## V3
-
-### V3: esforço P
-
-- [ ] [Mensagens] Busca no texto das mensagens.
-- [ ] [Mensagens] Mensagens na exportação do negócio.
-- [ ] [Mensagens] Opção "Enviar também por e-mail" na tela da mensagem
-      (a decidir: o texto vai no e-mail ou só o link).
-- [ ] [White label] Logo em SVG (higienizado); na V1 só PNG, JPG ou WebP.
-
-### V3: esforço M
-
-- [ ] [Contratos] Lançamento das apurações mensais dos honorários
-      variáveis (horas ou base do mês, limite mensal, aviso ao financeiro).
-- [ ] [Acesso] Redefinição de 2FA aprovada pelos administradores dos outros
-      tenants que exigem 2FA da pessoa, sem precisar da RGRUBER.
-- [ ] [Acesso] Modelos de perfis mantidos pela RGRUBER no console, que os
-      tenants existentes podem importar ou atualizar.
-- [ ] [White label] Envio de e-mails pelo domínio do próprio cliente (DNS
-      do lado dele).
-- [ ] [White label] Editor completo de tema ("modo avançado").
-- [ ] [Idiomas] Traduções para inglês e espanhol (base pronta, ADR-0020).
-- [ ] [Materiais] E-book e OnePager em PPTX e em página web com link
-      privado.
-- [ ] [White label] Domínio próprio do cliente (ex.: `mna.cliente.com.br`).
-- [ ] [LGPD] Anonimização a pedido do titular (escopo-v1.md, item 23):
-      apagar ou tornar irreconhecíveis os dados pessoais de quem pede, com
-      registro do pedido; até lá, atendimento manual.
-
-### V3: esforço G
-
-- [x] [Documentos] Integração com plataformas de assinatura eletrônica
-      (ADR-0024): ZapSign, ambiente de teste na demonstração.
