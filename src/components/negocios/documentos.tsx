@@ -76,8 +76,15 @@ type DataRoom = {
 const campo =
   "border-border bg-background text-text focus:border-primary w-full rounded-md border px-2 py-1.5 text-sm outline-none";
 /** Tem prévia na tela: PDF ou imagem, até 50 MB, para quem pode baixar. */
-const podeVer = (v: { podeBaixar: boolean; tipo: string | null; tamanho: number }) =>
-  v.podeBaixar && Boolean(v.tipo && temPrevia(v.tipo)) && v.tamanho <= 50 * 1024 * 1024;
+const podeVer = (v: {
+  podeBaixar: boolean;
+  podeVerEmRevisao?: boolean;
+  tipo: string | null;
+  tamanho: number;
+}) =>
+  (v.podeBaixar || Boolean(v.podeVerEmRevisao)) &&
+  Boolean(v.tipo && temPrevia(v.tipo)) &&
+  v.tamanho <= 50 * 1024 * 1024;
 const tamanho = (b: number) =>
   b < 1024 * 1024
     ? `${Math.max(1, Math.round(b / 1024))} KB`

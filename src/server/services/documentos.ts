@@ -312,6 +312,8 @@ export type VersaoNaTela = {
   anonimizada: boolean;
   /** Original guardado e a pessoa pode baixá-lo (quem enviou, administradores e quem vê a tabela). */
   podeBaixarOriginal: boolean;
+  /** Pode ver na tela (lupa) o original que espera a revisão da anonimização (lado de quem enviou). */
+  podeVerEmRevisao: boolean;
   /** Espera a decisão de quem enviou sobre trocar os nomes dos clientes. */
   podeRevisarAnonimizacao: boolean;
 };
@@ -469,7 +471,11 @@ async function dataRoomDoNegocioSemCache(acesso: Acesso | null, dealId: string):
         podeBaixarOriginal:
           v.anonimizada &&
           Boolean(v.chaveOriginal) &&
-          (v.enviadoPor === a.usuario.id || a.administrador || veOriginais) &&
+          (v.enviadoPor === a.usuario.id || a.administrador || veOriginais || ctx.mesmoGrupo(v.enviadoPor)) &&
+          ctx.podeDoc(d.etapaId, "baixar"),
+        podeVerEmRevisao:
+          v.situacao === "anonimizacao" &&
+          (v.enviadoPor === a.usuario.id || a.administrador || veOriginais || ctx.mesmoGrupo(v.enviadoPor)) &&
           ctx.podeDoc(d.etapaId, "baixar"),
         podeRevisarAnonimizacao:
           !fechado && v.situacao === "anonimizacao" && (v.enviadoPor === a.usuario.id || a.administrador),
@@ -861,7 +867,15 @@ export async function conteudoParaVisualizar(
 ): Promise<{ conteudo: Uint8Array; tipo: string; nome: string } | null> {
   const a = exigirTenant(acesso);
   const x = await versaoAcessivel(a, versaoId);
-  if (!x || x.v.situacao !== "disponivel" || !x.v.tipoDeConteudo) return null;
+  if (!x || !x.v.tipoDeConteudo) return null;
+  // Disponível; ou esperando a revisão da anonimização, só para o lado de quem enviou (o arquivo ainda é o original).
+  const emRevisao =
+    x.v.situacao === "anonimizacao" &&
+    (x.v.enviadoPor === a.usuario.id ||
+      a.administrador ||
+      x.ctx.mesmoGrupo(x.v.enviadoPor) ||
+      (await veTabelaDoNegocio(a, x.dealId)));
+  if (x.v.situacao !== "disponivel" && !emRevisao) return null;
   if (!(x.v.tipoDeConteudo === "application/pdf" || x.v.tipoDeConteudo.startsWith("image/"))) return null;
   if (x.v.tamanho > TAMANHO_MAXIMO_PREVIA) return null;
   if (!x.ctx.podeDoc(x.etapaId, "baixar")) await negar(a, "baixar", x.dealId);
@@ -1187,7 +1201,10 @@ export async function linkDoOriginal(
     return { erro: "documentos.erros.naoEncontrado" };
   if (!x.ctx.podeDoc(x.etapaId, "baixar")) await negar(a, "baixar", x.dealId);
   const permitido =
-    x.v.enviadoPor === a.usuario.id || a.administrador || (await veTabelaDoNegocio(a, x.dealId));
+    x.v.enviadoPor === a.usuario.id ||
+    a.administrador ||
+    x.ctx.mesmoGrupo(x.v.enviadoPor) ||
+    (await veTabelaDoNegocio(a, x.dealId));
   if (!permitido) await negar(a, "baixar", x.dealId);
   await auditar(a, "documento.original_baixado", "deal", x.dealId, {
     documentoId: x.v.documentoId,

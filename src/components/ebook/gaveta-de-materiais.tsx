@@ -17,7 +17,7 @@ import { NovaVersao } from "@/components/ebook/aba";
 import { MontadorDoMaterial, type ConteudoMontado } from "@/components/ebook/montador";
 import { Visualizar } from "@/components/cadastros/previa-do-anexo";
 import { Abas, PainelDeAba } from "@/components/ui/abas";
-import { Aviso, estiloTabela } from "@/components/ui/basicos";
+import { Ajuda, Aviso, estiloTabela } from "@/components/ui/basicos";
 import { baixarBase64 } from "@/components/ui/baixar";
 import { BotaoDeIcone, EspacoDeIcone } from "@/components/ui/icone-de-acao";
 import { Janela } from "@/components/ui/janela";
@@ -65,21 +65,28 @@ export function GavetaDeMateriais({
     const n = ebook.materiais.find((x) => x.material === m)?.versoes.length ?? 0;
     return { id: m, rotulo: `${t(`materiais.${m}`)} (${n})` };
   });
+  const tg = useTranslations("ebook.gaveta");
   return (
-    <Abas abas={abas} parametro="material">
-      {materiais.map((m) => (
-        <PainelDeAba key={m} id={m}>
-          <TabelaDoMaterial
-            dealId={dealId}
-            material={m}
-            versoes={ebook.materiais.find((x) => x.material === m)?.versoes ?? []}
-            vendedor={ebook.vendedor}
-            podeCriar={ebook.podeCriar}
-            aoMudar={aoMudar}
-          />
-        </PainelDeAba>
-      ))}
-    </Abas>
+    <>
+      <p className="text-muted mb-1 flex items-center gap-1.5 text-xs">
+        <Ajuda texto={tg("ajuda")} />
+        {tg("comoEditar")}
+      </p>
+      <Abas abas={abas} parametro="material">
+        {materiais.map((m) => (
+          <PainelDeAba key={m} id={m}>
+            <TabelaDoMaterial
+              dealId={dealId}
+              material={m}
+              versoes={ebook.materiais.find((x) => x.material === m)?.versoes ?? []}
+              vendedor={ebook.vendedor}
+              podeCriar={ebook.podeCriar}
+              aoMudar={aoMudar}
+            />
+          </PainelDeAba>
+        ))}
+      </Abas>
+    </>
   );
 }
 
@@ -293,7 +300,8 @@ function LinhaDaVersao({
         </td>
         <td className={`${estiloTabela.td} whitespace-nowrap`}>
           <span className="flex items-center justify-end gap-0.5">
-            {v.documentoVersaoId && v.arquivo === "disponivel" ? (
+            {v.documentoVersaoId &&
+            (v.arquivo === "disponivel" || (vendedor && v.arquivo === "anonimizacao")) ? (
               <Visualizar
                 id={v.documentoVersaoId}
                 tipo="application/pdf"
