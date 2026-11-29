@@ -55,3 +55,14 @@ export async function linkDoArquivoAssinadoAcao(id: string) {
   const r = await linkDoArquivoAssinado(await acesso(), id);
   return "erro" in r ? { erro: await traduzirErro(r) } : { url: r.url };
 }
+
+export async function candidatosASignatarioAcao(versaoId: string) {
+  const { candidatosASignatario } = await import("@/server/services/assinaturas");
+  const r = await candidatosASignatario(await acesso(), versaoId);
+  return "erro" in r ? { erro: await traduzirErro(r) } : { dados: r };
+}
+
+export async function atualizarEmailDaPessoaAcao(pessoaId: string, email: string) {
+  const { atualizarEmailDaPessoa } = await import("@/server/services/pessoas");
+  return simples(await atualizarEmailDaPessoa(await acesso(), pessoaId, email));
+}

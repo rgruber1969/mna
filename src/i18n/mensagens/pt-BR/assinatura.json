@@ -68,6 +68,36 @@
       "signatariosInvalidos": "Informe nome e e-mail válidos de cada signatário (até 20).",
       "naoPendente": "Este envio não está mais aguardando assinaturas.",
       "aindaNaoAssinado": "O PDF assinado só existe depois que todos assinarem."
+    },
+    "situacaoDoSignatario": "Situação",
+    "acoes": "Ações",
+    "signatario": {
+      "naoAbriu": "Ainda não abriu",
+      "abriu": "Abriu o link",
+      "assinou": "Assinou",
+      "recusou": "Recusou",
+      "expirou": "Expirou",
+      "cancelado": "Cancelado"
+    },
+    "pessoas": {
+      "abrir": "Escolher pessoas do negócio",
+      "titulo": "Pessoas do negócio",
+      "fechar": "Fechar",
+      "carregando": "Carregando…",
+      "nenhuma": "Nenhuma pessoa ligada a este negócio.",
+      "nome": "Nome",
+      "veDocumento": "Vê o documento",
+      "email": "E-mail",
+      "sim": "Sim",
+      "nao": "Não",
+      "usuario": "Usuário do sistema",
+      "semConta": "Sem conta no sistema",
+      "daEmpresa": "ligada a uma empresa do negócio",
+      "semEmail": "sem e-mail",
+      "cadastrarEmailDe": "Cadastrar o e-mail de {nome}",
+      "salvarEmail": "Salvar",
+      "escolher": "Escolher",
+      "escolhido": "Escolhido"
     }
   }
 }

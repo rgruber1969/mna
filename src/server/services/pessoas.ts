@@ -721,3 +721,32 @@ export async function ligarContaAPessoa(
   }
   await tx.insert(pessoa).values({ tenantId, nome: conta.nome, email, usuarioId: conta.usuarioId });
 }
+
+/**
+ * Preenche ou atualiza só o e-mail de uma pessoa (ex.: na escolha de
+ * signatários). Mesma permissão do cadastro de pessoas; e-mail único no
+ * tenant; auditado sem o e-mail.
+ */
+export async function atualizarEmailDaPessoa(
+  acesso: Acesso | null,
+  id: string,
+  email: string,
+): Promise<{ ok: true } | ErroDeServico> {
+  const a = await exigirPermissao(acesso, "empresas", "editar");
+  if (!uuidValido(id)) return { erro: "cadastros.erros.pessoaNaoEncontrada" };
+  const e = email.trim().toLowerCase();
+  if (!z.email().safeParse(e).success) return { erro: "cadastros.erros.emailInvalido" };
+  const [outra] = await comTenant(a.tenant.id, (tx) =>
+    tx
+      .select({ id: pessoa.id })
+      .from(pessoa)
+      .where(and(eq(pessoa.email, e), ne(pessoa.id, id))),
+  );
+  if (outra) return { erro: "cadastros.erros.pessoaEmailJaExisteOutra" };
+  const feitas = await comTenant(a.tenant.id, (tx) =>
+    tx.update(pessoa).set({ email: e }).where(eq(pessoa.id, id)).returning({ id: pessoa.id }),
+  );
+  if (!feitas.length) return { erro: "cadastros.erros.pessoaNaoEncontrada" };
+  await auditar(a, "pessoa.email_atualizado", "pessoa", id);
+  return { ok: true };
+}

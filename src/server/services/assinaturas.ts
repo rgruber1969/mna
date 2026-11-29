@@ -3,11 +3,20 @@ import { z } from "zod";
 import type { ErroDeServico } from "@/i18n/servidor";
 import { lerArquivo } from "@/server/arquivos/armazenamento";
 import { banco, comTenant } from "@/server/db/cliente";
-import { assinatura, tenant } from "@/server/db/esquema";
+import {
+  assinatura,
+  dealEmpresa,
+  participacaoDeal,
+  pessoa,
+  tenant,
+  versaoAcesso,
+  vinculoPessoaEmpresa,
+} from "@/server/db/esquema";
 import { dominio, protocolo } from "@/server/enderecos";
 import { exigirAdministrador, exigirTenant, type Acesso, type AcessoTenant } from "./acesso";
 import { criptografar, descriptografar } from "./cripto/cripto";
 import { versaoAcessivel } from "./documentos";
+import { pode } from "./permissoes/verificador";
 import { auditar } from "./empresas";
 import {
   ErroDaPlataforma,
@@ -195,6 +204,93 @@ export async function assinaturasDaVersao(
       podeCancelar: podeEditar && l.situacao === "pendente",
     })),
   };
+}
+
+export type CandidatoASignatario = {
+  pessoaId: string;
+  nome: string;
+  email: string | null;
+  /** É usuário do sistema (tem conta). */
+  usuario: boolean;
+  /** Participa do negócio (senão, só está ligado a uma empresa do negócio). */
+  participante: boolean;
+  /** Vê esta versão do documento. */
+  veDocumento: boolean;
+};
+
+/**
+ * Pessoas ligadas ao negócio para escolher como signatários: participantes
+ * (usuários ou não) e pessoas das empresas do negócio. Ordem: quem vê o
+ * documento, depois os demais usuários, depois as outras pessoas; por nome.
+ */
+export async function candidatosASignatario(
+  acesso: Acesso | null,
+  versaoId: string,
+): Promise<{ candidatos: CandidatoASignatario[]; podeEditarEmail: boolean } | ErroDeServico> {
+  const a = exigirTenant(acesso);
+  const x = await versaoAcessivel(a, versaoId);
+  if (!x) return { erro: "assinatura.erros.naoEncontrada" };
+  if (!x.ctx.podeDoc(x.etapaId, "editar")) return { erro: "assinatura.erros.semPermissao" };
+  const [participantes, daEmpresa, acessos] = await comTenant(a.tenant.id, (tx) =>
+    Promise.all([
+      tx
+        .select({
+          id: pessoa.id,
+          nome: pessoa.nome,
+          email: pessoa.email,
+          usuarioId: pessoa.usuarioId,
+          perfilId: participacaoDeal.perfilId,
+        })
+        .from(participacaoDeal)
+        .innerJoin(pessoa, eq(pessoa.id, participacaoDeal.pessoaId))
+        .where(eq(participacaoDeal.dealId, x.dealId)),
+      tx
+        .select({ id: pessoa.id, nome: pessoa.nome, email: pessoa.email, usuarioId: pessoa.usuarioId })
+        .from(dealEmpresa)
+        .innerJoin(vinculoPessoaEmpresa, eq(vinculoPessoaEmpresa.empresaId, dealEmpresa.empresaId))
+        .innerJoin(pessoa, eq(pessoa.id, vinculoPessoaEmpresa.pessoaId))
+        .where(eq(dealEmpresa.dealId, x.dealId)),
+      tx
+        .select({ perfilId: versaoAcesso.perfilId, usuarioId: versaoAcesso.usuarioId })
+        .from(versaoAcesso)
+        .where(eq(versaoAcesso.versaoId, versaoId)),
+    ]),
+  );
+  const perfis = new Set(acessos.map((y) => y.perfilId).filter(Boolean));
+  const usuarios = new Set(acessos.map((y) => y.usuarioId).filter(Boolean));
+  const mapa = new Map<string, CandidatoASignatario>();
+  for (const q of participantes) {
+    const ve =
+      Boolean(q.usuarioId) &&
+      (x.v.todos ||
+        q.usuarioId === x.v.enviadoPor ||
+        usuarios.has(q.usuarioId) ||
+        (q.perfilId !== null && perfis.has(q.perfilId)));
+    const ja = mapa.get(q.id);
+    mapa.set(q.id, {
+      pessoaId: q.id,
+      nome: q.nome,
+      email: q.email,
+      usuario: Boolean(q.usuarioId),
+      participante: true,
+      veDocumento: Boolean(ja?.veDocumento) || ve,
+    });
+  }
+  for (const q of daEmpresa)
+    if (!mapa.has(q.id))
+      mapa.set(q.id, {
+        pessoaId: q.id,
+        nome: q.nome,
+        email: q.email,
+        usuario: Boolean(q.usuarioId),
+        participante: false,
+        veDocumento: false,
+      });
+  const peso = (c: CandidatoASignatario) => (c.veDocumento ? 0 : c.usuario ? 1 : 2);
+  const candidatos = [...mapa.values()].sort(
+    (p1, p2) => peso(p1) - peso(p2) || p1.nome.localeCompare(p2.nome, "pt-BR"),
+  );
+  return { candidatos, podeEditarEmail: await pode(a, "empresas", "editar") };
 }
 
 const Signatarios = z
