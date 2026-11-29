@@ -119,17 +119,6 @@ export async function PainelDeChaves({ acesso }: { acesso: AcessoTenant }) {
         <BotaoComoUsarAApi rotulo={t("api.titulo")} rotuloFechar={t("api.fechar")}>
           <SobreAApi slug={acesso.tenant.slug} t={t} />
         </BotaoComoUsarAApi>
-        <BotaoComoUsarAApi rotulo={t("mcp.titulo")} rotuloFechar={t("api.fechar")}>
-          <a
-            href="/configuracoes/mcp"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="bg-primary text-primary-foreground mb-4 inline-flex rounded-full px-4 py-2 text-sm font-semibold"
-          >
-            {t("mcp.abrirGuia")} ↗
-          </a>
-          <GuiaDoMcp origem={`${protocolo()}://${acesso.tenant.slug}.${dominio()}`} />
-        </BotaoComoUsarAApi>
       </div>
       <div className="mb-6">
         <FormNovaChave perfis={perfis.map((p) => ({ id: p.id, nome: p.nome }))} />
@@ -188,6 +177,31 @@ export async function PainelDeChaves({ acesso }: { acesso: AcessoTenant }) {
           </table>
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * Seção "IA e MCP" de Configurações → APIs e IA: como conectar um assistente
+ * de IA externo (Claude, ChatGPT) ao sistema pelo MCP, com uma chave de API.
+ */
+export async function BlocoDoMcp({ acesso }: { acesso: AcessoTenant }) {
+  const t = await getTranslations("chaves");
+  return (
+    <div className="border-border mt-8 border-t pt-6">
+      <p className="text-text text-sm font-medium">{t("mcp.secaoTitulo")}</p>
+      <p className="text-muted mb-3 max-w-2xl text-xs">{t("mcp.secaoTexto")}</p>
+      <BotaoComoUsarAApi rotulo={t("mcp.titulo")} rotuloFechar={t("api.fechar")}>
+        <a
+          href="/configuracoes/mcp"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="bg-primary text-primary-foreground mb-4 inline-flex rounded-full px-4 py-2 text-sm font-semibold"
+        >
+          {t("mcp.abrirGuia")} ↗
+        </a>
+        <GuiaDoMcp origem={`${protocolo()}://${acesso.tenant.slug}.${dominio()}`} />
+      </BotaoComoUsarAApi>
     </div>
   );
 }

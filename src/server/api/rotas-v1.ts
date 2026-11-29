@@ -94,7 +94,7 @@ export function registrarRotasV1(api: OpenAPIHono) {
   api.openAPIRegistry.registerComponent("securitySchemes", "chaveDeApi", {
     type: "http",
     scheme: "bearer",
-    description: "Chave de API gerada por um administrador do tenant (Configurações › APIs e MCP).",
+    description: "Chave de API gerada por um administrador do tenant (Configurações › APIs e IA).",
   });
 
   // --- Negócios ------------------------------------------------------------------------------
