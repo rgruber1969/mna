@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Gaveta de materiais v1</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --primary:#123e7a; --primary-soft:#e3ebf6; --accent:#5e8fd3; --cta:#c05600; --bg:#ffffff; --surface:#dde3eb;
+    --text:#0f172a; --muted:#5e6470; --border:#d2d8e1; --warn:#8a5a00; --warn-soft:#fdf3dc; --ok:#1d6b3a; --ok-soft:#e2f3e8; --danger:#b42318; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --primary:#8fb3ea; --primary-soft:#1d2b45; --bg:#1f2a42; --surface:#04070d;
+    --text:#e6e9f0; --muted:#aeb7c8; --border:#4a5a7a; --warn:#f2c46b; --warn-soft:#3a2e12; --ok:#7fd6a0; --ok-soft:#163323; } }
+  * { box-sizing:border-box } body { margin:0; background:var(--surface); color:var(--text); font:14px/1.45 "Segoe UI", system-ui, sans-serif; padding:24px 16px }
+  h1 { font-size:23px; margin:0 0 4px } .sub { color:var(--muted); margin:0 0 20px; max-width:900px }
+  .quadros { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,720px),1fr)); gap:24px }
+  figure { margin:0 } figcaption { font-weight:600; margin-bottom:8px } figcaption span { font-weight:400; color:var(--muted) }
+  .gaveta { background:var(--bg); border:1px solid var(--border); border-radius:12px; width:100%; max-width:720px; overflow:hidden }
+  .topo { padding:16px 20px 0; display:flex; justify-content:space-between; align-items:flex-start }
+  .topo b { font-size:19px } .topo p { margin:2px 0 0; color:var(--muted); font-size:12px } .x { color:var(--muted); font-size:18px }
+  .abas { display:flex; gap:20px; padding:12px 20px 0; border-bottom:1px solid var(--border); align-items:flex-end }
+  .aba { padding:8px 0; color:var(--muted); font-weight:600; font-size:13px } .aba.on { color:var(--primary); border-bottom:2px solid var(--primary) }
+  .aba small { font-weight:400; margin-left:4px } .nova { margin-left:auto; margin-bottom:6px; background:var(--cta); color:#fff; border-radius:6px; padding:6px 12px; font-size:12px; font-weight:600 }
+  table { width:100%; border-collapse:collapse; font-size:12.5px } th { text-align:left; color:var(--muted); font-weight:600; padding:8px 10px; border-bottom:1px solid var(--border); background:var(--primary-soft) }
+  td { padding:7px 10px; border-bottom:1px solid var(--border); vertical-align:middle } tr.sel td { background:var(--primary-soft) }
+  .chip { display:inline-block; border-radius:999px; padding:1px 8px; font-size:11px; font-weight:600; border:1px solid currentColor }
+  .rev { color:var(--warn) } .apr { color:var(--primary) } .lib { color:var(--ok) }
+  .alerta { color:var(--warn); font-size:11px; display:block; margin-top:2px }
+  .ic { display:inline-grid; place-items:center; width:26px; height:26px; border-radius:6px; color:var(--muted); position:relative }
+  .ic svg { width:15px; height:15px } .ic.dica::after { content:attr(data-dica); position:absolute; bottom:30px; left:50%; transform:translateX(-50%); white-space:nowrap; background:var(--text); color:var(--bg); font-size:11px; padding:3px 7px; border-radius:5px }
+  .ic.on { background:var(--primary-soft); color:var(--primary) }
+  .passo { border:1px solid var(--primary); color:var(--primary); border-radius:6px; padding:2px 8px; font-size:11.5px; font-weight:600; white-space:nowrap }
+  .rodape { display:flex; justify-content:space-between; padding:8px 20px 14px; color:var(--muted); font-size:12px }
+  .pag span { display:inline-block; min-width:22px; text-align:center; border-radius:5px; padding:1px 4px } .pag .on { background:var(--primary); color:#fff }
+  .detalhe td { background:var(--bg); padding:10px 14px 14px }
+  .det { display:grid; grid-template-columns:1fr 1fr; gap:14px; font-size:12px } .det h4 { margin:0 0 6px; font-size:12px }
+  .det .c { color:var(--muted); margin:0 0 4px } .campo { border:1px solid var(--border); border-radius:6px; padding:5px 8px; color:var(--muted) }
+  .menu { position:absolute; right:0; top:28px; background:var(--bg); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 16px rgba(15,23,42,.08); padding:4px; width:230px; z-index:2; text-align:left }
+  .menu div { padding:6px 10px; border-radius:5px; font-size:12px } .menu div:hover, .menu .h { background:var(--primary-soft) } .menu hr { border:0; border-top:1px solid var(--border); margin:4px 0 }
+  .menu .perigo { color:var(--danger) }
+  .vazio { padding:36px 20px; text-align:center; color:var(--muted) } .vazio b { display:block; color:var(--text); margin-bottom:4px }
+  .notas { background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:16px 20px; margin-top:24px; max-width:1464px }
+  .notas h2 { font-size:16px; margin:0 0 8px } .notas li { margin-bottom:6px } .notas code { background:var(--surface); padding:0 4px; border-radius:4px }
+</style>
+</head>
+<body>
+<h1>Gaveta de materiais · proposta v1</h1>
+<p class="sub">Gaveta "Completos" (e o mesmo para "Teasers"): uma aba por material, versões em tabela (5 por página, sem rolagem vertical), ações por ícone com dica e um botão de próximo passo por linha. Dados fictícios.</p>
+
+<div class="quadros">
+<figure>
+  <figcaption>1. Aba E-book <span>· tabela de versões; dica ao passar o mouse no ícone</span></figcaption>
+  <div class="gaveta">
+    <div class="topo"><div><b>Completos</b><p>E-book e OnePager completos: só para compradoras depois do NDA.</p></div><span class="x">×</span></div>
+    <div class="abas"><span class="aba on">E-book completo <small>3</small></span><span class="aba">OnePager completo <small>0</small></span><span class="nova">+ Nova versão</span></div>
+    <table>
+      <thead><tr><th>Versão</th><th>Situação</th><th>Criada</th><th>Próximo passo</th><th style="text-align:right">Ações</th></tr></thead>
+      <tbody>
+        <tr><td><b>v3</b> · montada</td><td><span class="chip rev">Em revisão</span><span class="alerta">⚠ revisar anonimização</span></td><td>29/11 · Ana R.</td><td><span class="passo">Aprovar</span></td>
+          <td style="text-align:right;white-space:nowrap">
+            <span class="ic dica" data-dica="Visualizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span>
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span>
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4l11-11-4-4L4 16z"/></svg></span>
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H8l-4 4z"/></svg></span>
+            <span class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+          </td></tr>
+        <tr><td><b>v2</b> · PDF</td><td><span class="chip apr">Aprovada</span></td><td>27/11 · Bruno C.</td><td><span class="passo">Liberar</span></td>
+          <td style="text-align:right;white-space:nowrap"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span><span class="ic" style="opacity:.25"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4l11-11-4-4L4 16z"/></svg></span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H8l-4 4z"/></svg></span><span class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span></td></tr>
+        <tr><td><b>v1</b> · montada</td><td><span class="chip lib">Liberada</span></td><td>20/11 · Ana R.</td><td style="color:var(--muted)">—</td>
+          <td style="text-align:right;white-space:nowrap"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4l11-11-4-4L4 16z"/></svg></span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H8l-4 4z"/></svg></span><span class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span></td></tr>
+      </tbody>
+    </table>
+    <div class="rodape"><span>3 versões</span><span class="pag"><span class="on">1</span></span></div>
+  </div>
+</figure>
+
+<figure>
+  <figcaption>2. Linha aberta <span>· clicar na linha (ou no balão) mostra comentários e detalhes, sem sair da tabela</span></figcaption>
+  <div class="gaveta">
+    <div class="topo"><div><b>Completos</b><p>E-book e OnePager completos: só para compradoras depois do NDA.</p></div><span class="x">×</span></div>
+    <div class="abas"><span class="aba on">E-book completo <small>3</small></span><span class="aba">OnePager completo <small>0</small></span><span class="nova">+ Nova versão</span></div>
+    <table>
+      <thead><tr><th>Versão</th><th>Situação</th><th>Criada</th><th>Próximo passo</th><th style="text-align:right">Ações</th></tr></thead>
+      <tbody>
+        <tr class="sel"><td><b>v3</b> · montada</td><td><span class="chip rev">Em revisão</span></td><td>29/11 · Ana R.</td><td><span class="passo">Aprovar</span></td><td style="text-align:right"><span class="ic on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H8l-4 4z"/></svg></span></td></tr>
+        <tr class="detalhe"><td colspan="5"><div class="det">
+          <div><h4>Comentários da revisão (1)</h4><p class="c"><b>Bruno C.</b> · ajustar os números de 2025 na seção Financeiro.</p><div class="campo">Escrever comentário…</div></div>
+          <div><h4>Detalhes</h4><p class="c">Registro a partir do Info Memo (observação).</p>
+            <p class="c" style="color:var(--warn)">⚠ O PDF cita clientes da anonimização: <u>Revisar agora</u> (abre a revisão aqui mesmo, sem ir ao data room).</p>
+            <p class="c">Original sem anonimização: você (quem enviou), administradores e quem vê a tabela da anonimização. <u>Gerenciar quem vê</u></p></div>
+        </div></td></tr>
+        <tr><td><b>v2</b> · PDF</td><td><span class="chip apr">Aprovada</span></td><td>27/11 · Bruno C.</td><td><span class="passo">Liberar</span></td><td></td></tr>
+      </tbody>
+    </table>
+    <div class="rodape"><span>3 versões</span><span class="pag"><span class="on">1</span></span></div>
+  </div>
+</figure>
+
+<figure>
+  <figcaption>3. Menu "Mais" (⋯) <span>· ações menos frequentes, com texto</span></figcaption>
+  <div class="gaveta" style="overflow:visible">
+    <div class="topo"><div><b>Completos</b><p>E-book e OnePager completos: só para compradoras depois do NDA.</p></div><span class="x">×</span></div>
+    <div class="abas"><span class="aba on">E-book completo <small>3</small></span><span class="aba">OnePager completo <small>0</small></span><span class="nova">+ Nova versão</span></div>
+    <table>
+      <thead><tr><th>Versão</th><th>Situação</th><th>Criada</th><th>Próximo passo</th><th style="text-align:right">Ações</th></tr></thead>
+      <tbody>
+        <tr><td><b>v1</b> · montada</td><td><span class="chip lib">Liberada</span></td><td>20/11 · Ana R.</td><td style="color:var(--muted)">—</td>
+          <td style="text-align:right;position:relative"><span class="ic on"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
+            <div class="menu"><div class="h">Editar como nova versão</div><div>Baixar PPTX</div><div>Link privado (página web)</div><div>Ver original sem anonimização</div><hr><div class="perigo">Excluir versão</div></div></td></tr>
+        <tr><td colspan="5" style="height:150px;border:0"></td></tr>
+      </tbody>
+    </table>
+  </div>
+</figure>
+
+<figure>
+  <figcaption>4. Aba OnePager vazia <span>· estado vazio com o próximo passo</span></figcaption>
+  <div class="gaveta">
+    <div class="topo"><div><b>Completos</b><p>E-book e OnePager completos: só para compradoras depois do NDA.</p></div><span class="x">×</span></div>
+    <div class="abas"><span class="aba">E-book completo <small>3</small></span><span class="aba on">OnePager completo <small>0</small></span><span class="nova">+ Nova versão</span></div>
+    <div class="vazio"><b>Nenhum OnePager completo ainda</b>Crie montando no sistema, enviando um PDF pronto ou, depois, gerando a partir do e-book com IA.</div>
+  </div>
+</figure>
+</div>
+
+<div class="notas">
+  <h2>Regras aplicadas e o que muda</h2>
+  <ul>
+    <li><b>Uma aba por material</b> ("E-book completo" e "OnePager completo"; na gaveta Teasers, "E-book teaser" e "OnePager teaser"), com a contagem de versões. "+ Nova versão" já cria no material da aba aberta.</li>
+    <li><b>Tabela de versões, 5 por página</b>: versão e origem (montada ou PDF), situação com texto (não só cor), quem criou e quando, <b>um</b> botão de próximo passo (Aprovar ou Liberar) e as ações. Paginação contada no rodapé (ux-patterns, paginação; desktop-app-ui regra 4).</li>
+    <li><b>Ícones com dica</b> para as 4 ações mais usadas: visualizar, baixar, editar como nova versão e comentários. O resto vai no menu "⋯" com texto (desktop-app-ui regra 5: ícone sem texto sempre com dica; ação de hover também existe num botão visível).</li>
+    <li><b>Editar como nova versão</b> (seu pedido): abre o montador com as seções da versão escolhida; ao salvar, nasce a versão seguinte. Versões nunca são sobrescritas (histórico e auditoria). Para versão vinda de PDF, "editar" fica desabilitado com a dica "veio de um PDF: envie um novo arquivo".</li>
+    <li><b>Linha aberta</b> com comentários e detalhes, em vez de tudo empilhado: a gaveta não rola mesmo com muitas versões.</li>
+    <li><b>Anonimização na própria gaveta</b>: "Revisar agora" abre a mesma revisão do data room aqui; "Gerenciar quem vê" abre a lista de quem vê a tabela da anonimização (quem vê a tabela vê o original).</li>
+    <li><b>Largura</b>: a gaveta passa de ~545 px para 720 px para caber a tabela sem rolagem horizontal; em telas menores que 1024 px, vira tela cheia.</li>
+  </ul>
+</div>
+</body>
+</html>
