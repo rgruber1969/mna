@@ -20,6 +20,14 @@ describe("buscador de nomes", () => {
     expect(r.ocorrencias).toHaveLength(3);
   });
 
+  it("troca o CNPJ com pontuação e só com dígitos (2026-11-29)", () => {
+    const b = criarBuscador([
+      { termo: "11.222.333/0001-81", codigo: "C00002" },
+      { termo: "11222333000181", codigo: "C00002" },
+    ]);
+    expect(b.substituir("CNPJ 11.222.333/0001-81 ou 11222333000181.").texto).toBe("CNPJ C00002 ou C00002.");
+  });
+
   it("respeita o limite de palavra e ignora termos curtos demais", () => {
     const b = criarBuscador(TERMOS);
     expect(b.contem("Agro Valente S.A.")).toBe(false);

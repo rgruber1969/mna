@@ -132,7 +132,7 @@ describe("anonimização de clientes", () => {
     const previa = await previaDaImportacao(acesso("ana"), anonId, csv, "clientes.csv");
     if ("erro" in previa) throw new Error(previa.erro);
     expect(previa.cabecalho).toBe(1);
-    expect(previa.mapeamento).toEqual(["ignorar", "razaoSocial", "nomeFantasia", "grupo"]);
+    expect(previa.mapeamento).toEqual(["cnpj", "razaoSocial", "nomeFantasia", "grupo"]);
     const r = await importarClientes(
       acesso("ana"),
       anonId,
