@@ -50,8 +50,9 @@ for (let i = 0; i < 20 && processosNaPorta().length; i++) await new Promise((r) 
 rmSync(fileURLToPath(new URL("../.next/dev", import.meta.url)), {
   recursive: true,
   force: true,
-  maxRetries: 10,
-  retryDelay: 300,
+  // No Windows, o processo encerrado demora a soltar os arquivos: até ~15 s de tentativas.
+  maxRetries: 30,
+  retryDelay: 500,
 });
 
 const next = createRequire(import.meta.url).resolve("next/dist/bin/next");

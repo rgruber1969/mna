@@ -7,6 +7,7 @@ import { lerFotoDaConta } from "@/server/services/foto-da-conta";
 import { lerImagemDaMarca } from "@/server/services/marca";
 import { baixarAnexo, MODOS_DE_ACESSO, type ModoDeAcesso } from "@/server/services/anexos";
 import { conteudoParaVisualizar, zipDeVersoes } from "@/server/services/documentos";
+import { exportarValuation } from "@/server/services/valuations";
 import { serve as servirTarefas } from "inngest/hono";
 import { inngest } from "@/server/tarefas/cliente";
 import { funcoes } from "@/server/tarefas/funcoes";
@@ -102,6 +103,20 @@ api.post("/documentos/zip", async (c) => {
   return c.body(r.conteudo as Uint8Array<ArrayBuffer>, 200, {
     "content-type": "application/zip",
     "content-disposition": `attachment; filename="${r.nome}"`,
+    "cache-control": "private, no-store",
+    "x-content-type-options": "nosniff",
+  });
+});
+
+/** Valuation em PDF ou Excel (telas; fora do Swagger): permissão "baixar" e auditoria no serviço. */
+api.get("/valuations/:id/exportar", async (c) => {
+  const acesso = await obterAcesso(c.req.raw.headers);
+  const formato = c.req.query("formato") === "xlsx" ? "xlsx" : "pdf";
+  const arquivo = await exportarValuation(acesso, c.req.param("id"), formato).catch(() => null);
+  if (!arquivo) return c.body(null, 404);
+  return c.body(arquivo.conteudo as Uint8Array<ArrayBuffer>, 200, {
+    "content-type": arquivo.tipo,
+    "content-disposition": `attachment; filename*=UTF-8''${encodeURIComponent(arquivo.nome)}`,
     "cache-control": "private, no-store",
     "x-content-type-options": "nosniff",
   });

@@ -19,7 +19,7 @@ export const FUNCIONALIDADES = {
   /** Item 13: templates DOCX com preenchimento de campos. */
   templatesDocx: { item: 13, real: false },
   /** Item 18: valuation. */
-  valuation: { item: 18, real: false },
+  valuation: { item: 18, real: true },
   /** Item 19: e-book e OnePager. */
   ebook: { item: 19, real: false },
   /** Item 21: limpeza da auditoria com exportação. */

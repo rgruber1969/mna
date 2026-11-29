@@ -6,74 +6,76 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { AcessoNegado, obterAcesso } from "@/server/services/acesso";
-import { telaDoValuation } from "@/server/services/valuation";
+import { listarValuations } from "@/server/services/valuations";
 import { EstruturaDoTenant } from "@/components/acesso/cabecalho";
 import { portaoDeDoisFatores } from "@/components/acesso/telas";
-import { AvisoDeSimulacao } from "@/components/ui/aviso-de-simulacao";
 import { Cartao, Titulo, estiloTabela } from "@/components/ui/basicos";
 import { br, milhoes } from "@/components/valuation/formato";
-import { estaSimulada } from "@/config/funcionalidades";
+import { NovoValuation } from "@/components/valuation/edicao";
 
-/** Valuations que a pessoa vê (item 18, simulado: um valuation fictício). */
+/** Valuations que a pessoa vê (V2: reais), com acesso ao exemplo fictício. */
 async function Painel() {
   await connection();
   const acesso = await obterAcesso(new Headers(await headers()));
   if (acesso?.area !== "tenant") redirect("/entrar");
   const portao = portaoDeDoisFatores(acesso);
   if (portao) return portao;
-  const tela = await telaDoValuation(acesso).catch((e) => {
+  const lista = await listarValuations(acesso).catch((e) => {
     if (e instanceof AcessoNegado) notFound();
     throw e;
   });
-  if ("erro" in tela) notFound();
   const t = await getTranslations("valuation");
-  const { dados, resultado } = tela;
   return (
     <EstruturaDoTenant acesso={acesso}>
       <main className="flex flex-1 items-start justify-start px-4 py-6 sm:px-6">
         <Cartao largura="max-w-6xl">
           <Titulo ajuda={t("ajuda")}>{t("titulo")}</Titulo>
-          {estaSimulada("valuation") && <AvisoDeSimulacao texto={t("aviso")} />}
-          <div className="mb-4 flex justify-end">
-            <button
-              type="button"
-              disabled
-              title={t("novoEmBreve")}
-              className="bg-cta text-cta-foreground rounded-md px-3 py-1.5 text-sm font-semibold opacity-60"
-            >
-              {t("novo")}
-            </button>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <Link href="/valuations/demonstracao" className="text-primary text-sm hover:underline">
+              {t("exemplo")}
+            </Link>
+            {lista.podeCriar && <NovoValuation negocios={lista.negocios} />}
           </div>
-          <div className="overflow-x-auto">
-            <table className={estiloTabela.tabela}>
-              <thead className={estiloTabela.cabecalho}>
-                <tr>
-                  <th className={estiloTabela.th}>{t("colValuation")}</th>
-                  <th className={estiloTabela.th}>{t("colEmpresa")}</th>
-                  <th className={estiloTabela.th}>{t("colDataBase")}</th>
-                  <th className={`${estiloTabela.th} text-right`}>{t("colValor")}</th>
-                  <th className={`${estiloTabela.th} text-right`}>{t("colFaixa")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr className={estiloTabela.linha}>
-                  <td className={estiloTabela.td}>
-                    <Link href="/valuations/demonstracao" className="text-primary font-medium">
-                      {dados.titulo}
-                    </Link>
-                  </td>
-                  <td className={`${estiloTabela.td} text-xs`}>{dados.empresa}</td>
-                  <td className={`${estiloTabela.td} text-xs`}>{br(dados.dataBase)}</td>
-                  <td className={`${estiloTabela.td} text-right tabular-nums`}>
-                    {milhoes(resultado.ponderado)}
-                  </td>
-                  <td className={`${estiloTabela.td} text-right text-xs whitespace-nowrap tabular-nums`}>
-                    {milhoes(dados.faixa.minimo)} – {milhoes(dados.faixa.maximo)}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          {lista.valuations.length === 0 ? (
+            <p className="text-muted text-sm">{t("nenhum")}</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className={estiloTabela.tabela}>
+                <thead className={estiloTabela.cabecalho}>
+                  <tr>
+                    <th className={estiloTabela.th}>{t("colValuation")}</th>
+                    <th className={estiloTabela.th}>{t("colEmpresa")}</th>
+                    <th className={estiloTabela.th}>{t("colNegocio")}</th>
+                    <th className={estiloTabela.th}>{t("colDataBase")}</th>
+                    <th className={estiloTabela.th}>{t("colSituacao")}</th>
+                    <th className={`${estiloTabela.th} text-right`}>{t("colValor")}</th>
+                    <th className={`${estiloTabela.th} text-right`}>{t("colFaixa")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {lista.valuations.map((v) => (
+                    <tr key={v.id} className={estiloTabela.linha}>
+                      <td className={estiloTabela.td}>
+                        <Link href={`/valuations/${v.id}`} className="text-primary font-medium">
+                          {v.titulo}
+                        </Link>
+                      </td>
+                      <td className={`${estiloTabela.td} text-xs`}>{v.empresa}</td>
+                      <td className={`${estiloTabela.td} text-xs`}>{v.negocio ?? "—"}</td>
+                      <td className={`${estiloTabela.td} text-xs`}>{br(v.dataBase)}</td>
+                      <td className={`${estiloTabela.td} text-xs`}>
+                        {t(`situacoes.${v.situacao}`)} · v{v.versaoAtual}
+                      </td>
+                      <td className={`${estiloTabela.td} text-right tabular-nums`}>{milhoes(v.ponderado)}</td>
+                      <td className={`${estiloTabela.td} text-right text-xs whitespace-nowrap tabular-nums`}>
+                        {milhoes(v.faixa.minimo)} – {milhoes(v.faixa.maximo)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </Cartao>
       </main>
     </EstruturaDoTenant>

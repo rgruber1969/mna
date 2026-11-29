@@ -22,7 +22,6 @@ import {
   TeseDoValuation,
 } from "@/components/valuation/detalhe";
 import { br } from "@/components/valuation/formato";
-import { estaSimulada } from "@/config/funcionalidades";
 
 const ABAS = ["painel", "premissas", "metodos", "cenarios", "rateio", "tese", "comparacao"] as const;
 
@@ -59,7 +58,7 @@ async function Painel({
           <p className="text-muted -mt-2 mb-4 text-sm">
             {t("versaoSituacao", { versao: dados.versao, data: br(dados.dataBase), empresa: dados.empresa })}
           </p>
-          {estaSimulada("valuation") && <AvisoDeSimulacao texto={t("aviso")} />}
+          <AvisoDeSimulacao texto={t("aviso")} />
           <Abas inicial={await aba} abas={ABAS.map((id) => ({ id, rotulo: t(`abas.${id}`) }))}>
             <PainelDeAba id="painel">
               <PainelDoValuation dados={dados} resultado={resultado} comparacao={tela.comparacao} />
@@ -80,7 +79,7 @@ async function Painel({
               <TeseDoValuation dados={dados} />
             </PainelDeAba>
             <PainelDeAba id="comparacao">
-              {estaSimulada("valuation") && <AvisoDeSimulacao compacto texto={t("avisoComparacao")} />}
+              <AvisoDeSimulacao compacto texto={t("avisoComparacao")} />
               <div className="mt-4">
                 <ComparacaoDoValuation
                   dados={dados}

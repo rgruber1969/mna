@@ -440,8 +440,38 @@ Demonstração (item 18, **simulado**, construído em 2026-11-23):
 * Consulta auditada (`valuation.visualizado`); API `GET
   /v1/valuations/demonstracao?negocio=`. O e-book, com a opção marcada,
   mostra o ponderado e a faixa deste valuation.
-* Ainda não: criar e editar valuations, versões, aprovação, visibilidade
-  definida pelo criador, ligação ao negócio e importação da planilha.
+* O exemplo fictício continua em Valuations › "Ver um valuation de exemplo".
+
+Valuations reais (V2, construído em 2026-11-29):
+
+* **Criar:** título, empresa avaliada e negócio opcional (só negócios que a
+  pessoa vê); começa em branco (DRE de 3 anos até o ano anterior, projeção
+  de 5). Ligar a um negócio não amplia quem vê.
+* **Quem vê:** quem criou, a lista de acesso que ele define (pessoas e/ou
+  perfis do tenant) e os administradores (consulta auditada). O lado
+  comprador não vê, a menos que seja incluído.
+* **Editar números** (permissão "Valuations × editar"): DRE, projeção,
+  conversão em caixa, perpetuidade, WACC digitado **ou por componentes**
+  (Ke = taxa livre de risco + beta × prêmio de mercado + risco país + prêmio
+  específico; WACC = Ke × (1 − peso da dívida) + Kd × (1 − alíquota) × peso
+  da dívida), múltiplos, transações, patrimonial, regra de bolso, pesos (soma
+  100%), cenários, faixa, tese, rateio e **visão do comprador**. Mudar os
+  números volta o valuation a rascunho.
+* **Ponte EV → equity:** valor da firma pelo fluxo de caixa − dívida líquida
+  − contingências + ajuste de capital de giro (real menos o normal).
+* **Visão do comprador** (opcional): valor para o comprador = equity
+  ponderado + valor presente das sinergias (à TIR-alvo, pelos anos
+  informados) − custos de integração; financiamento (capital próprio ×
+  dívida e juros) e retorno do capital próprio contra o prazo desejado.
+* **Ofertas do negócio ligado:** total nominal e **valor presente** (parcelas
+  e earnout trazidos à data da oferta pelo WACC), e o percentual sobre o
+  ponderado; só as ofertas que a pessoa vê.
+* **Versões e aprovação:** gravar versão guarda uma fotografia dos números,
+  com comentário; aprovar vale para a última versão (permissão de editar).
+* **Saídas:** PDF (resumo) e Excel (resumo, métodos, DRE e projeção, ponte,
+  cenários e ofertas), com permissão "baixar" e auditoria.
+* Ainda não: importação da planilha-modelo, busca automática dos dados de
+  mercado do WACC (fonte a decidir) e integração contábil.
 
 ### Ofertas
 
