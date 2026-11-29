@@ -87,3 +87,16 @@ export async function revogarLinkPrivadoAcao(versaoId: string) {
   const r = await revogarLinkPrivado(await acesso(), versaoId);
   return "erro" in r ? { erro: await traduzirErro(r) } : {};
 }
+
+/** Edita a própria versão montada (em revisão). */
+export async function editarVersaoDoEbookAcao(
+  versaoId: string,
+  dados: {
+    conteudo: { secoes: { titulo: string; texto: string }[]; valuationId: string | null };
+    observacoes?: string;
+  },
+) {
+  const { editarVersaoDoEbook } = await import("@/server/services/ebook");
+  const r = await editarVersaoDoEbook(await acesso(), versaoId, dados);
+  return "erro" in r ? { erro: await traduzirErro(r) } : {};
+}

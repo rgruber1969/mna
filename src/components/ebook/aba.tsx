@@ -51,14 +51,19 @@ export function NovaVersao({
   dealId,
   aoCriar,
   materiais = MATERIAIS,
+  partirDe,
+  aoFechar,
 }: {
   dealId: string;
   aoCriar: () => void;
   /** Materiais que podem ser escolhidos (ex.: só os teasers, na gaveta de Teasers). */
   materiais?: readonly (typeof MATERIAIS)[number][];
+  /** "Editar como nova versão": já abre, montando a partir destas seções. */
+  partirDe?: ConteudoMontado | null;
+  aoFechar?: () => void;
 }) {
   const t = useTranslations("ebook");
-  const [aberto, setAberto] = useState(false);
+  const [aberto, setAberto] = useState(Boolean(partirDe));
   const [erro, setErro] = useState<string | null>(null);
   const [pendente, iniciar] = useTransition();
   const [gravado, setGravado] = useState(false);
@@ -82,15 +87,18 @@ export function NovaVersao({
       {t("novaVersao")}
     </button>
   );
-  if (!aberto || gravado) return botaoNova;
+  if (!aberto || gravado) return partirDe ? null : botaoNova;
   // Janela central larga (o montador tem muitas seções; na gaveta ficava espremido).
   return (
     <>
-      {botaoNova}
+      {!partirDe && botaoNova}
       <Janela
-        titulo={t("novaVersao")}
+        titulo={partirDe ? t("editarComoNova") : t("novaVersao")}
         rotuloFechar={t("fechar")}
-        fechar={() => setAberto(false)}
+        fechar={() => {
+          setAberto(false);
+          aoFechar?.();
+        }}
         largura="max-w-5xl"
       >
         <form
@@ -178,6 +186,7 @@ export function NovaVersao({
               incluiValuation={incluiValuation}
               mudar={setConteudo}
               lugarDoValuation={lugarDoValuation}
+              inicial={partirDe}
             />
           )}
           {origem === "arquivo" && (

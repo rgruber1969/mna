@@ -8,7 +8,8 @@ import { alterarSituacaoNoFunilAcao } from "@/app/acoes/negocios";
 import { totalNominal } from "@/config/ofertas";
 import { Ajuda, Aviso } from "@/components/ui/basicos";
 import { Gaveta } from "@/components/ui/gaveta";
-import { COMPLETOS, NovaVersao, TEASERS, Versao } from "@/components/ebook/aba";
+import { COMPLETOS, TEASERS } from "@/components/ebook/aba";
+import { GavetaDeMateriais } from "@/components/ebook/gaveta-de-materiais";
 import { AbaDeOfertas } from "@/components/ofertas/aba";
 import { ObservacoesDoCartao } from "@/components/negocios/andamento";
 import type { CartaoDoFunil } from "@/server/services/negocios-andamento";
@@ -667,37 +668,14 @@ export function FunilDeCompradoras({
           subtitulo={t(gaveta.tipo === "teasers" ? "gavetaTeasersDica" : "gavetaCompletosDica")}
           rotuloFechar={t("fechar")}
           fechar={() => setGaveta(null)}
-          largura="max-w-[30rem]"
+          largura="max-w-[45rem]"
         >
-          <div className="space-y-5">
-            {ebook.podeCriar && (
-              <NovaVersao
-                dealId={dealId}
-                aoCriar={() => router.refresh()}
-                materiais={gaveta.tipo === "teasers" ? TEASERS : COMPLETOS}
-              />
-            )}
-            {(gaveta.tipo === "teasers" ? TEASERS : COMPLETOS).map((material) => {
-              const m = ebook.materiais.find((x) => x.material === material);
-              return (
-                <section key={material}>
-                  <h3 className="text-text flex items-center gap-1.5 text-sm font-semibold">
-                    <IconeDoMaterial material={material} />
-                    {te(`materiais.${material}`)}
-                  </h3>
-                  {!m || m.versoes.length === 0 ? (
-                    <p className="text-muted mt-1 text-sm">{t("ausente")}</p>
-                  ) : (
-                    <ul className="divide-border divide-y">
-                      {m.versoes.map((v) => (
-                        <Versao key={v.id} v={v} vendedor={ebook.vendedor} aoMudar={() => router.refresh()} />
-                      ))}
-                    </ul>
-                  )}
-                </section>
-              );
-            })}
-          </div>
+          <GavetaDeMateriais
+            dealId={dealId}
+            ebook={ebook}
+            materiais={gaveta.tipo === "teasers" ? TEASERS : COMPLETOS}
+            aoMudar={() => router.refresh()}
+          />
         </Gaveta>
       )}
       {gaveta?.tipo === "ofertas" && ofertas && (

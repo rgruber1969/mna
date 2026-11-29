@@ -25,6 +25,7 @@ export function MontadorDoMaterial({
   incluiValuation,
   mudar,
   lugarDoValuation,
+  inicial,
 }: {
   dealId: string;
   material: string;
@@ -32,6 +33,8 @@ export function MontadorDoMaterial({
   mudar: (c: ConteudoMontado | null) => void;
   /** Onde mostrar a escolha do valuation (logo abaixo da caixa "Incluir os números do valuation"). */
   lugarDoValuation?: HTMLElement | null;
+  /** Começa destas seções (editar uma versão ou partir dela), em vez do modelo. */
+  inicial?: ConteudoMontado | null;
 }) {
   const t = useTranslations("ebook.montar");
   const [modelo, setModelo] = useState<ModeloDoMaterial | null>(null);
@@ -46,9 +49,9 @@ export function MontadorDoMaterial({
       if (r.erro || !r.modelo) return setErro(r.erro ?? null);
       setErro(null);
       setModelo(r.modelo);
-      const inicial = { secoes: r.modelo.secoes, valuationId: r.modelo.valuationId };
-      setC(inicial);
-      mudar(inicial);
+      const comeco = inicial ?? { secoes: r.modelo.secoes, valuationId: r.modelo.valuationId };
+      setC(comeco);
+      mudar(comeco);
     });
     return () => {
       ativo = false;
