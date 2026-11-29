@@ -1,5 +1,13 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { assinar, conferir, editorDocxLigado, salvarDoEditor } from "./editor-docx";
+import { strToU8, zipSync } from "fflate";
+import {
+  assinar,
+  conferir,
+  editorDocxLigado,
+  impressaoDoDocx,
+  mesmoConteudoDocx,
+  salvarDoEditor,
+} from "./editor-docx";
 
 const SEGREDO = "segredo-de-teste-com-mais-de-32-caracteres";
 
@@ -56,5 +64,28 @@ describe("edição de DOCX no navegador (ADR-0026)", () => {
       error: 0,
     });
     expect(baixou).toBe(false);
+  });
+});
+
+describe("comparação de DOCX ao salvar do editor", () => {
+  const pacote = (texto: string, modificado: string) =>
+    zipSync({
+      "[Content_Types].xml": strToU8("<Types/>"),
+      "word/document.xml": strToU8(
+        `<w:document><w:body><w:p><w:r><w:t>${texto}</w:t></w:r></w:p></w:body></w:document>`,
+      ),
+      "docProps/core.xml": strToU8(
+        `<cp:coreProperties><dcterms:modified>${modificado}</dcterms:modified></cp:coreProperties>`,
+      ),
+      "docProps/app.xml": strToU8(`<Properties><TotalTime>${modificado.length}</TotalTime></Properties>`),
+    });
+
+  it("iguais mesmo com docProps diferentes; texto diferente = diferentes", () => {
+    const a = pacote("Contrato de exemplo", "2026-11-29T10:00:00Z");
+    const b = pacote("Contrato de exemplo", "2026-11-29T10:05:00.123Z");
+    const c = pacote("Contrato de exemplo alterado", "2026-11-29T10:00:00Z");
+    expect(mesmoConteudoDocx(a, b)).toBe(true);
+    expect(mesmoConteudoDocx(a, c)).toBe(false);
+    expect(impressaoDoDocx(a)).toMatch(/^[0-9a-f]{64}$/);
   });
 });

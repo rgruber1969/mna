@@ -1,5 +1,6 @@
-import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
-import { eq } from "drizzle-orm";
+import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import { and, desc, eq } from "drizzle-orm";
+import { unzipSync } from "fflate";
 import type { ErroDeServico } from "@/i18n/servidor";
 import { estaLigada } from "@/config/funcionalidades";
 import { apagarArquivo, chaveDoArquivo, gravarArquivo, lerArquivo } from "@/server/arquivos/armazenamento";
@@ -68,6 +69,30 @@ export function conferir(
 }
 
 const daqui = (segundos: number) => Math.floor(Date.now() / 1000) + segundos;
+
+// --- Comparação de conteúdo -------------------------------------------------------------------
+
+/**
+ * Impressão digital do DOCX: SHA-256 de todas as entradas do pacote, em
+ * ordem de nome, exceto as de docProps/ (datas e contadores que o editor
+ * muda a cada gravação). Arquivo que não abre como ZIP: hash dos bytes.
+ */
+export function impressaoDoDocx(conteudo: Uint8Array): string {
+  const h = createHash("sha256");
+  let entradas: Record<string, Uint8Array>;
+  try {
+    entradas = unzipSync(conteudo, { filter: (e) => !e.name.startsWith("docProps/") });
+  } catch {
+    return h.update(conteudo).digest("hex");
+  }
+  for (const nome of Object.keys(entradas).sort()) {
+    h.update(nome).update("\0").update(String(entradas[nome].length)).update("\0").update(entradas[nome]);
+  }
+  return h.digest("hex");
+}
+
+/** Mesmo conteúdo, ignorando as propriedades do arquivo (docProps/). */
+export const mesmoConteudoDocx = (a: Uint8Array, b: Uint8Array) => impressaoDoDocx(a) === impressaoDoDocx(b);
 
 // --- Abrir o editor --------------------------------------------------------------------------
 
@@ -177,6 +202,20 @@ export async function salvarDoEditor(
   const r = await baixar(aviso.url, { signal: AbortSignal.timeout(60_000) });
   if (!r.ok) return { error: 1 };
   const conteudo = new Uint8Array(await r.arrayBuffer());
+  // Salvar no meio (status 6) e fechar sem mudanças (status 2) não duplica a versão:
+  // compara com a versão mais recente do mesmo documento, não só com a editada.
+  const [recente] = await comTenant(a.tenant.id, (tx) =>
+    tx
+      .select({ chave: documentoVersao.chave })
+      .from(documentoVersao)
+      .where(
+        and(eq(documentoVersao.documentoId, x.v.documentoId), eq(documentoVersao.situacao, "disponivel")),
+      )
+      .orderBy(desc(documentoVersao.numero))
+      .limit(1),
+  );
+  const atual = recente ? await lerArquivo(recente.chave) : null;
+  if (atual && mesmoConteudoDocx(atual, conteudo)) return { error: 0 };
   const acessos = await comTenant(a.tenant.id, (tx) =>
     tx
       .select({ perfilId: versaoAcesso.perfilId, usuarioId: versaoAcesso.usuarioId })
@@ -281,6 +320,9 @@ async function salvarTemplate(
   if (!r.ok) return { error: 1 };
   const conteudo = new Uint8Array(await r.arrayBuffer());
   if (!conteudo.length) return { error: 1 };
+  // Sem mudanças desde a última gravação: não regrava.
+  const atual = await lerArquivo(x.chave);
+  if (atual && mesmoConteudoDocx(atual, conteudo)) return { error: 0 };
   await gravarArquivo(x.chave, conteudo, TIPO_DOCX);
   await comTenant(a.tenant.id, (tx) =>
     tx
