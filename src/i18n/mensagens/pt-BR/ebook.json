@@ -98,17 +98,48 @@
       "semPermissao": "Você não tem permissão para esta ação no e-book.",
       "negocioFechado": "O negócio está concluído ou encerrado: o e-book fica só para consulta.",
       "situacaoNaoPermite": "A situação atual da versão não permite esta ação.",
-      "materialInvalido": "Escolha o material.",
+      "materialInvalido": "Material inválido.",
       "identidadeInvalida": "Escolha a identidade visual.",
       "observacoesLongas": "As observações passaram de 2.000 caracteres.",
       "comentarioVazio": "Escreva o comentário.",
       "comentarioLongo": "O comentário passou de 4.000 caracteres.",
       "soPdf": "Envie o material em PDF.",
-      "semPermissaoDocumentos": "Para gravar ou abrir o material, é preciso também a permissão de Documentos neste negócio."
+      "semPermissaoDocumentos": "Para gravar ou abrir o material, é preciso também a permissão de Documentos neste negócio.",
+      "secaoSemTitulo": "Toda seção precisa de um título.",
+      "secaoLonga": "Uma seção ficou longa demais (título até 120 caracteres; texto até 8.000).",
+      "semSecoes": "Inclua ao menos uma seção."
     },
     "arquivo": "Arquivo (PDF)",
     "arquivoAjuda": "A versão fica no data room, na categoria do material. Sem arquivo (demonstração), entra um PDF de exemplo.",
     "erroEnvio": "Não foi possível enviar o arquivo. Tente de novo.",
-    "baixar": "Baixar"
+    "baixar": "Baixar",
+    "origem": "Conteúdo",
+    "origens": {
+      "montar": "Montar no sistema",
+      "arquivo": "Enviar PDF pronto",
+      "exemplo": "PDF de exemplo (demonstração)"
+    },
+    "escolhaArquivo": "Escolha o arquivo PDF.",
+    "montar": {
+      "carregando": "Carregando as seções…",
+      "origemAnterior": "Começa com as seções da última versão montada deste material; edite o que mudou.",
+      "origemPadrao": "Começa com a estrutura padrão do material e textos iniciais do negócio. O teaser não leva o nome real da vendedora.",
+      "valuation": "Valuation de onde vêm os números",
+      "semValuation": "Nenhum valuation ligado a este negócio que você possa ver; o material sai sem números.",
+      "tituloDaSecao": "Título da seção {n}",
+      "textoDaSecao": "Texto da seção {n}",
+      "textoPlaceholder": "Escreva o conteúdo desta seção (parágrafos separados por linha em branco).",
+      "subir": "Subir seção",
+      "descer": "Descer seção",
+      "remover": "Remover",
+      "novaSecao": "Nova seção",
+      "adicionarSecao": "Adicionar seção",
+      "textoCapa": "{codinome}. Material confidencial, preparado para a avaliação de uma possível transação.",
+      "textoTransacao": "Operação proposta: {tipo}.",
+      "textoAvisoLegal": "Este material é confidencial e foi preparado apenas para avaliação preliminar. As informações não constituem oferta nem garantia, e devem ser confirmadas na diligência.",
+      "versaoNoPdf": "Versão {numero}",
+      "valuationNoPdf": "Valuation",
+      "valuationLinha": "Valor ponderado {ponderado}; faixa esperada de {minimo} a {maximo}."
+    }
   }
 }

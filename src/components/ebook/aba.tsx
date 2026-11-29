@@ -15,6 +15,7 @@ import {
 } from "@/app/acoes/ebook";
 import { AvisoDeSimulacao } from "@/components/ui/aviso-de-simulacao";
 import { Aviso } from "@/components/ui/basicos";
+import { MontadorDoMaterial, type ConteudoMontado } from "@/components/ebook/montador";
 import { Visualizar } from "@/components/cadastros/previa-do-anexo";
 import { Atualizando } from "@/components/ui/atualizando";
 import { baixarBase64 } from "@/components/ui/baixar";
@@ -58,6 +59,11 @@ export function NovaVersao({
   const [pendente, iniciar] = useTransition();
   const [gravado, setGravado] = useState(false);
   const [atualizando, iniciarAtualizacao] = useTransition();
+  // Origem do conteúdo: PDF pronto, montado no sistema (item 7 da V2) ou PDF de exemplo.
+  const [origem, setOrigem] = useState<"montar" | "arquivo" | "exemplo">("montar");
+  const [material, setMaterial] = useState<string>(materiais[0]);
+  const [incluiValuation, setIncluiValuation] = useState(false);
+  const [conteudo, setConteudo] = useState<ConteudoMontado | null>(null);
   if (gravado && atualizando) return <Atualizando />;
   if (!aberto || gravado)
     return (
@@ -78,12 +84,14 @@ export function NovaVersao({
       action={(f) =>
         iniciar(async () => {
           setErro(null);
-          const arquivo = f.get("arquivo");
+          const arquivo = origem === "arquivo" ? f.get("arquivo") : null;
           const comArquivo = arquivo instanceof File && arquivo.size > 0 ? arquivo : null;
+          if (origem === "arquivo" && !comArquivo) return setErro(t("escolhaArquivo"));
           const r = await criarVersaoDoEbookAcao(dealId, {
-            material: String(f.get("material")) as (typeof MATERIAIS)[number],
+            material: material as (typeof MATERIAIS)[number],
             identidade: String(f.get("identidade")) as (typeof IDENTIDADES)[number],
-            incluiValuation: f.get("incluiValuation") === "on",
+            incluiValuation,
+            conteudo: origem === "montar" && conteudo ? conteudo : undefined,
             observacoes: String(f.get("observacoes") ?? ""),
             arquivo: comArquivo ? { nomeArquivo: comArquivo.name, tamanho: comArquivo.size } : undefined,
           });
@@ -103,7 +111,12 @@ export function NovaVersao({
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block text-sm">
           <span className="text-text mb-1 block font-medium">{t("material")}</span>
-          <select name="material" className={estiloCampo}>
+          <select
+            name="material"
+            value={material}
+            onChange={(e) => setMaterial(e.target.value)}
+            className={estiloCampo}
+          >
             {materiais.map((m) => (
               <option key={m} value={m}>
                 {t(`materiais.${m}`)}
@@ -123,14 +136,41 @@ export function NovaVersao({
         </label>
       </div>
       <label className="text-text flex items-start gap-2 text-sm">
-        <input type="checkbox" name="incluiValuation" className="mt-1" />
+        <input
+          type="checkbox"
+          name="incluiValuation"
+          checked={incluiValuation}
+          onChange={(e) => setIncluiValuation(e.target.checked)}
+          className="mt-1"
+        />
         <span>{t("incluiValuation")}</span>
       </label>
-      <label className="block text-sm">
-        <span className="text-text mb-1 block font-medium">{t("arquivo")}</span>
-        <input type="file" name="arquivo" accept="application/pdf,.pdf" className="text-sm" />
-        <span className="text-muted mt-1 block text-xs">{t("arquivoAjuda")}</span>
-      </label>
+      <fieldset className="text-sm">
+        <legend className="text-text mb-1 font-medium">{t("origem")}</legend>
+        <div className="flex flex-wrap gap-4">
+          {(["montar", "arquivo", "exemplo"] as const).map((o) => (
+            <label key={o} className="text-text flex items-center gap-2">
+              <input type="radio" name="origem" checked={origem === o} onChange={() => setOrigem(o)} />
+              {t(`origens.${o}`)}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      {origem === "montar" && (
+        <MontadorDoMaterial
+          dealId={dealId}
+          material={material}
+          incluiValuation={incluiValuation}
+          mudar={setConteudo}
+        />
+      )}
+      {origem === "arquivo" && (
+        <label className="block text-sm">
+          <span className="text-text mb-1 block font-medium">{t("arquivo")}</span>
+          <input type="file" name="arquivo" accept="application/pdf,.pdf" className="text-sm" />
+          <span className="text-muted mt-1 block text-xs">{t("arquivoAjuda")}</span>
+        </label>
+      )}
       <label className="block text-sm">
         <span className="text-text mb-1 block font-medium">{t("observacoes")}</span>
         <textarea name="observacoes" rows={2} maxLength={2000} className={estiloCampo} />

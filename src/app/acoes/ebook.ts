@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { traduzirErro } from "@/i18n/servidor";
 import { obterAcesso } from "@/server/services/acesso";
 import {
+  modeloDoMaterial,
   aprovarVersaoDoEbook,
   comentarVersaoDoEbook,
   concluirVersaoDoEbook,
@@ -26,6 +27,12 @@ export async function criarVersaoDoEbookAcao(
 ): Promise<Resposta & { id?: string; url?: string }> {
   const r = await criarVersaoDoEbook(await acesso(), dealId, dados);
   return "erro" in r ? { erro: await traduzirErro(r) } : { id: r.id, url: r.url };
+}
+
+/** Ponto de partida para montar o material no sistema (seções e valuations do negócio). */
+export async function modeloDoMaterialAcao(dealId: string, material: string) {
+  const r = await modeloDoMaterial(await acesso(), dealId, material);
+  return "erro" in r ? { erro: await traduzirErro(r) } : { modelo: r };
 }
 
 export async function concluirVersaoDoEbookAcao(versaoId: string): Promise<Resposta> {

@@ -1,0 +1,1 @@
+ALTER TABLE "ebook_versao" ADD COLUMN "conteudo" jsonb;

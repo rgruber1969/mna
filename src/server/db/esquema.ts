@@ -1868,6 +1868,11 @@ export const ebookVersao = pgTable(
     identidade: text("identidade").$type<IdentidadeDoEbook>().notNull().default("tenant"),
     incluiValuation: boolean("inclui_valuation").notNull().default(false),
     observacoes: text("observacoes"),
+    /** Conteúdo montado no sistema (seções editáveis e valuation usado); vazio quando veio de um PDF. */
+    conteudo: jsonb("conteudo").$type<{
+      secoes: { titulo: string; texto: string }[];
+      valuationId?: string | null;
+    }>(),
     criadoPor: uuid("criado_por").references(() => usuario.id, { onDelete: "set null" }),
     criadoEm: criadoEm(),
     aprovadoPor: uuid("aprovado_por").references(() => usuario.id, { onDelete: "set null" }),

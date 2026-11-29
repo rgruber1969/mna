@@ -2191,6 +2191,52 @@ describe("e-book e OnePager (item 19, simulado: fluxo real)", () => {
   });
 });
 
+describe("e-book e OnePager montados no sistema (item 7 da V2)", () => {
+  it("modelo padrão com textos do negócio, versão a partir das seções e reaproveitamento na próxima", async () => {
+    const eb = await import("./ebook");
+    const g = acesso("gestor");
+    const { tipos } = await opcoesParaNovoNegocio(g);
+    const novo = await criarNegocio(g, {
+      codinome: "Projeto Montado",
+      nomeInterno: "Venda com material montado",
+      tipoOperacaoId: tipos.find((t) => t.nome === "Aquisição total")!.id,
+      percentual: "",
+      papelContratanteId: await papel("escritorio-vendedora"),
+      objeto: "empresas",
+      vendedoras: [vendedora],
+      grupoId: "",
+      dataInicio: "2026-11-29",
+    });
+    if (!("id" in novo)) throw new Error(novo.erro);
+    const teaser = await eb.modeloDoMaterial(g, novo.id, "ebook_teaser");
+    if ("erro" in teaser) throw new Error(teaser.erro);
+    expect(teaser.origem).toBe("padrao");
+    expect(teaser.secoes[0].texto).toContain("Projeto Montado");
+    expect(teaser.secoes.some((x) => x.titulo === "Estrutura societária")).toBe(false);
+    expect(teaser.secoes.find((x) => x.titulo === "Estrutura da transação proposta")?.texto).toContain(
+      "Aquisição total",
+    );
+    const onepager = await eb.modeloDoMaterial(g, novo.id, "onepager_completo");
+    if ("erro" in onepager) throw new Error(onepager.erro);
+    expect(onepager.secoes).toHaveLength(3);
+    expect(await eb.modeloDoMaterial(acesso("externo"), novo.id, "ebook_teaser")).toHaveProperty("erro");
+    // Versão a partir das seções editadas: grava o conteúdo e a próxima começa dele.
+    const secoes = [
+      { titulo: "Capa", texto: "Projeto Montado" },
+      { titulo: "Tese de investimento", texto: "Crescimento recorrente e margens acima do setor." },
+    ];
+    expect(
+      await eb.criarVersaoDoEbook(g, novo.id, { material: "ebook_teaser", conteudo: { secoes: [] } }),
+    ).toHaveProperty("erro", "ebook.erros.semSecoes");
+    const v = await eb.criarVersaoDoEbook(g, novo.id, { material: "ebook_teaser", conteudo: { secoes } });
+    if ("erro" in v) throw new Error(v.erro);
+    expect(v.url).toBeUndefined(); // PDF gerado no servidor, sem envio pelo navegador
+    const proximo = await eb.modeloDoMaterial(g, novo.id, "ebook_teaser");
+    if ("erro" in proximo) throw new Error(proximo.erro);
+    expect(proximo).toMatchObject({ origem: "versaoAnterior", secoes });
+  });
+});
+
 describe("valuation (item 18, simulado)", () => {
   it("valuation fictício para quem tem Valuations × ver; comparação só com as ofertas que a pessoa vê", async () => {
     const { telaDoValuation } = await import("./valuation");

@@ -42,7 +42,10 @@ seguir para o próximo.
    WACC por componentes, ponte EV → equity, visão do comprador, ofertas em
    valor presente, PDF e Excel. Pendente de decisão: fonte dos dados de
    mercado do WACC (ver "Dúvidas pendentes").
-7. **Criação estruturada do e-book e do OnePager.**
+7. ~~Criação estruturada do e-book e do OnePager~~ — **feito em
+   2026-11-29**: montar no sistema (seções editáveis a partir da estrutura
+   padrão ou da versão anterior, números de um valuation real do negócio,
+   PDF gerado no servidor) dentro do fluxo de versões existente.
 
 Em suspenso (não fazer por ora): API — pendências (escrita de cadastros,
 webhooks, chave somente leitura, limite por chave); MCP + buscas;
