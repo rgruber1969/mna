@@ -2329,7 +2329,7 @@ describe("templates de documentos (ADR-0027)", () => {
     const { lerArquivo } = await import("@/server/arquivos/armazenamento");
     const linhas = paragrafosDoModelo((await lerArquivo(arq.chave))!);
     expect(linhas[0].replace(/ /g, " ")).toBe(
-      "Contrato: Mandato de venda (Mandato do advisor), success fee 3,5%, mín. R$ 500.000,00.",
+      "Contrato: Mandato de venda (Mandato do advisor), success fee 3,50%, mín. R$ 500.000,00.",
     );
     expect(linhas.filter((l) => l.startsWith("Contratante: "))).toHaveLength(1);
     await tp.excluirTemplate(g, criado.id);
@@ -2696,5 +2696,133 @@ describe("oferta escolhida e condições da oferta", () => {
     expect(depois?.alterada).toBe(true);
     const lista = await ofertasDoNegocio(g, negocioId);
     expect(lista!.ofertas.filter((o) => o.aceita).map((o) => o.id)).toEqual([r.id]);
+  });
+});
+
+describe("templates: dados do negócio para as tags (LOI)", () => {
+  it("monta compradora escolhida, vendedoras, condições com parcelas e valores por extenso, e gera o DOCX", async () => {
+    const { aceitarOferta } = await import("./ofertas");
+    const { dadosDoNegocio, valoresDoRegistro } = await import("./templates-dados");
+    const { docxDeParagrafos } = await import("@/server/arquivos/docx-simples");
+    const { acharValores, paragrafosDoModelo, preencherModelo } = await import("@/server/templates/motor");
+    const g = acesso("gestor");
+    await dono.query(
+      `update empresa set logradouro = 'Rua das Palmeiras', numero = '100', complemento = 'Sala 12', bairro = 'Centro',
+       cidade = 'Cidade Exemplo', uf = 'SC', cep = '89000000', nome_fantasia = 'Compradora A' where id = $1`,
+      [compradoraA],
+    );
+    await dono.query(
+      `update empresa set cnpj = '11222333000181', cidade = 'Vila Teste', uf = 'PR' where id = $1`,
+      [vendedora],
+    );
+    const [{ id: tipoSocio }] = (
+      await dono.query(`select id from tipo_vinculo where tenant_id = $1 and padrao = 'socio'`, [tenantId])
+    ).rows as { id: string }[];
+    await adicionarVinculo(acesso("admin", true), {
+      pessoaId: await pessoaDe("curioso"),
+      empresaId: vendedora,
+      tipoId: tipoSocio,
+      cargo: "Sócia administradora",
+      percentual: "",
+    });
+    const r = await criarOferta(g, negocioId, {
+      compradoraId: compradoraA,
+      data: "2026-11-25",
+      instrumento: "loi",
+      enterpriseValue: "8.500.000,00",
+      parcelaVista: "4.250.000,00",
+      parcelas: [
+        { valor: "1.700.000,00", data: "", meses: 12 },
+        { valor: "1.700.000,00", data: "2028-06-30" },
+      ],
+      earnoutValor: "850.000,00",
+      correcaoParcelas: "100% do CDI",
+      perfis: [await perfilDeDeal("advogado")],
+    });
+    if (!("id" in r)) throw new Error(r.erro);
+    expect(await aceitarOferta(g, r.id)).toMatchObject({ ok: true });
+
+    const reg = await dadosDoNegocio(g, negocioId);
+    if (!reg) throw new Error("sem dados");
+    const d = reg.dados as Record<string, Record<string, string> & Record<string, string>[]>;
+    expect(d.compradora).toMatchObject({
+      razaoSocial: "Compradora A S.A.",
+      nomeFantasia: "Compradora A",
+      cidadeUf: "Cidade Exemplo/SC",
+      endereco: "Rua das Palmeiras, 100, Sala 12, Centro, Cidade Exemplo/SC, CEP 89000-000",
+    });
+    expect(d.vendedora).toMatchObject({ razaoSocial: "Vendedora Exemplo Ltda", cnpj: "11.222.333/0001-81" });
+    expect(d.negocio.vendedorasComCnpj).toContain(
+      "Vendedora Exemplo Ltda, inscrita no CNPJ sob o nº 11.222.333/0001-81",
+    );
+    expect(d.condicoes).toMatchObject({
+      instrumento: "LOI",
+      valuation: "R$ 8.500.000,00",
+      valuationExtenso: "oito milhões e quinhentos mil reais",
+      vista: "R$ 4.250.000,00",
+      vistaPercentual: "50,00%",
+      vistaPercentualExtenso: "cinquenta por cento",
+      quantidadeParcelas: "2",
+      parcelado: "R$ 3.400.000,00",
+      parceladoPercentual: "40,00%",
+      earnoutValorExtenso: "oitocentos e cinquenta mil reais",
+      earnoutPercentual: "10,00%",
+      correcao: "100% do CDI",
+    });
+    expect(d.parcelas).toEqual([
+      expect.objectContaining({
+        numero: "1",
+        valor: "R$ 1.700.000,00",
+        percentual: "20,00%",
+        prazo: "12 meses após o closing",
+      }),
+      expect.objectContaining({
+        numero: "2",
+        valorExtenso: "um milhão e setecentos mil reais",
+        data: "30/06/2028",
+      }),
+    ]);
+    expect(d.socios).toContainEqual(
+      expect.objectContaining({ cargo: "Sócia administradora", empresa: "Vendedora Exemplo Ltda" }),
+    );
+    expect(d.data.hojeExtenso).toMatch(/^\d{2} de [a-zç]+ de \d{4}$/);
+
+    // Quem é de outra compradora não vê as condições nem a vendedora.
+    const outra = await dadosDoNegocio(acesso("compb2"), negocioId);
+    const o = outra?.dados as Record<string, Record<string, string>> | undefined;
+    expect(o?.condicoes.valuation ?? "").toBe("");
+    expect(o?.vendedora.razaoSocial ?? "").toBe("");
+
+    // Proposta por registro de base reconhece valor por extenso e CNPJ.
+    const achados = acharValores(
+      ["Preço de R$ 8.500.000,00 (oito milhões e quinhentos mil reais), CNPJ 11.222.333/0001-81."],
+      valoresDoRegistro("negocio", reg.dados),
+    );
+    expect(achados.map((x) => x.tag)).toEqual([
+      "{{condicoes.valuation}}",
+      "{{condicoes.valuationExtenso}}",
+      "{{vendedora.cnpj}}",
+    ]);
+
+    // DOCX com a lista de parcelas.
+    const gerado = preencherModelo(
+      docxDeParagrafos([
+        { texto: "{{data.localEData}}" },
+        { texto: "À {{compradora.razaoSocial}}, {{compradora.endereco}}" },
+        { texto: "{{#parcelas}}" },
+        { texto: "{{numero}}ª parcela: {{valor}} ({{valorExtenso}}), {{prazo}}" },
+        { texto: "{{/parcelas}}" },
+      ]),
+      reg.dados,
+    );
+    if ("erro" in gerado) throw new Error(gerado.erro);
+    const linhas = paragrafosDoModelo(gerado);
+    expect(linhas[1]).toBe(
+      "À Compradora A S.A., Rua das Palmeiras, 100, Sala 12, Centro, Cidade Exemplo/SC, CEP 89000-000",
+    );
+    expect(linhas.slice(2)).toEqual([
+      "1ª parcela: R$ 1.700.000,00 (um milhão e setecentos mil reais), 12 meses após o closing",
+      "2ª parcela: R$ 1.700.000,00 (um milhão e setecentos mil reais), 30/06/2028",
+    ]);
   });
 });

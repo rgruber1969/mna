@@ -15,6 +15,7 @@ import { BotaoDeIcone, LinkDeIcone } from "@/components/ui/icone-de-acao";
 import { Janela } from "@/components/ui/janela";
 import {
   ALVOS_DE_TEMPLATE,
+  ASSUNTOS,
   CATALOGO,
   chaveDaTag,
   codigoDaTag,
@@ -94,26 +95,38 @@ export function AjudaDasTags({ fechar }: { fechar: () => void }) {
             </tr>
           </thead>
           <tbody>
-            {c.tags.map((x) => linha(codigoDaTag(x.tag), chaveDaTag(x.tag)))}
-            <tr>
-              <td colSpan={3} className="text-muted px-4 pt-4 pb-1 text-xs font-semibold uppercase">
-                {t("tags.listas")}
-              </td>
-            </tr>
-            {c.listas.flatMap((l) =>
-              l.campos.map((f) =>
-                linha(
-                  `{{${f.tag}}}`,
-                  chaveDaTag(f.tag, l.lista),
-                  t("tags.campoDaLista", { inicio: `{{#${l.lista}}}`, fim: `{{/${l.lista}}}` }),
+            {/* Agrupadas por assunto; as listas vêm depois das tags simples do mesmo assunto. */}
+            {ASSUNTOS.filter(
+              (as) => c.tags.some((x) => x.assunto === as) || c.listas.some((l) => l.assunto === as),
+            ).flatMap((as) => [
+              <tr key={`assunto-${as}`}>
+                <td colSpan={3} className="text-primary px-4 pt-5 pb-1 text-xs font-semibold uppercase">
+                  {t(`assuntos.${as}`)}
+                </td>
+              </tr>,
+              ...c.tags
+                .filter((x) => x.assunto === as)
+                .map((x) => linha(codigoDaTag(x.tag), chaveDaTag(x.tag))),
+              ...c.listas
+                .filter((l) => l.assunto === as)
+                .flatMap((l) =>
+                  l.campos.map((f) =>
+                    linha(
+                      `{{${f.tag}}}`,
+                      chaveDaTag(f.tag, l.lista),
+                      t("tags.campoDaLista", { inicio: `{{#${l.lista}}}`, fim: `{{/${l.lista}}}` }),
+                    ),
+                  ),
                 ),
-              ),
-            )}
+            ])}
           </tbody>
         </table>
         <p className="text-muted mt-3 font-mono text-xs">
           {t("tags.exemploDeLista", {
-            exemplo: `{{#${c.listas[0].lista}}}{{nome}} – CNPJ {{cnpj}}{{/${c.listas[0].lista}}}`,
+            exemplo:
+              alvo === "negocio"
+                ? "{{#parcelas}}{{numero}}ª parcela: {{valor}} ({{valorExtenso}}), {{prazo}}{{/parcelas}}"
+                : `{{#${c.listas[0].lista}}}{{nome}} – CNPJ {{cnpj}}{{/${c.listas[0].lista}}}`,
           })}
         </p>
       </div>
