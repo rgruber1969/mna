@@ -392,16 +392,17 @@ function Importar({ anonId }: { anonId: string }) {
   const [erro, setErro] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
   const [trabalhando, setTrabalhando] = useState(false);
-  const formulario = () => {
+  const formulario = (aba?: string | null) => {
     const f = new FormData();
     if (arquivo) f.set("arquivo", arquivo);
+    if (aba) f.set("aba", aba);
     return f;
   };
-  async function ler() {
+  async function ler(aba?: string) {
     setErro(null);
     setOk(null);
     setTrabalhando(true);
-    const r = await previaDaImportacaoAcao(anonId, formulario());
+    const r = await previaDaImportacaoAcao(anonId, formulario(aba));
     setTrabalhando(false);
     if (r.erro || !r.previa) return setErro(r.erro ?? "");
     setPrevia(r.previa);
@@ -410,7 +411,7 @@ function Importar({ anonId }: { anonId: string }) {
   async function importar() {
     if (!previa) return;
     setTrabalhando(true);
-    const f = formulario();
+    const f = formulario(previa.aba);
     f.set("mapeamento", mapa.join(","));
     f.set("cabecalho", String(previa.cabecalho));
     const r = await importarClientesAcao(anonId, f);
@@ -445,19 +446,36 @@ function Importar({ anonId }: { anonId: string }) {
           <span className="text-muted mb-1 block">{t("arquivo")}</span>
           <input
             type="file"
-            accept=".xlsx,.csv,.txt,.docx,.pdf"
+            accept=".xlsx,.csv"
             onChange={(e) => {
               setArquivo(e.target.files?.[0] ?? null);
               setPrevia(null);
             }}
           />
         </label>
-        <button type="button" disabled={!arquivo || trabalhando} onClick={ler} className={botaoSecundario}>
+        <button
+          type="button"
+          disabled={!arquivo || trabalhando}
+          onClick={() => ler()}
+          className={botaoSecundario}
+        >
           {trabalhando && !previa ? t("lendo") : t("ler")}
         </button>
       </div>
       {previa && (
         <div>
+          {previa.abas.length > 1 && (
+            <label className="mb-3 block max-w-sm">
+              <span className="text-muted mb-1 block">{t("qualAba")}</span>
+              <select value={previa.aba ?? ""} onChange={(e) => ler(e.target.value)} className={campo}>
+                {previa.abas.map((a) => (
+                  <option key={a} value={a}>
+                    {a}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <p className="text-text mb-2 font-medium">{t("previa", { n: previa.total })}</p>
           {previa.cabecalho < 0 && <p className="text-muted mb-2 text-xs">{t("semCabecalho")}</p>}
           <div className="overflow-x-auto">
@@ -465,14 +483,17 @@ function Importar({ anonId }: { anonId: string }) {
               <thead className={estiloTabela.cabecalho}>
                 <tr>
                   {mapa.map((m, i) => (
-                    <th key={i} className={estiloTabela.th}>
-                      <span className="block text-xs font-normal">
+                    <th key={i} className={`${estiloTabela.th} min-w-36 align-bottom`}>
+                      <span
+                        className="block truncate text-xs font-normal whitespace-nowrap"
+                        title={previa.colunas[i] || t("coluna", { n: i + 1 })}
+                      >
                         {previa.colunas[i] || t("coluna", { n: i + 1 })}
                       </span>
                       <select
                         value={m}
                         onChange={(e) => setMapa((x) => x.map((y, j) => (j === i ? e.target.value : y)))}
-                        className={`${campo} mt-1`}
+                        className={`${campo} mt-1 w-full`}
                         aria-label={t("coluna", { n: i + 1 })}
                       >
                         {(["razaoSocial", "nomeFantasia", "variacoes", "grupo", "ignorar"] as const).map(

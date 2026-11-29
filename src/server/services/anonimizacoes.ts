@@ -17,7 +17,6 @@ import { lerPlanilha } from "@/server/arquivos/planilha-leitura";
 import { planilhaSimples } from "@/server/arquivos/planilha-simples";
 import { normalizar, type Termo } from "@/server/anonimizacao/termos";
 import { lerTexto } from "@/server/anonimizacao/texto";
-import { textoParaAnalise } from "@/server/anonimizacao";
 import { criptografar, descriptografar, indiceCego } from "./cripto/cripto";
 import { exigirPermissao, pode } from "./permissoes/verificador";
 import type { Acesso, AcessoTenant } from "./acesso";
@@ -531,30 +530,28 @@ const PALAVRAS: [CampoDaImportacao, RegExp][] = [
 const LIMITE_DE_LINHAS = 5000;
 
 /** Linhas do arquivo: planilha, CSV/TXT (separador detectado) ou texto de DOCX/PDF (uma por linha). */
-async function linhasDoArquivo(conteudo: Uint8Array, nomeArquivo: string): Promise<string[][] | null> {
+/** Abas com conteúdo da planilha XLSX (para perguntar qual ler). */
+function abasComConteudo(conteudo: Uint8Array) {
+  return lerPlanilha(conteudo).filter((x) => x.linhas.some((l) => l.some((c) => c.trim())));
+}
+
+/** Linhas da planilha (só XLSX ou CSV): da aba escolhida ou da primeira com conteúdo. */
+async function linhasDoArquivo(
+  conteudo: Uint8Array,
+  nomeArquivo: string,
+  aba?: string,
+): Promise<string[][] | null> {
   const ext = nomeArquivo.toLowerCase().split(".").pop() ?? "";
   if (ext === "xlsx") {
-    const abas = lerPlanilha(conteudo).filter((x) => x.linhas.some((l) => l.some((c) => c.trim())));
-    return abas[0]?.linhas ?? [];
+    const abas = abasComConteudo(conteudo);
+    return (abas.find((x) => x.nome === aba) ?? abas[0])?.linhas ?? [];
   }
-  if (ext === "csv" || ext === "txt") {
+  if (ext === "csv") {
     const { texto } = lerTexto(conteudo);
     const linhas = texto.split(/\r?\n/).filter((l) => l.trim());
     const amostra = linhas.slice(0, 20).join("\n");
     const sep = [";", "\t", ",", "|"].sort((x, y) => amostra.split(y).length - amostra.split(x).length)[0];
     return linhas.map((l) => dividirCsv(l, sep));
-  }
-  if (ext === "docx" || ext === "pdf") {
-    const tipo =
-      ext === "pdf"
-        ? "application/pdf"
-        : "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
-    const texto = await textoParaAnalise(conteudo, tipo);
-    return texto
-      .split(/\n/)
-      .map((l) => l.trim())
-      .filter((l) => l.length >= 3)
-      .map((l) => (/\t|;/.test(l) ? l.split(/\t|;/).map((c) => c.trim()) : [l]));
   }
   return null;
 }
@@ -620,6 +617,9 @@ export type PreviaDaImportacao = {
   mapeamento: CampoDaImportacao[];
   cabecalho: number;
   total: number;
+  /** Abas com conteúdo (XLSX); com mais de uma, a tela pergunta qual ler. */
+  abas: string[];
+  aba: string | null;
 };
 
 export async function previaDaImportacao(
@@ -627,10 +627,14 @@ export async function previaDaImportacao(
   anonId: string,
   conteudo: Uint8Array,
   nomeArquivo: string,
+  aba?: string,
 ): Promise<PreviaDaImportacao | ErroDeServico> {
   const a = await exigirPermissao(acesso, "anonimizacoes", "criar");
   if (!(await anonimizacaoVisivel(a, anonId))) return { erro: "anonimizacao.erros.naoEncontrada" };
-  const linhas = await linhasDoArquivo(conteudo, nomeArquivo);
+  const linhas = await linhasDoArquivo(conteudo, nomeArquivo, aba);
+  const abas = nomeArquivo.toLowerCase().endsWith(".xlsx")
+    ? abasComConteudo(conteudo).map((x) => x.nome)
+    : [];
   if (!linhas) return { erro: "anonimizacao.erros.formatoDaImportacao" };
   if (!linhas.length) return { erro: "anonimizacao.erros.planilhaVazia" };
   const { cabecalho, mapeamento } = interpretarColunas(linhas);
@@ -641,6 +645,8 @@ export async function previaDaImportacao(
     mapeamento,
     cabecalho,
     total: Math.min(dados.length, LIMITE_DE_LINHAS),
+    abas,
+    aba: abas.length ? (abas.includes(aba ?? "") ? aba! : abas[0]) : null,
   };
 }
 
@@ -652,6 +658,7 @@ export async function importarClientes(
   nomeArquivo: string,
   cabecalho: number,
   mapeamento: string[],
+  aba?: string,
 ): Promise<{ ok: true; criados: number; repetidos: number; invalidos: number } | ErroDeServico> {
   const a = await exigirPermissao(acesso, "anonimizacoes", "criar");
   if (!(await anonimizacaoVisivel(a, anonId))) return { erro: "anonimizacao.erros.naoEncontrada" };
@@ -659,7 +666,7 @@ export async function importarClientes(
     (CAMPOS_DA_IMPORTACAO as readonly string[]).includes(m) ? (m as CampoDaImportacao) : "ignorar",
   );
   if (!mapa.includes("razaoSocial")) return { erro: "anonimizacao.erros.semRazaoSocial" };
-  const linhas = await linhasDoArquivo(conteudo, nomeArquivo);
+  const linhas = await linhasDoArquivo(conteudo, nomeArquivo, aba);
   if (!linhas) return { erro: "anonimizacao.erros.formatoDaImportacao" };
   const existentes = await comTenant(a.tenant.id, (tx) =>
     tx
