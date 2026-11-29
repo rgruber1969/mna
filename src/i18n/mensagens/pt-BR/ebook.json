@@ -139,7 +139,13 @@
       "textoAvisoLegal": "Este material é confidencial e foi preparado apenas para avaliação preliminar. As informações não constituem oferta nem garantia, e devem ser confirmadas na diligência.",
       "versaoNoPdf": "Versão {numero}",
       "valuationNoPdf": "Valuation",
-      "valuationLinha": "Valor ponderado {ponderado}; faixa esperada de {minimo} a {maximo}."
-    }
+      "valuationLinha": "Valor ponderado {ponderado}; faixa esperada de {minimo} a {maximo}.",
+      "secoes": "Seções do material",
+      "semTitulo": "(sem título)",
+      "vazia": "Seção ainda sem texto",
+      "contagem": "Seção {atual} de {total}"
+    },
+    "fechar": "Fechar",
+    "cancelar": "Cancelar"
   }
 }

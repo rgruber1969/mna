@@ -31,6 +31,7 @@ export function MontadorDoMaterial({
   const [modelo, setModelo] = useState<ModeloDoMaterial | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [c, setC] = useState<ConteudoMontado | null>(null);
+  const [atual, setAtual] = useState(0);
 
   useEffect(() => {
     let ativo = true;
@@ -64,7 +65,10 @@ export function MontadorDoMaterial({
     const lista = [...c.secoes];
     [lista[i], lista[j]] = [lista[j], lista[i]];
     atualizar({ ...c, secoes: lista });
+    setAtual(j);
   };
+  const sel = Math.min(atual, c.secoes.length - 1);
+  const secao = c.secoes[sel];
 
   return (
     <div className="space-y-3">
@@ -91,21 +95,52 @@ export function MontadorDoMaterial({
           )}
         </label>
       )}
-      <ol className="space-y-3">
-        {c.secoes.map((s, i) => (
-          <li key={i} className="border-border rounded-lg border p-3">
-            <div className="mb-2 flex items-center gap-2">
-              <span className="text-muted w-6 text-xs tabular-nums">{i + 1}.</span>
+      <div className="grid gap-4 sm:grid-cols-[240px_1fr]">
+        <nav aria-label={t("secoes")} className="border-border sm:border-r sm:pr-2">
+          <ol className="max-h-[50vh] space-y-0.5 overflow-y-auto">
+            {c.secoes.map((x, i) => (
+              <li key={i}>
+                <button
+                  type="button"
+                  onClick={() => setAtual(i)}
+                  aria-current={i === sel ? "true" : undefined}
+                  className={`flex w-full items-start gap-2 rounded-md px-2 py-1.5 text-left text-sm ${i === sel ? "bg-primary-soft text-primary font-semibold" : "text-text hover:bg-surface"}`}
+                >
+                  <span className="text-muted w-5 shrink-0 text-xs tabular-nums">{i + 1}.</span>
+                  <span className="min-w-0 flex-1 truncate">{x.titulo || t("semTitulo")}</span>
+                  {!x.texto.trim() && (
+                    <span className="text-warning shrink-0 text-xs" title={t("vazia")}>
+                      •
+                    </span>
+                  )}
+                </button>
+              </li>
+            ))}
+          </ol>
+          <button
+            type="button"
+            onClick={() => {
+              atualizar({ ...c, secoes: [...c.secoes, { titulo: t("novaSecao"), texto: "" }] });
+              setAtual(c.secoes.length);
+            }}
+            className="text-primary mt-2 px-2 text-sm font-medium"
+          >
+            + {t("adicionarSecao")}
+          </button>
+        </nav>
+        {secao && (
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
               <input
-                aria-label={t("tituloDaSecao", { n: i + 1 })}
-                value={s.titulo}
+                aria-label={t("tituloDaSecao", { n: sel + 1 })}
+                value={secao.titulo}
                 maxLength={120}
-                onChange={(e) => mudaSecao(i, { titulo: e.target.value })}
+                onChange={(e) => mudaSecao(sel, { titulo: e.target.value })}
                 className={`${campo} font-medium`}
               />
               <button
                 type="button"
-                onClick={() => mover(i, -1)}
+                onClick={() => mover(sel, -1)}
                 aria-label={t("subir")}
                 className="text-muted px-1 text-sm"
               >
@@ -113,7 +148,7 @@ export function MontadorDoMaterial({
               </button>
               <button
                 type="button"
-                onClick={() => mover(i, 1)}
+                onClick={() => mover(sel, 1)}
                 aria-label={t("descer")}
                 className="text-muted px-1 text-sm"
               >
@@ -121,31 +156,29 @@ export function MontadorDoMaterial({
               </button>
               <button
                 type="button"
-                onClick={() => atualizar({ ...c, secoes: c.secoes.filter((_, j) => j !== i) })}
-                className="text-danger text-xs"
+                disabled={c.secoes.length <= 1}
+                onClick={() => {
+                  atualizar({ ...c, secoes: c.secoes.filter((_, j) => j !== sel) });
+                  setAtual(Math.max(0, sel - 1));
+                }}
+                className="text-danger text-xs disabled:opacity-40"
               >
                 {t("remover")}
               </button>
             </div>
             <textarea
-              aria-label={t("textoDaSecao", { n: i + 1 })}
-              rows={3}
+              aria-label={t("textoDaSecao", { n: sel + 1 })}
+              rows={14}
               maxLength={8000}
               placeholder={t("textoPlaceholder")}
-              value={s.texto}
-              onChange={(e) => mudaSecao(i, { texto: e.target.value })}
+              value={secao.texto}
+              onChange={(e) => mudaSecao(sel, { texto: e.target.value })}
               className={campo}
             />
-          </li>
-        ))}
-      </ol>
-      <button
-        type="button"
-        onClick={() => atualizar({ ...c, secoes: [...c.secoes, { titulo: t("novaSecao"), texto: "" }] })}
-        className="text-primary text-sm font-medium"
-      >
-        + {t("adicionarSecao")}
-      </button>
+            <p className="text-muted text-xs">{t("contagem", { atual: sel + 1, total: c.secoes.length })}</p>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

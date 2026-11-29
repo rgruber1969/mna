@@ -15,6 +15,7 @@ import {
 } from "@/app/acoes/ebook";
 import { AvisoDeSimulacao } from "@/components/ui/aviso-de-simulacao";
 import { Aviso } from "@/components/ui/basicos";
+import { Janela } from "@/components/ui/janela";
 import { MontadorDoMaterial, type ConteudoMontado } from "@/components/ebook/montador";
 import { Visualizar } from "@/components/cadastros/previa-do-anexo";
 import { Atualizando } from "@/components/ui/atualizando";
@@ -65,130 +66,141 @@ export function NovaVersao({
   const [incluiValuation, setIncluiValuation] = useState(false);
   const [conteudo, setConteudo] = useState<ConteudoMontado | null>(null);
   if (gravado && atualizando) return <Atualizando />;
-  if (!aberto || gravado)
-    return (
-      <button
-        type="button"
-        onClick={() => {
-          setGravado(false);
-          setAberto(true);
-        }}
-        className="bg-primary text-primary-foreground rounded-md px-3 py-1.5 text-sm font-medium"
-      >
-        {t("novaVersao")}
-      </button>
-    );
-  return (
-    <form
-      className="border-border w-full space-y-4 rounded-lg border p-4"
-      action={(f) =>
-        iniciar(async () => {
-          setErro(null);
-          const arquivo = origem === "arquivo" ? f.get("arquivo") : null;
-          const comArquivo = arquivo instanceof File && arquivo.size > 0 ? arquivo : null;
-          if (origem === "arquivo" && !comArquivo) return setErro(t("escolhaArquivo"));
-          const r = await criarVersaoDoEbookAcao(dealId, {
-            material: material as (typeof MATERIAIS)[number],
-            identidade: String(f.get("identidade")) as (typeof IDENTIDADES)[number],
-            incluiValuation,
-            conteudo: origem === "montar" && conteudo ? conteudo : undefined,
-            observacoes: String(f.get("observacoes") ?? ""),
-            arquivo: comArquivo ? { nomeArquivo: comArquivo.name, tamanho: comArquivo.size } : undefined,
-          });
-          if (r.erro) return setErro(r.erro);
-          // Com arquivo: o navegador envia direto ao armazenamento e o servidor confere (antivírus).
-          if (comArquivo && r.url && r.id) {
-            const envio = await fetch(r.url, { method: "PUT", body: comArquivo });
-            if (!envio.ok) return setErro(t("erroEnvio"));
-            const c = await concluirVersaoDoEbookAcao(r.id);
-            if (c.erro) return setErro(c.erro);
-          }
-          setGravado(true);
-          iniciarAtualizacao(() => aoCriar());
-        })
-      }
+  const botaoNova = (
+    <button
+      type="button"
+      onClick={() => {
+        setGravado(false);
+        setAberto(true);
+      }}
+      className="bg-primary text-primary-foreground rounded-md px-3 py-1.5 text-sm font-medium"
     >
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className="block text-sm">
-          <span className="text-text mb-1 block font-medium">{t("material")}</span>
-          <select
-            name="material"
-            value={material}
-            onChange={(e) => setMaterial(e.target.value)}
-            className={estiloCampo}
-          >
-            {materiais.map((m) => (
-              <option key={m} value={m}>
-                {t(`materiais.${m}`)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="block text-sm">
-          <span className="text-text mb-1 block font-medium">{t("identidade")}</span>
-          <select name="identidade" className={estiloCampo}>
-            {IDENTIDADES.map((i) => (
-              <option key={i} value={i}>
-                {t(`identidades.${i}`)}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-      <label className="text-text flex items-start gap-2 text-sm">
-        <input
-          type="checkbox"
-          name="incluiValuation"
-          checked={incluiValuation}
-          onChange={(e) => setIncluiValuation(e.target.checked)}
-          className="mt-1"
-        />
-        <span>{t("incluiValuation")}</span>
-      </label>
-      <fieldset className="text-sm">
-        <legend className="text-text mb-1 font-medium">{t("origem")}</legend>
-        <div className="flex flex-wrap gap-4">
-          {(["montar", "arquivo", "exemplo"] as const).map((o) => (
-            <label key={o} className="text-text flex items-center gap-2">
-              <input type="radio" name="origem" checked={origem === o} onChange={() => setOrigem(o)} />
-              {t(`origens.${o}`)}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      {origem === "montar" && (
-        <MontadorDoMaterial
-          dealId={dealId}
-          material={material}
-          incluiValuation={incluiValuation}
-          mudar={setConteudo}
-        />
-      )}
-      {origem === "arquivo" && (
-        <label className="block text-sm">
-          <span className="text-text mb-1 block font-medium">{t("arquivo")}</span>
-          <input type="file" name="arquivo" accept="application/pdf,.pdf" className="text-sm" />
-          <span className="text-muted mt-1 block text-xs">{t("arquivoAjuda")}</span>
-        </label>
-      )}
-      <label className="block text-sm">
-        <span className="text-text mb-1 block font-medium">{t("observacoes")}</span>
-        <textarea name="observacoes" rows={2} maxLength={2000} className={estiloCampo} />
-      </label>
-      {erro && <Aviso>{erro}</Aviso>}
-      <div className="flex gap-2">
-        <button
-          type="submit"
-          disabled={pendente}
-          className="bg-primary text-primary-foreground rounded-md px-3 py-1.5 text-sm font-medium disabled:opacity-60"
+      {t("novaVersao")}
+    </button>
+  );
+  if (!aberto || gravado) return botaoNova;
+  // Janela central larga (o montador tem muitas seções; na gaveta ficava espremido).
+  return (
+    <>
+      {botaoNova}
+      <Janela
+        titulo={t("novaVersao")}
+        rotuloFechar={t("fechar")}
+        fechar={() => setAberto(false)}
+        largura="max-w-5xl"
+      >
+        <form
+          className="w-full space-y-4"
+          action={(f) =>
+            iniciar(async () => {
+              setErro(null);
+              const arquivo = origem === "arquivo" ? f.get("arquivo") : null;
+              const comArquivo = arquivo instanceof File && arquivo.size > 0 ? arquivo : null;
+              if (origem === "arquivo" && !comArquivo) return setErro(t("escolhaArquivo"));
+              const r = await criarVersaoDoEbookAcao(dealId, {
+                material: material as (typeof MATERIAIS)[number],
+                identidade: String(f.get("identidade")) as (typeof IDENTIDADES)[number],
+                incluiValuation,
+                conteudo: origem === "montar" && conteudo ? conteudo : undefined,
+                observacoes: String(f.get("observacoes") ?? ""),
+                arquivo: comArquivo ? { nomeArquivo: comArquivo.name, tamanho: comArquivo.size } : undefined,
+              });
+              if (r.erro) return setErro(r.erro);
+              // Com arquivo: o navegador envia direto ao armazenamento e o servidor confere (antivírus).
+              if (comArquivo && r.url && r.id) {
+                const envio = await fetch(r.url, { method: "PUT", body: comArquivo });
+                if (!envio.ok) return setErro(t("erroEnvio"));
+                const c = await concluirVersaoDoEbookAcao(r.id);
+                if (c.erro) return setErro(c.erro);
+              }
+              setGravado(true);
+              iniciarAtualizacao(() => aoCriar());
+            })
+          }
         >
-          {pendente ? t("criando") : t("criarVersao")}
-        </button>
-        <button type="button" onClick={() => setAberto(false)} className={botao}>
-          ✕
-        </button>
-      </div>
-    </form>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="block text-sm">
+              <span className="text-text mb-1 block font-medium">{t("material")}</span>
+              <select
+                name="material"
+                value={material}
+                onChange={(e) => setMaterial(e.target.value)}
+                className={estiloCampo}
+              >
+                {materiais.map((m) => (
+                  <option key={m} value={m}>
+                    {t(`materiais.${m}`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block text-sm">
+              <span className="text-text mb-1 block font-medium">{t("identidade")}</span>
+              <select name="identidade" className={estiloCampo}>
+                {IDENTIDADES.map((i) => (
+                  <option key={i} value={i}>
+                    {t(`identidades.${i}`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <label className="text-text flex items-start gap-2 text-sm">
+            <input
+              type="checkbox"
+              name="incluiValuation"
+              checked={incluiValuation}
+              onChange={(e) => setIncluiValuation(e.target.checked)}
+              className="mt-1"
+            />
+            <span>{t("incluiValuation")}</span>
+          </label>
+          <fieldset className="text-sm">
+            <legend className="text-text mb-1 font-medium">{t("origem")}</legend>
+            <div className="flex flex-wrap gap-4">
+              {(["montar", "arquivo", "exemplo"] as const).map((o) => (
+                <label key={o} className="text-text flex items-center gap-2">
+                  <input type="radio" name="origem" checked={origem === o} onChange={() => setOrigem(o)} />
+                  {t(`origens.${o}`)}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          {origem === "montar" && (
+            <MontadorDoMaterial
+              dealId={dealId}
+              material={material}
+              incluiValuation={incluiValuation}
+              mudar={setConteudo}
+            />
+          )}
+          {origem === "arquivo" && (
+            <label className="block text-sm">
+              <span className="text-text mb-1 block font-medium">{t("arquivo")}</span>
+              <input type="file" name="arquivo" accept="application/pdf,.pdf" className="text-sm" />
+              <span className="text-muted mt-1 block text-xs">{t("arquivoAjuda")}</span>
+            </label>
+          )}
+          <label className="block text-sm">
+            <span className="text-text mb-1 block font-medium">{t("observacoes")}</span>
+            <textarea name="observacoes" rows={2} maxLength={2000} className={estiloCampo} />
+          </label>
+          {erro && <Aviso>{erro}</Aviso>}
+          <div className="flex gap-2">
+            <button
+              type="submit"
+              disabled={pendente}
+              className="bg-primary text-primary-foreground rounded-md px-3 py-1.5 text-sm font-medium disabled:opacity-60"
+            >
+              {pendente ? t("criando") : t("criarVersao")}
+            </button>
+            <button type="button" onClick={() => setAberto(false)} className={botao}>
+              {t("cancelar")}
+            </button>
+          </div>
+        </form>
+      </Janela>
+    </>
   );
 }
 
