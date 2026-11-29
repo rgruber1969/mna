@@ -32,7 +32,7 @@ import { obterHorasDoResumo } from "@/server/services/mensagens";
 import { TabelaDeEtapas, TabelaDePapeis, TabelaDeTipos } from "@/components/cadastros/configuracoes";
 import { Abas, PainelDeAba } from "@/components/ui/abas";
 import { PainelDeIdentidade } from "@/components/identidade/painel";
-import { PainelDeChaves } from "@/components/chaves/painel";
+import { BlocoDoMcp, PainelDeChaves } from "@/components/chaves/painel";
 import { PainelDeIa } from "@/components/cadastros/inteligencia-artificial";
 import { configuracaoDaIa } from "@/server/services/assistente-ia";
 import { Cartao, Titulo } from "@/components/ui/basicos";
@@ -41,7 +41,13 @@ import { Cartao, Titulo } from "@/components/ui/basicos";
  * Configurações do tenant: regras gerais (administradores) e cadastros
  * auxiliares (permissão "Cadastros gerais"), em abas por assunto.
  */
-async function Painel({ aba }: { aba: Promise<string | undefined> }) {
+async function Painel({
+  aba,
+  secao,
+}: {
+  aba: Promise<string | undefined>;
+  secao: Promise<string | undefined>;
+}) {
   await connection();
   const acesso = await obterAcesso(new Headers(await headers()));
   if (acesso?.area !== "tenant") redirect("/entrar");
@@ -98,7 +104,6 @@ async function Painel({ aba }: { aba: Promise<string | undefined> }) {
         { id: "painel", rotulo: t("abaPainel") },
         { id: "identidade", rotulo: t("abaIdentidade") },
         { id: "chaves", rotulo: t("abaChaves") },
-        { id: "ia", rotulo: t("abaIa") },
         ...(estaLigada("gatilhosDeTarefas") ? [{ id: "gatilhos", rotulo: t("abaGatilhos") }] : []),
       ].sort(porNome)
     : [];
@@ -118,7 +123,10 @@ async function Painel({ aba }: { aba: Promise<string | undefined> }) {
     ...doTenant.map((a) => ({ ...a, grupo: t("grupoTenant") })),
     ...cadastros.map((a) => ({ ...a, grupo: t("grupoCadastros") })),
   ];
-  const pedida = await aba;
+  // "APIs e IA" (2026-11-29): APIs e "IA e MCP" numa aba só, com duas seções; ?aba=ia ainda funciona.
+  const pedidaOriginal = await aba;
+  const pedida = pedidaOriginal === "ia" ? "chaves" : pedidaOriginal;
+  const secaoInicial = pedidaOriginal === "ia" ? "ia" : await secao;
   const abaInicial = abas.some((a) => a.id === pedida) ? pedida : doTenant.length ? "geral" : abas[0]?.id;
   const permissoes = { podeCriar, podeEditar, podeExcluir };
   return (
@@ -193,13 +201,23 @@ async function Painel({ aba }: { aba: Promise<string | undefined> }) {
                   <GatilhosDeTarefas />
                 </PainelDeAba>
                 <PainelDeAba id="chaves">
-                  <PainelDeChaves acesso={acesso} />
+                  <Abas
+                    parametro="secao"
+                    inicial={secaoInicial}
+                    abas={[
+                      { id: "apis", rotulo: t("secaoApis") },
+                      { id: "ia", rotulo: t("secaoIa") },
+                    ]}
+                  >
+                    <PainelDeAba id="apis">
+                      <PainelDeChaves acesso={acesso} />
+                    </PainelDeAba>
+                    <PainelDeAba id="ia">
+                      {configIa && <PainelDeIa config={configIa} />}
+                      <BlocoDoMcp acesso={acesso} />
+                    </PainelDeAba>
+                  </Abas>
                 </PainelDeAba>
-                {configIa && (
-                  <PainelDeAba id="ia">
-                    <PainelDeIa config={configIa} />
-                  </PainelDeAba>
-                )}
               </>
             )}
           </Abas>
@@ -212,7 +230,10 @@ async function Painel({ aba }: { aba: Promise<string | undefined> }) {
 export default function Page({ searchParams }: PageProps<"/t/[slug]/configuracoes">) {
   return (
     <Suspense fallback={<EsqueletoDeTela />}>
-      <Painel aba={searchParams.then((q) => (typeof q.aba === "string" ? q.aba : undefined))} />
+      <Painel
+        aba={searchParams.then((q) => (typeof q.aba === "string" ? q.aba : undefined))}
+        secao={searchParams.then((q) => (typeof q.secao === "string" ? q.secao : undefined))}
+      />
     </Suspense>
   );
 }

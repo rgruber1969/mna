@@ -1108,7 +1108,7 @@ Aba **Pedidos** no negócio, sem recortes da proposta acima:
   do perfil da chave e o sigilo entre lados e compradoras; cada consulta é
   auditada ("Consulta por assistente de IA (MCP)").
 * **Conectar:** Claude Code e Claude Desktop pela chave (guia em
-  Configurações › APIs e MCP); claude.ai e ChatGPT dependem de OAuth (a
+  Configurações › APIs e IA); claude.ai e ChatGPT dependem de OAuth (a
   decidir).
 * **Ctrl K:** além de páginas e ações, acha até 5 negócios, 5 empresas e 5
   pessoas pelo termo, só entre o que a pessoa vê nas listas.

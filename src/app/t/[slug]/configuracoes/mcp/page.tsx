@@ -12,7 +12,7 @@ import { Cartao, Titulo } from "@/components/ui/basicos";
 import { EsqueletoDeTela } from "@/components/ui/esqueletos";
 import { GuiaDoMcp } from "@/components/chaves/guia-mcp";
 
-/** Guia completo do MCP (Configurações › APIs e MCP), só para administradores, como a aba. */
+/** Guia completo do MCP (Configurações › APIs e IA), só para administradores, como a aba. */
 async function Painel() {
   await connection();
   const acesso = await obterAcesso(new Headers(await headers()));
@@ -25,7 +25,7 @@ async function Painel() {
     <EstruturaDoTenant acesso={acesso}>
       <main className="flex flex-1 items-start justify-start px-4 py-6 sm:px-6">
         <Cartao largura="max-w-4xl">
-          <Link href="/configuracoes?aba=chaves" className="text-primary text-sm">
+          <Link href="/configuracoes?aba=chaves&secao=ia" className="text-primary text-sm">
             {t("voltar")}
           </Link>
           <Titulo>{t("titulo")}</Titulo>

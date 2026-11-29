@@ -1,6 +1,6 @@
 {
   "chaves": {
-    "titulo": "APIs e MCP",
+    "titulo": "APIs e IA",
     "ajuda": "Chaves para sistemas e integrações usarem a API (documentação em /api/docs).\n\n• O segredo aparece uma única vez; o sistema guarda só uma \"impressão digital\" dele, como uma senha. Guarde-o num cofre de senhas.\n• Cada chave age como um usuário de serviço com o perfil escolhido: vê e faz só o que esse perfil permite.\n• Para ver um negócio, inclua a chave como participante; ela aparece como a pessoa \"Chave de API: nome\".\n• Revogar corta o acesso na hora.\n• A chave só funciona no endereço do próprio tenant.\n\nEnvie no cabeçalho: Authorization: Bearer seguido do segredo.",
     "nome": "Nome",
     "nomeDica": "Ex.: Integração do ERP",
@@ -60,7 +60,7 @@
     "mcp": {
       "titulo": "Como conectar o Claude ou o ChatGPT (MCP)",
       "abrirGuia": "Abrir o guia completo, com todas as consultas",
-      "voltar": "← APIs e MCP",
+      "voltar": "← APIs e IA",
       "intro": "O MCP deixa um assistente de IA (Claude, ChatGPT e outros) consultar o {produto} por prompt: você pergunta em português e ele busca a resposta nos negócios, tarefas, documentos, pedidos, ofertas, empresas e pessoas. Só leitura: nada é criado ou alterado.",
       "endereco": "Endereço do MCP deste escritório",
       "passo1": "1. Crie uma chave de API",
@@ -84,7 +84,9 @@
         "c3": "Dados sensíveis (CPF, RG, contas bancárias) saem mascarados, como nas telas.",
         "c4": "Revogar a chave corta o acesso da IA na hora."
       },
-      "ferramentas": "Consultas disponíveis ({n})"
+      "ferramentas": "Consultas disponíveis ({n})",
+      "secaoTitulo": "Assistentes de IA externos (MCP)",
+      "secaoTexto": "Para consultar o sistema a partir do Claude, do ChatGPT ou de outro assistente que você já usa. A conexão usa uma chave de API (seção APIs), com as permissões do perfil da chave, e só lê."
     }
   }
 }

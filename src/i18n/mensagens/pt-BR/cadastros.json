@@ -469,7 +469,7 @@
     "novaCategoria": "Nova categoria",
     "categoriasExplicacao": "Categorias para classificar e filtrar os documentos do data room.",
     "abaIdentidade": "Identidade visual",
-    "abaChaves": "APIs e MCP",
+    "abaChaves": "APIs e IA",
     "abaPainel": "Painel principal",
     "painel": {
       "titulo": "Avisar com antecedência",
@@ -536,7 +536,6 @@
     "abaFontes": "Fontes de documentos",
     "abaPrioridades": "Prioridades dos pedidos",
     "podeIrSemNda": "Pode ir sem NDA",
-    "abaIa": "Inteligência artificial",
     "ia": {
       "titulo": "IA externa no \"Pergunte ao sistema\"",
       "explicacao": "Com a IA ligada, as perguntas feitas na tela principal e pelo Ctrl K são respondidas por uma inteligência artificial externa, que consulta o sistema com as permissões de quem pergunta e só lê. Desligada, o sistema responde por palavras-chave, sem IA.",
@@ -557,6 +556,8 @@
       "limite": "Limite diário",
       "limiteValor": "{usadas} de {limite} perguntas hoje",
       "contrato": "Antes de ligar para clientes em produção: contrato de tratamento de dados com o provedor (sem uso para treinamento) e aviso aos clientes (ADR-0023)."
-    }
+    },
+    "secaoApis": "APIs",
+    "secaoIa": "IA e MCP"
   }
 }
