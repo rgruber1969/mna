@@ -3,6 +3,8 @@ import { z } from "zod";
 import { tradutor, type ErroDeServico } from "@/i18n/servidor";
 import { estaLigada } from "@/config/funcionalidades";
 import { pdfDeTexto } from "@/server/arquivos/pdf-simples";
+import { pdfDoMaterial } from "@/server/arquivos/pdf-material";
+import { marcaParaEmail } from "./marca";
 import { resultadoDoValuation, VALUATION_DE_EXEMPLO } from "@/config/valuation";
 import { comTenant } from "@/server/db/cliente";
 import { chaveDoArquivo, gravarArquivo } from "@/server/arquivos/armazenamento";
@@ -675,25 +677,6 @@ export async function modeloDoMaterial(
   };
 }
 
-/** Quebra o texto em linhas de até `largura` caracteres (o PDF simples não quebra sozinho). */
-function quebrar(texto: string, largura = 92): string[] {
-  const saida: string[] = [];
-  for (const paragrafo of texto.split(/\r?\n/)) {
-    if (!paragrafo.trim()) {
-      saida.push("");
-      continue;
-    }
-    let linha = "";
-    for (const palavra of paragrafo.split(/\s+/)) {
-      if ((linha + " " + palavra).trim().length > largura) {
-        if (linha) saida.push(linha);
-        linha = palavra;
-      } else linha = (linha + " " + palavra).trim();
-    }
-    if (linha) saida.push(linha);
-  }
-  return saida;
-}
 
 /** PDF do material montado no sistema: cabeçalho, seções e (se marcado) números do valuation real. */
 async function montarPdfDoConteudo(
@@ -715,34 +698,38 @@ async function montarPdfDoConteudo(
   const escolhido = v.incluiValuation
     ? (await valuationsDoNegocio(a, v.dealId)).find((x) => x.id === v.conteudo.valuationId)
     : undefined;
-  const linhas = [
-    v.identidade === "tenant" ? a.tenant.nomeExibido : tr(`ebook.identidades.${v.identidade}`),
-    "",
-    tr(`ebook.materiais.${v.material}`).toUpperCase(),
+  // Logomarca e cor do escritório quando o material sai com a identidade dele.
+  const marca = await marcaParaEmail(a.tenant.id);
+  const doEscritorio = v.identidade === "tenant";
+  const conteudo = await pdfDoMaterial({
+    material: tr(`ebook.materiais.${v.material}`),
     // O codinome já vem como "Projeto X".
-    n?.codinome ?? "",
-    tr("ebook.montar.versaoNoPdf", { numero: String(v.numero) }),
-    "",
-    ...v.conteudo.secoes.flatMap((x) => [
-      x.titulo.toUpperCase(),
-      ...quebrar(x.texto).map((l) => `  ${l}`),
-      "",
-    ]),
-    ...(escolhido
-      ? [
-          tr("ebook.montar.valuationNoPdf").toUpperCase(),
-          `  ${tr("ebook.montar.valuationLinha", {
-            ponderado: mi(escolhido.ponderado),
-            minimo: mi(escolhido.faixa.minimo),
-            maximo: mi(escolhido.faixa.maximo),
-          })}`,
-        ]
-      : []),
-  ];
-  const paginas: string[][] = [];
-  for (let i = 0; i < linhas.length; i += 50) paginas.push(linhas.slice(i, i + 50));
+    codinome: n?.codinome ?? "",
+    subtitulo: [
+      doEscritorio ? a.tenant.nomeExibido : tr(`ebook.identidades.${v.identidade}`),
+      tr("ebook.montar.versaoNoPdf", { numero: String(v.numero) }),
+    ].join(" · "),
+    secoes: [
+      ...v.conteudo.secoes,
+      ...(escolhido
+        ? [
+            {
+              titulo: tr("ebook.montar.valuationNoPdf"),
+              texto: tr("ebook.montar.valuationLinha", {
+                ponderado: mi(escolhido.ponderado),
+                minimo: mi(escolhido.faixa.minimo),
+                maximo: mi(escolhido.faixa.maximo),
+              }),
+            },
+          ]
+        : []),
+    ],
+    cor: doEscritorio ? (marca?.corPrimaria ?? "#1f3a5f") : "#1f3a5f",
+    logo: doEscritorio ? marca?.logo : null,
+    rodape: `${tr(`ebook.materiais.${v.material}`)} · ${n?.codinome ?? ""}`,
+  });
   const nome = `${v.material.replace("_", "-")}-v${v.numero}-${(n?.codinome ?? "projeto").replace(/[^\p{L}\p{N}]+/gu, "-").toLowerCase()}.pdf`;
-  return { nome, conteudo: pdfDeTexto(paginas) };
+  return { nome, conteudo };
 }
 
 // --- PDF de exemplo --------------------------------------------------------------------------
