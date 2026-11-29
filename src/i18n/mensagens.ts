@@ -14,6 +14,7 @@ export const AREAS = [
   "negocios",
   "etapas",
   "documentos",
+  "assinatura",
   "tarefas",
   "mensagens",
   "busca",

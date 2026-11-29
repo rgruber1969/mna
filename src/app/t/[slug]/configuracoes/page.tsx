@@ -35,6 +35,8 @@ import { PainelDeIdentidade } from "@/components/identidade/painel";
 import { BlocoDoMcp, PainelDeChaves } from "@/components/chaves/painel";
 import { PainelDeIa } from "@/components/cadastros/inteligencia-artificial";
 import { configuracaoDaIa } from "@/server/services/assistente-ia";
+import { PainelDeAssinatura } from "@/components/cadastros/assinatura-eletronica";
+import { configuracaoDaAssinatura } from "@/server/services/assinaturas";
 import { Cartao, Titulo } from "@/components/ui/basicos";
 
 /**
@@ -77,6 +79,7 @@ async function Painel({
     templates,
     diasParada,
     configIa,
+    configAssinatura,
   ] = await Promise.all([
     acesso.administrador ? obterDiasDeAviso(acesso) : null,
     verCadastros ? listarPapeis(acesso) : [],
@@ -93,6 +96,7 @@ async function Painel({
     verCadastros && estaLigada("templatesDocx") ? telaDeTemplates(acesso) : null,
     acesso.administrador ? obterDiasDeCompradoraParada(acesso) : 30,
     acesso.administrador ? configuracaoDaIa(acesso) : null,
+    acesso.administrador ? configuracaoDaAssinatura(acesso) : null,
   ]);
   const tt = await getTranslations("templates");
   const comTemplates = templates && !("erro" in templates) ? templates : null;
@@ -104,6 +108,7 @@ async function Painel({
         { id: "painel", rotulo: t("abaPainel") },
         { id: "identidade", rotulo: t("abaIdentidade") },
         { id: "chaves", rotulo: t("abaChaves") },
+        { id: "assinatura", rotulo: t("abaAssinatura") },
         ...(estaLigada("gatilhosDeTarefas") ? [{ id: "gatilhos", rotulo: t("abaGatilhos") }] : []),
       ].sort(porNome)
     : [];
@@ -200,6 +205,11 @@ async function Painel({
                 <PainelDeAba id="gatilhos">
                   <GatilhosDeTarefas />
                 </PainelDeAba>
+                {configAssinatura && (
+                  <PainelDeAba id="assinatura">
+                    <PainelDeAssinatura config={configAssinatura} />
+                  </PainelDeAba>
+                )}
                 <PainelDeAba id="chaves">
                   <Abas
                     parametro="secao"
