@@ -71,6 +71,7 @@ type DataRoom = {
   meuLado: string[];
   fechado: boolean;
   editorDocx?: boolean;
+  horasExclusao?: number;
 };
 
 const campo =
@@ -669,7 +670,7 @@ export function DataRoomDoNegocio({
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
         <label className="flex items-center gap-2 text-sm">
-          <Ajuda texto={t("ajudaDaTela")} />
+          <Ajuda texto={t("ajudaDaTela", { horas: dr.horasExclusao ?? 24 })} />
           <span className="text-muted">{t("filtrarEtapa")}</span>
           <select value={filtro} onChange={(e) => setFiltro(e.target.value)} className={`${campo} w-auto`}>
             <option value="">{t("todas")}</option>

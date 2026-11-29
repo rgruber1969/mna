@@ -232,7 +232,8 @@
       "diasDeAvisoDoPrazoInvalidos": "Informe um número inteiro de dias, de 1 a 30.",
       "temConteudo": "O negócio já tem documentos, tarefas ou mensagens: não pode ser excluído, só encerrado.",
       "funcionalidadeDesligada": "Esta funcionalidade não está disponível neste ambiente.",
-      "diasParadaInvalidos": "Informe de 1 a 365 dias."
+      "diasParadaInvalidos": "Informe de 1 a 365 dias.",
+      "horasExclusaoInvalidas": "Informe de 1 a 168 horas."
     },
     "andamento": {
       "situacaoTitulo": "Situação do negócio",
@@ -345,7 +346,9 @@
       "horasResumo": "Resumo de mensagens por e-mail: a cada quantas horas",
       "horasResumoAjuda": "Intervalo mínimo entre dois resumos de mensagens novas para a mesma pessoa (1 a 72; padrão 1). Cada pessoa pode desligar o próprio resumo.",
       "diasParada": "Compradora parada no funil (dias)",
-      "diasParadaAjuda": "Depois desses dias na mesma situação, o cartão da compradora fica amarelo no funil. Padrão: 30."
+      "diasParadaAjuda": "Depois desses dias na mesma situação, o cartão da compradora fica amarelo no funil. Padrão: 30.",
+      "horasExclusao": "Horas para excluir uma versão de documento",
+      "horasExclusaoAjuda": "Depois do envio, quem enviou (e administradores ou quem edita o negócio) pode excluir a versão por este tempo, desde que ninguém mais a tenha baixado. De 1 a 168 horas (7 dias); padrão 24."
     },
     "kanban": {
       "aIniciar": "A iniciar",

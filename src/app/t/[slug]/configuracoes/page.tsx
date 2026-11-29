@@ -17,6 +17,7 @@ import {
   obterDiasDeAvisoDoPrazo,
   obterDiasDeLembreteDeTarefa,
   obterDiasDeCompradoraParada,
+  obterHorasDeExclusaoDeVersao,
 } from "@/server/services/negocios-andamento";
 import { FormPainelPrincipal } from "@/components/cadastros/painel-principal";
 import { GatilhosDeTarefas } from "@/components/cadastros/gatilhos";
@@ -77,6 +78,7 @@ async function Painel({
     prioridades,
     templates,
     diasParada,
+    horasExclusao,
     configIa,
     configAssinatura,
   ] = await Promise.all([
@@ -94,6 +96,7 @@ async function Painel({
     verCadastros ? obterPrioridades(acesso) : [],
     verCadastros && estaLigada("templatesDocx") ? telaDeTemplates(acesso) : null,
     acesso.administrador ? obterDiasDeCompradoraParada(acesso) : 30,
+    acesso.administrador ? obterHorasDeExclusaoDeVersao(acesso) : 24,
     acesso.administrador ? configuracaoDaIa(acesso) : null,
     acesso.administrador ? configuracaoDaAssinatura(acesso) : null,
   ]);
@@ -154,6 +157,7 @@ async function Painel({
                   diasTarefa={diasTarefa}
                   horasResumo={horasResumo}
                   diasParada={diasParada}
+                  horasExclusao={horasExclusao}
                 />
               </PainelDeAba>
             )}

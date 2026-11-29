@@ -1,0 +1,1 @@
+ALTER TABLE "tenant" ADD COLUMN "horas_exclusao_versao" integer DEFAULT 24 NOT NULL;

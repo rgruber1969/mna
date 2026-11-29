@@ -878,6 +878,29 @@ export async function salvarDiasDeCompradoraParada(acesso: Acesso | null, texto:
   return { ok: true };
 }
 
+/** Data room: horas em que uma versão ainda pode ser excluída depois do envio (1 a 168). */
+export async function obterHorasDeExclusaoDeVersao(acesso: Acesso | null): Promise<number> {
+  const a = exigirTenant(acesso);
+  const [c] = await banco()
+    .select({ horas: tenant.horasExclusaoVersao })
+    .from(tenant)
+    .where(eq(tenant.id, a.tenant.id));
+  return c?.horas ?? 24;
+}
+
+export async function salvarHorasDeExclusaoDeVersao(
+  acesso: Acesso | null,
+  texto: string,
+): Promise<Resultado> {
+  const a = exigirAdministrador(acesso);
+  const horas = Number(texto);
+  if (!Number.isInteger(horas) || horas < 1 || horas > 168)
+    return { erro: "negocios.erros.horasExclusaoInvalidas", campo: "horasExclusao" };
+  await banco().update(tenant).set({ horasExclusaoVersao: horas }).where(eq(tenant.id, a.tenant.id));
+  await auditar(a, "tenant.configuracoes_alteradas", "tenant", a.tenant.id, { horasExclusaoVersao: horas });
+  return { ok: true };
+}
+
 // --- Andamento e histórico na tela do negócio -------------------------------------------------
 
 export type Andamento = {
