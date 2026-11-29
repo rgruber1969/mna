@@ -16,6 +16,7 @@ import {
   TOKENS_PADRAO,
 } from "@/config/marca";
 import { exigirAdministrador, type Acesso, type AcessoTenant } from "./acesso";
+import { conferirTema, type ProblemaDoTema } from "@/config/tema-avancado";
 import { colunas, type IdentidadeGravada } from "./marca";
 
 /**
@@ -109,12 +110,50 @@ export async function salvarIdentidade(acesso: Acesso | null, dados: DadosIdenti
   return { ok: true };
 }
 
+/**
+ * Modo avançado (ADR-0025): grava os tokens de cor por modo. Recusa formato
+ * inválido e contraste abaixo do mínimo; null apaga (volta ao modo simples).
+ */
+export async function salvarTemaAvancado(
+  acesso: Acesso | null,
+  tema: unknown,
+): Promise<{ ok: true } | (ErroDeServico & { problemas?: ProblemaDoTema[] })> {
+  const a = exigirAdministrador(acesso);
+  if (tema === null) {
+    await banco().update(tenant).set({ temaAvancado: null }).where(eq(tenant.id, a.tenant.id));
+    await auditar(a, "tenant.identidade.avancado_removido");
+    return { ok: true };
+  }
+  const [t] = await banco().select(colunas).from(tenant).where(eq(tenant.id, a.tenant.id));
+  const r = conferirTema(tema, {
+    primaria: t.corPrimaria ?? undefined,
+    destaque: t.corDestaque ?? undefined,
+    acento: t.corAcento ?? undefined,
+  });
+  if (r.formatoInvalido) return { erro: "administracao.erros.formatoDeCor" };
+  if (r.problemas.length) return { erro: "administracao.erros.temaIlegivel", problemas: r.problemas };
+  const vazio = !Object.keys(r.tema.claro).length && !Object.keys(r.tema.escuro).length;
+  await banco()
+    .update(tenant)
+    .set({ temaAvancado: vazio ? null : r.tema })
+    .where(eq(tenant.id, a.tenant.id));
+  await auditar(a, "tenant.identidade.avancado_alterado");
+  return { ok: true };
+}
+
 /** Volta cores e fonte ao padrão RGRUBER (nome e imagens ficam). */
 export async function restaurarPadrao(acesso: Acesso | null): Promise<Resultado> {
   const a = exigirAdministrador(acesso);
   await banco()
     .update(tenant)
-    .set({ corPrimaria: null, corDestaque: null, corAcento: null, fonte: null, tamanhoFonte: null })
+    .set({
+      corPrimaria: null,
+      corDestaque: null,
+      corAcento: null,
+      fonte: null,
+      tamanhoFonte: null,
+      temaAvancado: null,
+    })
     .where(eq(tenant.id, a.tenant.id));
   await auditar(a, "tenant.identidade.padrao_restaurado");
   return { ok: true };

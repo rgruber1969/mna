@@ -4,6 +4,7 @@ import { lerArquivo } from "@/server/arquivos/armazenamento";
 import { banco } from "@/server/db/cliente";
 import { tenant } from "@/server/db/esquema";
 import { corValida, cssDoTema, enderecoDaImagem, TOKENS_PADRAO } from "@/config/marca";
+import { cssDoTemaAvancado, type TemaAvancado } from "@/config/tema-avancado";
 import type { MarcaDoEmail } from "@/server/email/modelo";
 
 /**
@@ -35,6 +36,7 @@ export type IdentidadeGravada = {
   logoClaro: string | null;
   logoEscuro: string | null;
   icone: string | null;
+  temaAvancado: TemaAvancado | null;
 };
 
 export const colunas = {
@@ -49,6 +51,7 @@ export const colunas = {
   logoClaro: tenant.logoClaro,
   logoEscuro: tenant.logoEscuro,
   icone: tenant.icone,
+  temaAvancado: tenant.temaAvancado,
 };
 
 type Linha = { id: string; nome: string } & IdentidadeGravada;
@@ -56,15 +59,16 @@ type Linha = { id: string; nome: string } & IdentidadeGravada;
 function montarMarca(t: Linha): Marca {
   return {
     nome: t.nomeExibicao || t.nome,
-    css: cssDoTema(
-      {
-        primaria: t.corPrimaria ?? undefined,
-        destaque: t.corDestaque ?? undefined,
-        acento: t.corAcento ?? undefined,
-      },
-      t.fonte,
-      t.tamanhoFonte,
-    ),
+    css:
+      cssDoTema(
+        {
+          primaria: t.corPrimaria ?? undefined,
+          destaque: t.corDestaque ?? undefined,
+          acento: t.corAcento ?? undefined,
+        },
+        t.fonte,
+        t.tamanhoFonte,
+      ) + cssDoTemaAvancado(t.temaAvancado),
     corPrimaria: corValida(t.corPrimaria) ? t.corPrimaria : TOKENS_PADRAO.primaria,
     logoClaro: enderecoDaImagem(t.id, t.logoClaro),
     logoEscuro: enderecoDaImagem(t.id, t.logoEscuro),

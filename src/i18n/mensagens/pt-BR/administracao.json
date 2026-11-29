@@ -37,7 +37,8 @@
       "contrasteSemTexto": "Nenhuma cor de texto fica legível sobre a cor primária. Escolha outro tom.",
       "contrasteDestaque": "A cor secundária ficou com contraste {razao}:1 sobre fundo branco (mínimo {minimo}:1). Escolha um tom mais escuro.",
       "contrasteAcento": "O texto do botão sobre a cor de destaque ficou com contraste {razao}:1 (mínimo {minimo}:1). Escolha um tom mais escuro.",
-      "tamanhoInvalido": "Escolha um dos tamanhos de texto."
+      "tamanhoInvalido": "Escolha um dos tamanhos de texto.",
+      "temaIlegivel": "Há combinações de cores ilegíveis no modo avançado. Ajuste as cores apontadas e salve de novo."
     },
     "acoes": {
       "conviteEnviado": "Convite enviado. Ele vale por 3 dias.",
@@ -327,6 +328,46 @@
           "t20": "Muito grande (20)",
           "t22": "Extra grande (22)"
         }
+      },
+      "avancado": {
+        "titulo": "Modo avançado (todas as cores)",
+        "explicacao": "Escolha cada cor da interface, separadamente para o tema claro e o escuro. O sistema confere a legibilidade e não deixa salvar combinações ilegíveis. As cores de situação (vencido, a vencer, em dia) são fixas.",
+        "abrir": "Abrir o modo avançado",
+        "modos": {
+          "claro": "Tema claro",
+          "escuro": "Tema escuro"
+        },
+        "tokens": {
+          "background": "Fundo dos cartões",
+          "surface": "Fundo da tela",
+          "text": "Texto",
+          "text-muted": "Texto discreto",
+          "border": "Bordas",
+          "border-campo": "Borda dos campos",
+          "primary": "Cor da marca",
+          "primary-foreground": "Texto sobre a cor da marca",
+          "accent": "Cor secundária",
+          "accent-foreground": "Texto sobre a secundária",
+          "cta": "Botão principal",
+          "cta-foreground": "Texto do botão principal"
+        },
+        "previa": "Prévia",
+        "amostraTitulo": "Negócio N-0001 Projeto Exemplo",
+        "amostraTexto": "Etapa de diligência · vence em 15 dias",
+        "amostraCampo": "Campo de texto",
+        "amostraAcao": "Novo negócio",
+        "amostraPrimaria": "Salvar",
+        "amostraDestaque": "Etiqueta",
+        "amostraLink": "Ver detalhes",
+        "formato": "Use o formato #RRGGBB (ex.: #123e7a) em todas as cores.",
+        "problemas": "Combinações ilegíveis (não dá para salvar):",
+        "problema": "{modo}: {frente} sobre {fundo} tem contraste {razao}:1 (mínimo {minimo}:1).",
+        "salvar": "Salvar o modo avançado",
+        "salvando": "Salvando…",
+        "salvo": "Tema avançado salvo.",
+        "voltar": "Voltar ao modo simples",
+        "confirmarVoltar": "Apagar as cores do modo avançado e voltar ao modo simples?",
+        "voltou": "Modo avançado apagado: valem as cores do modo simples."
       }
     },
     "foto": {

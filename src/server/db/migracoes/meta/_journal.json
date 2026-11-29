@@ -470,6 +470,13 @@
       "when": 1795963242903,
       "tag": "0066_assinatura",
       "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1795965451183,
+      "tag": "0067_tema_avancado",
+      "breakpoints": true
     }
   ]
 }
