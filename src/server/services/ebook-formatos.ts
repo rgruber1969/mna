@@ -21,6 +21,17 @@ import { valuationsDoNegocio } from "./valuations";
  */
 
 const DIAS_DO_LINK = 30;
+
+/** PNG para o PPTX, cabendo na caixa (polegadas), pela largura e altura do cabeçalho do PNG. */
+function imagemPng(png: Uint8Array, maxW: number, maxH: number) {
+  const b = Buffer.from(png);
+  if (b.length < 24 || b.toString("ascii", 1, 4) !== "PNG") return null;
+  const largura = b.readUInt32BE(16);
+  const altura = b.readUInt32BE(20);
+  if (!largura || !altura) return null;
+  const escala = Math.min(maxW / largura, maxH / altura);
+  return { data: `image/png;base64,${b.toString("base64")}`, w: largura * escala, h: altura * escala };
+}
 const semConteudo = { erro: "ebook.erros.semConteudo" } as const;
 
 /** Apresentação PPTX da versão (quem vê a versão pode baixar); base64. Auditado. */
@@ -40,6 +51,8 @@ export async function pptxDaVersao(
   const tr = await tradutor();
   const marca = await marcaParaEmail(a.tenant.id);
   const cor = (marca?.corPrimaria ?? "#1f3a5f").replace("#", "");
+  // Logomarca (fundo claro) no canto dos slides de conteúdo, quando o material é do escritório.
+  const logo = v.identidade === "tenant" && marca?.logo ? imagemPng(marca.logo, 1.8, 0.55) : null;
   const pptx = new PptxGenJS();
   pptx.layout = "LAYOUT_WIDE";
   const capa = pptx.addSlide();
@@ -73,6 +86,7 @@ export async function pptxDaVersao(
   for (const s of v.conteudo.secoes) {
     const slide = pptx.addSlide();
     slide.addShape("rect", { x: 0, y: 0, w: 13.33, h: 0.15, fill: { color: cor } });
+    if (logo) slide.addImage({ data: logo.data, x: 13.33 - 0.5 - logo.w, y: 0.3, w: logo.w, h: logo.h });
     slide.addText(s.titulo, { x: 0.6, y: 0.4, w: 12, h: 0.8, fontSize: 26, bold: true, color: cor });
     slide.addText(s.texto || "—", {
       x: 0.6,
