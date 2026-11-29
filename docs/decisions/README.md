@@ -35,6 +35,7 @@ projeto e em `docs/projeto/`.
 | [0024](0024-assinatura-eletronica-modulo-unico-zapsign.md) | Assinatura eletrônica | Módulo único por plataforma, começando pela ZapSign; configuração e token criptografado por tenant; situação sempre consultada na API |
 | [0025](0025-editor-completo-de-tema.md) | Editor de tema | Modo avançado: todos os tokens de cor semânticos, claro e escuro, só #RRGGBB, contraste verificado ao salvar, prévia e volta ao padrão |
 | [0026](0026-edicao-de-docx-no-navegador-onlyoffice.md) | Edição de DOCX | OnlyOffice Docs em servidor próprio; trocas assinadas (JWT); salvar cria nova versão no data room |
+| [0027](0027-templates-de-documentos-com-tags.md) | Templates | Word com tags {{grupo.campo}} (docxtemplater); PDF convertido pelo editor, com revisão; tags propostas a partir de um registro de base ou genéricas, sempre conferidas |
 
 ## Premissas de arquitetura
 

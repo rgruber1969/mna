@@ -645,3 +645,18 @@ quem não distingue cores.
 * **Token assinado (JWT):** um bilhete com carimbo que só quem tem o
   segredo consegue produzir. Aplicação e editor conferem o carimbo em cada
   troca, então ninguém de fora consegue fingir ser o editor.
+
+
+## Templates com tags (ADR-0027)
+
+* **Tag:** um marcador no texto do modelo, como {{negocio.codinome}}, que o
+  sistema troca pelo dado real na hora de gerar. É o "Prezado(a) ____" de um
+  formulário, só que preenchido sozinho.
+* **Repetição:** um trecho entre {{#vendedoras}} e {{/vendedoras}} se repete
+  uma vez para cada vendedora, como as linhas de uma tabela.
+* **docxtemplater:** a biblioteca que abre o Word, acha as tags (mesmo quando
+  o Word as guarda em pedaços) e escreve os dados no lugar, sem mexer na
+  formatação.
+* **Registro de base:** ao subir um documento já preenchido de um negócio, o
+  sistema reconhece no texto os dados daquele negócio e propõe trocá-los
+  pelas tags; você confirma cada troca.
