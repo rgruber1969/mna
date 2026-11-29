@@ -120,6 +120,9 @@ Regras:
 
 ## Mais informações
 
+* **Adendo de 2026-11-29:** a evolução para o editor completo (alternativa C)
+  foi decidida no ADR-0025 (modo avançado com contraste verificado).
+
 * Relacionado: ADR-0009 (multi-tenant), ADR-0006 (baseline de segurança),
   identidade padrão em `docs/marca/rgruber/README.md`.
 * Pendente: ADR de armazenamento de arquivos (logos e documentos).

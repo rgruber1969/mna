@@ -33,6 +33,8 @@ projeto e em `docs/projeto/`.
 | [0022](0022-busca-por-conteudo-dos-documentos.md) | Busca em documentos | Texto extraído no servidor, no banco com índice em português; só versões visíveis à pessoa; escaneados depois (OCR) |
 | [0023](0023-ia-externa-etapa-1-dados-nao-pessoais.md) | IA externa (etapa 1) | Perguntas ao sistema com IA externa só com dados não pessoais e apelidos; ligada por tenant; motor local de reserva; porta única no Ctrl K |
 | [0024](0024-assinatura-eletronica-modulo-unico-zapsign.md) | Assinatura eletrônica | Módulo único por plataforma, começando pela ZapSign; configuração e token criptografado por tenant; situação sempre consultada na API |
+| [0025](0025-editor-completo-de-tema.md) | Editor de tema | Modo avançado: todos os tokens de cor semânticos, claro e escuro, só #RRGGBB, contraste verificado ao salvar, prévia e volta ao padrão |
+| [0026](0026-edicao-de-docx-no-navegador-onlyoffice.md) | Edição de DOCX | OnlyOffice Docs em servidor próprio; trocas assinadas (JWT); salvar cria nova versão no data room |
 
 ## Premissas de arquitetura
 
