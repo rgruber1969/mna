@@ -127,6 +127,53 @@ export const PREFIXO_DA_CHAVE = "chv_";
  * chave (ADR-0011), chave não revogada nem vencida e usuário de serviço com
  * vínculo ativo. Age como esse usuário, com o perfil dele.
  */
+/**
+ * Acesso em nome de um usuário para o servidor de edição de documentos
+ * (ADR-0026): só depois de conferido o token assinado que a própria aplicação
+ * emitiu ao abrir o editor. Exatamente as permissões do usuário que abriu o
+ * editor; o vínculo precisa estar ativo.
+ */
+export async function acessoDoEditorDeDocumentos(
+  tenantId: string,
+  usuarioId: string,
+): Promise<AcessoTenant | null> {
+  const [slug] = await banco().select({ slug: tenant.slug }).from(tenant).where(eq(tenant.id, tenantId));
+  const t = slug ? await tenantPorSlug(slug.slug) : null;
+  if (!t) return null;
+  const [u] = await comTenant(t.id, (tx) =>
+    tx
+      .select({
+        nome: usuarioTabela.name,
+        email: usuarioTabela.email,
+        vinculo: vinculoTenant.situacao,
+        administrador: vinculoTenant.administrador,
+      })
+      .from(usuarioTabela)
+      .innerJoin(
+        vinculoTenant,
+        and(eq(vinculoTenant.usuarioId, usuarioTabela.id), eq(vinculoTenant.tenantId, t.id)),
+      )
+      .where(eq(usuarioTabela.id, usuarioId)),
+  );
+  if (!u || u.vinculo !== "ativo") return null;
+  return {
+    area: "tenant",
+    tenant: t,
+    usuario: {
+      id: usuarioId,
+      nome: u.nome,
+      email: u.email,
+      temAutenticador: false,
+      temPasskey: false,
+      doisFatoresAtivo: true,
+    },
+    administrador: u.administrador,
+    exigeDoisFatores: false,
+    sessaoId: `editor:${usuarioId}`,
+    segundoFatorNaSessao: true,
+  };
+}
+
 async function acessoPorChave(t: TenantDoAcesso, segredo: string): Promise<AcessoTenant | null> {
   const hash = hashDoToken(segredo);
   const [c] = await comTenant(t.id, (tx) =>

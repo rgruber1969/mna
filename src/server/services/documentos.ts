@@ -343,6 +343,8 @@ export type DataRoom = {
   /** Usuários do mesmo lado de quem envia (pré-seleção da lista de acesso). */
   meuLado: string[];
   fechado: boolean;
+  /** Edição de DOCX no navegador ligada (ADR-0026). */
+  editorDocx: boolean;
 };
 
 /** Documentos do negócio que a pessoa vê (só as versões liberadas a ela). */
@@ -542,6 +544,9 @@ async function dataRoomDoNegocioSemCache(acesso: Acesso | null, dealId: string):
       )
       .map((u) => u.id),
     fechado,
+    editorDocx: Boolean(
+      process.env.EDITOR_DOCX_URL?.trim() && (process.env.EDITOR_DOCX_SEGREDO?.trim().length ?? 0) >= 32,
+    ),
   };
 }
 
