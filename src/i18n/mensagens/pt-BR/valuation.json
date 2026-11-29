@@ -1,7 +1,7 @@
 {
   "valuation": {
     "titulo": "Valuations",
-    "ajuda": "Avaliações de empresas, com ou sem negócio: premissas, 5 métodos, ponderação, cenários, sensibilidade, tese do setor, faixa de valor esperada e comparação com as ofertas recebidas. Cada valuation é visto só por quem o criador escolher.",
+    "ajuda": "Avaliações de empresas, com ou sem negócio: premissas, 5 métodos, ponderação, cenários, sensibilidade, tese do setor, faixa de valor esperada e comparação com as ofertas recebidas.\n\nCada valuation é visto só por quem o criador escolher.",
     "aviso": "este é um valuation fictício, com números de exemplo, para conhecer as telas. Os valuations de verdade ficam na lista de Valuations.",
     "avisoComparacao": "os números do valuation são fictícios; as ofertas são as reais do negócio escolhido (só as que você vê).",
     "novo": "Novo valuation",
@@ -234,7 +234,7 @@
         "aliquota": "Alíquota IR/CSLL (%)",
         "pesoDaDivida": "Peso da dívida no capital (%)"
       },
-      "waccAjuda": "WACC = Ke × (1 − peso da dívida) + Kd × (1 − alíquota) × peso da dívida, com Ke = taxa livre de risco + beta × prêmio de mercado + risco país + prêmio específico. Os dados de mercado são digitados (busca automática: a decidir).",
+      "waccAjuda": "WACC = Ke × (1 − peso da dívida) + Kd × (1 − alíquota) × peso da dívida, com Ke = taxa livre de risco + beta × prêmio de mercado + risco país + prêmio específico.\n\nOs dados de mercado são digitados (busca automática: a decidir).",
       "ponte": "Ponte do valor da firma ao das ações",
       "dividaLiquida": "Dívida líquida",
       "contingencias": "Contingências",

@@ -1,3 +1,4 @@
+import { pdfDeTexto } from "@/server/arquivos/pdf-simples";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import pg from "pg";
 import { auth } from "@/server/auth/auth";
@@ -23,6 +24,7 @@ import {
   iniciarEnvio,
   linkDoOriginal,
   revisaoDaAnonimizacao,
+  conteudoParaVisualizar,
 } from "./documentos";
 
 /** Anonimização de clientes contra o banco e o armazenamento de testes. */
@@ -168,6 +170,26 @@ describe("anonimização de clientes", () => {
     const put = await fetch(ini.url, { method: "PUT", body: Buffer.from(conteudo) });
     expect(put.ok).toBe(true);
     expect(await concluirEnvio(acesso("ana", true), ini.versaoId)).toEqual({ ok: true, anonimizacao: true });
+
+    // PDF que cita cliente: a lupa mostra o original a quem enviou, antes da decisão.
+    const pdf = pdfDeTexto([["Contrato com AGRO VALE DO SUL LTDA"]]);
+    const iniPdf = await iniciarEnvio(acesso("ana", true), dealId, {
+      titulo: "Contrato em PDF",
+      etapaId: null,
+      nomeArquivo: "contrato.pdf",
+      tamanho: pdf.length,
+      perfis: [],
+      usuarios: [],
+    });
+    if (!("url" in iniPdf)) throw new Error(iniPdf.erro);
+    expect((await fetch(iniPdf.url, { method: "PUT", body: Buffer.from(pdf) })).ok).toBe(true);
+    expect(await concluirEnvio(acesso("ana", true), iniPdf.versaoId)).toEqual({
+      ok: true,
+      anonimizacao: true,
+    });
+    expect(await conteudoParaVisualizar(acesso("ana", true), iniPdf.versaoId)).toMatchObject({
+      tipo: "application/pdf",
+    });
 
     const revisao = await revisaoDaAnonimizacao(acesso("ana", true), ini.versaoId);
     expect(revisao?.clientes).toEqual([{ codigo: "C00001", nome: "Agro Vale do Sul Ltda", ocorrencias: 1 }]);

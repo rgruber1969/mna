@@ -2,7 +2,7 @@
   "anonimizacao": {
     "sobre": "Cadastros",
     "titulo": "Anonimização de clientes",
-    "ajuda": "Troca os nomes dos clientes pelos códigos (C00001...) nos documentos enviados aos negócios escolhidos, para não revelar quem são os clientes. A tabela de correspondência (código × nome) é sigilosa: só quem criou a anonimização, quem recebeu acesso e os administradores a veem.",
+    "ajuda": "Troca os nomes dos clientes pelos códigos (C00001...) nos documentos enviados aos negócios escolhidos, para não revelar quem são os clientes.\n\nA tabela de correspondência (código × nome) é sigilosa: só quem criou a anonimização, quem recebeu acesso e os administradores a veem.",
     "nova": "Nova anonimização",
     "nome": "Nome",
     "criar": "Criar",

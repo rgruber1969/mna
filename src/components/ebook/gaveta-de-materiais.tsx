@@ -246,7 +246,19 @@ function LinhaDaVersao({
     <Fragment>
       <tr className={`${estiloTabela.linha} ${aberta ? "bg-primary-soft" : ""}`}>
         <td className={estiloTabela.td}>
-          <button type="button" onClick={alternar} aria-expanded={aberta} className="text-left">
+          <button
+            type="button"
+            onClick={alternar}
+            aria-expanded={aberta}
+            title={aberta ? tg("recolher") : tg("expandir")}
+            className="group inline-flex items-center gap-1.5 text-left"
+          >
+            <span
+              aria-hidden="true"
+              className={`text-muted group-hover:bg-primary-soft group-hover:text-primary inline-grid h-5 w-5 place-items-center rounded transition-transform duration-150 ${aberta ? "rotate-90" : ""}`}
+            >
+              ▸
+            </span>
             <span className="text-text font-semibold">v{v.numero}</span>
             <span className="text-muted text-xs"> · {v.temConteudo ? tg("montada") : tg("pdf")}</span>
           </button>
