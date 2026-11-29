@@ -17,8 +17,8 @@ description: Registra como ADR (formato MADR) uma decisão de arquitetura
   - Plataforma (reaproveitável) → ADR com `scope: plataforma`.
   - Específica do projeto → pergunte se vira ADR `scope: projeto` ou regra
     em `docs/projeto/`.
-  - Pequena e fácil de reverter → só uma linha em "Decisões menores" do
-    `docs/decisions/README.md`, sem ADR.
+  - Pequena e fácil de reverter → só uma linha em
+    `docs/decisions/decisoes-menores.md`, sem ADR.
 
 ## Passos
 1. Número: o próximo após o maior `NNNN` em `docs/decisions/` (nunca
