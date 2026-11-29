@@ -2021,9 +2021,13 @@ export const assinatura = pgTable(
     ambiente: text("ambiente").$type<"teste" | "producao">().notNull(),
     /** Identificador do documento na plataforma. */
     externoId: text("externo_id").notNull(),
-    situacao: text("situacao").$type<"pendente" | "assinado" | "recusado" | "cancelado" | "expirado">().notNull(),
+    situacao: text("situacao")
+      .$type<"pendente" | "assinado" | "recusado" | "cancelado" | "expirado">()
+      .notNull(),
     signatarios: jsonb("signatarios")
-      .$type<{ nome: string; email: string; situacao: string; assinadoEm: string | null; link: string | null }[]>()
+      .$type<
+        { nome: string; email: string; situacao: string; assinadoEm: string | null; link: string | null }[]
+      >()
       .notNull()
       .default([]),
     criadoPor: uuid("criado_por").references(() => usuario.id, { onDelete: "set null" }),
