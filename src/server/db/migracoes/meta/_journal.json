@@ -414,6 +414,20 @@
       "when": 1795776166706,
       "tag": "0058_tarefas_gerais",
       "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1795940817026,
+      "tag": "0059_anonimizacao",
+      "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1795941535404,
+      "tag": "0060_anonimizacao_nos_perfis",
+      "breakpoints": true
     }
   ]
 }

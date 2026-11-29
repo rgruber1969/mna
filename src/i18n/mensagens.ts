@@ -27,6 +27,7 @@ export const AREAS = [
   "templates",
   "ebook",
   "valuation",
+  "anonimizacao",
   "auditoria",
   "administracao",
   "emails",

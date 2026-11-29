@@ -39,7 +39,34 @@
     "situacoes": {
       "enviando": "envio não concluído",
       "disponivel": "disponível",
-      "bloqueado": "bloqueado pelo antivírus"
+      "bloqueado": "bloqueado pelo antivírus",
+      "anonimizacao": "cita clientes: esperando a decisão de quem enviou"
+    },
+    "anonimizacao": {
+      "selo": "Anonimizado",
+      "revisar": "Revisar anonimização",
+      "baixarOriginal": "Baixar original",
+      "titulo": "Nomes de clientes no documento",
+      "carregando": "Procurando os nomes dos clientes…",
+      "explicacao": "\"{titulo}\" cita clientes de uma anonimização deste negócio. Deseja trocar os nomes pelos códigos? O original fica guardado, com acesso só para você, os administradores e quem vê a tabela de correspondência. Até decidir, ninguém mais vê esta versão.",
+      "encontrados": "{n, plural, one {# ocorrência} other {# ocorrências}} de {clientes, plural, one {# cliente} other {# clientes}}",
+      "colunaCodigo": "Código",
+      "colunaNome": "Nome cadastrado",
+      "colunaOcorrencias": "Ocorrências",
+      "semNomes": "Os nomes ficam ocultos: você não tem acesso à tabela de correspondência. Só os códigos aparecem.",
+      "parecidosTitulo": "Nomes parecidos (possíveis erros de grafia)",
+      "parecidosTexto": "Trechos parecidos com nomes cadastrados, mas não iguais. Marque os que também devem ser trocados.",
+      "parecidoCom": "parece com {nome} ({codigo})",
+      "parecidoSemNome": "parece com um cliente cadastrado",
+      "semelhanca": "{p}% parecido",
+      "guardarVariacoes": "Guardar os marcados como variações de grafia dos clientes (as próximas trocas serão automáticas)",
+      "substituir": "Trocar pelos códigos",
+      "manter": "Manter o original",
+      "depois": "Decidir depois",
+      "trocando": "Trocando os nomes…",
+      "feito": "Documento anonimizado: {n, plural, one {# nome trocado} other {# nomes trocados}}.",
+      "mantido": "Documento liberado sem trocar os nomes.",
+      "pdf": "Em PDF, o texto do nome é removido e uma tarja branca com o código fica no lugar; o layout pode mudar levemente."
     },
     "mensagens": {
       "versaoExcluida": "Versão excluída.",
@@ -65,7 +92,13 @@
       "categoriaEmUso": "Esta categoria está em uso e não pode ser excluída.",
       "escolhaDocumentos": "Escolha pelo menos um documento.",
       "zipGrandeDemais": "Os documentos escolhidos passam de 300 MB; baixe em partes.",
-      "nadaParaBaixar": "Nenhum dos documentos escolhidos pode ser baixado por você."
+      "nadaParaBaixar": "Nenhum dos documentos escolhidos pode ser baixado por você.",
+      "anonimizacao": {
+        "formato": "Este formato não pode ser anonimizado (só PDF com texto, Word, Excel, PowerPoint, CSV e TXT).",
+        "arquivo_invalido": "Não foi possível ler o arquivo para trocar os nomes.",
+        "pdf_protegido": "O PDF está protegido por senha; não é possível trocar os nomes.",
+        "sobrou_nome": "Não foi possível trocar todos os nomes com segurança (o arquivo usa um recurso que o sistema não sabe alterar). O documento não foi liberado: mantenha o original ou envie outra versão."
+      }
     },
     "todosParticipantes": "Todos os participantes do negócio (os dois lados)",
     "meuLado": "Meu lado",

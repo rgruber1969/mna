@@ -27,7 +27,7 @@ novo com dado pessoal é registrado aqui no mesmo commit.
 | Participantes dos negócios | Texto das mensagens (livre; pode conter dados pessoais digitados) | Pessoal | Contrato | Tabela `mensagem`, imutável; visível só a quem está no canal e vê o item; avisos e resumos por e-mail **sem o texto**; nada do texto em logs ou auditoria (só tipo de conversa, canal e número de menções) |
 | Cônjuges das pessoas | Nome e e-mail | Pessoal | Contrato | E-mail para futuras assinaturas eletrônicas e avisos |
 | Cônjuges das pessoas | CPF, RG e regime de bens | **Sensível** | Contrato | Criptografados com a chave do tenant |
-| Clientes das empresas (quando pessoa física) | Nome e variações de grafia | Pessoal | Contrato (a validar) | Clientes das anonimizações (dominio.md); razão social de pessoa jurídica não é dado pessoal |
+| Clientes das empresas (quando pessoa física) | Nome e variações de grafia | Pessoal | Contrato (a validar) | Clientes das anonimizações (dominio.md); razão social de pessoa jurídica não é dado pessoal. Desde 2026-11-29: razão social, nome fantasia, variações e grupo criptografados com a chave do tenant (tabela `anonimizacao_cliente`; só o código e o índice cego do grupo ficam legíveis); vistos só por quem criou a anonimização, quem recebeu acesso e os administradores, com auditoria da visualização; nunca na auditoria nem em logs (só os códigos) |
 | Funcionários das empresas-alvo | Nome, cargo, data de admissão | Pessoal | Contrato (a validar) | Circulam sobretudo dentro de arquivos de diligência |
 | Funcionários das empresas-alvo | CPF, salário | **Sensível** | Contrato (a validar) | Idem; salário **não** é cadastrado na V1 (só nos arquivos) |
 

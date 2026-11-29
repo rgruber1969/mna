@@ -10,10 +10,13 @@ import {
   editarComentarioDaVersao,
   editarDocumento,
   concluirEnvio,
+  decidirAnonimizacao,
   excluirCategoria,
   excluirVersao,
   iniciarEnvio,
   linkDeDownload,
+  linkDoOriginal,
+  revisaoDaAnonimizacao,
   salvarCategoria,
 } from "@/server/services/documentos";
 import { resumoDoDocumento } from "@/server/services/resumos";
@@ -43,9 +46,29 @@ export async function iniciarEnvioAcao(
   return "erro" in r ? { erro: await traduzirErro(r) } : r;
 }
 
-export async function concluirEnvioAcao(versaoId: string): Promise<{ erro?: string }> {
+export async function concluirEnvioAcao(
+  versaoId: string,
+): Promise<{ erro?: string; anonimizacao?: boolean }> {
   const r = await concluirEnvio(await acesso(), versaoId);
-  return "erro" in r ? { erro: await traduzirErro(r) } : {};
+  return "erro" in r ? { erro: await traduzirErro(r) } : { anonimizacao: r.anonimizacao };
+}
+
+/** Anonimização de clientes: o que o documento cita, para quem enviou decidir. */
+export async function revisaoDaAnonimizacaoAcao(versaoId: string) {
+  return revisaoDaAnonimizacao(await acesso(), versaoId);
+}
+
+export async function decidirAnonimizacaoAcao(
+  versaoId: string,
+  decisao: { substituir: boolean; parecidos: string[]; guardarVariacoes: boolean },
+): Promise<{ erro?: string; substituicoes?: number }> {
+  const r = await decidirAnonimizacao(await acesso(), versaoId, decisao);
+  return "erro" in r ? { erro: await traduzirErro(r) } : { substituicoes: r.substituicoes };
+}
+
+export async function linkDoOriginalAcao(versaoId: string): Promise<{ url?: string; erro?: string }> {
+  const r = await linkDoOriginal(await acesso(), versaoId);
+  return "erro" in r ? { erro: await traduzirErro(r) } : r;
 }
 
 export async function linkDeDownloadAcao(versaoId: string): Promise<{ url?: string; erro?: string }> {

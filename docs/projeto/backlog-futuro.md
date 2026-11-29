@@ -32,9 +32,11 @@ seguir para o próximo.
 4. ~~Guia de integração da API~~ — **feito em 2026-11-27**
    (página `/api/referencia` com o guia como introdução e exemplos de
    resposta; botão "Como usar a API" em Configurações › Chaves de API).
-5. **Anonimização** (itens da V2). Decisão para PDF: **tarja + código**
-   (remover de verdade o texto original e escrever o código no lugar,
-   com fundo branco; o layout pode mudar levemente).
+5. ~~Anonimização~~ — **feito em 2026-11-29**: troca real em CSV/TXT,
+   DOCX, XLSX, PPTX e PDF (tarja + código, texto original removido),
+   nomes parecidos para revisão de quem enviou, original guardado só para
+   quem pode vê-lo, importação de planilha de clientes; tela
+   Cadastros › Anonimização. Imagens e escaneados seguem dependendo do OCR.
 6. **Valuation completo, inclusive WACC**: valuation real (hoje simulado),
    ponte EV → equity, valor presente das ofertas, campos do comprador,
    saídas PDF/Excel/gráfico e WACC com dados de mercado buscados

@@ -236,6 +236,7 @@
         "deals": "Negócios (lista)",
         "valuations": "Valuations avulsos",
         "empresas": "Empresas e pessoas",
+        "anonimizacoes": "Anonimização de clientes",
         "cadastros": "Cadastros gerais",
         "auditoria": "Auditoria",
         "deal": "Negócio e participantes",
@@ -251,6 +252,7 @@
       },
       "notas": {
         "deals": "A lista mostra só os negócios em que a pessoa participa.",
+        "anonimizacoes": "Cada anonimização só aparece para quem a criou, para quem recebeu acesso nela e para os administradores.",
         "cadastros": "Etapas padrão, catálogo de documentos, templates e papéis de empresa.",
         "documentos": "Só nas versões a que a pessoa recebeu acesso de quem as enviou.",
         "mensagens": "Mensagens são imutáveis.",

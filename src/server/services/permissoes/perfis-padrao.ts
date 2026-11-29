@@ -36,7 +36,15 @@ export const PERFIS_PADRAO: PerfilPadrao[] = [
       "Para quem coordena o contratante: cria e exclui negócios, mantém os cadastros gerais (etapas padrão, catálogo de documentos, templates) e consulta a auditoria.",
     nome: "Gestor do contratante",
     camada: "tenant",
-    matriz: { painel: V, deals: VCEX, valuations: VCEXB, empresas: VCEXB, cadastros: VCEX, auditoria: V },
+    matriz: {
+      painel: V,
+      deals: VCEX,
+      valuations: VCEXB,
+      empresas: VCEXB,
+      anonimizacoes: VCEX,
+      cadastros: VCEX,
+      auditoria: V,
+    },
   },
   {
     codigo: "equipe-contratante",
@@ -44,7 +52,7 @@ export const PERFIS_PADRAO: PerfilPadrao[] = [
       "Para quem trabalha nos negócios no dia a dia: cria e edita negócios, valuations, empresas e pessoas; só consulta os cadastros gerais e não vê a auditoria.",
     nome: "Equipe do contratante",
     camada: "tenant",
-    matriz: { painel: V, deals: VCE, valuations: VCEXB, empresas: VCEB, cadastros: V },
+    matriz: { painel: V, deals: VCE, valuations: VCEXB, empresas: VCEB, anonimizacoes: VCE, cadastros: V },
   },
   {
     codigo: "usuario-externo",

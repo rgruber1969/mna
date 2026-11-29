@@ -15,7 +15,7 @@ responsável.
     componentes das telas reais, para ser aproveitada quando a função real
     for construída.
 
-Resumo: **24 reais, 10 simuladas e 1 parcial** (item 33); item 35 (busca) real (ADR-0022); item 23 passou para o backlog. A ordem de tornar reais as simuladas
+Resumo: **25 reais e 10 simuladas** (o item 33 ficou real em 2026-11-29); item 35 (busca) real (ADR-0022); item 23 passou para o backlog. A ordem de tornar reais as simuladas
 será definida depois da demonstração, conforme a reação do cliente.
 
 | # | Funcionalidade | Valor | Esforço | Depende de | Demonstração |
@@ -52,7 +52,7 @@ será definida depois da demonstração, conforme a reação do cliente.
 | 30 | Menções (@pessoa) e marcar mensagem como tarefa | Médio | M | 16, 27 | Real |
 | 31 | Resumos automáticos (mensagens e histórico de documento): resumo local sem IA | Médio | M | 11, 16 | Real |
 | 32 | Ofertas recebidas com estrutura de pagamento, rateio entre vendedoras e comparação com o valuation | Alto | M | 8, 18 | Real |
-| 33 | Anonimização de clientes: N anonimizações por tenant, aplicadas aos deals escolhidos; clientes com códigos (C00001), variações de grafia e grupo econômico em 2 níveis (C00087.001); importação de planilha; substituição dos nomes pelos códigos nos documentos enviados, guardando original (restrito) e anonimizado | Alto (venda) | G | 7, 11 | Parcial: real em planilhas (XLSX, CSV); simulado em DOCX e PDF |
+| 33 | Anonimização de clientes: N anonimizações por tenant, aplicadas aos deals escolhidos; clientes com códigos (C00001), variações de grafia e grupo econômico em 2 níveis (C00087.001); importação de planilha; substituição dos nomes pelos códigos nos documentos enviados, guardando original (restrito) e anonimizado | Alto (venda) | G | 7, 11 | Real (2026-11-29): planilhas, Word, PowerPoint e PDF (tarja + código), com nomes parecidos e importação fora do modelo |
 | 37 | "Pergunte ao sistema" na tela principal: campo de pergunta com sugestões; responde sobre negócios atrasados ou perto do prazo, tarefas, documentos que citam um termo, pedidos de documentos pendentes, ofertas, closing e situação de um negócio e valor da carteira, com links, usando só o que a pessoa já pode ver (mesmos serviços e permissões das telas; auditado sem o texto da pergunta); pedido de 2026-11-25 | Alto (venda) | P | 11, 35 | Simulado: entende a pergunta por palavras-chave, sem IA, com os dados reais; a versão com IA está no backlog |
 | 36 | Melhorias de design: revisão visual das telas existentes (consistência de botões, tabelas, espaçamentos, estados vazios, contraste, telas estreitas), para as telas novas já nascerem no padrão; pedido de 2026-11-20 | Alto | M | — | Real |
 | 35 | Busca geral, primeira busca: **documentos** no geral ou dentro de um negócio, pelo nome (parte do título ou do arquivo) ou pelo **conteúdo** (ex.: "multa" acha todos os documentos que citam multa), sempre respeitando o que cada pessoa pode ver; pedido de 2026-11-20 | Alto | M | 11 | Real: nome e conteúdo de PDF com texto, DOCX, XLSX, CSV e TXT (ADR-0022); escaneados depois |
@@ -69,7 +69,6 @@ Como cada item simulado aparece na demonstração:
 | 19 | Aba "E-book" no negócio com fluxo real de situações (versões, comentários, aprovação, liberação ao comprador com aviso no sino; completos só depois do NDA) e PDF de exemplo, sem geração automática (construído em 2026-11-23) |
 | 21, 22 | Telas com botão de exportação que devolve PDF/XLSX de exemplo |
 | 28, 29 | Tela de configuração de gatilhos com exemplos; tarefas de exemplo marcadas como "geradas automaticamente" |
-| 33 | Em DOCX e PDF: a pergunta "substituir os nomes dos clientes pelos códigos?" aparece e devolve um documento de exemplo já anonimizado (em planilhas, a substituição é real) |
 
 Observações:
 

@@ -44,6 +44,8 @@ export const RECURSOS = {
   },
   valuations: { camada: "tenant", acoes: VCEXB },
   empresas: { camada: "tenant", acoes: VCEXB },
+  /** Anonimização de clientes; a tabela de correspondência só para quem criou e quem recebeu acesso. */
+  anonimizacoes: { camada: "tenant", acoes: VCEX, nota: true },
   cadastros: {
     camada: "tenant",
     acoes: VCEX,

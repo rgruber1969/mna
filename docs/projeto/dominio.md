@@ -125,8 +125,49 @@ comprador) consegue **não revelar quem são os clientes**.
   versões de documento); o anonimizado é o que circula.
 * A **tabela de correspondência** (código × nome) é sigilosa: visível só a
   quem o criador da anonimização der acesso.
-* **Versão 1:** substituição real em planilhas (XLSX, CSV); em DOCX e PDF,
-  simulada (escopo-v1.md, item 33). O restante fica no backlog.
+* **Como funciona (construído em 2026-11-29, V1 + itens da V2):**
+  * Menu **Cadastros › Anonimização**, com permissão própria na matriz
+    ("Anonimização de clientes": ver, criar, editar, excluir). Cada
+    anonimização só aparece para quem a criou, para quem recebeu acesso nela
+    e para os administradores. Quem recebeu acesso vê e edita os clientes;
+    negócios, acesso, renomear e excluir, só quem criou ou administrador.
+  * Os nomes ficam **criptografados** com a chave do tenant; o código nunca
+    muda depois de criado (os documentos já enviados usam o código), por isso
+    o grupo econômico só é escolhido na inclusão. Clientes do mesmo grupo
+    (mesmo nome de grupo, sem diferenciar acentos e maiúsculas) dividem a raiz.
+  * **Importação** de planilha no modelo padrão (baixado na própria tela) ou
+    **fora do modelo**: o sistema procura o cabeçalho nas 10 primeiras linhas
+    (razão social, denominação, cliente, empresa, nome; fantasia, apelido;
+    variações, grafias, siglas; grupo, holding), deduz as colunas pelo
+    conteúdo quando não há cabeçalho e mostra a prévia para a pessoa ajustar
+    antes de importar. Aceita XLSX, CSV, TXT e também DOCX e PDF (um cliente
+    por linha). Nomes já cadastrados são ignorados.
+  * **No envio ao data room:** se o documento (PDF com texto, Word, Excel,
+    PowerPoint, CSV ou TXT) cita clientes de uma anonimização do negócio, a
+    versão fica "esperando a decisão de quem enviou" (ninguém mais vê; não
+    entra na busca) e abre a janela "Nomes de clientes no documento": quantos
+    nomes e de quantos clientes (os nomes só para quem vê a tabela), mais os
+    **nomes parecidos** (erros de grafia não cadastrados, até 20% de letras
+    diferentes) para marcar. Opções: trocar pelos códigos (com a opção de
+    guardar os parecidos marcados como variações), manter o original ou
+    decidir depois (botão "Revisar anonimização" na lista).
+  * **Troca:** sem diferenciar maiúsculas, minúsculas e acentos, respeitando
+    o limite das palavras, o nome mais longo primeiro; termos com menos de 3
+    letras não são procurados. Em Word e Excel também troca nomes partidos em
+    trechos de formatação, texto excluído com controle de alterações, nomes de
+    abas, propriedades do arquivo e planilhas embutidas. Em **PDF, tarja +
+    código** (decisão de 2026-11-26): as letras do nome são removidas do
+    conteúdo da página, uma tarja branca cobre o lugar e o código é escrito
+    por cima; o arquivo é regravado sem o conteúdo antigo, sem metadados e
+    sem anexos. No fim, o sistema lê o arquivo novo de novo e, se sobrar algum
+    nome, **recusa** (não libera um arquivo que parece anonimizado e não está).
+    PDF protegido por senha e PDF escaneado (sem texto) não são tratados.
+  * O original fica guardado à parte e só quem enviou, os administradores e
+    quem vê a tabela podem baixá-lo ("Baixar original", auditado). A versão
+    anonimizada ganha o selo "Anonimizado".
+  * Formatos antigos do Office (DOC, XLS, PPT) e imagens não são lidos: a
+    pergunta não aparece para eles (imagens e escaneados dependem do OCR, no
+    backlog).
 
 ### Pessoa e usuário
 
