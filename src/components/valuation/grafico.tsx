@@ -30,9 +30,18 @@ export function GraficoDoValuation({
   const TOPO = 44;
   const linhas = METODOS.length + (ofertas.length ? 1 : 0);
   const A = TOPO + linhas * LINHA + 28;
-  const maior = Math.max(...Object.values(valores), faixa.maximo, ponderado, ...ofertas.map((o) => o.total));
-  const passo = 20_000_000;
-  const fim = Math.ceil((maior * 1.08) / passo) * passo;
+  const brutoMaior = Math.max(
+    ...Object.values(valores),
+    faixa.maximo,
+    ponderado,
+    ...ofertas.map((o) => o.total),
+  );
+  const maior = Number.isFinite(brutoMaior) ? Math.max(brutoMaior, 0) : 0;
+  // Passo "redondo" (1, 2 ou 5 × 10^n) para ~5 marcas; valuation zerado ainda desenha o eixo.
+  const bruto = Math.max(maior, 1_000_000) / 5;
+  const potencia = 10 ** Math.floor(Math.log10(bruto));
+  const passo = [1, 2, 5, 10].map((m) => m * potencia).find((p) => p >= bruto) ?? 10 * potencia;
+  const fim = Math.max(passo, Math.ceil((maior * 1.08) / passo) * passo);
   const x = (v: number) => ESQ + (Math.max(0, v) / fim) * (L - ESQ - DIR);
   const marcas = Array.from({ length: fim / passo + 1 }, (_, i) => i * passo);
   const base = TOPO + linhas * LINHA;

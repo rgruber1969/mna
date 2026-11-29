@@ -37,12 +37,11 @@ seguir para o próximo.
    nomes parecidos para revisão de quem enviou, original guardado só para
    quem pode vê-lo, importação de planilha de clientes; tela
    Cadastros › Anonimização. Imagens e escaneados seguem dependendo do OCR.
-6. **Valuation completo, inclusive WACC**: valuation real (hoje simulado),
-   ponte EV → equity, valor presente das ofertas, campos do comprador,
-   saídas PDF/Excel/gráfico e WACC com dados de mercado buscados
-   automaticamente. A fonte dos dados de mercado é decisão de arquitetura:
-   apresentar alternativas e esperar a escolha (enquanto isso, WACC por
-   componentes digitados). Integração contábil fica fora.
+6. ~~Valuation completo~~ — **feito em 2026-11-29**: valuations reais
+   (criar, editar, versões, aprovação, quem vê definido por quem criou),
+   WACC por componentes, ponte EV → equity, visão do comprador, ofertas em
+   valor presente, PDF e Excel. Pendente de decisão: fonte dos dados de
+   mercado do WACC (ver "Dúvidas pendentes").
 7. **Criação estruturada do e-book e do OnePager.**
 
 Em suspenso (não fazer por ora): API — pendências (escrita de cadastros,
@@ -51,7 +50,23 @@ edição de DOCX no navegador.
 
 ### Dúvidas pendentes
 
-(nenhuma por enquanto)
+* **Fonte dos dados de mercado do WACC** (item 6; decisão de arquitetura).
+  Hoje os componentes são digitados. Alternativas:
+  * **A. Banco Central (SGS) + planilhas públicas do Damodaran** (Selic/NTN-B
+    pela API gratuita do BC; beta e prêmio de mercado por setor nas
+    planilhas anuais do Damodaran, importadas uma vez por ano). Prós:
+    gratuito, fontes reconhecidas no mercado. Contras: Damodaran é em
+    dólar/EUA (exige ajuste de risco país e inflação); importação manual
+    anual.
+  * **B. Provedor pago de dados de mercado** (ex.: plataformas de dados
+    financeiros com API). Prós: dados brasileiros prontos e atualizados.
+    Contras: custo, contrato e dependência de fornecedor.
+  * **C. Continuar digitado, com sugestões fixas revisadas pela RGRUBER**
+    (tabela de referência no console, atualizada periodicamente). Prós:
+    simples, sem dependência externa. Contras: atualização manual.
+  * **Recomendação:** A para a taxa livre de risco (API do BC, automática) e
+    C para beta e prêmios (tabela de referência revisada), evoluindo para B
+    se o volume justificar.
 
 Classificação do responsável (2026-11-25): **V2** entra na próxima
 versão; **V3** fica para depois (os itens que estavam em dúvida, V?,
