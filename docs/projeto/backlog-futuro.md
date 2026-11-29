@@ -148,8 +148,7 @@ econômico na anonimização. Detalhes em `dominio.md`.
       de qual etapa da IA externa vale para o texto do e-book (etapa 1 só
       com dados não pessoais e apelidos, ADR-0023; texto completo exige a
       etapa 2).
-- [ ] [Documentos] Edição de modelos DOCX (templates) no editor do navegador,
-      além das versões do data room (ADR-0026).
+- [ ] [Documentos] Templates reais (ADR-0027): modelos Word ou PDF convertido, tags propostas com revisão, gerar a partir de Negócio e Contrato, edição no navegador.
 
 ### Esforço G
 
