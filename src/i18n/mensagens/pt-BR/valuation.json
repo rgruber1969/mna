@@ -141,7 +141,8 @@
       "dados": "Confira os números: algum campo está fora do formato esperado.",
       "pesos": "Os pesos dos métodos precisam somar 100%.",
       "semVersao": "Grave uma versão antes de aprovar.",
-      "soQuemCriou": "Só quem criou o valuation (ou um administrador) pode fazer isso."
+      "soQuemCriou": "Só quem criou o valuation (ou um administrador) pode fazer isso.",
+      "mercadoForaDoAr": "Não foi possível consultar o Banco Central agora. Digite a taxa ou tente mais tarde."
     },
     "colNegocio": "Negócio",
     "colSituacao": "Situação",
@@ -296,7 +297,10 @@
       "acessoSalvo": "Lista de acesso salva.",
       "excluir": "Excluir valuation",
       "confirmarExcluir": "Excluir este valuation e todas as versões? Não dá para desfazer.",
-      "versaoLista": "Versão {numero}"
+      "versaoLista": "Versão {numero}",
+      "buscarRf": "Buscar a taxa livre de risco no Banco Central",
+      "buscandoRf": "Buscando…",
+      "rfBuscada": "Selic meta de {valor}% a.a. em {data} (Banco Central). Ajuste se preferir outra referência, como a NTN-B longa."
     }
   }
 }

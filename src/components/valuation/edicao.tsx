@@ -10,6 +10,7 @@ import {
   excluirValuationAcao,
   gravarVersaoDoValuationAcao,
   salvarValuationAcao,
+  taxaLivreDeRiscoAcao,
 } from "@/app/acoes/valuations";
 import { Janela } from "@/components/ui/janela";
 import { Aviso } from "@/components/ui/basicos";
@@ -87,6 +88,10 @@ export function EditorDoValuation({ id, inicial }: { id: string; inicial: DadosD
   const [msg, setMsg] = useState<{ tipo: "ok" | "erro"; texto: string } | null>(null);
   const muda = (parcial: Partial<DadosDoValuation>) => setD((x) => ({ ...x, ...parcial }));
   const wc = d.waccComponentes!;
+  // Taxa livre de risco sugerida pelo Banco Central (Selic meta); quem monta pode mudar.
+  const [buscandoRf, iniciarRf] = useTransition();
+  const [rf, setRf] = useState<{ texto?: string; erro?: string } | null>(null);
+  const [rfVersao, setRfVersao] = useState(0);
   const co = d.comprador!;
   const somaPesos = METODOS.reduce((s, m) => s + d.pesos[m], 0);
 
@@ -234,6 +239,31 @@ export function EditorDoValuation({ id, inicial }: { id: string; inicial: DadosD
           />
           {t("usarComponentes")}
         </label>
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={buscandoRf}
+            onClick={() =>
+              iniciarRf(async () => {
+                const r = await taxaLivreDeRiscoAcao();
+                if (r.erro || !r.taxa) return setRf({ erro: r.erro ?? "" });
+                muda({ waccComponentes: { ...wc, taxaLivreDeRisco: r.taxa.valor } });
+                setRf({
+                  texto: t("rfBuscada", {
+                    valor: String(r.taxa.valor).replace(".", ","),
+                    data: r.taxa.data.split("-").reverse().join("/"),
+                  }),
+                });
+                setRfVersao((n) => n + 1);
+              })
+            }
+            className="border-primary text-primary hover:bg-primary-soft rounded-full border px-3 py-1 text-xs font-semibold disabled:opacity-60"
+          >
+            {buscandoRf ? t("buscandoRf") : t("buscarRf")}
+          </button>
+          {rf?.texto && <span className="text-muted text-xs">{rf.texto}</span>}
+          {rf?.erro && <span className="text-danger text-xs">{rf.erro}</span>}
+        </div>
         <div className="grid gap-4 sm:grid-cols-4">
           {(
             [
@@ -249,6 +279,7 @@ export function EditorDoValuation({ id, inicial }: { id: string; inicial: DadosD
           ).map((k) => (
             <Rotulo key={k} texto={t(`componentes.${k}`)}>
               <Numero
+                key={k === "taxaLivreDeRisco" ? `rf-${rfVersao}` : k}
                 valor={wc[k]}
                 mudar={(n) => muda({ waccComponentes: { ...wc, [k]: n } })}
                 rotulo={t(`componentes.${k}`)}
