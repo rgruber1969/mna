@@ -40,7 +40,7 @@ export async function Cabecalho({
 }) {
   const t = await getTranslations("cabecalho");
   return (
-    <header className="border-border bg-background flex items-center justify-between border-b px-6 py-3">
+    <header className="border-border bg-background flex items-center justify-between border-b px-6 py-4">
       <Link href="/" className="text-primary font-semibold">
         {area}
       </Link>

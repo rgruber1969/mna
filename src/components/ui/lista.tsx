@@ -82,7 +82,7 @@ export async function Paginacao({
   return (
     <nav
       aria-label={t("paginacao")}
-      className="border-border mt-3 flex flex-wrap items-center justify-between gap-3 border-t pt-3 text-xs"
+      className="border-border mt-4 flex flex-wrap items-center justify-between gap-4 border-t pt-4 text-xs"
     >
       <span className="text-muted">{t("intervalo", { de, ate, total })}</span>
       {ultima > 1 && (

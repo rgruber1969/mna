@@ -39,13 +39,13 @@ async function Detalhe({ id }: { id: Promise<string> }) {
           <Titulo sobre={t("sobre")}>{ten.nome}</Titulo>
           <dl className="text-sm">
             <dt className="text-muted">{t("endereco")}</dt>
-            <dd className="text-text mb-3">
+            <dd className="text-text mb-4">
               {ten.slug}.{dominio}
             </dd>
             <dt className="text-muted">{t("administradores")}</dt>
-            <dd className="text-text mb-3">{ten.administradores}</dd>
+            <dd className="text-text mb-4">{ten.administradores}</dd>
             <dt className="text-muted">{t("situacao")}</dt>
-            <dd className="mb-3">
+            <dd className="mb-4">
               {ten.suspensoEm ? (
                 <span className="text-danger">
                   {t("suspensoDesde", { data: formatar.dateTime(ten.suspensoEm, DATA_E_HORA) })}

@@ -74,7 +74,7 @@ export function NovaVersao({
     );
   return (
     <form
-      className="border-border w-full space-y-3 rounded-lg border p-3"
+      className="border-border w-full space-y-4 rounded-lg border p-4"
       action={(f) =>
         iniciar(async () => {
           setErro(null);
@@ -100,7 +100,7 @@ export function NovaVersao({
         })
       }
     >
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2">
         <label className="block text-sm">
           <span className="text-text mb-1 block font-medium">{t("material")}</span>
           <select name="material" className={estiloCampo}>
@@ -188,7 +188,7 @@ export function Versao({
       baixarBase64(r.conteudo, r.nome, "application/pdf");
     });
   return (
-    <li className="py-3">
+    <li className="py-4">
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-text text-sm font-medium">{t("versao", { numero: v.numero })}</span>
         <span className={`rounded-full border px-2 py-0.5 text-xs font-medium ${corDaSituacao[v.situacao]}`}>
@@ -285,7 +285,7 @@ export function Versao({
         </div>
       )}
       {vendedor && (v.comentarios.length > 0 || v.podeComentar) && (
-        <div className="border-border mt-2 border-l-2 pl-3">
+        <div className="border-border mt-2 border-l-2 pl-4">
           <p className="text-muted text-xs font-semibold">{t("comentarios")}</p>
           {v.comentarios.length === 0 && <p className="text-muted text-xs">{t("semComentarios")}</p>}
           <ul className="space-y-1">
@@ -344,7 +344,7 @@ export function AbaDoEbook({
   return (
     <div>
       {simulado && <AvisoDeSimulacao texto={t("aviso")} />}
-      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-4">
         <p className="text-muted max-w-2xl text-sm">
           {dados.vendedor ? t("explicacaoVendedor") : t("explicacaoComprador")}
         </p>
@@ -353,11 +353,11 @@ export function AbaDoEbook({
       {dados.materiais.length === 0 && <p className="text-muted text-sm">{t("nadaLiberado")}</p>}
       <div className="grid gap-4 lg:grid-cols-2">
         {dados.materiais.map((m) => (
-          <section key={m.material} className="border-border rounded-lg border p-3">
+          <section key={m.material} className="border-border rounded-lg border p-4">
             <h3 className="text-text font-semibold">{t(`materiais.${m.material}`)}</h3>
             <p className="text-muted text-xs">{t(`descricoes.${m.material}`)}</p>
             {m.versoes.length === 0 ? (
-              <p className="text-muted mt-3 text-sm">{t("nenhumaVersao")}</p>
+              <p className="text-muted mt-4 text-sm">{t("nenhumaVersao")}</p>
             ) : (
               <ul className="divide-border divide-y">
                 {m.versoes.map((v) => (

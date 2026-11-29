@@ -145,13 +145,13 @@ export function KanbanDoFunil({
   const escolhida = cartoes.find((c) => c.id === escolha);
   return (
     <div>
-      <p className="text-muted mb-3 text-sm">{podeEditar ? t("funilExplicacao") : t("funilSoLeitura")}</p>
+      <p className="text-muted mb-4 text-sm">{podeEditar ? t("funilExplicacao") : t("funilSoLeitura")}</p>
       {erro && <Aviso>{erro}</Aviso>}
       {escolhida && (
         <div
           role="dialog"
           aria-label={t("escolherTitulo")}
-          className="border-primary bg-surface mb-3 rounded-md border p-3 text-sm"
+          className="border-primary bg-surface mb-4 rounded-md border p-4 text-sm"
         >
           <p className="text-text mb-2">{t("escolherPergunta", { nome: escolhida.nome })}</p>
           <div className="flex flex-wrap gap-2">
@@ -338,7 +338,7 @@ export function PainelSituacao({
         {podeReabrir && botao("andamento", t("reabrir"), t("confirmarReabrir"))}
       </div>
       {encerrando && (
-        <form action={salvar} className="mt-3 flex flex-wrap items-center gap-2">
+        <form action={salvar} className="mt-4 flex flex-wrap items-center gap-2">
           <input type="hidden" name="dealId" value={dealId} />
           <input type="hidden" name="situacao" value="encerrado" />
           <select name="motivo" required defaultValue="" aria-label={t("motivo")} className={estiloCampo}>
@@ -362,7 +362,7 @@ export function PainelSituacao({
         </form>
       )}
       {podeEncerrarExternos && (
-        <div className="mt-3">
+        <div className="mt-4">
           <BotaoDeAcao
             acao={encerrarAcessosExternosAcao}
             campos={{ dealId }}
@@ -400,19 +400,19 @@ export function PainelExclusividade({
   if (!exclusividade)
     return podeEditar ? (
       <form action={definir} className="max-w-md">
-        <p className="text-muted mb-3 text-sm">{t("exclusividadeExplicacao")}</p>
+        <p className="text-muted mb-4 text-sm">{t("exclusividadeExplicacao")}</p>
         <Mensagem estado={estadoDef} />
         <input type="hidden" name="dealId" value={dealId} />
-        <label className="mb-3 block">
+        <label className="mb-4 block">
           <span className="text-text mb-1 block text-sm font-medium">{t("inicio")}</span>
           <input type="date" name="inicio" required defaultValue={hoje} className={`${estiloCampo} w-full`} />
         </label>
-        <div className="grid grid-cols-2 gap-3">
-          <label className="mb-3 block">
+        <div className="grid grid-cols-2 gap-4">
+          <label className="mb-4 block">
             <span className="text-text mb-1 block text-sm font-medium">{t("dias")}</span>
             <input name="dias" inputMode="numeric" className={`${estiloCampo} w-full`} />
           </label>
-          <label className="mb-3 block">
+          <label className="mb-4 block">
             <span className="text-text mb-1 block text-sm font-medium">{t("ouFim")}</span>
             <input type="date" name="fim" className={`${estiloCampo} w-full`} />
           </label>
@@ -443,15 +443,15 @@ export function PainelExclusividade({
         </ul>
       )}
       {podeEditar && (
-        <form action={prorrogar} className="border-border mt-4 border-t pt-3">
+        <form action={prorrogar} className="border-border mt-4 border-t pt-4">
           <p className="text-text mb-2 font-medium">{t("prorrogar")}</p>
           <Mensagem estado={estadoPro} />
           <input type="hidden" name="dealId" value={dealId} />
-          <label className="mb-3 block">
+          <label className="mb-4 block">
             <span className="text-text mb-1 block text-sm font-medium">{t("novoFim")}</span>
             <input type="date" name="novoFim" required className={`${estiloCampo} w-full`} />
           </label>
-          <label className="mb-3 block">
+          <label className="mb-4 block">
             <span className="text-text mb-1 block text-sm font-medium">{t("motivoOpcional")}</span>
             <input name="motivo" maxLength={500} className={`${estiloCampo} w-full`} />
           </label>
@@ -481,12 +481,12 @@ export function FormConfiguracoes({
   return (
     <form action={salvar} className="max-w-md">
       <Mensagem estado={estado} />
-      <label className="mb-3 block">
+      <label className="mb-4 block">
         <span className="text-text mb-1 block text-sm font-medium">{t("diasAviso")}</span>
         <input name="dias" defaultValue={dias.join(", ")} required className={`${estiloCampo} w-full`} />
         <span className="text-muted mt-1 block text-xs">{t("diasAvisoAjuda")}</span>
       </label>
-      <label className="mb-3 block">
+      <label className="mb-4 block">
         <span className="text-text mb-1 block text-sm font-medium">{t("diasTarefa")}</span>
         <input
           name="diasTarefa"
@@ -496,7 +496,7 @@ export function FormConfiguracoes({
         />
         <span className="text-muted mt-1 block text-xs">{t("diasTarefaAjuda")}</span>
       </label>
-      <label className="mb-3 block">
+      <label className="mb-4 block">
         <span className="text-text mb-1 block text-sm font-medium">{t("horasResumo")}</span>
         <input
           name="horasResumo"
@@ -509,7 +509,7 @@ export function FormConfiguracoes({
         />
         <span className="text-muted mt-1 block text-xs">{t("horasResumoAjuda")}</span>
       </label>
-      <label className="mb-3 block">
+      <label className="mb-4 block">
         <span className="text-text mb-1 block text-sm font-medium">{t("diasParada")}</span>
         <input
           name="diasParada"

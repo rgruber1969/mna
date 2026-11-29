@@ -32,7 +32,7 @@ function SobreAApi({ slug, t }: { slug: string; t: Awaited<ReturnType<typeof get
       <p className="text-muted mb-4 text-xs">
         {docs ? t("api.abrirGuiaAjuda") : t("api.documentacaoFechada")}
       </p>
-      <dl className="grid gap-3 text-sm sm:grid-cols-[180px_1fr]">
+      <dl className="grid gap-4 text-sm sm:grid-cols-[180px_1fr]">
         <dt className="text-muted">{t("api.endereco")}</dt>
         <dd>
           <a href={`${raiz}/v1`} target="_blank" rel="noopener noreferrer" className="hover:underline">

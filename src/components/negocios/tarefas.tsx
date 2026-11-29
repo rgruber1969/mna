@@ -77,7 +77,7 @@ function FormTarefa({
   });
   const marcado = (lista: string[] | undefined, id: string) => lista?.includes(id) ?? false;
   return (
-    <form action={salvar} className="border-border bg-background mb-4 rounded-md border p-3">
+    <form action={salvar} className="border-border bg-background mb-4 rounded-md border p-4">
       <p className="text-text mb-2 text-sm font-medium">{tarefa ? t("editarTarefa") : t("novaTarefa")}</p>
       {estado?.erro && <Aviso>{estado.erro}</Aviso>}
       <input type="hidden" name="dealId" value={dealId} />
@@ -126,7 +126,7 @@ function FormTarefa({
           />
         </label>
       </div>
-      <fieldset className="mt-3">
+      <fieldset className="mt-4">
         <legend className="text-text text-sm font-medium">{t("responsaveis")}</legend>
         <p className="text-muted mb-1 text-xs">{t("responsaveisAjuda")}</p>
         <div className="grid gap-x-4 sm:grid-cols-2">
@@ -161,14 +161,14 @@ function FormTarefa({
         </div>
       </fieldset>
       {!tarefa && (
-        <label className="mt-3 block">
+        <label className="mt-4 block">
           <span className="text-text block text-sm font-medium">{t("checklist")}</span>
           <span className="text-muted mb-0.5 block text-xs">{t("checklistAjuda")}</span>
           <textarea name="checklist" rows={3} className={campo} />
         </label>
       )}
       {quadro.documentos.length > 0 && (
-        <fieldset className="mt-3">
+        <fieldset className="mt-4">
           <legend className="text-text text-sm font-medium">{t("documentosLigados")}</legend>
           <div className="border-border max-h-40 overflow-y-auto rounded-md border p-2 text-sm">
             {quadro.documentos.map((d) => (
@@ -185,7 +185,7 @@ function FormTarefa({
           </div>
         </fieldset>
       )}
-      <div className="mt-3 flex gap-3">
+      <div className="mt-4 flex gap-4">
         <button
           type="submit"
           disabled={salvando}
@@ -244,7 +244,7 @@ export function TarefasDoNegocio({
   }
   return (
     <div className={mudando ? "opacity-70" : ""}>
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
         <span className="flex flex-wrap items-center gap-2">
           {(["abertas", "minhas", "todas"] as const).map((f) => (
             <button
@@ -378,7 +378,7 @@ export function TarefasDoNegocio({
                     </tr>
                     {aberta === x.id && (
                       <tr>
-                        <td colSpan={4} className="bg-background px-4 py-3 text-sm">
+                        <td colSpan={4} className="bg-background px-4 py-4 text-sm">
                           {x.descricao && <p className="text-text mb-2 whitespace-pre-line">{x.descricao}</p>}
                           {x.checklist.length > 0 && (
                             <ul className="mb-2">
@@ -412,7 +412,7 @@ export function TarefasDoNegocio({
                               ))}
                             </p>
                           )}
-                          <span className="flex flex-wrap gap-3">
+                          <span className="flex flex-wrap gap-4">
                             <a
                               href={`/negocios/${dealId}?aba=mensagens&conversa=tarefa:${x.id}`}
                               className="text-primary text-xs"

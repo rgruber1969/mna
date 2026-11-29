@@ -109,7 +109,7 @@ export function Abas({
           onInvalidCapture={(e) => revelarElemento(e.target as Element)}
           className="grid gap-6 md:grid-cols-[14rem_1fr]"
         >
-          <div role="tablist" aria-orientation="vertical" className="flex flex-col gap-3">
+          <div role="tablist" aria-orientation="vertical" className="flex flex-col gap-4">
             {/* Cada grupo num bloco próprio (fundo, título com traço e contagem), para separar bem os assuntos. */}
             {[...new Set(abas.map((a) => a.grupo ?? ""))].map((grupo) => {
               const doGrupo = abas.filter((a) => (a.grupo ?? "") === grupo);
@@ -118,10 +118,10 @@ export function Abas({
                   key={grupo || "sem-grupo"}
                   role="group"
                   aria-label={grupo || undefined}
-                  className="bg-surface/70 border-border flex flex-col gap-0.5 rounded-xl border p-1.5"
+                  className="bg-surface/70 border-border flex flex-col gap-0.5 rounded-xl border p-2"
                 >
                   {grupo && (
-                    <span className="text-text flex items-center gap-2 px-2 pt-1 pb-1.5 text-xs font-bold tracking-wider uppercase">
+                    <span className="text-text flex items-center gap-2 px-2 pt-1 pb-2 text-xs font-bold tracking-wider uppercase">
                       <span aria-hidden="true" className="bg-primary h-3 w-1 rounded-full" />
                       {grupo}
                       <span className="text-muted ml-auto font-medium tabular-nums">{doGrupo.length}</span>
@@ -151,7 +151,7 @@ export function Abas({
                       {comErro.has(a.id) && (
                         <span
                           aria-label="!"
-                          className="bg-danger ml-1.5 inline-block h-2 w-2 rounded-full align-middle"
+                          className="bg-danger ml-2 inline-block h-2 w-2 rounded-full align-middle"
                         />
                       )}
                     </button>
@@ -187,7 +187,7 @@ export function Abas({
                 {comErro.has(a.id) && (
                   <span
                     aria-label="!"
-                    className="bg-danger ml-1.5 inline-block h-2 w-2 rounded-full align-middle"
+                    className="bg-danger ml-2 inline-block h-2 w-2 rounded-full align-middle"
                   />
                 )}
               </button>

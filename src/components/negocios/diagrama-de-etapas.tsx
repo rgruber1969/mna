@@ -120,7 +120,7 @@ export function DiagramaDeEtapas({
             {t("desfazer")}
           </button>
         )}
-        <span className="text-muted ml-auto flex flex-wrap gap-3 text-xs">
+        <span className="text-muted ml-auto flex flex-wrap gap-4 text-xs">
           {(["nao_iniciada", "andamento", "concluida", "pulada"] as const).map((s) => (
             <span key={s} className="flex items-center gap-1">
               <svg width="10" height="10" aria-hidden="true">
@@ -252,7 +252,7 @@ export function DiagramaDeEtapas({
       </div>
       <p className="text-muted mt-2 text-xs">{t("legenda")}</p>
       {detalhe && (
-        <section aria-live="polite" className="border-border mt-3 rounded-lg border p-3 text-sm">
+        <section aria-live="polite" className="border-border mt-4 rounded-lg border p-4 text-sm">
           <h3 className="text-text font-semibold">{detalhe.nome}</h3>
           <p className="text-muted text-xs">
             {[
@@ -283,7 +283,7 @@ export function DiagramaDeEtapas({
               ))}
             </ul>
           )}
-          <span className="mt-2 flex gap-3">
+          <span className="mt-2 flex gap-4">
             {documentos && (
               <a href={`?aba=documentos&etapa=${detalhe.id}`} className="text-primary text-xs">
                 {te("documentosDaEtapa", { n: documentos[detalhe.id] ?? 0 })}

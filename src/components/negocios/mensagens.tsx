@@ -92,7 +92,7 @@ export function MensagensDoNegocio({
           <span className="flex shrink-0 items-center gap-1">
             {c.total > 0 && <span className="text-muted text-xs">{c.total}</span>}
             {c.naoLidas > 0 && (
-              <span className="bg-danger text-primary-foreground rounded-full px-1.5 text-xs font-semibold">
+              <span className="bg-danger text-primary-foreground rounded-full px-2 text-xs font-semibold">
                 {c.naoLidas}
               </span>
             )}
@@ -104,7 +104,7 @@ export function MensagensDoNegocio({
 
   return (
     <div className="grid gap-4 md:grid-cols-[16rem_1fr]">
-      <nav aria-label={t("titulo")} className="border-border md:border-r md:pr-3">
+      <nav aria-label={t("titulo")} className="border-border md:border-r md:pr-4">
         {!lista ? (
           <p className="text-muted text-sm">{t("carregando")}</p>
         ) : (
@@ -112,7 +112,7 @@ export function MensagensDoNegocio({
             <ul>{geral && item(geral, t("geral"))}</ul>
             {etapas.length > 0 && (
               <>
-                <p className="text-muted mt-3 mb-1 px-2 text-xs font-semibold uppercase">
+                <p className="text-muted mt-4 mb-1 px-2 text-xs font-semibold uppercase">
                   {t("grupoEtapas")}
                 </p>
                 <ul>{etapas.map((c) => item(c, c.rotulo))}</ul>
@@ -120,7 +120,7 @@ export function MensagensDoNegocio({
             )}
             {outros.length > 0 && (
               <>
-                <p className="text-muted mt-3 mb-1 px-2 text-xs font-semibold uppercase">
+                <p className="text-muted mt-4 mb-1 px-2 text-xs font-semibold uppercase">
                   {t("grupoOutros")}
                 </p>
                 <ul>{outros.map((c) => item(c, `${t(`tipos.${c.alvo.tipo}`)}: ${c.rotulo}`))}</ul>
@@ -247,7 +247,7 @@ export function ConversaDoItem({
         <p className="text-muted text-sm">{t("semCanal")}</p>
       ) : (
         <>
-          <div role="tablist" aria-label={t("titulo")} className="mb-3 flex flex-wrap items-center gap-2">
+          <div role="tablist" aria-label={t("titulo")} className="mb-4 flex flex-wrap items-center gap-2">
             {conversa.canais.map((c) => (
               <button
                 key={c.id}
@@ -274,11 +274,11 @@ export function ConversaDoItem({
 ${t("regras")}`}
             />
           </div>
-          <div className="border-border bg-background max-h-[28rem] overflow-y-auto rounded-md border p-3">
+          <div className="border-border bg-background max-h-[28rem] overflow-y-auto rounded-md border p-4">
             {conversa.mensagens.length === 0 ? (
               <p className="text-muted text-sm">{t("nenhuma")}</p>
             ) : (
-              <ul className="space-y-3">
+              <ul className="space-y-4">
                 {conversa.mensagens.map((m) => (
                   <li key={m.id} className={`flex ${m.minha ? "justify-end" : "justify-start"}`}>
                     <div
@@ -335,7 +335,7 @@ ${t("regras")}`}
                           {t("mencionou", { nomes: m.mencoes.join(", ") })}
                         </p>
                       )}
-                      <div className="mt-1 flex gap-3 text-xs">
+                      <div className="mt-1 flex gap-4 text-xs">
                         {m.tarefaId ? (
                           <a href={`?aba=tarefas`} className="text-primary">
                             {t("verTarefa")}
@@ -368,7 +368,7 @@ ${t("regras")}`}
           {aviso && <Aviso tipo="ok">{aviso}</Aviso>}
           {conversa.podeEscrever ? (
             <form
-              className="mt-3"
+              className="mt-4"
               onSubmit={(e) => {
                 e.preventDefault();
                 void enviar();
@@ -411,7 +411,7 @@ ${t("regras")}`}
                 aoMencionar={(id) => setMencoes((m) => new Set(m).add(id))}
                 aoEnviar={() => void enviar()}
               />
-              <div className="mt-2 flex items-center justify-between gap-3">
+              <div className="mt-2 flex items-center justify-between gap-4">
                 <span className="text-muted text-xs">{t("imutavel")}</span>
                 <button
                   type="submit"
@@ -423,7 +423,7 @@ ${t("regras")}`}
               </div>
             </form>
           ) : (
-            <p className="text-muted mt-3 text-sm">{t("fechado")}</p>
+            <p className="text-muted mt-4 text-sm">{t("fechado")}</p>
           )}
         </>
       )}

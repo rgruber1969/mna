@@ -58,7 +58,7 @@ export function GradeDaMatriz({
   return (
     <ul className="divide-border mb-4 divide-y">
       {recursos.map((r) => (
-        <li key={r} data-linha className="grid gap-2 py-3 md:grid-cols-[15rem_1fr] md:items-center">
+        <li key={r} data-linha className="grid gap-2 py-4 md:grid-cols-[15rem_1fr] md:items-center">
           <div>
             <span className="text-text text-sm font-medium">{t(`recursos.${r}`)}</span>
             {temNota(r) && <span className="text-muted block text-xs">{t(`notas.${r}`)}</span>}

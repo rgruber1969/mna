@@ -181,7 +181,7 @@ export function CaixaComDescricao({
   ...props
 }: { titulo: string; descricao?: string } & ComponentProps<"input">) {
   return (
-    <label className="border-border has-[:checked]:border-primary has-[:checked]:bg-surface mb-2 flex cursor-pointer items-start gap-3 rounded-md border px-3 py-2">
+    <label className="border-border has-[:checked]:border-primary has-[:checked]:bg-surface mb-2 flex cursor-pointer items-start gap-4 rounded-md border px-3 py-2">
       <input type="checkbox" {...props} className="mt-1" aria-label={titulo} />
       <span>
         <span className="text-text block text-sm font-medium">{titulo}</span>

@@ -28,7 +28,7 @@ export function Janela({
   }, [fechar]);
   return createPortal(
     <div
-      className="fixed inset-0 z-40 flex items-start justify-center p-3 sm:p-6"
+      className="fixed inset-0 z-40 flex items-start justify-center p-4 sm:p-6"
       role="dialog"
       aria-modal="true"
     >
@@ -41,7 +41,7 @@ export function Janela({
       <section
         className={`bg-background border-border shadow-cartao relative flex max-h-full w-full ${largura} animate-[aparecer_200ms_ease-out] flex-col overflow-hidden rounded-2xl border`}
       >
-        <header className="border-border flex items-start gap-3 border-b px-5 py-4">
+        <header className="border-border flex items-start gap-4 border-b px-5 py-4">
           <h2 className="text-text min-w-0 flex-1 text-lg font-bold tracking-tight">{titulo}</h2>
           <button
             type="button"

@@ -116,7 +116,7 @@ export function TabelaDeFontes({
     </tr>
   );
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <div>
         <h3 className="text-text text-base font-semibold">{t("titulo")}</h3>
         <p className="text-muted text-sm">{t("texto")}</p>
@@ -151,7 +151,7 @@ export function TabelaDeFontes({
                       <button
                         type="button"
                         onClick={() => salvar(f.id, v)}
-                        className="text-primary mr-3 text-sm font-semibold"
+                        className="text-primary mr-4 text-sm font-semibold"
                       >
                         {t("salvar")}
                       </button>
@@ -185,7 +185,7 @@ export function TabelaDeFontes({
                       {f.gratuito ? t("sim") : t("nao")}
                     </td>
                     <td className={`${estiloTabela.td} text-right`}>
-                      <span className="flex flex-wrap justify-end gap-x-3 gap-y-1">
+                      <span className="flex flex-wrap justify-end gap-x-4 gap-y-1">
                         {podeEditar && (
                           <BotaoDeIcone
                             tipo="editar"
@@ -239,7 +239,7 @@ export function FormPrioridades({ prioridades, podeEditar }: { prioridades: stri
     router.refresh();
   }
   return (
-    <form onSubmit={salvar} className="max-w-md space-y-3">
+    <form onSubmit={salvar} className="max-w-md space-y-4">
       <div>
         <h3 className="text-text text-base font-semibold">{t("titulo")}</h3>
         <p className="text-muted text-sm">{t("texto")}</p>

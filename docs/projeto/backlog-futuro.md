@@ -21,8 +21,12 @@ seguir para o próximo.
 1. ~~Pedidos antes da Diligência, por qualquer compradora~~ — **feito em
    2026-11-26** (categoria "Pode ir sem NDA" + aprovação do Coordenador;
    regra em `dominio.md`, "Pedidos de documentos").
-2. **Grade de 8 em todas as telas** (não iniciado; primeiro item de
-   domingo): espaçamentos 8/16/24, trocando os 6 e 12 px restantes.
+2. ~~Grade de 8 em todas as telas~~ — **feito em 2026-11-29**: margens,
+   distâncias entre elementos (gap, space) e respiro de blocos passaram de
+   6 e 12 px para 8 e 16 px (respiro lateral no celular: 16 px). Ficaram
+   como nas telas de referência (painel, kanban, painel do negócio) o
+   recheio de botões, etiquetas, campos e células de tabela (ex.: px-3
+   py-1.5), que dá a altura de 32 px aos botões.
 3. ~~Kanban de tarefas gerais~~ — **feito em 2026-11-27** (Tarefas › "Quadro
    de tarefas gerais"; regra em `dominio.md`, "Tarefas gerais").
 4. ~~Guia de integração da API~~ — **feito em 2026-11-27**
@@ -68,9 +72,6 @@ estimado, na mesma escala do `escopo-v1.md`: **P** (pequeno), **M**
 
 ### Esforço M
 
-- [ ] [Layout] Grade de 8 em todas as telas: as telas novas (painel,
-      kanban, painel do negócio) já usam 8/16/24; as demais ainda têm 6 e
-      12 px.
 - [ ] [Primeiro acesso] **Tour guiado no primeiro acesso:** balões em
       passos ("Passo 1 de 7"), com título, explicação curta, "Próximo" e
       "Pular tour", apontando as áreas principais (painel, menu, negócios,

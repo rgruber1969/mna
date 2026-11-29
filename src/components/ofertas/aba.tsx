@@ -341,7 +341,7 @@ function FormOferta({
         )}
         {comAcesso && (
           <PainelDeAba id="acesso">
-            <div className="space-y-3">
+            <div className="space-y-4">
               <p className="text-muted text-xs">{t("quemVe")}</p>
               <Marcas
                 titulo={t("perfis")}
@@ -359,7 +359,7 @@ function FormOferta({
           </PainelDeAba>
         )}
       </Abas>
-      <div className="flex gap-3">
+      <div className="flex gap-4">
         <button
           type="submit"
           disabled={salvando}
@@ -501,7 +501,7 @@ function ArquivosDaOferta({ oferta, aoMudar }: { oferta: OfertaNaTela; aoMudar: 
   return (
     <div className="mt-2">
       {erro && <Aviso>{erro}</Aviso>}
-      <div className="flex flex-wrap items-center gap-3 text-sm">
+      <div className="flex flex-wrap items-center gap-4 text-sm">
         <span className="text-muted text-xs font-medium uppercase">{t("arquivos")}</span>
         {oferta.arquivos.map((x) => (
           <button
@@ -565,7 +565,7 @@ export function AbaDeOfertas({
   const lista = compradoraId ? dados.ofertas.filter((o) => o.compradoraId === compradoraId) : dados.ofertas;
   return (
     <div>
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
         <span className="flex items-center gap-2">
           <Ajuda texto={t("ajuda")} />
         </span>
@@ -641,7 +641,7 @@ export function AbaDeOfertas({
                     <td className={`${estiloTabela.td} text-xs`}>{t(`instrumentos.${o.instrumento}`)}</td>
                     <td className={`${estiloTabela.td} whitespace-nowrap`}>{moeda(totalNominal(o))}</td>
                     <td className={`${estiloTabela.td} whitespace-nowrap`}>
-                      <span className="flex gap-3 text-xs">
+                      <span className="flex gap-4 text-xs">
                         {dados.podeAceitar && !o.aceita && (
                           <button
                             type="button"
@@ -685,7 +685,7 @@ export function AbaDeOfertas({
                   </tr>
                   {aberta === o.id && (
                     <tr>
-                      <td colSpan={5} className="bg-background px-4 py-3">
+                      <td colSpan={5} className="bg-background px-4 py-4">
                         <dl>
                           <Detalhe
                             rotuloTexto={t("enterpriseValue")}

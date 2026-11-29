@@ -192,7 +192,7 @@ export function FormRetencaoDaAuditoria({ id, meses }: { id: string; meses: numb
         defaultValue={meses}
         required
       />
-      <p className="text-muted -mt-3 mb-4 text-xs">{t("retencaoAjuda")}</p>
+      <p className="text-muted -mt-4 mb-4 text-xs">{t("retencaoAjuda")}</p>
       <Botao disabled={enviando}>{enviando ? t("salvando") : t("salvarRetencao")}</Botao>
     </form>
   );

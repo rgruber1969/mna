@@ -135,7 +135,7 @@ function EscolhaDeAcesso({
     </button>
   );
   return (
-    <fieldset className="mt-3">
+    <fieldset className="mt-4">
       <legend className="text-text text-sm font-medium">{t("quemVe")}</legend>
       <p className="text-muted mb-1 text-xs">{t("quemVeAjuda")}</p>
       <label className="text-text mb-2 flex items-center gap-2 text-sm font-medium">
@@ -207,10 +207,10 @@ function AlterarAcesso({
   const [erro, setErro] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);
   return (
-    <div className="border-border bg-background mt-2 rounded-md border p-3">
+    <div className="border-border bg-background mt-2 rounded-md border p-4">
       {erro && <Aviso>{erro}</Aviso>}
       <EscolhaDeAcesso dr={dr} escolha={escolha} mudar={setEscolha} />
-      <div className="mt-3 flex gap-3">
+      <div className="mt-4 flex gap-4">
         <button
           type="button"
           disabled={salvando}
@@ -252,7 +252,7 @@ function EditarDocumento({
   const [categoriaId, setCategoriaId] = useState(documento.categoriaId ?? "");
   const [erro, setErro] = useState<string | null>(null);
   return (
-    <div className="border-border mb-3 flex flex-wrap items-end gap-3 rounded-md border p-3">
+    <div className="border-border mb-4 flex flex-wrap items-end gap-4 rounded-md border p-4">
       <label className="min-w-56 flex-1">
         <span className="text-muted mb-0.5 block text-xs">{t("titulo")}</span>
         <input value={titulo} maxLength={200} onChange={(e) => setTitulo(e.target.value)} className={campo} />
@@ -412,7 +412,7 @@ function FormEnvio({
     fechar();
   }
   return (
-    <form action={enviar} className="border-border bg-background mb-4 rounded-md border p-3">
+    <form action={enviar} className="border-border bg-background mb-4 rounded-md border p-4">
       <p className="text-text mb-2 text-sm font-medium">
         {documento ? t("novaVersaoDe", { titulo: documento.titulo }) : t("novoDocumento")}
       </p>
@@ -456,7 +456,7 @@ function FormEnvio({
         )}
         <label className="block sm:col-span-2">
           <span className="text-muted mb-0.5 block text-xs">{t("arquivo")}</span>
-          <span className="flex flex-wrap items-center gap-3">
+          <span className="flex flex-wrap items-center gap-4">
             <span className="bg-primary text-primary-foreground inline-flex cursor-pointer items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold shadow-sm hover:opacity-90">
               <svg
                 viewBox="0 0 24 24"
@@ -507,7 +507,7 @@ function FormEnvio({
       <EscolhaDeAcesso dr={dr} escolha={escolha} mudar={setEscolha} />
       {progresso !== null && (
         <div
-          className="mt-3"
+          className="mt-4"
           role="progressbar"
           aria-valuenow={progresso}
           aria-valuemin={0}
@@ -523,7 +523,7 @@ function FormEnvio({
           </span>
         </div>
       )}
-      <div className="mt-3 flex gap-3">
+      <div className="mt-4 flex gap-4">
         <button
           type="submit"
           disabled={progresso !== null}
@@ -544,7 +544,7 @@ function VersoesPaginadas<T>({ versoes, children }: { versoes: T[]; children: (v
   const { atual, controles } = usePaginacao(versoes, 10);
   return (
     <>
-      <ul className="border-border ml-3 border-l text-xs">{atual.map(children)}</ul>
+      <ul className="border-border ml-4 border-l text-xs">{atual.map(children)}</ul>
       {versoes.length > 10 && controles}
     </>
   );
@@ -630,7 +630,7 @@ export function DataRoomDoNegocio({
   }
   return (
     <div>
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
         <label className="flex items-center gap-2 text-sm">
           <Ajuda texto={t("ajudaDaTela")} />
           <span className="text-muted">{t("filtrarEtapa")}</span>

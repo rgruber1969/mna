@@ -27,7 +27,7 @@ async function Painel() {
   const agora = new Date();
   return (
     <EstruturaDoTenant acesso={acesso}>
-      <main className="flex flex-1 items-start justify-start px-3 py-6 sm:px-6">
+      <main className="flex flex-1 items-start justify-start px-4 py-6 sm:px-6">
         <Cartao largura="max-w-2xl">
           <Titulo sobre={t("titulo")}>{t("pagina")}</Titulo>
           {itens.length === 0 ? (
@@ -37,7 +37,7 @@ async function Painel() {
               {itens.map((n) => (
                 <li
                   key={n.id}
-                  className={`flex items-start justify-between gap-4 py-3 ${n.lida ? "" : "font-medium"}`}
+                  className={`flex items-start justify-between gap-4 py-4 ${n.lida ? "" : "font-medium"}`}
                 >
                   {n.link ? (
                     <Link href={n.link} className="text-text text-sm">

@@ -41,10 +41,10 @@ async function Painel({ filtro }: { filtro: Promise<string> }) {
   );
   return (
     <EstruturaDoTenant acesso={acesso}>
-      <main className="flex flex-1 items-start justify-start px-3 py-6 sm:px-6">
+      <main className="flex flex-1 items-start justify-start px-4 py-6 sm:px-6">
         <Cartao largura={f === "quadro" ? "max-w-[1600px]" : "max-w-4xl"}>
           <Titulo ajuda={t("minhasTarefasAjuda")}>{t("minhasTarefas")}</Titulo>
-          <div className="mb-3 flex flex-wrap gap-2">
+          <div className="mb-4 flex flex-wrap gap-2">
             {aba("", t("todas", { n: todas.length }))}
             {aba("atrasadas", t("soAtrasadas", { n: todas.filter((x) => x.atrasada).length }))}
             {aba("quadro", tt("gerais.aba"))}
@@ -57,7 +57,7 @@ async function Painel({ filtro }: { filtro: Promise<string> }) {
             <ListaPaginada
               className="divide-border divide-y"
               itens={lista.map((x, i) => (
-                <li key={i} className="flex items-start justify-between gap-3 py-2 text-sm">
+                <li key={i} className="flex items-start justify-between gap-4 py-2 text-sm">
                   <span>
                     <Link href={x.link} className="text-text hover:text-primary font-medium">
                       {x.titulo}

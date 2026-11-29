@@ -93,13 +93,13 @@ async function Conteudo({ parametros, administrador }: { parametros: Parametros;
   const filtrado = Object.values(filtro).some(Boolean);
   const campo = "border-border bg-background text-text rounded-md border px-3 py-2 text-sm";
   return (
-    <main className="entra-em-cascata flex flex-1 flex-col items-start gap-4 px-3 py-4 sm:px-6">
+    <main className="entra-em-cascata flex flex-1 flex-col items-start gap-4 px-4 py-4 sm:px-6">
       <AbasDeAcesso atual="auditoria" administrador={administrador} />
       <Cartao largura="max-w-6xl">
         <Titulo sobre={t("sobre")} ajuda={t("ajuda")}>
           {t("titulo")}
         </Titulo>
-        <form className="mb-4 flex flex-wrap items-end gap-3">
+        <form className="mb-4 flex flex-wrap items-end gap-4">
           <label className="text-xs">
             <span className="text-muted mb-1 block">{t("busca")}</span>
             <input

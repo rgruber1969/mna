@@ -35,7 +35,7 @@ async function Painel() {
           ) : (
             <ul className="divide-border divide-y">
               {tenants.map((ten) => (
-                <li key={ten.id} className="flex items-center justify-between py-3">
+                <li key={ten.id} className="flex items-center justify-between py-4">
                   <Link href={`/tenants/${ten.id}`} className="text-primary font-medium">
                     {ten.nome}
                   </Link>

@@ -51,7 +51,7 @@ export function CampoDeValor({
         inputMode="numeric"
         value={formatarValor(valor) === "" && valor !== "" ? valor : formatarValor(valor)}
         onChange={(e) => mudar(mascarar(e.target.value))}
-        className={`${erro ? "border-danger" : "border-border"} bg-background text-text focus:border-primary w-full rounded-md border py-2 pr-3 pl-9 text-right text-sm tabular-nums outline-none`}
+        className={`${erro ? "border-danger" : "border-border"} bg-background text-text focus:border-primary w-full rounded-md border py-2 pr-4 pl-9 text-right text-sm tabular-nums outline-none`}
       />
     </span>
   );

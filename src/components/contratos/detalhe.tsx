@@ -89,7 +89,7 @@ export function ArquivosDoContrato({
       {erro && <Aviso>{erro}</Aviso>}
       {ok && <Aviso tipo="ok">{ok}</Aviso>}
       {podeEnviar && (
-        <div className="mb-3 flex flex-wrap items-center gap-2">
+        <div className="mb-4 flex flex-wrap items-center gap-2">
           <input
             value={comentario}
             onChange={(e) => setComentario(e.target.value)}
@@ -208,7 +208,7 @@ export function AcoesDoContrato({
     <div className="space-y-2">
       {erro && <Aviso>{erro}</Aviso>}
       {ok && <Aviso tipo="ok">{ok}</Aviso>}
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap gap-4">
         {podeEditar && (
           <a
             href={`/contratos/${id}?editar=1`}

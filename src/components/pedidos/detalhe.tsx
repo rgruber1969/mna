@@ -160,7 +160,7 @@ export function DetalheDoPedido({ detalhe: d, dados }: { detalhe: PedidoDetalhe;
       <button type="button" onClick={() => voltar(null)} className="text-primary text-sm">
         {td("voltar")}
       </button>
-      <header className="flex flex-wrap items-start gap-3">
+      <header className="flex flex-wrap items-start gap-4">
         <div className="min-w-0 flex-1">
           <h3 className="text-text text-lg font-bold tracking-tight">
             <span className="text-muted mr-1 font-normal tabular-nums">{d.numero}.</span>
@@ -230,7 +230,7 @@ export function DetalheDoPedido({ detalhe: d, dados }: { detalhe: PedidoDetalhe;
         <Painel detalhe={d} />
       ) : (
         <>
-          <div className="flex flex-wrap items-end gap-3">
+          <div className="flex flex-wrap items-end gap-4">
             <label className="text-xs">
               <span className="text-muted mb-1 block">{tf("busca")}</span>
               <input
@@ -449,7 +449,7 @@ function NovaRodada({ pedidoId, fechar }: { pedidoId: string; fechar: () => void
   }
   return (
     <Janela titulo={t("novaRodada")} rotuloFechar={t("fechar")} fechar={fechar} largura="max-w-md">
-      <form onSubmit={criar} className="space-y-3">
+      <form onSubmit={criar} className="space-y-4">
         {erro && <Aviso>{erro}</Aviso>}
         <label className="block">
           <span className={rotulo}>{t("nomeDaRodada")}</span>

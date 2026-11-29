@@ -21,7 +21,7 @@ export function EstadoVazio({
     <div className="border-border flex flex-col items-center gap-2 rounded-xl border-2 border-dashed px-6 py-8 text-center">
       <p className="text-text text-sm font-semibold">{titulo}</p>
       {texto && <p className="text-muted max-w-sm text-xs">{texto}</p>}
-      <span className="mt-1 flex flex-wrap items-center justify-center gap-3">
+      <span className="mt-1 flex flex-wrap items-center justify-center gap-4">
         {acao && (
           <Link
             href={acao.href}

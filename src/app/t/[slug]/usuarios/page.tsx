@@ -44,7 +44,7 @@ async function Painel({ consulta }: { consulta: Promise<Record<string, string | 
 
   return (
     <EstruturaDoTenant acesso={acesso}>
-      <main className="flex flex-1 flex-wrap items-start justify-start gap-6 px-3 py-6 sm:px-6">
+      <main className="flex flex-1 flex-wrap items-start justify-start gap-6 px-4 py-6 sm:px-6">
         <AbasDeAcesso atual="usuarios" administrador={true} />
         <div className="flex w-full max-w-3xl flex-col gap-6">
           <Cartao largura="max-w-3xl">
@@ -72,7 +72,7 @@ async function Painel({ consulta }: { consulta: Promise<Record<string, string | 
                   {usuarios.map((u) => (
                     <tr key={u.id} className={`${estiloTabela.linha} ${estiloTabela.linhaClicavel}`}>
                       <td className={estiloTabela.td}>
-                        <span className="flex items-center gap-3">
+                        <span className="flex items-center gap-4">
                           <Avatar nome={u.nome} foto={u.foto} tamanho={40} />
                           <span className="min-w-0">
                             <Link

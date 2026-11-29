@@ -52,7 +52,7 @@ function Rotulo({
   className?: string;
 }) {
   return (
-    <label className={`mb-3 block ${className}`}>
+    <label className={`mb-4 block ${className}`}>
       <span className="text-text mb-1 block text-sm font-medium">{texto}</span>
       {children}
     </label>
@@ -187,11 +187,11 @@ export function FormNovoNegocio({
             : t("papelContratanteAjuda")}
         </span>
       </Rotulo>
-      <fieldset className="border-border mb-3 border-t pt-3">
+      <fieldset className="border-border mb-4 border-t pt-4">
         <legend className="text-muted pr-2 text-xs font-semibold tracking-wider uppercase">
           {t("objeto")}
         </legend>
-        <div className="mb-3 flex flex-wrap gap-4 text-sm">
+        <div className="mb-4 flex flex-wrap gap-4 text-sm">
           {(["empresas", "grupo"] as const).map((o) => (
             <label key={o} className="flex items-center gap-2">
               <input
@@ -224,7 +224,7 @@ export function FormNovoNegocio({
             <span className="text-muted mt-1 block text-xs">{t("grupoAjuda")}</span>
           </Rotulo>
         ) : (
-          <div className="mb-3">
+          <div className="mb-4">
             <span className="text-text mb-1 block text-sm font-medium">{t("vendedoras")}</span>
             <div className="border-border max-h-56 overflow-y-auto rounded-md border p-2 text-sm">
               {empresas.map((e) => (
@@ -345,7 +345,7 @@ export function FormIncluirEmpresa({
   const pedeCompradora =
     papel?.lado === "comprador" && papel.padrao !== "compradora" && compradoras.length > 1;
   return (
-    <form action={incluir} className="border-border mt-4 max-w-md border-t pt-3">
+    <form action={incluir} className="border-border mt-4 max-w-md border-t pt-4">
       <p className="text-text mb-2 text-sm font-medium">{t("incluirTitulo")}</p>
       <Mensagem estado={estado} />
       <input type="hidden" name="dealId" value={dealId} />
@@ -413,7 +413,7 @@ export function FormIncluirParticipante({
   const escolhida = pessoas.find((p) => p.id === pessoaId);
   const empresas = escolhida?.empresas ?? [];
   return (
-    <form action={incluir} className="border-border mt-4 max-w-md border-t pt-3">
+    <form action={incluir} className="border-border mt-4 max-w-md border-t pt-4">
       <p className="text-text mb-2 text-sm font-medium">{t("incluirTitulo")}</p>
       <Mensagem estado={estado} />
       <input type="hidden" name="dealId" value={dealId} />
@@ -433,7 +433,7 @@ export function FormIncluirParticipante({
           ))}
         </select>
       </Rotulo>
-      {escolhida && !escolhida.temUsuario && <p className="text-muted mb-3 text-xs">{t("contatoAjuda")}</p>}
+      {escolhida && !escolhida.temUsuario && <p className="text-muted mb-4 text-xs">{t("contatoAjuda")}</p>}
       {escolhida?.temUsuario && (
         <Rotulo texto={t("perfil")}>
           <select name="perfilId" required defaultValue="" className={estiloCampo}>
@@ -459,7 +459,7 @@ export function FormIncluirParticipante({
         </Rotulo>
       )}
       {escolhida && empresas.length === 1 && (
-        <p className="text-muted mb-3 text-xs">{t("representaUnica", { empresa: empresas[0].nome })}</p>
+        <p className="text-muted mb-4 text-xs">{t("representaUnica", { empresa: empresas[0].nome })}</p>
       )}
       {escolhida && empresas.length === 0 && (
         <Rotulo texto={t("lado")}>
@@ -472,7 +472,7 @@ export function FormIncluirParticipante({
         </Rotulo>
       )}
       {escolhida?.temUsuario && etapas.length > 0 && (
-        <fieldset className="mb-3">
+        <fieldset className="mb-4">
           <legend className="text-text mb-1 text-sm font-medium">{t("alcance")}</legend>
           <label className="flex items-center gap-2 text-sm">
             <input

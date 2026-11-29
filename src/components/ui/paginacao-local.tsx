@@ -28,7 +28,7 @@ export function SeletorPorPagina({
   const t = useTranslations("comum.lista");
   const router = useRouter();
   return (
-    <label className="text-muted flex items-center gap-1.5 text-xs">
+    <label className="text-muted flex items-center gap-2 text-xs">
       {t("porPagina")}
       <select
         value={valor}
@@ -91,7 +91,7 @@ export function Paginacao({
   // Até 10 itens não há o que paginar nem escolher.
   if (total <= OPCOES_POR_PAGINA[0]) return null;
   return (
-    <nav aria-label={t("paginacao")} className="text-muted mt-3 flex items-center justify-between text-xs">
+    <nav aria-label={t("paginacao")} className="text-muted mt-4 flex items-center justify-between text-xs">
       <span>
         {t("intervalo", {
           de: (pagina - 1) * porPagina + 1,
@@ -99,7 +99,7 @@ export function Paginacao({
           total,
         })}
       </span>
-      <span className="flex items-center gap-3">
+      <span className="flex items-center gap-4">
         {mudarPorPagina && <SeletorPorPagina valor={porPagina} aoMudar={mudarPorPagina} />}
         {paginas > 1 && (
           <>

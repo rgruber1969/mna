@@ -41,7 +41,7 @@ async function desenharPdf(
     canvas.width = viewport.width;
     canvas.height = viewport.height;
     canvas.style.width = `${largura}px`;
-    canvas.className = "shadow-cartao mx-auto mb-3 block";
+    canvas.className = "shadow-cartao mx-auto mb-4 block";
     destino.appendChild(canvas);
     await pagina.render({ canvasContext: canvas.getContext("2d")!, viewport, canvas }).promise;
   }

@@ -117,7 +117,7 @@ export function FormFoto({ nome, foto }: { nome: string; foto?: string | null })
           />
           <label
             htmlFor="escolher-foto"
-            className="border-primary text-primary hover:bg-surface flex w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-dashed px-4 py-3 text-sm font-medium"
+            className="border-primary text-primary hover:bg-surface flex w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-dashed px-4 py-4 text-sm font-medium"
           >
             <svg
               aria-hidden
@@ -151,7 +151,7 @@ export function FormFoto({ nome, foto }: { nome: string; foto?: string | null })
             onPointerDown={aoPressionar}
             onPointerMove={aoMover}
             onPointerUp={() => (arrasto.current = null)}
-            className="border-border relative mx-auto mb-3 cursor-grab touch-none overflow-hidden rounded-full border active:cursor-grabbing"
+            className="border-border relative mx-auto mb-4 cursor-grab touch-none overflow-hidden rounded-full border active:cursor-grabbing"
             style={{ width: JANELA, height: JANELA }}
           >
             {/* Prévia local (objeto do navegador): next/image não se aplica. */}
@@ -169,7 +169,7 @@ export function FormFoto({ nome, foto }: { nome: string; foto?: string | null })
               }}
             />
           </div>
-          <label className="mb-4 flex items-center gap-3 text-sm">
+          <label className="mb-4 flex items-center gap-4 text-sm">
             <span className="text-muted">{t("zoom")}</span>
             <input
               type="range"
@@ -188,7 +188,7 @@ export function FormFoto({ nome, foto }: { nome: string; foto?: string | null })
           <Botao type="button" onClick={salvar} disabled={enviando}>
             {enviando ? t("enviando") : t("salvar")}
           </Botao>
-          <button type="button" onClick={cancelar} className="text-muted mt-3 w-full text-sm font-medium">
+          <button type="button" onClick={cancelar} className="text-muted mt-4 w-full text-sm font-medium">
             {t("cancelar")}
           </button>
         </>

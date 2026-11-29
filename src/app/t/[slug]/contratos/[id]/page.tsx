@@ -28,7 +28,7 @@ const quando = (iso: string) =>
 function Linha({ rotulo, children }: { rotulo: string; children: ReactNode }) {
   if (children === null || children === undefined || children === "") return null;
   return (
-    <div className="grid gap-1 py-1.5 sm:grid-cols-[14rem_1fr]">
+    <div className="grid gap-1 py-2 sm:grid-cols-[14rem_1fr]">
       <dt className="text-muted text-sm">{rotulo}</dt>
       <dd className="text-text text-sm whitespace-pre-line">{children}</dd>
     </div>
@@ -89,7 +89,7 @@ async function Painel({
     : null;
   return (
     <EstruturaDoTenant acesso={acesso}>
-      <main className="flex flex-1 items-start justify-start px-3 py-6 sm:px-6">
+      <main className="flex flex-1 items-start justify-start px-4 py-6 sm:px-6">
         <Cartao largura="max-w-4xl">
           <Link href={voltar} className="text-primary text-sm">
             {t("voltar")}
@@ -192,7 +192,7 @@ async function Painel({
                       </Linha>
                       <Linha rotulo={t("successFeeMinimo")}>{moeda(c.successFeeMinimo)}</Linha>
                     </dl>
-                    <div className="mt-3">
+                    <div className="mt-4">
                       <SimulacaoDeSuccessFee contrato={c} />
                     </div>
                   </PainelDeAba>

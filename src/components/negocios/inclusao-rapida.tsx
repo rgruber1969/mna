@@ -35,7 +35,7 @@ export function InclusaoRapida({
           fechar={() => setAberta(false)}
           largura={qual === "empresa" ? "max-w-4xl" : "max-w-xl"}
         >
-          <p className="text-muted mb-3 text-xs">{t("explicacao")}</p>
+          <p className="text-muted mb-4 text-xs">{t("explicacao")}</p>
           {qual === "empresa" ? (
             <FormEmpresa
               inicial={{ pais: "Brasil" }}

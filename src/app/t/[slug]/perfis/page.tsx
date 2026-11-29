@@ -31,7 +31,7 @@ async function Painel() {
       {perfis
         .filter((p) => p.camada === camada)
         .map((p: PerfilResumo) => (
-          <li key={p.id} className="flex items-start justify-between gap-3 py-2">
+          <li key={p.id} className="flex items-start justify-between gap-4 py-2">
             <span>
               <Link href={`/perfis/${p.id}`} className="text-primary font-medium">
                 {p.nome}
@@ -67,7 +67,7 @@ async function Painel() {
 
   return (
     <EstruturaDoTenant acesso={acesso}>
-      <main className="flex flex-1 flex-wrap items-start justify-start gap-6 px-3 py-6 sm:px-6">
+      <main className="flex flex-1 flex-wrap items-start justify-start gap-6 px-4 py-6 sm:px-6">
         <AbasDeAcesso atual="perfis" administrador={true} />
         <div className="flex w-full max-w-2xl flex-col gap-6">
           <Cartao largura="max-w-2xl">

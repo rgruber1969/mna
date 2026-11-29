@@ -43,14 +43,14 @@ export function BotoesDeLoginSocial() {
   const t = useTranslations("acesso.loginSocial");
   const [clicado, setClicado] = useState<"google" | "microsoft" | null>(null);
   return (
-    <div className="mt-3 space-y-2">
+    <div className="mt-4 space-y-2">
       <div className="grid gap-2 sm:grid-cols-2">
         {(["google", "microsoft"] as const).map((p) => (
           <button
             key={p}
             type="button"
             onClick={() => setClicado(p)}
-            className="border-border text-text hover:border-primary flex items-center justify-center gap-2 rounded-md border px-3 py-2.5 text-sm font-medium transition-colors"
+            className="border-border text-text hover:border-primary flex items-center justify-center gap-2 rounded-md border px-4 py-2.5 text-sm font-medium transition-colors"
           >
             {LOGOS[p]}
             {t(p)}

@@ -42,7 +42,7 @@ export function Gaveta({
       <aside
         className={`bg-background border-border shadow-cartao relative flex h-full w-full ${largura} animate-[entrada-lateral_250ms_cubic-bezier(0.2,0.8,0.2,1)] flex-col border-l`}
       >
-        <header className="border-border flex items-start gap-3 border-b px-5 py-4">
+        <header className="border-border flex items-start gap-4 border-b px-5 py-4">
           <div className="min-w-0 flex-1">
             <h2 className="text-text text-lg font-bold tracking-tight">{titulo}</h2>
             {subtitulo && <p className="text-muted text-xs">{subtitulo}</p>}

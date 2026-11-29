@@ -65,7 +65,7 @@ function EscolhaDeEmpresas({
     (o) => escolhidas.includes(o.id) || o.nome.toLowerCase().includes(filtro.trim().toLowerCase()),
   );
   return (
-    <fieldset className={`rounded-md border p-3 ${erro ? "border-danger" : "border-border"}`}>
+    <fieldset className={`rounded-md border p-4 ${erro ? "border-danger" : "border-border"}`}>
       <legend className="text-text px-1 text-sm font-medium">{titulo}</legend>
       {opcoes.length > 8 && (
         <input
@@ -206,7 +206,7 @@ export function FormContrato({
         <PainelDeAba id="partes">
           <div className="space-y-5">
             {!inicial.dealId && (
-              <fieldset className="border-border rounded-lg border p-3">
+              <fieldset className="border-border rounded-lg border p-4">
                 <legend className={`${rotulo} px-1`}>{t("vinculo")}</legend>
                 <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
                   <label className="flex items-center gap-2">
@@ -346,7 +346,7 @@ export function FormContrato({
         <PainelDeAba id="honorarios">
           <div className="space-y-4">
             <p className="text-muted text-xs">{t("honorariosAjuda")}</p>
-            <div className="space-y-3">
+            <div className="space-y-4">
               <label className="text-text flex items-center gap-2 text-sm font-medium">
                 <input
                   type="checkbox"
@@ -402,7 +402,7 @@ export function FormContrato({
                 </div>
               )}
             </div>
-            <div className="border-border space-y-3 border-t pt-3">
+            <div className="border-border space-y-4 border-t pt-4">
               <label className="text-text flex items-center gap-2 text-sm font-medium">
                 <input
                   type="checkbox"
@@ -491,7 +491,7 @@ export function FormContrato({
                 </div>
               )}
             </div>
-            <div className="border-border grid gap-4 border-t pt-3 sm:grid-cols-2">
+            <div className="border-border grid gap-4 border-t pt-4 sm:grid-cols-2">
               <label>
                 <span className={rotulo}>{t("successFeePercentual")}</span>
                 <input
@@ -571,7 +571,7 @@ export function FormContrato({
               />
             </label>
             {!ligando && (opcoes.perfis.length > 0 || opcoes.usuarios.length > 0) && (
-              <fieldset className="border-border space-y-3 rounded-md border p-3">
+              <fieldset className="border-border space-y-4 rounded-md border p-4">
                 <legend className="text-text px-1 text-sm font-medium">{t("quemVe")}</legend>
                 <Marcas
                   titulo={t("perfis")}
@@ -589,7 +589,7 @@ export function FormContrato({
             )}
           </div>
         </PainelDeAba>
-        <div className="flex gap-3">
+        <div className="flex gap-4">
           <button
             type="submit"
             disabled={salvando}
