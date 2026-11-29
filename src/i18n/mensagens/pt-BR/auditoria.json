@@ -2,7 +2,7 @@
   "auditoria": {
     "titulo": "Auditoria",
     "sobre": "Administração",
-    "ajuda": "Tudo o que acontece no sistema fica registrado aqui: entradas, visualizações, downloads, criações, alterações, exclusões, convites e mudanças de permissão. Os registros guardam só códigos internos, sem dados pessoais. Consulta: administradores e quem tiver a permissão \"Auditoria\".",
+    "ajuda": "Tudo o que acontece no sistema fica registrado aqui: entradas, visualizações, downloads, criações, alterações, exclusões, convites e mudanças de permissão.\n\nOs registros guardam só códigos internos, sem dados pessoais.\n\nConsulta: administradores e quem tiver a permissão \"Auditoria\".",
     "de": "De",
     "ate": "Até",
     "assunto": "Assunto",
