@@ -65,7 +65,8 @@ export async function previaDaImportacaoAcao(
 ): Promise<{ erro?: string; previa?: PreviaDaImportacao }> {
   const arq = await arquivoDe(f);
   if (!arq) return { erro: (await getTranslations("anonimizacao.erros"))("arquivo") };
-  const r = await previaDaImportacao(await acesso(), anonId, arq.conteudo, arq.nome);
+  const aba = String(f.get("aba") ?? "") || undefined;
+  const r = await previaDaImportacao(await acesso(), anonId, arq.conteudo, arq.nome, aba);
   return "erro" in r ? { erro: await traduzirErro(r) } : { previa: r };
 }
 
@@ -77,7 +78,16 @@ export async function importarClientesAcao(
   if (!arq) return { erro: (await getTranslations("anonimizacao.erros"))("arquivo") };
   const mapeamento = String(f.get("mapeamento") ?? "").split(",");
   const cabecalho = Number(f.get("cabecalho") ?? -1);
-  const r = await importarClientes(await acesso(), anonId, arq.conteudo, arq.nome, cabecalho, mapeamento);
+  const aba = String(f.get("aba") ?? "") || undefined;
+  const r = await importarClientes(
+    await acesso(),
+    anonId,
+    arq.conteudo,
+    arq.nome,
+    cabecalho,
+    mapeamento,
+    aba,
+  );
   return "erro" in r ? { erro: await traduzirErro(r) } : r;
 }
 

@@ -43,7 +43,7 @@
       "total": "{n, plural, one {# cliente} other {# clientes}}"
     },
     "importar": {
-      "texto": "Envie a planilha no modelo padrão ou em outro formato: o sistema procura o cabeçalho e interpreta as colunas; confira e ajuste antes de importar. Também aceita CSV, TXT, Word e PDF com um cliente por linha. Nomes já cadastrados são ignorados.",
+      "texto": "Envie uma planilha (XLSX ou CSV), no modelo padrão ou em outro formato: o sistema procura o cabeçalho e interpreta as colunas; confira e ajuste antes de importar. Se a planilha tiver várias abas, você escolhe qual ler. Nomes já cadastrados são ignorados.",
       "modelo": "Baixar o modelo padrão",
       "arquivo": "Arquivo (XLSX, CSV, TXT, DOCX ou PDF, até 10 MB)",
       "ler": "Ler o arquivo",
@@ -60,7 +60,8 @@
         "variacoes": "Variações (separadas por ;)",
         "grupo": "Grupo econômico",
         "ignorar": "Ignorar"
-      }
+      },
+      "qualAba": "Esta planilha tem várias abas. Qual delas ler?"
     },
     "negocios": {
       "texto": "A troca dos nomes é oferecida nos documentos enviados a estes negócios (a qualquer pessoa que envie, inclusive do lado comprador).",
@@ -79,7 +80,7 @@
       "razaoSocial": "Informe a razão social (pelo menos 3 letras).",
       "naoEncontrada": "Anonimização não encontrada.",
       "soQuemCriou": "Só quem criou a anonimização ou um administrador pode fazer isso.",
-      "formatoDaImportacao": "Formato não aceito: XLSX, CSV, TXT, DOCX ou PDF.",
+      "formatoDaImportacao": "Envie uma planilha: XLSX ou CSV.",
       "planilhaVazia": "O arquivo não tem linhas.",
       "semRazaoSocial": "Indique qual coluna tem a razão social.",
       "arquivo": "Escolha um arquivo de até 10 MB."

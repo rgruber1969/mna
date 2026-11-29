@@ -650,9 +650,9 @@ export function FunilDeCompradoras({
                 <button
                   type="button"
                   onClick={() => setTelaCheia(false)}
-                  className="border-border text-text hover:border-primary rounded-md border px-3 py-1.5 text-sm font-medium"
+                  className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-cartao inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-sm font-semibold"
                 >
-                  {t("sairDaTelaCheia")}
+                  ⤡ {t("sairDaTelaCheia")}
                 </button>
               </header>
               <div className="min-h-0 flex-1 overflow-y-auto">{quadro}</div>

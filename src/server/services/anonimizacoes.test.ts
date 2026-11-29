@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import pg from "pg";
 import { auth } from "@/server/auth/auth";
 import { lerArquivo } from "@/server/arquivos/armazenamento";
+import { planilhaComAbas } from "@/server/arquivos/planilha-simples";
 import type { AcessoTenant } from "./acesso";
 import {
   criarAnonimizacao,
@@ -209,5 +210,32 @@ describe("anonimização de clientes", () => {
       ]),
     );
     expect(JSON.stringify(eventos.rows)).not.toContain("Horizonte");
+  });
+
+  it("planilha com várias abas: lista as abas e lê a escolhida; só aceita XLSX ou CSV", async () => {
+    const { previaDaImportacao } = await import("./anonimizacoes");
+    const xlsx = planilhaComAbas([
+      { nome: "Capa", linhas: [["Clientes da carteira"]] },
+      {
+        nome: "Clientes",
+        linhas: [
+          ["Razão social", "Nome fantasia"],
+          ["Alfa Ltda.", "Alfa"],
+        ],
+      },
+    ]);
+    const anons = await listarAnonimizacoes(acesso("ana"));
+    const anonId = anons.itens[0].id;
+    const p1 = await previaDaImportacao(acesso("ana"), anonId, xlsx, "clientes.xlsx");
+    if ("erro" in p1) throw new Error(p1.erro);
+    expect(p1.abas).toEqual(["Capa", "Clientes"]);
+    expect(p1.aba).toBe("Capa");
+    const p2 = await previaDaImportacao(acesso("ana"), anonId, xlsx, "clientes.xlsx", "Clientes");
+    if ("erro" in p2) throw new Error(p2.erro);
+    expect(p2.aba).toBe("Clientes");
+    expect(p2.exemplos[0]).toContain("Alfa Ltda.");
+    expect(await previaDaImportacao(acesso("ana"), anonId, new Uint8Array([1, 2]), "lista.docx")).toEqual({
+      erro: "anonimizacao.erros.formatoDaImportacao",
+    });
   });
 });
