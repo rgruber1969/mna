@@ -137,6 +137,7 @@
       "soDocx": "Só versões em Word (DOCX), já liberadas pelo antivírus, podem ser editadas no navegador.",
       "voltar": "Voltar ao negócio"
     },
-    "recolher": "Recolher o detalhamento"
+    "recolher": "Recolher o detalhamento",
+    "versaoEmRevisao": "Esperando a revisão da anonimização (botão \"Revisar anonimização\" no documento): baixar e editar ficam liberados depois da revisão; a lupa já mostra o original para o seu lado."
   }
 }

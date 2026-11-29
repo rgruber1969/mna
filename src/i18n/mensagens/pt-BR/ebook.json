@@ -194,7 +194,9 @@
       "salvar": "Salvar as mudanças",
       "salvando": "Salvando…",
       "comoEditar": "Como editar as versões",
-      "ajuda": "Versão em revisão: \"Editar\" muda a própria versão; o PDF é gerado de novo e os comentários continuam. Depois de aprovada ou liberada: \"Editar como nova versão\", porque quem aprovou aprovou aquele conteúdo e o comprador recebeu aquele arquivo. Versão que veio de um PDF: o lápis fica desabilitado; para mudar, envie um novo arquivo em \"Nova versão\"."
+      "ajuda": "• Versão em revisão: \"Editar\" muda a própria versão; o PDF é gerado de novo e os comentários continuam.\n\n• Depois de aprovada ou liberada: \"Editar como nova versão\", porque quem aprovou aprovou aquele conteúdo e o comprador recebeu aquele arquivo.\n\n• Versão que veio de um PDF: o lápis fica desabilitado; para mudar, envie um novo arquivo em \"Nova versão\".",
+      "expandir": "Expandir: comentários e detalhes",
+      "recolher": "Recolher"
     }
   }
 }

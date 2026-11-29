@@ -76,6 +76,20 @@ type DataRoom = {
 const campo =
   "border-border bg-background text-text focus:border-primary w-full rounded-md border px-2 py-1.5 text-sm outline-none";
 /** Tem prévia na tela: PDF ou imagem, até 50 MB, para quem pode baixar. */
+const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+/** Ícones que alguma versão do documento mostra: as outras reservam o espaço (ícones alinhados). */
+function colunasDasVersoes(d: Documento, editor?: boolean) {
+  const vs = d.versoes;
+  return {
+    baixar: vs.some((v) => v.podeBaixar),
+    editor: Boolean(editor) && d.podeEditar && vs.some((v) => v.podeBaixar && v.tipo === DOCX),
+    assinar: vs.some((v) => v.podeBaixar && v.tipo === "application/pdf"),
+    original: vs.some((v) => v.podeBaixarOriginal),
+    comentar: vs.some((v) => v.podeEditarComentario),
+    acesso: vs.some((v) => v.podeAlterarAcesso),
+    excluir: vs.some((v) => v.podeExcluir),
+  };
+}
 const podeVer = (v: {
   podeBaixar: boolean;
   podeVerEmRevisao?: boolean;
@@ -924,6 +938,9 @@ export function DataRoomDoNegocio({
                                       <span className="text-text block italic">“{v.comentario}”</span>
                                     )
                                   )}
+                                  {v.situacao === "anonimizacao" && (
+                                    <span className="text-warning block">{t("versaoEmRevisao")}</span>
+                                  )}
                                   <span className="text-muted block">
                                     {t("acessoDaVersao", {
                                       lista:
@@ -944,59 +961,67 @@ export function DataRoomDoNegocio({
                                   ) : (
                                     <EspacoDeIcone />
                                   )}
-                                  {v.podeBaixar && (
+                                  {v.podeBaixar ? (
                                     <BotaoDeIcone
                                       tipo="baixar"
                                       rotulo={t("baixar")}
                                       onClick={() => baixar(v.id)}
                                     />
+                                  ) : (
+                                    colunasDasVersoes(d, dr.editorDocx).baixar && <EspacoDeIcone />
                                   )}
-                                  {dr.editorDocx &&
-                                    d.podeEditar &&
-                                    v.podeBaixar &&
-                                    v.tipo ===
-                                      "application/vnd.openxmlformats-officedocument.wordprocessingml.document" && (
-                                      <LinkDeIcone
-                                        tipo="editarDocumento"
-                                        rotulo={t("editarNoNavegador")}
-                                        href={`/documentos/editar/${v.id}`}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                      />
-                                    )}
-                                  {v.tipo === "application/pdf" && v.podeBaixar && (
+                                  {dr.editorDocx && d.podeEditar && v.podeBaixar && v.tipo === DOCX ? (
+                                    <LinkDeIcone
+                                      tipo="editarDocumento"
+                                      rotulo={t("editarNoNavegador")}
+                                      href={`/documentos/editar/${v.id}`}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                    />
+                                  ) : (
+                                    colunasDasVersoes(d, dr.editorDocx).editor && <EspacoDeIcone />
+                                  )}
+                                  {v.tipo === "application/pdf" && v.podeBaixar ? (
                                     <BotaoDeAssinatura
                                       versaoId={v.id}
                                       documento={`${d.titulo} (v${v.numero})`}
                                     />
+                                  ) : (
+                                    colunasDasVersoes(d, dr.editorDocx).assinar && <EspacoDeIcone />
                                   )}
-                                  {v.podeBaixarOriginal && (
+                                  {v.podeBaixarOriginal ? (
                                     <BotaoDeIcone
                                       tipo="original"
                                       rotulo={t("anonimizacao.baixarOriginal")}
                                       onClick={() => baixarOriginal(v.id)}
                                     />
+                                  ) : (
+                                    colunasDasVersoes(d, dr.editorDocx).original && <EspacoDeIcone />
                                   )}
                                   <LinkDeIcone
                                     tipo="conversa"
                                     rotulo={t("conversa")}
                                     href={`/negocios/${dealId}?aba=mensagens&conversa=versao:${v.id}`}
                                   />
-                                  {v.podeEditarComentario && editandoComentario !== v.id && (
+                                  {v.podeEditarComentario && editandoComentario !== v.id ? (
                                     <BotaoDeIcone
                                       tipo="comentar"
                                       rotulo={v.comentario ? t("editarComentario") : t("incluirComentario")}
                                       onClick={() => setEditandoComentario(v.id)}
                                     />
+                                  ) : (
+                                    colunasDasVersoes(d, dr.editorDocx).comentar && <EspacoDeIcone />
                                   )}
-                                  {v.podeAlterarAcesso && editandoAcesso !== v.id && (
+                                  {v.podeAlterarAcesso && editandoAcesso !== v.id ? (
                                     <BotaoDeIcone
                                       tipo="acesso"
                                       rotulo={t("alterarQuemVe")}
                                       onClick={() => setEditandoAcesso(v.id)}
                                     />
+                                  ) : (
+                                    colunasDasVersoes(d, dr.editorDocx).acesso && <EspacoDeIcone />
                                   )}
-                                  {v.podeExcluir && (
+                                  {v.podeExcluir ? (
                                     <BotaoDeAcao
                                       acao={excluirVersaoAcao}
                                       campos={{ id: v.id }}
@@ -1005,6 +1030,8 @@ export function DataRoomDoNegocio({
                                       confirmar={t("confirmarExcluir", { n: v.numero })}
                                       perigo
                                     />
+                                  ) : (
+                                    colunasDasVersoes(d, dr.editorDocx).excluir && <EspacoDeIcone />
                                   )}
                                 </span>
                                 {editandoAcesso === v.id && (

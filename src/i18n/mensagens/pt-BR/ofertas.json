@@ -111,7 +111,7 @@
     "condicoesDaOferta": {
       "aba": "Condições da oferta",
       "titulo": "Condições da oferta escolhida",
-      "ajuda": "Os atributos da oferta escolhida, trazidos como sugestão para o negócio. Quem pode editar ofertas, do lado vendedor, ajusta o que mudar na negociação; a oferta original continua guardada como estava no momento da escolha.",
+      "ajuda": "Os atributos da oferta escolhida, trazidos como sugestão para o negócio.\n\nQuem pode editar ofertas, do lado vendedor, ajusta o que mudar na negociação; a oferta original continua guardada como estava no momento da escolha.",
       "origem": "Oferta de {origem}, escolhida em {data} por {quem}",
       "alterada": "Ajustada em relação à oferta original",
       "original": "Oferta original",

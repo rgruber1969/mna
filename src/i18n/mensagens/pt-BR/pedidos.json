@@ -2,7 +2,7 @@
   "pedidos": {
     "titulo": "Pedidos de documentos",
     "aba": "Pedidos",
-    "ajuda": "Listas de diligência recebidas dos solicitantes (auditoria, advogados da compradora). Cada pedido tem rodadas (lista inicial e complementares), assuntos (as abas da planilha) e itens, com situação por período quando a lista cobre vários exercícios. Do lado comprador, cada compradora só vê os próprios pedidos; pedidos internos (sem compradora) só o lado vendedor vê. A planilha do solicitante pode ser importada e devolvida respondida, no mesmo formato.",
+    "ajuda": "Listas de diligência recebidas dos solicitantes (auditoria, advogados da compradora).\n\nCada pedido tem rodadas (lista inicial e complementares), assuntos (as abas da planilha) e itens, com situação por período quando a lista cobre vários exercícios.\n\nDo lado comprador, cada compradora só vê os próprios pedidos; pedidos internos (sem compradora) só o lado vendedor vê.\n\nA planilha do solicitante pode ser importada e devolvida respondida, no mesmo formato.",
     "nenhum": "Nenhum pedido de documentos neste negócio.",
     "nenhumTexto": "Quando um solicitante mandar a lista de diligência, crie o pedido e importe a planilha.",
     "novo": "Novo pedido",
