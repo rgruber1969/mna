@@ -10,19 +10,27 @@ describe("IA externa: apelidos e máscara (ADR-0023)", () => {
     expect(a.de("pessoa", "Bruno Costa")).toBe("[Pessoa 2]");
     expect(a.de("compradora", "Alfa S.A.")).toBe("[Compradora 1]");
     expect(a.de("pessoa", "")).toBeNull();
-    expect(a.restaurar("[Pessoa 2] e [Compradora 1]; [Pessoa 9] fica.")).toBe("Bruno Costa e Alfa S.A.; [Pessoa 9] fica.");
+    expect(a.restaurar("[Pessoa 2] e [Compradora 1]; [Pessoa 9] fica.")).toBe(
+      "Bruno Costa e Alfa S.A.; [Pessoa 9] fica.",
+    );
   });
 
   it("troca na pergunta os nomes já conhecidos pelos apelidos", () => {
     const a = new Apelidos();
     a.de("compradora", "Alfa S.A.");
-    expect(a.substituirConhecidos("ofertas da alfa s.a. no Jatobá")).toBe("ofertas da [Compradora 1] no Jatobá");
+    expect(a.substituirConhecidos("ofertas da alfa s.a. no Jatobá")).toBe(
+      "ofertas da [Compradora 1] no Jatobá",
+    );
   });
 
   it("mascara CPF, CNPJ, e-mail e telefone", () => {
-    const m = mascararPergunta("cpf 123.456.789-09, cnpj 12.345.678/0001-90, x@exemplo.test, (11) 98765-4321");
+    const m = mascararPergunta(
+      "cpf 123.456.789-09, cnpj 12.345.678/0001-90, x@exemplo.test, (11) 98765-4321",
+    );
     expect(m).not.toMatch(/\d{3}\.\d{3}|@|98765/);
-    expect(mascararPergunta("ofertas do N-0009 acima de 10 milhões")).toBe("ofertas do N-0009 acima de 10 milhões");
+    expect(mascararPergunta("ofertas do N-0009 acima de 10 milhões")).toBe(
+      "ofertas do N-0009 acima de 10 milhões",
+    );
   });
 });
 
