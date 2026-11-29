@@ -67,6 +67,7 @@ export function NovaVersao({
   const [origem, setOrigem] = useState<"montar" | "arquivo" | "exemplo">("montar");
   const [material, setMaterial] = useState<string>(materiais[0]);
   const [incluiValuation, setIncluiValuation] = useState(false);
+  const [lugarDoValuation, setLugarDoValuation] = useState<HTMLDivElement | null>(null);
   const [conteudo, setConteudo] = useState<ConteudoMontado | null>(null);
   if (gravado && atualizando) return <Atualizando />;
   const botaoNova = (
@@ -158,6 +159,7 @@ export function NovaVersao({
             />
             <span>{t("incluiValuation")}</span>
           </label>
+          <div ref={setLugarDoValuation} className="pl-6 empty:hidden" />
           <fieldset className="text-sm">
             <legend className="text-text mb-1 font-medium">{t("origem")}</legend>
             <div className="flex flex-wrap gap-4">
@@ -175,6 +177,7 @@ export function NovaVersao({
               material={material}
               incluiValuation={incluiValuation}
               mudar={setConteudo}
+              lugarDoValuation={lugarDoValuation}
             />
           )}
           {origem === "arquivo" && (
@@ -292,6 +295,15 @@ export function Versao({
           .join(" · ")}
       </p>
       {v.observacoes && <p className="text-text mt-1 text-xs whitespace-pre-line">{v.observacoes}</p>}
+      {vendedor && v.arquivo === "anonimizacao" && (
+        <p className="bg-warning-soft text-warning mt-2 rounded-md px-3 py-2 text-xs font-medium">
+          {t("arquivoAnonimizacao")}{" "}
+          <a href={`/negocios/${v.dealId}?aba=documentos`} className="underline">
+            {t("revisarNoDataRoom")}
+          </a>
+        </p>
+      )}
+      {v.arquivo === "verificando" && <p className="text-muted mt-1 text-xs">{t("arquivoVerificando")}</p>}
       {v.linkAtivoAte && !link && (
         <p className="text-muted mt-1 text-xs">{t("linkAtivo", { data: quando(v.linkAtivoAte) })}</p>
       )}

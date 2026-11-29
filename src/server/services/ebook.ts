@@ -9,6 +9,7 @@ import { chaveDoArquivo, gravarArquivo } from "@/server/arquivos/armazenamento";
 import {
   categoriaDocumento,
   documento,
+  documentoVersao,
   versaoAcesso,
   deal,
   ebookComentario,
@@ -124,6 +125,13 @@ export type VersaoDoEbook = {
   podeExcluir: boolean;
   /** Versão do arquivo no data room (para visualizar na tela); vazio nas versões antigas de demonstração. */
   documentoVersaoId: string | null;
+  /**
+   * Situação do arquivo no data room: "anonimizacao" = citou clientes de uma
+   * anonimização e espera a revisão de quem enviou; "verificando" = antivírus.
+   * Só "disponivel" abre e pode ser liberado ao comprador.
+   */
+  arquivo: string | null;
+  dealId: string;
   /** Montada no sistema (tem seções): pode sair em PPTX e em página web. */
   temConteudo: boolean;
   /** Link privado da página web ativo até esta data (lado vendedor). */
@@ -139,6 +147,31 @@ export type EbookDoNegocio = {
 
 const nomeDe = (id: string | null, nomes: Map<string, string>) => (id ? (nomes.get(id) ?? null) : null);
 
+/** Situação das versões do data room ligadas às versões do material. */
+async function situacaoDosArquivos(a: AcessoTenant, ids: (string | null)[]) {
+  const validos = ids.filter((x): x is string => Boolean(x));
+  if (!validos.length) return new Map<string, string>();
+  const linhas = await comTenant(a.tenant.id, (tx) =>
+    tx
+      .select({ id: documentoVersao.id, situacao: documentoVersao.situacao })
+      .from(documentoVersao)
+      .where(inArray(documentoVersao.id, validos)),
+  );
+  return new Map(linhas.map((l) => [l.id, l.situacao]));
+}
+
+/** Erro claro quando o arquivo ainda não está disponível no data room. */
+async function arquivoIndisponivel(
+  a: AcessoTenant,
+  documentoVersaoId: string,
+): Promise<ErroDeServico | null> {
+  const s = (await situacaoDosArquivos(a, [documentoVersaoId])).get(documentoVersaoId);
+  if (s === "disponivel") return null;
+  if (s === "anonimizacao") return { erro: "ebook.erros.arquivoEmAnonimizacao" };
+  if (s === "bloqueado") return { erro: "ebook.erros.arquivoBloqueado" };
+  return { erro: "ebook.erros.arquivoEmVerificacao" };
+}
+
 export async function ebookDoNegocio(acesso: Acesso | null, dealId: string): Promise<EbookDoNegocio | null> {
   const a = exigirTenant(acesso);
   const ctx = await contexto(a, dealId);
@@ -153,6 +186,10 @@ export async function ebookDoNegocio(acesso: Acesso | null, dealId: string): Pro
     )
   ).filter((v) => ctx.ve(v));
   const ids = linhas.map((v) => v.id);
+  const arquivos = await situacaoDosArquivos(
+    a,
+    linhas.map((v) => v.documentoVersaoId),
+  );
   const comentarios = ids.length
     ? await comTenant(a.tenant.id, (tx) =>
         tx
@@ -210,9 +247,15 @@ export async function ebookDoNegocio(acesso: Acesso | null, dealId: string): Pro
       : [],
     podeComentar: aberto && v.situacao === "em_revisao" && ctx.pode("comentar"),
     podeAprovar: aberto && v.situacao === "em_revisao" && ctx.pode("aprovar"),
-    podeLiberar: aberto && v.situacao === "aprovada" && ctx.pode("liberar"),
+    podeLiberar:
+      aberto &&
+      v.situacao === "aprovada" &&
+      ctx.pode("liberar") &&
+      (!v.documentoVersaoId || arquivos.get(v.documentoVersaoId) === "disponivel"),
     podeExcluir: aberto && v.situacao === "em_revisao" && ctx.pode("excluir"),
     documentoVersaoId: v.documentoVersaoId,
+    dealId: v.dealId,
+    arquivo: v.documentoVersaoId ? (arquivos.get(v.documentoVersaoId) ?? null) : null,
     temConteudo: Boolean(v.conteudo),
     linkAtivoAte:
       ctx.vendedor && v.linkExpiraEm && v.linkExpiraEm > new Date() ? v.linkExpiraEm.toISOString() : null,
@@ -470,6 +513,10 @@ export async function liberarVersaoDoEbook(
   const r = await exigirVersao(a, versaoId, "liberar", "aprovada");
   if ("erro" in r) return r;
   const { v } = r;
+  if (v.documentoVersaoId) {
+    const indisponivel = await arquivoIndisponivel(a, v.documentoVersaoId);
+    if (indisponivel) return indisponivel;
+  }
   const empresas = await empresasDoNegocio(a, v.dealId);
   const tr = await tradutor();
   const avisados = await comTenant(a.tenant.id, async (tx) => {
@@ -739,6 +786,8 @@ export async function pdfDaVersaoDoEbook(
   const { v } = r;
   // Versão no data room: link temporário do arquivo (download auditado pelo data room).
   if (v.documentoVersaoId) {
+    const indisponivel = await arquivoIndisponivel(a, v.documentoVersaoId);
+    if (indisponivel) return indisponivel;
     try {
       const link = await linkDeDownload(a, v.documentoVersaoId);
       if ("url" in link)

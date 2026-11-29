@@ -1,5 +1,8 @@
 "use client";
 
+import { createPortal } from "react-dom";
+import type { ReactNode } from "react";
+
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { modeloDoMaterialAcao } from "@/app/acoes/ebook";
@@ -21,11 +24,14 @@ export function MontadorDoMaterial({
   material,
   incluiValuation,
   mudar,
+  lugarDoValuation,
 }: {
   dealId: string;
   material: string;
   incluiValuation: boolean;
   mudar: (c: ConteudoMontado | null) => void;
+  /** Onde mostrar a escolha do valuation (logo abaixo da caixa "Incluir os números do valuation"). */
+  lugarDoValuation?: HTMLElement | null;
 }) {
   const t = useTranslations("ebook.montar");
   const [modelo, setModelo] = useState<ModeloDoMaterial | null>(null);
@@ -67,6 +73,7 @@ export function MontadorDoMaterial({
     atualizar({ ...c, secoes: lista });
     setAtual(j);
   };
+  const portal = (x: ReactNode) => (lugarDoValuation ? createPortal(x, lugarDoValuation) : x);
   const sel = Math.min(atual, c.secoes.length - 1);
   const secao = c.secoes[sel];
 
@@ -75,26 +82,27 @@ export function MontadorDoMaterial({
       <p className="text-muted text-xs">
         {modelo.origem === "versaoAnterior" ? t("origemAnterior") : t("origemPadrao")}
       </p>
-      {incluiValuation && (
-        <label className="block text-sm">
-          <span className="text-text mb-1 block font-medium">{t("valuation")}</span>
-          {modelo.valuations.length === 0 ? (
-            <span className="text-muted block text-xs">{t("semValuation")}</span>
-          ) : (
-            <select
-              value={c.valuationId ?? ""}
-              onChange={(e) => atualizar({ ...c, valuationId: e.target.value || null })}
-              className={campo}
-            >
-              {modelo.valuations.map((v) => (
-                <option key={v.id} value={v.id}>
-                  {v.titulo}
-                </option>
-              ))}
-            </select>
-          )}
-        </label>
-      )}
+      {incluiValuation &&
+        portal(
+          <label className="block text-sm">
+            <span className="text-text mb-1 block font-medium">{t("valuation")}</span>
+            {modelo.valuations.length === 0 ? (
+              <span className="text-muted block text-xs">{t("semValuation")}</span>
+            ) : (
+              <select
+                value={c.valuationId ?? ""}
+                onChange={(e) => atualizar({ ...c, valuationId: e.target.value || null })}
+                className={campo}
+              >
+                {modelo.valuations.map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {v.titulo}
+                  </option>
+                ))}
+              </select>
+            )}
+          </label>,
+        )}
       <div className="grid gap-4 sm:grid-cols-[240px_1fr]">
         <nav aria-label={t("secoes")} className="border-border sm:border-r sm:pr-2">
           <ol className="max-h-[50vh] space-y-0.5 overflow-y-auto">

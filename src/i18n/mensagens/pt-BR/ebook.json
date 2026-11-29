@@ -109,7 +109,10 @@
       "secaoLonga": "Uma seção ficou longa demais (título até 120 caracteres; texto até 8.000).",
       "semSecoes": "Inclua ao menos uma seção.",
       "semConteudo": "Esta versão não foi montada no sistema (veio de um PDF): PPTX e página web só para versões montadas.",
-      "linkSoLiberada": "O link privado só existe para versões já liberadas."
+      "linkSoLiberada": "O link privado só existe para versões já liberadas.",
+      "arquivoEmAnonimizacao": "O PDF cita clientes de uma anonimização e espera a revisão de quem o enviou (data room, botão \"Revisar\"). Depois da revisão, ele abre e pode ser liberado.",
+      "arquivoEmVerificacao": "O PDF ainda está na verificação do antivírus. Tente de novo em instantes.",
+      "arquivoBloqueado": "O PDF foi bloqueado pelo antivírus e não pode ser aberto nem liberado."
     },
     "arquivo": "Arquivo (PDF)",
     "arquivoAjuda": "A versão fica no data room, na categoria do material. Sem arquivo (demonstração), entra um PDF de exemplo.",
@@ -161,6 +164,9 @@
       "titulo": "{material} · {codinome}",
       "rodape": "Material confidencial de {escritorio}. Link privado válido até {data}; não encaminhe.",
       "invalido": "Link inválido, expirado ou revogado. Peça um novo a quem enviou."
-    }
+    },
+    "arquivoAnonimizacao": "O PDF cita clientes de uma anonimização: revise no data room antes de abrir ou liberar.",
+    "revisarNoDataRoom": "Revisar no data room",
+    "arquivoVerificando": "PDF em verificação pelo antivírus."
   }
 }
