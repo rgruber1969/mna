@@ -27,7 +27,9 @@ privado; notas internas do negócio (áreas restritas); busca no texto das
 mensagens; servidor MCP só de leitura; Ctrl K em negócios, empresas e
 pessoas, com "Perguntar ao sistema"; IA externa no "Pergunte ao sistema",
 etapa 1 (ADR-0023); aba "APIs e IA" (APIs; IA e MCP); assinatura
-eletrônica pela ZapSign (ADR-0024). Detalhes em `dominio.md`.
+eletrônica pela ZapSign (ADR-0024); editor completo de tema (ADR-0025);
+edição de DOCX no navegador com OnlyOffice (ADR-0026); filtro por grupo
+econômico na anonimização. Detalhes em `dominio.md`.
 
 ## Decisões tomadas (a implementar)
 
@@ -61,9 +63,6 @@ eletrônica pela ZapSign (ADR-0024). Detalhes em `dominio.md`.
 * **IA externa, etapa 2 (IA completa)** e **busca por assunto com IA**:
   exigem novo ADR, contrato com retenção zero e revisão jurídica (a etapa 1
   foi decidida no ADR-0023).
-* **Editor completo de tema** e **edição de DOCX no navegador**: pedidos
-  para implementar (2026-11-29); alternativas apresentadas, aguardando a
-  escolha para o ADR.
 
 ## Versão cliente
 
@@ -78,6 +77,10 @@ eletrônica pela ZapSign (ADR-0024). Detalhes em `dominio.md`.
       escritório (ADR-0024); cadastrar o endereço do aviso automático.
 - [ ] [Acesso] Contas de desenvolvedor no Google e na Microsoft para o
       login social (item abaixo).
+- [ ] [Documentos] Servidor do editor de DOCX (OnlyOffice) em produção:
+      servidor dedicado na mesma região dos dados, `EDITOR_DOCX_*` no
+      ambiente e licença paga se passar do limite de edições simultâneas
+      da edição gratuita (ADR-0026).
 
 ### Esforço P
 
@@ -130,9 +133,6 @@ eletrônica pela ZapSign (ADR-0024). Detalhes em `dominio.md`.
       tenants existentes podem importar ou atualizar.
 - [ ] [White label] Envio de e-mails pelo domínio do próprio cliente (DNS
       do lado dele).
-- [ ] [White label] **Editor completo de tema ("modo avançado")** — pedido
-      para implementar; aguardando a escolha da alternativa (exige ADR,
-      ajuste do ADR-0010).
 - [ ] [Idiomas] Traduções para inglês e espanhol (base pronta, ADR-0020).
 - [ ] [White label] Domínio próprio do cliente (ex.: `mna.cliente.com.br`).
 - [ ] [LGPD] Anonimização a pedido do titular (escopo-v1.md, item 23):
@@ -140,12 +140,17 @@ eletrônica pela ZapSign (ADR-0024). Detalhes em `dominio.md`.
       registro do pedido; até lá, atendimento manual.
 - [ ] [Assinatura] Guardar o PDF assinado como nova versão no data room
       (hoje é baixado da plataforma sob pedido).
+- [ ] [Materiais] **Gerar o OnePager a partir do e-book usando a IA:** a IA
+      resume as seções do e-book montado no sistema numa proposta de
+      OnePager (seções editáveis, sempre revisadas antes de salvar). Depende
+      de qual etapa da IA externa vale para o texto do e-book (etapa 1 só
+      com dados não pessoais e apelidos, ADR-0023; texto completo exige a
+      etapa 2).
+- [ ] [Documentos] Edição de modelos DOCX (templates) no editor do navegador,
+      além das versões do data room (ADR-0026).
 
 ### Esforço G
 
-- [ ] [Documentos] **Edição de DOCX no navegador** (OnlyOffice ou
-      Collabora) — pedido para implementar; aguardando a escolha da
-      alternativa (exige ADR e servidor próprio de edição).
 - [ ] [Busca] Busca por assunto com IA (perguntas em linguagem natural
       sobre os documentos, além da palavra exata). Depende da etapa 2 da
       IA externa.
