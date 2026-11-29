@@ -601,3 +601,23 @@ quem não distingue cores.
 * **Porta única:** o Ctrl K continua achando nomes e páginas na hora, sem
   IA. Quando o texto parece uma pergunta, aparece "Perguntar ao sistema",
   que usa a IA.
+
+
+## Assinatura eletrônica (ADR-0024)
+
+* **Plataforma de assinatura:** um serviço na internet (aqui, a ZapSign)
+  que manda o documento por e-mail a cada signatário, registra quem
+  assinou, quando e de onde, e devolve o PDF assinado com essas provas.
+* **Ambiente de teste (sandbox):** uma cópia da plataforma para ensaiar.
+  Funciona igual, mas o documento não tem valor jurídico e não custa nada.
+  É o "ensaio geral" antes da estreia.
+* **Token:** uma senha longa que a plataforma gera para a aplicação falar
+  com ela em nome do escritório. Fica guardado criptografado com a chave do
+  escritório e nunca aparece de novo na tela.
+* **Aviso automático (webhook):** a plataforma "toca a campainha" da
+  aplicação quando alguém assina. Como qualquer um poderia tocar essa
+  campainha, a aplicação não acredita no recado: ela mesma pergunta à
+  plataforma, com o token, qual é a situação.
+* **Módulo único:** as telas pedem "envie para assinatura" sem saber qual
+  plataforma está por trás, como uma tomada que aceita aparelhos de
+  marcas diferentes. Trocar de plataforma é ligar outro aparelho.

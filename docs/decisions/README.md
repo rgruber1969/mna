@@ -32,6 +32,7 @@ projeto e em `docs/projeto/`.
 | [0021](0021-leitura-de-documentos-para-cadastro.md) | Leitura de documentos | Local sem IA (texto do PDF, CNPJ/CPF, base pública), sempre com conferência; IA depois no mesmo módulo |
 | [0022](0022-busca-por-conteudo-dos-documentos.md) | Busca em documentos | Texto extraído no servidor, no banco com índice em português; só versões visíveis à pessoa; escaneados depois (OCR) |
 | [0023](0023-ia-externa-etapa-1-dados-nao-pessoais.md) | IA externa (etapa 1) | Perguntas ao sistema com IA externa só com dados não pessoais e apelidos; ligada por tenant; motor local de reserva; porta única no Ctrl K |
+| [0024](0024-assinatura-eletronica-modulo-unico-zapsign.md) | Assinatura eletrônica | Módulo único por plataforma, começando pela ZapSign; configuração e token criptografado por tenant; situação sempre consultada na API |
 
 ## Premissas de arquitetura
 

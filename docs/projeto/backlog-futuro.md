@@ -157,5 +157,5 @@ Detalhes em `dominio.md`.
 
 ### V3: esforço G
 
-- [ ] [Documentos] Integração com plataformas de assinatura digital ou
-      eletrônica.
+- [x] [Documentos] Integração com plataformas de assinatura eletrônica
+      (ADR-0024): ZapSign, ambiente de teste na demonstração.
