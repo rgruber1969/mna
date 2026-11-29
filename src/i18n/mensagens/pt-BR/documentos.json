@@ -125,6 +125,17 @@
     "selecionar": "Selecionar {titulo}",
     "selecionarTodos": "Selecionar todos desta página",
     "preparandoZip": "Preparando o ZIP…",
-    "baixarTodasAsVersoes": "Baixar todas as versões (ZIP)"
+    "baixarTodasAsVersoes": "Baixar todas as versões (ZIP)",
+    "editarNoNavegador": "Editar no navegador",
+    "editor": {
+      "titulo": "Edição de {nome}",
+      "carregando": "Abrindo o editor…",
+      "salvarExplica": "Ao salvar (botão de salvar do editor) ou ao fechar esta aba, o documento editado vira uma nova versão no data room, com a mesma lista de acesso.",
+      "foraDoAr": "O servidor de edição não respondeu. Confira se ele está no ar (docker compose up -d) e tente de novo.",
+      "desligado": "A edição de documentos no navegador não está configurada neste ambiente.",
+      "semPermissao": "Você não tem permissão para editar este documento.",
+      "soDocx": "Só versões em Word (DOCX), já liberadas pelo antivírus, podem ser editadas no navegador.",
+      "voltar": "Voltar ao negócio"
+    }
   }
 }

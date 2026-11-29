@@ -61,6 +61,8 @@
       "conta_foto_bloqueada": "Foto da conta bloqueada pelo antivírus",
       "documentos_busca": "Busca de documentos",
       "sessao_entrada": "Entrada no sistema",
+      "documento_editor_aberto": "Documento aberto no editor do navegador",
+      "documento_editado_no_navegador": "Documento editado no navegador (nova versão)",
       "tenant_identidade_avancado_alterado": "Tema avançado alterado",
       "tenant_identidade_avancado_removido": "Tema avançado removido",
       "assinatura_configuracao": "Configuração da assinatura eletrônica alterada",

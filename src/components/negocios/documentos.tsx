@@ -70,6 +70,7 @@ type DataRoom = {
   opcoesDeAcesso: { perfis: Opcao[]; usuarios: (Opcao & { lado: string | null })[] };
   meuLado: string[];
   fechado: boolean;
+  editorDocx?: boolean;
 };
 
 const campo =
@@ -943,6 +944,20 @@ export function DataRoomDoNegocio({
                                       onClick={() => baixar(v.id)}
                                     />
                                   )}
+                                  {dr.editorDocx &&
+                                    d.podeEditar &&
+                                    v.podeBaixar &&
+                                    v.tipo ===
+                                      "application/vnd.openxmlformats-officedocument.wordprocessingml.document" && (
+                                      <a
+                                        href={`/documentos/editar/${v.id}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="text-primary"
+                                      >
+                                        {t("editarNoNavegador")}
+                                      </a>
+                                    )}
                                   {v.tipo === "application/pdf" && v.podeBaixar && (
                                     <BotaoDeAssinatura
                                       versaoId={v.id}

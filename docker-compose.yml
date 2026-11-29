@@ -58,6 +58,28 @@ services:
     ports:
       - "127.0.0.1:${INNGEST_PORT:-8288}:8288"
 
+  # Edição de DOCX no navegador (ADR-0026): OnlyOffice Docs, edição gratuita.
+  # Opcional e pesado (cerca de 4 GB de memória): sobe só com o perfil "editor":
+  #   docker compose --profile editor up -d
+  # Editor: http://localhost:8080 · chama a aplicação em host.docker.internal.
+  editor-docx:
+    image: onlyoffice/documentserver:8.2.2
+    profiles: ["editor"]
+    restart: unless-stopped
+    environment:
+      JWT_ENABLED: "true"
+      JWT_SECRET: ${EDITOR_DOCX_SEGREDO:-}
+      JWT_HEADER: Authorization
+      # Deixa o editor baixar o arquivo da aplicação local (endereço privado).
+      ALLOW_PRIVATE_IP_ADDRESS: "true"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:${EDITOR_DOCX_PORT:-8080}:80"
+    volumes:
+      - editor-docx-dados:/var/www/onlyoffice/Data
+
 volumes:
   db-data:
   arquivos-data:
+  editor-docx-dados:
