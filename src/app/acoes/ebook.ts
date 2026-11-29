@@ -67,3 +67,23 @@ export async function pdfDaVersaoDoEbookAcao(
   const r = await pdfDaVersaoDoEbook(await acesso(), versaoId);
   return "erro" in r ? { erro: await traduzirErro(r) } : r;
 }
+
+/** Apresentação PPTX da versão montada no sistema (base64). */
+export async function pptxDaVersaoAcao(versaoId: string) {
+  const { pptxDaVersao } = await import("@/server/services/ebook-formatos");
+  const r = await pptxDaVersao(await acesso(), versaoId);
+  return "erro" in r ? { erro: await traduzirErro(r) } : r;
+}
+
+/** Cria (ou renova) o link privado da página web da versão liberada. */
+export async function criarLinkPrivadoAcao(versaoId: string) {
+  const { criarLinkPrivado } = await import("@/server/services/ebook-formatos");
+  const r = await criarLinkPrivado(await acesso(), versaoId);
+  return "erro" in r ? { erro: await traduzirErro(r) } : r;
+}
+
+export async function revogarLinkPrivadoAcao(versaoId: string) {
+  const { revogarLinkPrivado } = await import("@/server/services/ebook-formatos");
+  const r = await revogarLinkPrivado(await acesso(), versaoId);
+  return "erro" in r ? { erro: await traduzirErro(r) } : {};
+}

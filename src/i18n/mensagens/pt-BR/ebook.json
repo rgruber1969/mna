@@ -107,7 +107,9 @@
       "semPermissaoDocumentos": "Para gravar ou abrir o material, é preciso também a permissão de Documentos neste negócio.",
       "secaoSemTitulo": "Toda seção precisa de um título.",
       "secaoLonga": "Uma seção ficou longa demais (título até 120 caracteres; texto até 8.000).",
-      "semSecoes": "Inclua ao menos uma seção."
+      "semSecoes": "Inclua ao menos uma seção.",
+      "semConteudo": "Esta versão não foi montada no sistema (veio de um PDF): PPTX e página web só para versões montadas.",
+      "linkSoLiberada": "O link privado só existe para versões já liberadas."
     },
     "arquivo": "Arquivo (PDF)",
     "arquivoAjuda": "A versão fica no data room, na categoria do material. Sem arquivo (demonstração), entra um PDF de exemplo.",
@@ -146,6 +148,19 @@
       "contagem": "Seção {atual} de {total}"
     },
     "fechar": "Fechar",
-    "cancelar": "Cancelar"
+    "cancelar": "Cancelar",
+    "baixarPptx": "Baixar PPTX",
+    "criarLink": "Link privado (página web)",
+    "renovarLink": "Renovar link privado",
+    "revogarLink": "Revogar link",
+    "confirmarRevogarLink": "Revogar o link privado? Quem tiver o endereço não consegue mais abrir.",
+    "linkCopiado": "Link privado criado e copiado. Vale 30 dias; o endereço anterior, se havia, deixou de valer.",
+    "linkNovo": "Link privado (copiado):",
+    "linkAtivo": "Link privado ativo até {data}.",
+    "publico": {
+      "titulo": "{material} · {codinome}",
+      "rodape": "Material confidencial de {escritorio}. Link privado válido até {data}; não encaminhe.",
+      "invalido": "Link inválido, expirado ou revogado. Peça um novo a quem enviou."
+    }
   }
 }
