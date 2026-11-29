@@ -918,7 +918,7 @@ export function DataRoomDoNegocio({
                                 key={v.id}
                                 className="before:border-border relative flex flex-wrap items-start justify-between gap-2 py-2 pl-6 before:absolute before:top-4 before:left-0 before:w-4 before:border-t"
                               >
-                                <span>
+                                <span className="min-w-0 flex-1">
                                   <span className="text-text font-medium">
                                     {t("versaoN", { n: v.numero })} · {v.nomeArquivo} · {tamanho(v.tamanho)}
                                   </span>
@@ -950,7 +950,7 @@ export function DataRoomDoNegocio({
                                     })}
                                   </span>
                                 </span>
-                                <span className="flex items-center gap-1">
+                                <span className="flex shrink-0 items-center gap-1">
                                   {podeVer(v) ? (
                                     <Visualizar
                                       id={v.id}
