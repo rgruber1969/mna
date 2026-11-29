@@ -741,7 +741,8 @@ async function removerVersaoEDocumentoVazio(tx: Tx, versaoId: string, documentoI
 }
 
 /** Versão que a pessoa pode ver (com o documento e a etapa), ou null. */
-async function versaoAcessivel(a: AcessoTenant, versaoId: string) {
+/** Versão que a pessoa vê, com o contexto do data room (também usada pela assinatura eletrônica). */
+export async function versaoAcessivel(a: AcessoTenant, versaoId: string) {
   if (!uuidValido(versaoId)) return null;
   const [linha] = await comTenant(a.tenant.id, (tx) =>
     tx

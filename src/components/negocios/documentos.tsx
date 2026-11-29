@@ -1,5 +1,6 @@
 "use client";
 
+import { BotaoDeAssinatura } from "@/components/negocios/assinatura";
 import { BotaoDeIcone, EspacoDeIcone } from "@/components/ui/icone-de-acao";
 import { Fragment, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
@@ -940,6 +941,12 @@ export function DataRoomDoNegocio({
                                       tipo="baixar"
                                       rotulo={t("baixar")}
                                       onClick={() => baixar(v.id)}
+                                    />
+                                  )}
+                                  {v.tipo === "application/pdf" && v.podeBaixar && (
+                                    <BotaoDeAssinatura
+                                      versaoId={v.id}
+                                      documento={`${d.titulo} (v${v.numero})`}
                                     />
                                   )}
                                   {v.podeBaixarOriginal && (

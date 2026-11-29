@@ -7,7 +7,7 @@ import type { ComponentProps } from "react";
  * (title) e nome acessível (aria-label) iguais ao texto que substituem. Os
  * botões principais dos formulários (Salvar, Criar) continuam com texto.
  */
-export type TipoDeAcao = "editar" | "excluir" | "baixar" | "visualizar" | "novaVersao";
+export type TipoDeAcao = "editar" | "excluir" | "baixar" | "visualizar" | "novaVersao" | "assinar";
 
 const DESENHOS: Record<TipoDeAcao, string> = {
   editar: "M4 20h4l11-11-4-4L4 16zM13 7l4 4",
@@ -15,6 +15,7 @@ const DESENHOS: Record<TipoDeAcao, string> = {
   baixar: "M12 4v11M7 10l5 5 5-5M5 20h14",
   visualizar: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4",
   novaVersao: "M12 20V9M7 14l5-5 5 5M5 4h14",
+  assinar: "M3 21c3 0 4-3 6-3s2 2 4 2 3-2 4-2M14 4l4 4-8 8H6v-4z",
 };
 
 export function IconeDeAcao({ tipo }: { tipo: TipoDeAcao }) {

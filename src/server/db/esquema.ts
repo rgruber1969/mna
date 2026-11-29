@@ -81,6 +81,10 @@ export const tenant = pgTable("tenant", {
     .default(["Imediata", "Alta", "Média", "Baixa"]),
   /** IA externa no "Pergunte ao sistema" (ADR-0023, etapa 1): desligada por padrão; só o administrador liga. */
   iaExterna: boolean("ia_externa").notNull().default(false),
+  /** Assinatura eletrônica (ADR-0024): plataforma, ambiente e token (criptografado com a chave do tenant). */
+  assinaturaPlataforma: text("assinatura_plataforma").$type<"zapsign">(),
+  assinaturaAmbiente: text("assinatura_ambiente").$type<"teste" | "producao">(),
+  assinaturaToken: text("assinatura_token"),
   criadoEm: timestamp("criado_em", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -1995,4 +1999,40 @@ export const notaInterna = pgTable(
     atualizadoEm: atualizadoEm(),
   },
   (t) => [index("nota_interna_deal_idx").on(t.tenantId, t.dealId), isolamento()],
+).enableRLS();
+
+/**
+ * Documento enviado para assinatura eletrônica (ADR-0024). A situação vem
+ * sempre da consulta à plataforma; o aviso automático só dispara a consulta.
+ * Dados pessoais: nome e e-mail dos signatários (dados-pessoais.md).
+ */
+export const assinatura = pgTable(
+  "assinatura",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: doTenant(),
+    dealId: uuid("deal_id")
+      .notNull()
+      .references(() => deal.id, { onDelete: "cascade" }),
+    versaoId: uuid("versao_id")
+      .notNull()
+      .references(() => documentoVersao.id, { onDelete: "cascade" }),
+    plataforma: text("plataforma").$type<"zapsign">().notNull(),
+    ambiente: text("ambiente").$type<"teste" | "producao">().notNull(),
+    /** Identificador do documento na plataforma. */
+    externoId: text("externo_id").notNull(),
+    situacao: text("situacao").$type<"pendente" | "assinado" | "recusado" | "cancelado" | "expirado">().notNull(),
+    signatarios: jsonb("signatarios")
+      .$type<{ nome: string; email: string; situacao: string; assinadoEm: string | null; link: string | null }[]>()
+      .notNull()
+      .default([]),
+    criadoPor: uuid("criado_por").references(() => usuario.id, { onDelete: "set null" }),
+    criadoEm: criadoEm(),
+    atualizadoEm: atualizadoEm(),
+  },
+  (t) => [
+    index("assinatura_versao_idx").on(t.tenantId, t.versaoId),
+    index("assinatura_externo_idx").on(t.tenantId, t.externoId),
+    isolamento(),
+  ],
 ).enableRLS();

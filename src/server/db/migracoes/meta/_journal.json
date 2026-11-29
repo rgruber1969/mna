@@ -463,6 +463,13 @@
       "when": 1795959446705,
       "tag": "0065_ia_externa",
       "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1795963242903,
+      "tag": "0066_assinatura",
+      "breakpoints": true
     }
   ]
 }

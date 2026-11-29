@@ -2,6 +2,16 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import pg from "pg";
 import { auth } from "@/server/auth/auth";
 import { perguntarComIa } from "./assistente-ia";
+import {
+  assinaturasDaVersao,
+  cancelarAssinatura,
+  configuracaoDaAssinatura,
+  enviarParaAssinatura,
+  linkDoArquivoAssinado,
+  receberAvisoDaPlataforma,
+  salvarConfiguracaoDaAssinatura,
+  usarBuscaDaPlataforma,
+} from "./assinaturas";
 import { AcessoNegado, type AcessoTenant } from "./acesso";
 import { completarCadastrosPadrao } from "./cadastros-padrao";
 import { criarEmpresa, criarGrupo, excluirEmpresa } from "./empresas";
@@ -976,6 +986,116 @@ describe("data room", () => {
     expect(await excluirVersao(acesso("gestor"), v1.versaoId)).toEqual({ ok: true });
   });
 
+  it("assinatura eletrônica (ADR-0024): token criptografado, envio, aviso automático e PDF assinado", async () => {
+    const pedidos: { url: string; metodo: string; corpo: string; autorizacao: string }[] = [];
+    usarBuscaDaPlataforma((async (url: string | URL | Request, init?: RequestInit) => {
+      const u = String(url);
+      const h = new Headers(init?.headers);
+      pedidos.push({
+        url: u,
+        metodo: init?.method ?? "GET",
+        corpo: String(init?.body ?? ""),
+        autorizacao: h.get("authorization") ?? "",
+      });
+      const json = (x: unknown) => new Response(JSON.stringify(x), { status: 200 });
+      if (u.endsWith("/docs/?page=1")) return json([]);
+      if (u.endsWith("/docs/") && init?.method === "POST")
+        return json({
+          token: "doc-teste-123",
+          status: "pending",
+          signers: [
+            {
+              name: "Signatária",
+              email: "sig@exemplo.test",
+              status: "new",
+              sign_url: "https://exemplo.test/assinar/1",
+            },
+          ],
+        });
+      if (u.endsWith("/docs/doc-teste-123/"))
+        return json({
+          token: "doc-teste-123",
+          status: "signed",
+          signed_file: "https://exemplo.test/assinado.pdf",
+          signers: [
+            {
+              name: "Signatária",
+              email: "sig@exemplo.test",
+              status: "signed",
+              signed_at: "2026-11-29T12:00:00Z",
+            },
+          ],
+        });
+      return new Response(null, { status: 404 });
+    }) as typeof fetch);
+    try {
+      const adm = acesso("admin", true);
+      expect(
+        await salvarConfiguracaoDaAssinatura(adm, { plataforma: "zapsign", ambiente: "teste", token: "" }),
+      ).toEqual({
+        erro: "assinatura.erros.tokenObrigatorio",
+      });
+      expect(
+        await salvarConfiguracaoDaAssinatura(adm, {
+          plataforma: "zapsign",
+          ambiente: "teste",
+          token: "tok-fake-123",
+        }),
+      ).toEqual({ ok: true });
+      const cfg = await configuracaoDaAssinatura(adm);
+      expect(cfg).toMatchObject({ plataforma: "zapsign", ambiente: "teste", tokenConfigurado: true });
+      expect(JSON.stringify(cfg)).not.toContain("tok-fake-123");
+      const gravado = (await dono.query(`select assinatura_token from tenant where id = $1`, [tenantId]))
+        .rows[0];
+      expect(gravado.assinatura_token).not.toContain("tok-fake-123");
+
+      const v = await enviar("para-assinar.pdf", pdfComTexto(["MINUTA PARA ASSINAR"]), "gestor", {
+        titulo: "Minuta",
+      });
+      if (!("versaoId" in v)) throw new Error(v.erro);
+      expect(
+        await enviarParaAssinatura(acesso("gestor"), v.versaoId, [{ nome: "x", email: "nao-e-email" }]),
+      ).toEqual({
+        erro: "assinatura.erros.signatariosInvalidos",
+      });
+      const envio = await enviarParaAssinatura(acesso("gestor"), v.versaoId, [
+        { nome: "Signatária", email: "sig@exemplo.test" },
+      ]);
+      expect(envio).toMatchObject({ id: expect.any(String) });
+      const post = pedidos.find((p) => p.metodo === "POST")!;
+      expect(post.autorizacao).toBe("Bearer tok-fake-123");
+      expect(post.url).toContain("sandbox.api.zapsign.com.br");
+      expect(JSON.parse(post.corpo)).toMatchObject({
+        name: "Minuta (v1)",
+        signers: [{ email: "sig@exemplo.test" }],
+      });
+
+      let lista = await assinaturasDaVersao(acesso("gestor"), v.versaoId);
+      expect(lista).toMatchObject({
+        configurada: true,
+        podeEnviar: true,
+        assinaturas: [{ situacao: "pendente" }],
+      });
+      // Aviso automático: só o identificador importa; a situação vem da consulta à plataforma.
+      await receberAvisoDaPlataforma(`ng-${sufixo}`, { token: "doc-teste-123", status: "qualquer coisa" });
+      lista = await assinaturasDaVersao(acesso("gestor"), v.versaoId);
+      expect(lista).toMatchObject({ assinaturas: [{ situacao: "assinado" }] });
+      const id = "assinaturas" in lista ? lista.assinaturas[0].id : "";
+      expect(await linkDoArquivoAssinado(acesso("gestor"), id)).toEqual({
+        url: "https://exemplo.test/assinado.pdf",
+      });
+      expect(await cancelarAssinatura(acesso("gestor"), id)).toEqual({
+        erro: "assinatura.erros.naoPendente",
+      });
+    } finally {
+      usarBuscaDaPlataforma(undefined);
+      await dono.query(
+        `update tenant set assinatura_plataforma = null, assinatura_ambiente = null, assinatura_token = null where id = $1`,
+        [tenantId],
+      );
+    }
+  });
+
   it("recusa formato falso e bloqueia vírus (EICAR); alcance por etapa limita onde enviar", async () => {
     expect(await enviar("falso.pdf", new TextEncoder().encode("isto não é um PDF"), "gestor")).toMatchObject({
       erro: "documentos.erros.formato",
@@ -1126,7 +1246,10 @@ describe("IA externa, etapa 1 (ADR-0023)", () => {
     expect(enviados[1]).not.toContain('\\"gestor\\"');
     expect(enviados[1]).not.toContain("Venda da Vendedora Exemplo");
     expect(enviados[1]).not.toContain("Vendedora Exemplo Ltda");
-    expect(r).toMatchObject({ texto: "O gestor coordena o Projeto Gadol.", ferramentas: ["negocios_em_aberto"] });
+    expect(r).toMatchObject({
+      texto: "O gestor coordena o Projeto Gadol.",
+      ferramentas: ["negocios_em_aberto"],
+    });
     expect("negocios" in r && r.negocios.map((n) => n.id)).toEqual([negocioId]);
   });
 });
