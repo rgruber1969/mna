@@ -88,45 +88,681 @@
       "campoDaLista": "dentro de {inicio}…{fim}"
     },
     "catalogo": {
-      "negocio_numero": { "descricao": "Número do negócio", "exemplo": "27" },
-      "negocio_codinome": { "descricao": "Codinome do negócio", "exemplo": "Projeto Atlas" },
+      "negocio_numero": {
+        "descricao": "Número do negócio",
+        "exemplo": "27"
+      },
+      "negocio_codinome": {
+        "descricao": "Codinome do negócio",
+        "exemplo": "Projeto Atlas"
+      },
       "negocio_nome": {
         "descricao": "Nome do negócio como aparece nas telas (número e codinome)",
         "exemplo": "N-0027 Projeto Atlas"
       },
-      "negocio_tipo": { "descricao": "Tipo de operação", "exemplo": "Aquisição total" },
-      "negocio_valorEstimado": { "descricao": "Valor estimado do negócio", "exemplo": "R$ 25.000.000,00" },
-      "negocio_previsaoFechamento": { "descricao": "Previsão de fechamento", "exemplo": "31/03/2027" },
-      "negocio_dataInicio": { "descricao": "Data de início do negócio", "exemplo": "02/09/2026" },
+      "negocio_nomeInterno": {
+        "descricao": "Nome interno (só para quem vê o lado vendedor)",
+        "exemplo": "Venda da Agro Exemplo"
+      },
+      "negocio_descricao": {
+        "descricao": "Descrição do negócio (só para quem vê o lado vendedor)",
+        "exemplo": "Venda de 100% das quotas"
+      },
+      "negocio_tipo": {
+        "descricao": "Tipo de operação",
+        "exemplo": "Aquisição total"
+      },
+      "negocio_situacao": {
+        "descricao": "Situação do negócio",
+        "exemplo": "Em andamento"
+      },
+      "negocio_etapaAtual": {
+        "descricao": "Etapa atual (a em andamento mais avançada)",
+        "exemplo": "Diligência"
+      },
+      "negocio_grupo": {
+        "descricao": "Grupo econômico da vendedora (só para quem vê o lado vendedor)",
+        "exemplo": "Grupo Exemplo"
+      },
+      "negocio_valorEstimado": {
+        "descricao": "Valor estimado do negócio",
+        "exemplo": "R$ 25.000.000,00"
+      },
+      "negocio_valorEstimadoExtenso": {
+        "descricao": "Valor estimado do negócio, por extenso",
+        "exemplo": "vinte e cinco milhões de reais"
+      },
+      "negocio_percentual": {
+        "descricao": "Percentual adquirido (100% na aquisição total)",
+        "exemplo": "100,00%"
+      },
+      "negocio_percentualExtenso": {
+        "descricao": "Percentual adquirido (100% na aquisição total), por extenso",
+        "exemplo": "cem por cento"
+      },
+      "negocio_dataInicio": {
+        "descricao": "Data de início do negócio",
+        "exemplo": "02/09/2026"
+      },
+      "negocio_previsaoFechamento": {
+        "descricao": "Previsão de fechamento (closing)",
+        "exemplo": "31/03/2027"
+      },
       "negocio_vendedoras": {
         "descricao": "Nomes das vendedoras, separados por ponto e vírgula",
         "exemplo": "Agro Exemplo Ltda; Sementes Teste S.A."
+      },
+      "negocio_vendedorasNomes": {
+        "descricao": "Nomes das vendedoras unidos (\"A e B\", \"A, B e C\")",
+        "exemplo": "Agro Exemplo Ltda e Sementes Teste S.A."
+      },
+      "negocio_vendedorasComCnpj": {
+        "descricao": "Vendedoras com o CNPJ, unidas como numa carta",
+        "exemplo": "Agro Exemplo Ltda, inscrita no CNPJ sob o nº 11.222.333/0001-81 e Sementes Teste S.A., inscrita no CNPJ sob o nº 11.444.777/0001-61"
       },
       "negocio_compradoras": {
         "descricao": "Nomes das compradoras, separados por ponto e vírgula",
         "exemplo": "Compradora Exemplo S.A."
       },
-      "vendedoras_nome": { "descricao": "Nome de cada vendedora", "exemplo": "Agro Exemplo Ltda" },
-      "vendedoras_cnpj": { "descricao": "CNPJ de cada vendedora", "exemplo": "11.222.333/0001-81" },
-      "compradoras_nome": { "descricao": "Nome de cada compradora", "exemplo": "Compradora Exemplo S.A." },
-      "compradoras_cnpj": { "descricao": "CNPJ de cada compradora", "exemplo": "11.444.777/0001-61" },
-      "contrato_titulo": { "descricao": "Título do contrato", "exemplo": "Mandato de venda – Projeto Atlas" },
-      "contrato_tipo": { "descricao": "Tipo do contrato", "exemplo": "Mandato do advisor" },
+      "compradora_razaoSocial": {
+        "descricao": "Razão social da compradora escolhida",
+        "exemplo": "Compradora Exemplo S.A."
+      },
+      "compradora_nomeFantasia": {
+        "descricao": "Nome fantasia da compradora escolhida",
+        "exemplo": "Compradora Exemplo"
+      },
+      "compradora_cnpj": {
+        "descricao": "CNPJ da compradora escolhida",
+        "exemplo": "11.444.777/0001-61"
+      },
+      "compradora_logradouro": {
+        "descricao": "Logradouro da compradora escolhida",
+        "exemplo": "Rua das Palmeiras"
+      },
+      "compradora_numero": {
+        "descricao": "Número do endereço da compradora escolhida",
+        "exemplo": "100"
+      },
+      "compradora_complemento": {
+        "descricao": "Complemento da compradora escolhida",
+        "exemplo": "Sala 12"
+      },
+      "compradora_bairro": {
+        "descricao": "Bairro da compradora escolhida",
+        "exemplo": "Centro"
+      },
+      "compradora_cidade": {
+        "descricao": "Cidade da compradora escolhida",
+        "exemplo": "Cidade Exemplo"
+      },
+      "compradora_uf": {
+        "descricao": "UF da compradora escolhida",
+        "exemplo": "SC"
+      },
+      "compradora_cep": {
+        "descricao": "CEP da compradora escolhida",
+        "exemplo": "89000-000"
+      },
+      "compradora_cidadeUf": {
+        "descricao": "Cidade/UF da compradora escolhida",
+        "exemplo": "Cidade Exemplo/SC"
+      },
+      "compradora_endereco": {
+        "descricao": "Endereço completo numa linha da compradora escolhida",
+        "exemplo": "Rua das Palmeiras, 100, Sala 12, Centro, Cidade Exemplo/SC, CEP 89000-000"
+      },
+      "vendedora_razaoSocial": {
+        "descricao": "Razão social da vendedora principal (a primeira)",
+        "exemplo": "Agro Exemplo Ltda"
+      },
+      "vendedora_nomeFantasia": {
+        "descricao": "Nome fantasia da vendedora principal (a primeira)",
+        "exemplo": "Agro Exemplo"
+      },
+      "vendedora_cnpj": {
+        "descricao": "CNPJ da vendedora principal (a primeira)",
+        "exemplo": "11.222.333/0001-81"
+      },
+      "vendedora_logradouro": {
+        "descricao": "Logradouro da vendedora principal (a primeira)",
+        "exemplo": "Rua das Palmeiras"
+      },
+      "vendedora_numero": {
+        "descricao": "Número do endereço da vendedora principal (a primeira)",
+        "exemplo": "100"
+      },
+      "vendedora_complemento": {
+        "descricao": "Complemento da vendedora principal (a primeira)",
+        "exemplo": "Sala 12"
+      },
+      "vendedora_bairro": {
+        "descricao": "Bairro da vendedora principal (a primeira)",
+        "exemplo": "Centro"
+      },
+      "vendedora_cidade": {
+        "descricao": "Cidade da vendedora principal (a primeira)",
+        "exemplo": "Cidade Exemplo"
+      },
+      "vendedora_uf": {
+        "descricao": "UF da vendedora principal (a primeira)",
+        "exemplo": "SC"
+      },
+      "vendedora_cep": {
+        "descricao": "CEP da vendedora principal (a primeira)",
+        "exemplo": "89000-000"
+      },
+      "vendedora_cidadeUf": {
+        "descricao": "Cidade/UF da vendedora principal (a primeira)",
+        "exemplo": "Cidade Exemplo/SC"
+      },
+      "vendedora_endereco": {
+        "descricao": "Endereço completo numa linha da vendedora principal (a primeira)",
+        "exemplo": "Rua das Palmeiras, 100, Sala 12, Centro, Cidade Exemplo/SC, CEP 89000-000"
+      },
+      "condicoes_compradora": {
+        "descricao": "Compradora da oferta escolhida",
+        "exemplo": "Compradora Exemplo S.A."
+      },
+      "condicoes_instrumento": {
+        "descricao": "Instrumento da oferta",
+        "exemplo": "LOI"
+      },
+      "condicoes_data": {
+        "descricao": "Data da oferta",
+        "exemplo": "15/11/2026"
+      },
+      "condicoes_validade": {
+        "descricao": "Validade da oferta",
+        "exemplo": "15/12/2026"
+      },
+      "condicoes_valuation": {
+        "descricao": "Enterprise value (valuation máximo)",
+        "exemplo": "R$ 8.500.000,00"
+      },
+      "condicoes_valuationExtenso": {
+        "descricao": "Enterprise value (valuation máximo), por extenso",
+        "exemplo": "oito milhões e quinhentos mil reais"
+      },
+      "condicoes_equity": {
+        "descricao": "Equity value",
+        "exemplo": "R$ 8.000.000,00"
+      },
+      "condicoes_equityExtenso": {
+        "descricao": "Equity value, por extenso",
+        "exemplo": "oito milhões de reais"
+      },
+      "condicoes_vista": {
+        "descricao": "Pagamento à vista",
+        "exemplo": "R$ 4.250.000,00"
+      },
+      "condicoes_vistaExtenso": {
+        "descricao": "Pagamento à vista, por extenso",
+        "exemplo": "quatro milhões duzentos e cinquenta mil reais"
+      },
+      "condicoes_vistaPercentual": {
+        "descricao": "À vista, em % do valuation",
+        "exemplo": "50,00%"
+      },
+      "condicoes_vistaPercentualExtenso": {
+        "descricao": "À vista, em % do valuation, por extenso",
+        "exemplo": "cinquenta por cento"
+      },
+      "condicoes_quantidadeParcelas": {
+        "descricao": "Quantidade de parcelas",
+        "exemplo": "2"
+      },
+      "condicoes_parcelado": {
+        "descricao": "Total parcelado",
+        "exemplo": "R$ 3.400.000,00"
+      },
+      "condicoes_parceladoExtenso": {
+        "descricao": "Total parcelado, por extenso",
+        "exemplo": "três milhões e quatrocentos mil reais"
+      },
+      "condicoes_parceladoPercentual": {
+        "descricao": "Total parcelado, em % do valuation",
+        "exemplo": "40,00%"
+      },
+      "condicoes_parceladoPercentualExtenso": {
+        "descricao": "Total parcelado, em % do valuation, por extenso",
+        "exemplo": "quarenta por cento"
+      },
+      "condicoes_correcao": {
+        "descricao": "Correção das parcelas",
+        "exemplo": "100% do CDI"
+      },
+      "condicoes_retencao": {
+        "descricao": "Retenção ou garantia (descrição e prazo)",
+        "exemplo": "10% retidos por 24 meses para contingências"
+      },
+      "condicoes_retencaoValor": {
+        "descricao": "Valor retido",
+        "exemplo": "R$ 850.000,00"
+      },
+      "condicoes_retencaoValorExtenso": {
+        "descricao": "Valor retido, por extenso",
+        "exemplo": "oitocentos e cinquenta mil reais"
+      },
+      "condicoes_earnout": {
+        "descricao": "Earn-out (condição e prazo)",
+        "exemplo": "Até R$ 1.000.000,00 se o EBITDA de 2027 passar da meta"
+      },
+      "condicoes_earnoutValor": {
+        "descricao": "Valor do earn-out",
+        "exemplo": "R$ 1.000.000,00"
+      },
+      "condicoes_earnoutValorExtenso": {
+        "descricao": "Valor do earn-out, por extenso",
+        "exemplo": "um milhão de reais"
+      },
+      "condicoes_earnoutPercentual": {
+        "descricao": "Earn-out, em % do valuation",
+        "exemplo": "11,76%"
+      },
+      "condicoes_earnoutPercentualExtenso": {
+        "descricao": "Earn-out, em % do valuation, por extenso",
+        "exemplo": "onze vírgula setenta e seis por cento"
+      },
+      "condicoes_condicoesPrecedentes": {
+        "descricao": "Condições precedentes",
+        "exemplo": "Aprovação do CADE e diligência sem achados relevantes"
+      },
+      "condicoes_garantiasCompradora": {
+        "descricao": "Garantias da compradora",
+        "exemplo": "Fiança bancária das parcelas"
+      },
+      "condicoes_garantiasVendedora": {
+        "descricao": "Garantias da vendedora",
+        "exemplo": "Declarações e garantias usuais"
+      },
+      "condicoes_transicao": {
+        "descricao": "Condições de transição",
+        "exemplo": "Sócios ficam 12 meses na gestão"
+      },
+      "condicoes_exclusividade": {
+        "descricao": "Exclusividade (texto da oferta)",
+        "exemplo": "90 dias a contar da assinatura"
+      },
+      "condicoes_naoConcorrencia": {
+        "descricao": "Não-concorrência (texto da oferta)",
+        "exemplo": "5 anos no mesmo setor"
+      },
+      "condicoes_observacoes": {
+        "descricao": "Observações da oferta",
+        "exemplo": "Sujeito à diligência"
+      },
+      "valuation_titulo": {
+        "descricao": "Título do valuation do negócio",
+        "exemplo": "Valuation Projeto Atlas"
+      },
+      "valuation_ponderado": {
+        "descricao": "Valor ponderado do valuation",
+        "exemplo": "R$ 8.200.000,00"
+      },
+      "valuation_ponderadoExtenso": {
+        "descricao": "Valor ponderado do valuation, por extenso",
+        "exemplo": "oito milhões e duzentos mil reais"
+      },
+      "valuation_minimo": {
+        "descricao": "Faixa do valuation: mínimo",
+        "exemplo": "R$ 7.500.000,00"
+      },
+      "valuation_minimoExtenso": {
+        "descricao": "Faixa do valuation: mínimo, por extenso",
+        "exemplo": "sete milhões e quinhentos mil reais"
+      },
+      "valuation_maximo": {
+        "descricao": "Faixa do valuation: máximo",
+        "exemplo": "R$ 9.000.000,00"
+      },
+      "valuation_maximoExtenso": {
+        "descricao": "Faixa do valuation: máximo, por extenso",
+        "exemplo": "nove milhões de reais"
+      },
+      "prazos_exclusividadeCompradora": {
+        "descricao": "Compradora com exclusividade (só para o lado vendedor)",
+        "exemplo": "Compradora Exemplo S.A."
+      },
+      "prazos_exclusividadeInicio": {
+        "descricao": "Início da exclusividade",
+        "exemplo": "01/12/2026"
+      },
+      "prazos_exclusividadeFim": {
+        "descricao": "Fim da exclusividade (com prorrogações)",
+        "exemplo": "01/03/2027"
+      },
+      "prazos_exclusividadeDias": {
+        "descricao": "Dias de exclusividade",
+        "exemplo": "90"
+      },
+      "prazos_exclusividadeDiasExtenso": {
+        "descricao": "Dias de exclusividade, por extenso",
+        "exemplo": "noventa"
+      },
+      "prazos_prazoEstimado": {
+        "descricao": "Prazo estimado (fim previsto da última etapa)",
+        "exemplo": "30/04/2027"
+      },
+      "escritorio_nome": {
+        "descricao": "Nome do escritório (como aparece no sistema)",
+        "exemplo": "Escritório Exemplo"
+      },
+      "escritorio_cidade": {
+        "descricao": "Cidade do escritório",
+        "exemplo": "Cidade Exemplo"
+      },
+      "escritorio_uf": {
+        "descricao": "UF do escritório",
+        "exemplo": "SC"
+      },
+      "escritorio_cidadeUf": {
+        "descricao": "Cidade/UF do escritório",
+        "exemplo": "Cidade Exemplo/SC"
+      },
+      "data_hoje": {
+        "descricao": "Data em que o documento é gerado",
+        "exemplo": "29/11/2026"
+      },
+      "data_hojeExtenso": {
+        "descricao": "Data em que o documento é gerado, por extenso",
+        "exemplo": "29 de novembro de 2026"
+      },
+      "data_localEData": {
+        "descricao": "Local (cidade do escritório) e data por extenso",
+        "exemplo": "Cidade Exemplo, 29 de novembro de 2026"
+      },
+      "compradoras_nome": {
+        "descricao": "Razão social de cada compradora",
+        "exemplo": "Compradora Exemplo S.A."
+      },
+      "compradoras_nomeFantasia": {
+        "descricao": "Nome fantasia de cada compradora",
+        "exemplo": "Compradora Exemplo"
+      },
+      "compradoras_cnpj": {
+        "descricao": "CNPJ de cada compradora",
+        "exemplo": "11.444.777/0001-61"
+      },
+      "compradoras_logradouro": {
+        "descricao": "Logradouro de cada compradora",
+        "exemplo": "Rua das Palmeiras"
+      },
+      "compradoras_numero": {
+        "descricao": "Número do endereço de cada compradora",
+        "exemplo": "100"
+      },
+      "compradoras_complemento": {
+        "descricao": "Complemento de cada compradora",
+        "exemplo": "Sala 12"
+      },
+      "compradoras_bairro": {
+        "descricao": "Bairro de cada compradora",
+        "exemplo": "Centro"
+      },
+      "compradoras_cidade": {
+        "descricao": "Cidade de cada compradora",
+        "exemplo": "Cidade Exemplo"
+      },
+      "compradoras_uf": {
+        "descricao": "UF de cada compradora",
+        "exemplo": "SC"
+      },
+      "compradoras_cep": {
+        "descricao": "CEP de cada compradora",
+        "exemplo": "89000-000"
+      },
+      "compradoras_cidadeUf": {
+        "descricao": "Cidade/UF de cada compradora",
+        "exemplo": "Cidade Exemplo/SC"
+      },
+      "compradoras_endereco": {
+        "descricao": "Endereço completo numa linha de cada compradora",
+        "exemplo": "Rua das Palmeiras, 100, Sala 12, Centro, Cidade Exemplo/SC, CEP 89000-000"
+      },
+      "vendedoras_nome": {
+        "descricao": "Razão social de cada vendedora",
+        "exemplo": "Agro Exemplo Ltda"
+      },
+      "vendedoras_nomeFantasia": {
+        "descricao": "Nome fantasia de cada vendedora",
+        "exemplo": "Agro Exemplo"
+      },
+      "vendedoras_cnpj": {
+        "descricao": "CNPJ de cada vendedora",
+        "exemplo": "11.222.333/0001-81"
+      },
+      "vendedoras_logradouro": {
+        "descricao": "Logradouro de cada vendedora",
+        "exemplo": "Rua das Palmeiras"
+      },
+      "vendedoras_numero": {
+        "descricao": "Número do endereço de cada vendedora",
+        "exemplo": "100"
+      },
+      "vendedoras_complemento": {
+        "descricao": "Complemento de cada vendedora",
+        "exemplo": "Sala 12"
+      },
+      "vendedoras_bairro": {
+        "descricao": "Bairro de cada vendedora",
+        "exemplo": "Centro"
+      },
+      "vendedoras_cidade": {
+        "descricao": "Cidade de cada vendedora",
+        "exemplo": "Cidade Exemplo"
+      },
+      "vendedoras_uf": {
+        "descricao": "UF de cada vendedora",
+        "exemplo": "SC"
+      },
+      "vendedoras_cep": {
+        "descricao": "CEP de cada vendedora",
+        "exemplo": "89000-000"
+      },
+      "vendedoras_cidadeUf": {
+        "descricao": "Cidade/UF de cada vendedora",
+        "exemplo": "Cidade Exemplo/SC"
+      },
+      "vendedoras_endereco": {
+        "descricao": "Endereço completo numa linha de cada vendedora",
+        "exemplo": "Rua das Palmeiras, 100, Sala 12, Centro, Cidade Exemplo/SC, CEP 89000-000"
+      },
+      "socios_nome": {
+        "descricao": "Nome de cada sócio ou representante da vendedora (destinatários)",
+        "exemplo": "Maria Exemplo"
+      },
+      "socios_cargo": {
+        "descricao": "Cargo ou vínculo de cada sócio ou representante da vendedora (destinatários)",
+        "exemplo": "Sócia administradora"
+      },
+      "socios_email": {
+        "descricao": "E-mail de cada sócio ou representante da vendedora (destinatários)",
+        "exemplo": "maria@exemplo.test"
+      },
+      "socios_empresa": {
+        "descricao": "Empresa de cada sócio ou representante da vendedora (destinatários)",
+        "exemplo": "Agro Exemplo Ltda"
+      },
+      "signatariosVendedor_nome": {
+        "descricao": "Nome de cada participante do lado vendedor",
+        "exemplo": "Maria Exemplo"
+      },
+      "signatariosVendedor_cargo": {
+        "descricao": "Cargo ou vínculo de cada participante do lado vendedor",
+        "exemplo": "Sócia administradora"
+      },
+      "signatariosVendedor_email": {
+        "descricao": "E-mail de cada participante do lado vendedor",
+        "exemplo": "maria@exemplo.test"
+      },
+      "signatariosVendedor_empresa": {
+        "descricao": "Empresa de cada participante do lado vendedor",
+        "exemplo": "Agro Exemplo Ltda"
+      },
+      "signatariosVendedor_perfil": {
+        "descricao": "Perfil no negócio de cada participante do lado vendedor",
+        "exemplo": "Representante"
+      },
+      "signatariosComprador_nome": {
+        "descricao": "Nome de cada participante do lado comprador",
+        "exemplo": "Maria Exemplo"
+      },
+      "signatariosComprador_cargo": {
+        "descricao": "Cargo ou vínculo de cada participante do lado comprador",
+        "exemplo": "Sócia administradora"
+      },
+      "signatariosComprador_email": {
+        "descricao": "E-mail de cada participante do lado comprador",
+        "exemplo": "maria@exemplo.test"
+      },
+      "signatariosComprador_empresa": {
+        "descricao": "Empresa de cada participante do lado comprador",
+        "exemplo": "Agro Exemplo Ltda"
+      },
+      "signatariosComprador_perfil": {
+        "descricao": "Perfil no negócio de cada participante do lado comprador",
+        "exemplo": "Representante"
+      },
+      "parcelas_numero": {
+        "descricao": "Número da parcela",
+        "exemplo": "1"
+      },
+      "parcelas_valor": {
+        "descricao": "Valor da parcela",
+        "exemplo": "R$ 1.700.000,00"
+      },
+      "parcelas_valorExtenso": {
+        "descricao": "Valor da parcela, por extenso",
+        "exemplo": "um milhão e setecentos mil reais"
+      },
+      "parcelas_percentual": {
+        "descricao": "Parcela, em % do valuation",
+        "exemplo": "20,00%"
+      },
+      "parcelas_percentualExtenso": {
+        "descricao": "Parcela, em % do valuation, por extenso",
+        "exemplo": "vinte por cento"
+      },
+      "parcelas_prazo": {
+        "descricao": "Prazo da parcela (meses após o closing ou data)",
+        "exemplo": "12 meses após o closing"
+      },
+      "parcelas_meses": {
+        "descricao": "Meses após o closing",
+        "exemplo": "12"
+      },
+      "parcelas_data": {
+        "descricao": "Data da parcela (quando fixa)",
+        "exemplo": "30/06/2028"
+      },
+      "assessores_nome": {
+        "descricao": "Nome de cada assessor (advisor, escritório, contabilidade, auditoria)",
+        "exemplo": "Advisor Exemplo Ltda"
+      },
+      "assessores_papel": {
+        "descricao": "Papel no negócio",
+        "exemplo": "Advisor da vendedora"
+      },
+      "assessores_lado": {
+        "descricao": "Lado (vendedor ou comprador)",
+        "exemplo": "Vendedor"
+      },
+      "assessores_cnpj": {
+        "descricao": "CNPJ do assessor",
+        "exemplo": "11.555.999/0001-02"
+      },
+      "contratos_titulo": {
+        "descricao": "Título de cada contrato ligado ao negócio",
+        "exemplo": "Mandato de venda"
+      },
+      "contratos_tipo": {
+        "descricao": "Tipo do contrato",
+        "exemplo": "Mandato do advisor"
+      },
+      "contratos_vigencia": {
+        "descricao": "Vigência do contrato",
+        "exemplo": "01/09/2026 a 31/08/2027"
+      },
+      "coordenadores_nome": {
+        "descricao": "Nome de cada coordenador do negócio",
+        "exemplo": "João Exemplo"
+      },
+      "coordenadores_email": {
+        "descricao": "E-mail de cada coordenador",
+        "exemplo": "joao@exemplo.test"
+      },
+      "contrato_titulo": {
+        "descricao": "Título do contrato",
+        "exemplo": "Mandato de venda – Projeto Atlas"
+      },
+      "contrato_tipo": {
+        "descricao": "Tipo do contrato",
+        "exemplo": "Mandato do advisor"
+      },
       "contrato_objeto": {
         "descricao": "Objeto do contrato",
         "exemplo": "Assessoria na venda da participação"
       },
-      "contrato_negocio": { "descricao": "Negócio ligado ao contrato", "exemplo": "N-0027 Projeto Atlas" },
-      "contrato_inicio": { "descricao": "Início da vigência", "exemplo": "01/09/2026" },
-      "contrato_fim": { "descricao": "Fim da vigência", "exemplo": "31/08/2027" },
-      "contrato_vigencia": { "descricao": "Vigência (início a fim)", "exemplo": "01/09/2026 a 31/08/2027" },
-      "contrato_dataAssinatura": { "descricao": "Data de assinatura", "exemplo": "28/08/2026" },
-      "contrato_honorarioFixo": { "descricao": "Honorário fixo", "exemplo": "R$ 30.000,00" },
-      "contrato_successFeePercentual": { "descricao": "Percentual do success fee", "exemplo": "3%" },
-      "contrato_successFeeMinimo": { "descricao": "Valor mínimo do success fee", "exemplo": "R$ 500.000,00" },
+      "contrato_negocio": {
+        "descricao": "Negócio ligado ao contrato",
+        "exemplo": "N-0027 Projeto Atlas"
+      },
+      "contrato_formaPagamento": {
+        "descricao": "Forma de pagamento",
+        "exemplo": "Boleto até o dia 10"
+      },
+      "contrato_honorarioFixo": {
+        "descricao": "Honorário fixo",
+        "exemplo": "R$ 30.000,00"
+      },
+      "contrato_honorarioFixoExtenso": {
+        "descricao": "Honorário fixo, por extenso",
+        "exemplo": "trinta mil reais"
+      },
+      "contrato_periodicidade": {
+        "descricao": "Periodicidade do honorário fixo",
+        "exemplo": "Mensal"
+      },
+      "contrato_successFeePercentual": {
+        "descricao": "Percentual do success fee",
+        "exemplo": "3,00%"
+      },
+      "contrato_successFeePercentualExtenso": {
+        "descricao": "Percentual do success fee, por extenso",
+        "exemplo": "três por cento"
+      },
+      "contrato_successFeeMinimo": {
+        "descricao": "Valor mínimo do success fee",
+        "exemplo": "R$ 500.000,00"
+      },
+      "contrato_successFeeMinimoExtenso": {
+        "descricao": "Valor mínimo do success fee, por extenso",
+        "exemplo": "quinhentos mil reais"
+      },
       "contrato_successFee": {
         "descricao": "Success fee (percentual e mínimo)",
-        "exemplo": "3%, mín. R$ 500.000,00"
+        "exemplo": "3,00%, mín. R$ 500.000,00"
+      },
+      "contrato_inicio": {
+        "descricao": "Início da vigência",
+        "exemplo": "01/09/2026"
+      },
+      "contrato_fim": {
+        "descricao": "Fim da vigência",
+        "exemplo": "31/08/2027"
+      },
+      "contrato_vigencia": {
+        "descricao": "Vigência (início a fim)",
+        "exemplo": "01/09/2026 a 31/08/2027"
+      },
+      "contrato_dataAssinatura": {
+        "descricao": "Data de assinatura",
+        "exemplo": "28/08/2026"
+      },
+      "contrato_exclusividadeAte": {
+        "descricao": "Exclusividade até (contrato exclusivo)",
+        "exemplo": "31/08/2027"
       },
       "contrato_contratantes": {
         "descricao": "Nomes das contratantes, separados por ponto e vírgula",
@@ -136,21 +772,109 @@
         "descricao": "Nomes das contratadas, separados por ponto e vírgula",
         "exemplo": "Escritório Exemplo Advogados"
       },
-      "contratantes_nome": { "descricao": "Nome de cada contratante", "exemplo": "Agro Exemplo Ltda" },
-      "contratantes_cnpj": { "descricao": "CNPJ de cada contratante", "exemplo": "11.222.333/0001-81" },
+      "contrato_contratantesNomes": {
+        "descricao": "Nomes das contratantes unidos (\"A e B\")",
+        "exemplo": "Agro Exemplo Ltda e Sementes Teste S.A."
+      },
+      "contrato_contratantesComCnpj": {
+        "descricao": "Contratantes com o CNPJ, unidas como numa carta",
+        "exemplo": "Agro Exemplo Ltda, inscrita no CNPJ sob o nº 11.222.333/0001-81"
+      },
+      "contratantes_nome": {
+        "descricao": "Razão social de cada contratante",
+        "exemplo": "Agro Exemplo Ltda"
+      },
+      "contratantes_nomeFantasia": {
+        "descricao": "Nome fantasia de cada contratante",
+        "exemplo": "Agro Exemplo"
+      },
+      "contratantes_cnpj": {
+        "descricao": "CNPJ de cada contratante",
+        "exemplo": "11.222.333/0001-81"
+      },
+      "contratantes_logradouro": {
+        "descricao": "Logradouro de cada contratante",
+        "exemplo": "Rua das Palmeiras"
+      },
+      "contratantes_numero": {
+        "descricao": "Número do endereço de cada contratante",
+        "exemplo": "100"
+      },
+      "contratantes_complemento": {
+        "descricao": "Complemento de cada contratante",
+        "exemplo": "Sala 12"
+      },
+      "contratantes_bairro": {
+        "descricao": "Bairro de cada contratante",
+        "exemplo": "Centro"
+      },
+      "contratantes_cidade": {
+        "descricao": "Cidade de cada contratante",
+        "exemplo": "Cidade Exemplo"
+      },
+      "contratantes_uf": {
+        "descricao": "UF de cada contratante",
+        "exemplo": "SC"
+      },
+      "contratantes_cep": {
+        "descricao": "CEP de cada contratante",
+        "exemplo": "89000-000"
+      },
+      "contratantes_cidadeUf": {
+        "descricao": "Cidade/UF de cada contratante",
+        "exemplo": "Cidade Exemplo/SC"
+      },
+      "contratantes_endereco": {
+        "descricao": "Endereço completo numa linha de cada contratante",
+        "exemplo": "Rua das Palmeiras, 100, Sala 12, Centro, Cidade Exemplo/SC, CEP 89000-000"
+      },
       "contratadas_nome": {
-        "descricao": "Nome de cada contratada",
+        "descricao": "Razão social de cada contratada",
         "exemplo": "Escritório Exemplo Advogados"
       },
-      "contratadas_cnpj": { "descricao": "CNPJ de cada contratada", "exemplo": "11.444.777/0001-61" },
-      "escritorio_nome": {
-        "descricao": "Nome do escritório (como aparece no sistema)",
-        "exemplo": "Escritório Exemplo"
+      "contratadas_nomeFantasia": {
+        "descricao": "Nome fantasia de cada contratada",
+        "exemplo": "Escritório Exemplo Advogados"
       },
-      "data_hoje": { "descricao": "Data em que o documento é gerado", "exemplo": "29/11/2026" },
-      "data_hojeExtenso": {
-        "descricao": "Data em que o documento é gerado, por extenso",
-        "exemplo": "29 de novembro de 2026"
+      "contratadas_cnpj": {
+        "descricao": "CNPJ de cada contratada",
+        "exemplo": "11.555.999/0001-02"
+      },
+      "contratadas_logradouro": {
+        "descricao": "Logradouro de cada contratada",
+        "exemplo": "Rua das Palmeiras"
+      },
+      "contratadas_numero": {
+        "descricao": "Número do endereço de cada contratada",
+        "exemplo": "100"
+      },
+      "contratadas_complemento": {
+        "descricao": "Complemento de cada contratada",
+        "exemplo": "Sala 12"
+      },
+      "contratadas_bairro": {
+        "descricao": "Bairro de cada contratada",
+        "exemplo": "Centro"
+      },
+      "contratadas_cidade": {
+        "descricao": "Cidade de cada contratada",
+        "exemplo": "Cidade Exemplo"
+      },
+      "contratadas_uf": {
+        "descricao": "UF de cada contratada",
+        "exemplo": "SC"
+      },
+      "contratadas_cep": {
+        "descricao": "CEP de cada contratada",
+        "exemplo": "89000-000"
+      },
+      "contratadas_cidadeUf": {
+        "descricao": "Cidade/UF de cada contratada",
+        "exemplo": "Cidade Exemplo/SC"
+      },
+      "contratadas_endereco": {
+        "descricao": "Endereço completo numa linha de cada contratada",
+        "exemplo": "Rua das Palmeiras, 100, Sala 12, Centro, Cidade Exemplo/SC, CEP 89000-000"
       }
     },
     "gerar": {
@@ -191,6 +915,25 @@
       "tagInvalida": "Tag fora do catálogo: {tag}",
       "arquivoIndisponivel": "O arquivo do template não está disponível.",
       "semPermissaoNoNegocio": "Você não pode criar documentos no data room deste negócio."
+    },
+    "assuntos": {
+      "negocio": "Negócio",
+      "contrato": "Contrato",
+      "compradora": "Compradora",
+      "vendedoras": "Vendedoras",
+      "preco": "Preço e estrutura",
+      "prazos": "Prazos",
+      "partes": "Partes e signatários",
+      "escritorio": "Escritório",
+      "datas": "Datas"
+    },
+    "lados": {
+      "vendedor": "Vendedor",
+      "comprador": "Comprador"
+    },
+    "dados": {
+      "mesesAposClosing": "{n, plural, one {# mês} other {# meses}} após o closing",
+      "comCnpj": "{nome}, inscrita no CNPJ sob o nº {cnpj}"
     }
   }
 }
