@@ -1,10 +1,12 @@
 /**
  * Catálogo fechado das tags dos templates de documentos (ADR-0027), por
  * destino. Tags simples no formato `{{grupo.campo}}`; listas por repetição
- * (`{{#vendedoras}}{{nome}} – {{cnpj}}{{/vendedoras}}`). A descrição e o
- * exemplo de cada tag ficam nas mensagens (`templates.catalogo.<chave>`,
- * com "_" no lugar de "."). Usado no servidor (preenchimento e conferência)
- * e na tela (ajuda e escolha das tags na revisão).
+ * (`{{#vendedoras}}{{nome}} – {{cnpj}}{{/vendedoras}}`). Cada tag tem um
+ * assunto (agrupa a ajuda da tela). A descrição e o exemplo ficam nas
+ * mensagens (`templates.catalogo.<chave>`, com "_" no lugar de "."). Usado
+ * no servidor (preenchimento e conferência) e na tela (ajuda e revisão).
+ *
+ * Dados pessoais: nome, cargo e e-mail de pessoas entram; CPF e RG nunca.
  */
 
 export const ALVOS_DE_TEMPLATE = ["negocio", "contrato"] as const;
@@ -13,58 +15,227 @@ export type AlvoDoTemplate = (typeof ALVOS_DE_TEMPLATE)[number];
 /** Natureza do valor (orienta a revisão no modo genérico: CNPJ, data, valor em R$). */
 export type TipoDaTag = "texto" | "numero" | "data" | "valor" | "cnpj";
 
-export type TagDoCatalogo = { tag: string; tipo: TipoDaTag };
-export type ListaDoCatalogo = { lista: string; campos: TagDoCatalogo[] };
+/** Assuntos da ajuda, na ordem em que aparecem. */
+export const ASSUNTOS = [
+  "negocio",
+  "contrato",
+  "compradora",
+  "vendedoras",
+  "preco",
+  "prazos",
+  "partes",
+  "escritorio",
+  "datas",
+] as const;
+export type AssuntoDaTag = (typeof ASSUNTOS)[number];
 
-const partes = (lista: string): ListaDoCatalogo => ({
-  lista,
-  campos: [
-    { tag: "nome", tipo: "texto" },
-    { tag: "cnpj", tipo: "cnpj" },
-  ],
+export type TagDoCatalogo = { tag: string; tipo: TipoDaTag; assunto: AssuntoDaTag };
+export type CampoDeLista = { tag: string; tipo: TipoDaTag };
+export type ListaDoCatalogo = { lista: string; assunto: AssuntoDaTag; campos: CampoDeLista[] };
+
+/** Tags de um grupo com o mesmo assunto: `["campo", tipo]`. */
+const grupo = (prefixo: string, assunto: AssuntoDaTag, campos: [string, TipoDaTag][]): TagDoCatalogo[] =>
+  campos.map(([campo, tipo]) => ({ tag: `${prefixo}.${campo}`, tipo, assunto }));
+const lista = (nome: string, assunto: AssuntoDaTag, campos: [string, TipoDaTag][]): ListaDoCatalogo => ({
+  lista: nome,
+  assunto,
+  campos: campos.map(([tag, tipo]) => ({ tag, tipo })),
 });
 
-const comuns: TagDoCatalogo[] = [
-  { tag: "escritorio.nome", tipo: "texto" },
-  { tag: "data.hoje", tipo: "data" },
-  { tag: "data.hojeExtenso", tipo: "data" },
+/** Endereço de uma empresa (campos e a linha completa). */
+const ENDERECO: [string, TipoDaTag][] = [
+  ["logradouro", "texto"],
+  ["numero", "texto"],
+  ["complemento", "texto"],
+  ["bairro", "texto"],
+  ["cidade", "texto"],
+  ["uf", "texto"],
+  ["cep", "texto"],
+  ["cidadeUf", "texto"],
+  ["endereco", "texto"],
 ];
+const EMPRESA: [string, TipoDaTag][] = [
+  ["razaoSocial", "texto"],
+  ["nomeFantasia", "texto"],
+  ["cnpj", "cnpj"],
+  ...ENDERECO,
+];
+const EMPRESA_NA_LISTA: [string, TipoDaTag][] = [
+  ["nome", "texto"],
+  ["nomeFantasia", "texto"],
+  ["cnpj", "cnpj"],
+  ...ENDERECO,
+];
+const PESSOA: [string, TipoDaTag][] = [
+  ["nome", "texto"],
+  ["cargo", "texto"],
+  ["email", "texto"],
+  ["empresa", "texto"],
+];
+/** Valor em reais e por extenso. */
+const reais = (campo: string): [string, TipoDaTag][] => [
+  [campo, "valor"],
+  [`${campo}Extenso`, "texto"],
+];
+const percentual = (campo: string): [string, TipoDaTag][] => [
+  [campo, "texto"],
+  [`${campo}Extenso`, "texto"],
+];
+
+const datas: TagDoCatalogo[] = grupo("data", "datas", [
+  ["hoje", "data"],
+  ["hojeExtenso", "data"],
+  ["localEData", "texto"],
+]);
 
 export const CATALOGO: Record<AlvoDoTemplate, { tags: TagDoCatalogo[]; listas: ListaDoCatalogo[] }> = {
   negocio: {
     tags: [
-      { tag: "negocio.numero", tipo: "numero" },
-      { tag: "negocio.codinome", tipo: "texto" },
-      { tag: "negocio.nome", tipo: "texto" },
-      { tag: "negocio.tipo", tipo: "texto" },
-      { tag: "negocio.valorEstimado", tipo: "valor" },
-      { tag: "negocio.previsaoFechamento", tipo: "data" },
-      { tag: "negocio.dataInicio", tipo: "data" },
-      { tag: "negocio.vendedoras", tipo: "texto" },
-      { tag: "negocio.compradoras", tipo: "texto" },
-      ...comuns,
+      ...grupo("negocio", "negocio", [
+        ["numero", "numero"],
+        ["codinome", "texto"],
+        ["nome", "texto"],
+        ["nomeInterno", "texto"],
+        ["descricao", "texto"],
+        ["tipo", "texto"],
+        ["situacao", "texto"],
+        ["etapaAtual", "texto"],
+        ["grupo", "texto"],
+        ...reais("valorEstimado"),
+        ...percentual("percentual"),
+      ]),
+      ...grupo("compradora", "compradora", EMPRESA),
+      ...grupo("negocio", "compradora", [["compradoras", "texto"]]),
+      ...grupo("vendedora", "vendedoras", EMPRESA),
+      ...grupo("negocio", "vendedoras", [
+        ["vendedoras", "texto"],
+        ["vendedorasNomes", "texto"],
+        ["vendedorasComCnpj", "texto"],
+      ]),
+      ...grupo("condicoes", "preco", [
+        ["compradora", "texto"],
+        ["instrumento", "texto"],
+        ["data", "data"],
+        ["validade", "data"],
+        ...reais("valuation"),
+        ...reais("equity"),
+        ...reais("vista"),
+        ...percentual("vistaPercentual"),
+        ["quantidadeParcelas", "numero"],
+        ...reais("parcelado"),
+        ...percentual("parceladoPercentual"),
+        ["correcao", "texto"],
+        ["retencao", "texto"],
+        ...reais("retencaoValor"),
+        ["earnout", "texto"],
+        ...reais("earnoutValor"),
+        ...percentual("earnoutPercentual"),
+        ["condicoesPrecedentes", "texto"],
+        ["garantiasCompradora", "texto"],
+        ["garantiasVendedora", "texto"],
+        ["transicao", "texto"],
+        ["exclusividade", "texto"],
+        ["naoConcorrencia", "texto"],
+        ["observacoes", "texto"],
+      ]),
+      ...grupo("valuation", "preco", [
+        ["titulo", "texto"],
+        ...reais("ponderado"),
+        ...reais("minimo"),
+        ...reais("maximo"),
+      ]),
+      ...grupo("negocio", "prazos", [
+        ["dataInicio", "data"],
+        ["previsaoFechamento", "data"],
+      ]),
+      ...grupo("prazos", "prazos", [
+        ["exclusividadeCompradora", "texto"],
+        ["exclusividadeInicio", "data"],
+        ["exclusividadeFim", "data"],
+        ["exclusividadeDias", "numero"],
+        ["exclusividadeDiasExtenso", "texto"],
+        ["prazoEstimado", "data"],
+      ]),
+      ...grupo("escritorio", "escritorio", [
+        ["nome", "texto"],
+        ["cidade", "texto"],
+        ["uf", "texto"],
+        ["cidadeUf", "texto"],
+      ]),
+      ...datas,
     ],
-    listas: [partes("vendedoras"), partes("compradoras")],
+    listas: [
+      lista("compradoras", "compradora", EMPRESA_NA_LISTA),
+      lista("vendedoras", "vendedoras", EMPRESA_NA_LISTA),
+      lista("socios", "vendedoras", PESSOA),
+      lista("parcelas", "preco", [
+        ["numero", "numero"],
+        ...reais("valor"),
+        ...percentual("percentual"),
+        ["prazo", "texto"],
+        ["meses", "numero"],
+        ["data", "data"],
+      ]),
+      lista("signatariosVendedor", "partes", [...PESSOA, ["perfil", "texto"]]),
+      lista("signatariosComprador", "partes", [...PESSOA, ["perfil", "texto"]]),
+      lista("assessores", "partes", [
+        ["nome", "texto"],
+        ["papel", "texto"],
+        ["lado", "texto"],
+        ["cnpj", "cnpj"],
+      ]),
+      lista("contratos", "negocio", [
+        ["titulo", "texto"],
+        ["tipo", "texto"],
+        ["vigencia", "texto"],
+      ]),
+      lista("coordenadores", "escritorio", [
+        ["nome", "texto"],
+        ["email", "texto"],
+      ]),
+    ],
   },
   contrato: {
     tags: [
-      { tag: "contrato.titulo", tipo: "texto" },
-      { tag: "contrato.tipo", tipo: "texto" },
-      { tag: "contrato.objeto", tipo: "texto" },
-      { tag: "contrato.negocio", tipo: "texto" },
-      { tag: "contrato.inicio", tipo: "data" },
-      { tag: "contrato.fim", tipo: "data" },
-      { tag: "contrato.vigencia", tipo: "texto" },
-      { tag: "contrato.dataAssinatura", tipo: "data" },
-      { tag: "contrato.honorarioFixo", tipo: "valor" },
-      { tag: "contrato.successFeePercentual", tipo: "texto" },
-      { tag: "contrato.successFeeMinimo", tipo: "valor" },
-      { tag: "contrato.successFee", tipo: "texto" },
-      { tag: "contrato.contratantes", tipo: "texto" },
-      { tag: "contrato.contratadas", tipo: "texto" },
-      ...comuns,
+      ...grupo("contrato", "contrato", [
+        ["titulo", "texto"],
+        ["tipo", "texto"],
+        ["objeto", "texto"],
+        ["negocio", "texto"],
+        ["formaPagamento", "texto"],
+      ]),
+      ...grupo("contrato", "preco", [
+        ...reais("honorarioFixo"),
+        ["periodicidade", "texto"],
+        ...percentual("successFeePercentual"),
+        ...reais("successFeeMinimo"),
+        ["successFee", "texto"],
+      ]),
+      ...grupo("contrato", "prazos", [
+        ["inicio", "data"],
+        ["fim", "data"],
+        ["vigencia", "texto"],
+        ["dataAssinatura", "data"],
+        ["exclusividadeAte", "data"],
+      ]),
+      ...grupo("contrato", "partes", [
+        ["contratantes", "texto"],
+        ["contratadas", "texto"],
+        ["contratantesNomes", "texto"],
+        ["contratantesComCnpj", "texto"],
+      ]),
+      ...grupo("escritorio", "escritorio", [
+        ["nome", "texto"],
+        ["cidade", "texto"],
+        ["uf", "texto"],
+        ["cidadeUf", "texto"],
+      ]),
+      ...datas,
     ],
-    listas: [partes("contratantes"), partes("contratadas")],
+    listas: [
+      lista("contratantes", "partes", EMPRESA_NA_LISTA),
+      lista("contratadas", "partes", EMPRESA_NA_LISTA),
+    ],
   },
 };
 
@@ -77,18 +248,24 @@ export const codigoDaTag = (tag: string) => `{{${tag}}}`;
 /** Texto de um campo de lista, já com a repetição (um item depois do outro). */
 export const codigoDoCampo = (lista: string, campo: string) => `{{#${lista}}}{{${campo}}}{{/${lista}}}`;
 
-export type OpcaoDeTag = { codigo: string; tipo: TipoDaTag; chave: string };
+export type OpcaoDeTag = { codigo: string; tipo: TipoDaTag; chave: string; assunto: AssuntoDaTag };
 
 /** Tudo o que pode substituir um valor na revisão (tags simples e campos de lista). */
 export function opcoesDeTag(alvo: AlvoDoTemplate): OpcaoDeTag[] {
   const c = CATALOGO[alvo];
   return [
-    ...c.tags.map((t) => ({ codigo: codigoDaTag(t.tag), tipo: t.tipo, chave: chaveDaTag(t.tag) })),
+    ...c.tags.map((t) => ({
+      codigo: codigoDaTag(t.tag),
+      tipo: t.tipo,
+      chave: chaveDaTag(t.tag),
+      assunto: t.assunto,
+    })),
     ...c.listas.flatMap((l) =>
       l.campos.map((f) => ({
         codigo: codigoDoCampo(l.lista, f.tag),
         tipo: f.tipo,
         chave: chaveDaTag(f.tag, l.lista),
+        assunto: l.assunto,
       })),
     ),
   ];

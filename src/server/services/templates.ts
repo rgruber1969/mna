@@ -1,17 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { asc, eq, inArray } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { tradutor, type ErroDeServico } from "@/i18n/servidor";
-import { formatarCnpj } from "@/config/documentos";
 import { estaLigada } from "@/config/funcionalidades";
-import {
-  ALVOS_DE_TEMPLATE,
-  CATALOGO,
-  codigoDaTag,
-  codigoDoCampo,
-  opcoesDeTag,
-  type AlvoDoTemplate,
-} from "@/config/templates";
+import { ALVOS_DE_TEMPLATE, opcoesDeTag, type AlvoDoTemplate } from "@/config/templates";
 import {
   apagarArquivo,
   chaveDoArquivo,
@@ -20,7 +12,7 @@ import {
   lerArquivo,
 } from "@/server/arquivos/armazenamento";
 import { comTenant } from "@/server/db/cliente";
-import { empresa, templateDocumento, usuario } from "@/server/db/esquema";
+import { templateDocumento, usuario } from "@/server/db/esquema";
 import {
   acharPadroes,
   acharValores,
@@ -30,24 +22,18 @@ import {
   tagsDoModelo,
   tagsForaDoCatalogo,
   TIPO_DOCX,
-  variantes,
-  type DadosDoTemplate,
   type ErroDoModelo,
   type OcorrenciaProposta,
   type ValorConhecido,
 } from "@/server/templates/motor";
 import { AcessoNegado, exigirTenant, type Acesso, type AcessoTenant } from "./acesso";
 import { verificarArquivo } from "./antivirus";
-import {
-  concluirArquivoDoContrato,
-  iniciarArquivoDoContrato,
-  listarContratos,
-  obterContrato,
-} from "./contratos";
+import { concluirArquivoDoContrato, iniciarArquivoDoContrato, listarContratos } from "./contratos";
 import { concluirEnvio, dataRoomDoNegocio, iniciarEnvio } from "./documentos";
 import { converterPdfEmDocx, editorDocxLigado } from "./editor-docx";
 import { auditar } from "./empresas";
-import { obterNegocio, paginaDeNegocios } from "./negocios";
+import { paginaDeNegocios } from "./negocios";
+import { dadosDoContrato, dadosDoNegocio, valoresDoRegistro } from "./templates-dados";
 import type { Acao } from "./permissoes/catalogo";
 import { exigirPermissao } from "./permissoes/verificador";
 
@@ -157,140 +143,6 @@ export async function templatesParaGerar(
   if (!estaLigada("templatesDocx")) return desligada;
   if (!(ALVOS_DE_TEMPLATE as readonly string[]).includes(alvo)) return { erro: "templates.erros.alvo" };
   return (await listar(a, alvo as AlvoDoTemplate)).map((t) => ({ id: t.id, nome: t.nome, alvo: t.alvo }));
-}
-
-// --- Dados do registro -----------------------------------------------------------------------
-
-const br = (d: string | null | undefined) => (d ? d.split("-").reverse().join("/") : "");
-const reais = (v: string | null | undefined) =>
-  v ? Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : "";
-const cnpj = (v: string | null | undefined) => (v ? formatarCnpj(v) : "");
-
-function datasDeHoje() {
-  const agora = new Date();
-  return {
-    hoje: agora.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" }),
-    hojeExtenso: agora.toLocaleDateString("pt-BR", {
-      timeZone: "America/Sao_Paulo",
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    }),
-  };
-}
-
-/** Dados do negócio que a pessoa vê (vendedoras só se ela vê o lado vendedor). */
-async function dadosDoNegocio(
-  a: AcessoTenant,
-  id: string,
-): Promise<{ titulo: string; dados: DadosDoTemplate } | null> {
-  const n = await obterNegocio(a, id).catch(() => null);
-  if (!n) return null;
-  const cnpjDe = new Map(n.empresas.map((e) => [e.empresaId, e.cnpj]));
-  const unicas = <T extends { empresaId: string }>(xs: T[]) =>
-    xs.filter((x, i) => xs.findIndex((y) => y.empresaId === x.empresaId) === i);
-  const vendedoras = unicas(n.empresas.filter((e) => /vendedor/i.test(e.papel))).map((e) => ({
-    nome: e.nome,
-    cnpj: cnpj(e.cnpj),
-  }));
-  const compradoras = unicas(n.compradoras).map((c) => ({
-    nome: c.nome,
-    cnpj: cnpj(cnpjDe.get(c.empresaId)),
-  }));
-  return {
-    titulo: n.codinome,
-    dados: {
-      negocio: {
-        numero: String(n.numero),
-        codinome: n.codinome,
-        nome: n.nome,
-        tipo: n.tipo ?? "",
-        valorEstimado: reais(n.valorEstimado),
-        previsaoFechamento: br(n.previsaoFechamento),
-        dataInicio: br(n.dataInicio),
-        vendedoras: vendedoras.map((x) => x.nome).join("; "),
-        compradoras: compradoras.map((x) => x.nome).join("; "),
-      },
-      escritorio: { nome: a.tenant.nomeExibido },
-      data: datasDeHoje(),
-      vendedoras,
-      compradoras,
-    },
-  };
-}
-
-/** Dados do contrato que a pessoa vê. */
-async function dadosDoContrato(
-  a: AcessoTenant,
-  id: string,
-): Promise<{ titulo: string; dados: DadosDoTemplate; podeEditar: boolean } | null> {
-  const c = await obterContrato(a, id).catch(() => null);
-  if (!c) return null;
-  const ids = c.partes.map((p) => p.empresaId);
-  const cnpjs = ids.length
-    ? await comTenant(a.tenant.id, (tx) =>
-        tx.select({ id: empresa.id, cnpj: empresa.cnpj }).from(empresa).where(inArray(empresa.id, ids)),
-      )
-    : [];
-  const cnpjDe = new Map(cnpjs.map((x) => [x.id, x.cnpj]));
-  const partes = (papel: "contratante" | "contratada") =>
-    c.partes
-      .filter((p) => p.papel === papel)
-      .map((p) => ({ nome: p.nome, cnpj: cnpj(cnpjDe.get(p.empresaId)) }));
-  const tr = await tradutor();
-  const percentual = c.successFeePercentual
-    ? `${Number(c.successFeePercentual).toLocaleString("pt-BR")}%`
-    : "";
-  const minimo = reais(c.successFeeMinimo);
-  const vigencia = c.inicio || c.fim ? [br(c.inicio), br(c.fim)].filter(Boolean).join(" a ") : "";
-  return {
-    titulo: c.titulo,
-    podeEditar: c.podeEditar,
-    dados: {
-      contrato: {
-        titulo: c.titulo,
-        tipo: tr(`contratos.tipos.${c.tipo}`),
-        objeto: c.objeto ?? "",
-        negocio: c.negocio ?? "",
-        inicio: br(c.inicio),
-        fim: br(c.fim),
-        vigencia,
-        dataAssinatura: br(c.dataAssinatura),
-        honorarioFixo: reais(c.honorarioFixo),
-        successFeePercentual: percentual,
-        successFeeMinimo: minimo,
-        successFee: [percentual, minimo ? tr("templates.minimo", { valor: minimo }) : ""]
-          .filter(Boolean)
-          .join(", "),
-        contratantes: c.contratantes.join("; "),
-        contratadas: c.contratadas.join("; "),
-      },
-      escritorio: { nome: a.tenant.nomeExibido },
-      data: datasDeHoje(),
-      contratantes: partes("contratante"),
-      contratadas: partes("contratada"),
-    },
-  };
-}
-
-/** Valores do registro de base procurados no texto, cada um com a tag do catálogo. */
-function valoresDoRegistro(alvo: AlvoDoTemplate, dados: DadosDoTemplate): ValorConhecido[] {
-  const c = CATALOGO[alvo];
-  const valores: ValorConhecido[] = [];
-  for (const t of c.tags) {
-    const [grupo, campo] = t.tag.split(".");
-    const valor = (dados[grupo] as Record<string, string> | undefined)?.[campo];
-    if (valor)
-      for (const v of variantes(valor, t.tipo))
-        valores.push({ valor: v, tag: codigoDaTag(t.tag), tipo: t.tipo });
-  }
-  for (const l of c.listas)
-    for (const item of (dados[l.lista] as Record<string, string>[] | undefined) ?? [])
-      for (const f of l.campos)
-        if (item[f.tag])
-          for (const v of variantes(item[f.tag], f.tipo))
-            valores.push({ valor: v, tag: codigoDoCampo(l.lista, f.tag), tipo: f.tipo });
-  return valores;
 }
 
 // --- Envio do modelo (prévia e confirmação) ----------------------------------------------------
