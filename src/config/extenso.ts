@@ -83,15 +83,16 @@ function grupo(n: number): string {
   return partes.join(" e ");
 }
 
-/** Inteiro não negativo por extenso (até trilhões). */
-export function inteiroPorExtenso(valor: number | bigint): string {
-  let n = BigInt(valor);
-  if (n < 0n) return `menos ${inteiroPorExtenso(-n)}`;
-  if (n === 0n) return "zero";
+/** Inteiro por extenso (até trilhões; números maiores voltam em algarismos). */
+export function inteiroPorExtenso(valor: number): string {
+  let n = Math.trunc(valor);
+  if (n < 0) return `menos ${inteiroPorExtenso(-n)}`;
+  if (n === 0) return "zero";
+  if (!Number.isSafeInteger(n)) return String(valor);
   const grupos: number[] = [];
-  while (n > 0n) {
-    grupos.push(Number(n % 1000n));
-    n /= 1000n;
+  while (n > 0) {
+    grupos.push(n % 1000);
+    n = Math.floor(n / 1000);
   }
   if (grupos.length > ESCALAS.length) return String(valor);
   const partes: { texto: string; valor: number }[] = [];
@@ -119,8 +120,8 @@ export function inteiroPorExtenso(valor: number | bigint): string {
 }
 
 /** Converte "8500000.00", "8.500.000,00" ou número em centavos inteiros. */
-function emCentavos(valor: number | string): bigint | null {
-  if (typeof valor === "number") return Number.isFinite(valor) ? BigInt(Math.round(valor * 100)) : null;
+function emCentavos(valor: number | string): number | null {
+  if (typeof valor === "number") return Number.isFinite(valor) ? Math.round(valor * 100) : null;
   let s = valor.replace(/[R$\s ]/g, "");
   if (!s) return null;
   // Formato brasileiro (vírgula decimal) ou do banco (ponto decimal).
@@ -129,7 +130,7 @@ function emCentavos(valor: number | string): bigint | null {
   const [inteiro, decimal = ""] = s.split(".");
   const centavos = (decimal + "00").slice(0, 2);
   const negativo = inteiro.startsWith("-");
-  const total = BigInt(inteiro.replace("-", "")) * 100n + BigInt(centavos);
+  const total = Number(inteiro.replace("-", "")) * 100 + Number(centavos);
   return negativo ? -total : total;
 }
 
@@ -138,15 +139,15 @@ export function reaisPorExtenso(valor: number | string | null | undefined): stri
   if (valor === null || valor === undefined) return "";
   const c = emCentavos(valor);
   if (c === null) return "";
-  if (c < 0n) return `menos ${reaisPorExtenso(Number(-c) / 100)}`;
-  const reais = c / 100n;
-  const centavos = Number(c % 100n);
+  if (c < 0) return `menos ${reaisPorExtenso(-c / 100)}`;
+  const reais = Math.floor(c / 100);
+  const centavos = c % 100;
   const partes: string[] = [];
-  if (reais > 0n) {
+  if (reais > 0) {
     const texto = inteiroPorExtenso(reais);
     // "um milhão de reais", "dois bilhões de reais" (milhão e acima redondos).
-    const de = reais >= 1_000_000n && reais % 1_000_000n === 0n ? " de" : "";
-    partes.push(`${texto}${de} ${reais === 1n ? "real" : "reais"}`);
+    const de = reais >= 1_000_000 && reais % 1_000_000 === 0 ? " de" : "";
+    partes.push(`${texto}${de} ${reais === 1 ? "real" : "reais"}`);
   }
   if (centavos) partes.push(`${inteiroPorExtenso(centavos)} ${centavos === 1 ? "centavo" : "centavos"}`);
   return partes.length ? partes.join(" e ") : "zero real";
@@ -175,10 +176,10 @@ export function percentualPorExtenso(valor: number | string | null | undefined):
   if (!Number.isFinite(n)) return "";
   const [inteiro, decimal = ""] = Math.abs(n).toFixed(2).split(".");
   const casas = decimal.replace(/0+$/, "");
-  let texto = inteiroPorExtenso(BigInt(inteiro));
+  let texto = inteiroPorExtenso(Number(inteiro));
   if (casas) {
     const zeros = casas.match(/^0*/)![0].length;
-    texto += ` vírgula ${"zero ".repeat(zeros)}${inteiroPorExtenso(BigInt(casas.slice(zeros)))}`;
+    texto += ` vírgula ${"zero ".repeat(zeros)}${inteiroPorExtenso(Number(casas.slice(zeros)))}`;
   }
   return `${n < 0 ? "menos " : ""}${texto} por cento`;
 }
