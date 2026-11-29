@@ -13,12 +13,13 @@ import { Carregando } from "@/components/ui/basicos";
 /** Edição de DOCX no navegador (ADR-0026): página inteira com o editor. */
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
-async function Conteudo({ versaoId }: { versaoId: Promise<string> }) {
+async function Conteudo({ versaoId, modo }: { versaoId: Promise<string>; modo: Promise<"editar" | "ver"> }) {
   await connection();
   const acesso = await obterAcesso(new Headers(await headers()));
   if (acesso?.area !== "tenant") redirect("/entrar");
   const t = await getTranslations("documentos.editor");
-  const r = await abrirNoEditor(acesso, await versaoId);
+  const somenteLeitura = (await modo) === "ver";
+  const r = await abrirNoEditor(acesso, await versaoId, somenteLeitura ? "ver" : "editar");
   if ("erro" in r)
     return (
       <main className="bg-surface flex min-h-screen items-center justify-center px-4">
@@ -29,15 +30,22 @@ async function Conteudo({ versaoId }: { versaoId: Promise<string> }) {
     <EditorDocx
       servidor={r.servidor}
       config={r.config}
-      textos={{ carregando: t("carregando"), explica: t("salvarExplica"), foraDoAr: t("foraDoAr") }}
+      textos={{
+        carregando: t("carregando"),
+        explica: somenteLeitura ? t("somenteLeitura") : t("salvarExplica"),
+        foraDoAr: t("foraDoAr"),
+      }}
     />
   );
 }
 
-export default function Page({ params }: PageProps<"/t/[slug]/documentos/editar/[versaoId]">) {
+export default function Page({ params, searchParams }: PageProps<"/t/[slug]/documentos/editar/[versaoId]">) {
   return (
     <Suspense fallback={<Carregando />}>
-      <Conteudo versaoId={params.then((p) => p.versaoId)} />
+      <Conteudo
+        versaoId={params.then((p) => p.versaoId)}
+        modo={searchParams.then((q) => (q.modo === "ver" ? "ver" : "editar"))}
+      />
     </Suspense>
   );
 }

@@ -135,9 +135,11 @@
       "desligado": "A edição de documentos no navegador não está configurada neste ambiente.",
       "semPermissao": "Você não tem permissão para editar este documento.",
       "soDocx": "Só versões em Word (DOCX), já liberadas pelo antivírus, podem ser editadas no navegador.",
-      "voltar": "Voltar ao negócio"
+      "voltar": "Voltar ao negócio",
+      "somenteLeitura": "Somente leitura: esta versão espera a revisão da anonimização. Depois da revisão, ela pode ser baixada e editada."
     },
     "recolher": "Recolher o detalhamento",
-    "versaoEmRevisao": "Esperando a revisão da anonimização (botão \"Revisar anonimização\" no documento): baixar e editar ficam liberados depois da revisão; a lupa já mostra o original para o seu lado."
+    "versaoEmRevisao": "Esperando a revisão da anonimização (botão \"Revisar anonimização\" no documento). Até lá, o seu lado pode ver o original (lupa ou \"Ver no editor\"); baixar e editar ficam liberados depois da revisão.",
+    "verNoEditor": "Ver no editor (somente leitura): o original, antes da revisão da anonimização"
   }
 }

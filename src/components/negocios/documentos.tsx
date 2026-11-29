@@ -48,6 +48,7 @@ type Versao = {
   podeExcluir: boolean;
   anonimizada: boolean;
   podeBaixarOriginal: boolean;
+  podeVerEmRevisao?: boolean;
   podeRevisarAnonimizacao: boolean;
 };
 type Documento = {
@@ -83,7 +84,9 @@ function colunasDasVersoes(d: Documento, editor?: boolean) {
   const vs = d.versoes;
   return {
     baixar: vs.some((v) => v.podeBaixar),
-    editor: Boolean(editor) && d.podeEditar && vs.some((v) => v.podeBaixar && v.tipo === DOCX),
+    editor:
+      Boolean(editor) &&
+      vs.some((v) => v.tipo === DOCX && ((d.podeEditar && v.podeBaixar) || v.podeVerEmRevisao)),
     assinar: vs.some((v) => v.podeBaixar && v.tipo === "application/pdf"),
     original: vs.some((v) => v.podeBaixarOriginal),
     comentar: vs.some((v) => v.podeEditarComentario),
@@ -971,7 +974,15 @@ export function DataRoomDoNegocio({
                                   ) : (
                                     colunasDasVersoes(d, dr.editorDocx).baixar && <EspacoDeIcone />
                                   )}
-                                  {dr.editorDocx && d.podeEditar && v.podeBaixar && v.tipo === DOCX ? (
+                                  {dr.editorDocx && v.podeVerEmRevisao && v.tipo === DOCX ? (
+                                    <LinkDeIcone
+                                      tipo="visualizar"
+                                      rotulo={t("verNoEditor")}
+                                      href={`/documentos/editar/${v.id}?modo=ver`}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                    />
+                                  ) : dr.editorDocx && d.podeEditar && v.podeBaixar && v.tipo === DOCX ? (
                                     <LinkDeIcone
                                       tipo="editarDocumento"
                                       rotulo={t("editarNoNavegador")}
