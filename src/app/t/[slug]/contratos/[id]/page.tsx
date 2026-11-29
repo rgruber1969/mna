@@ -12,6 +12,7 @@ import { EstruturaDoTenant } from "@/components/acesso/cabecalho";
 import { portaoDeDoisFatores } from "@/components/acesso/telas";
 import { AcoesDoContrato, ArquivosDoContrato, SimulacaoDeSuccessFee } from "@/components/contratos/detalhe";
 import { FormContrato } from "@/components/contratos/formulario";
+import { estaLigada } from "@/config/funcionalidades";
 import { Aviso, Cartao, Etiqueta, Titulo } from "@/components/ui/basicos";
 
 const br = (d: string | null) => (d ? d.split("-").reverse().join("/") : null);
@@ -221,6 +222,7 @@ async function Painel({
                       contratoId={c.id}
                       arquivos={c.arquivosLista}
                       podeEnviar={c.podeEditar}
+                      templates={estaLigada("templatesDocx")}
                       podeBaixar={c.podeBaixar}
                     />
                   </PainelDeAba>

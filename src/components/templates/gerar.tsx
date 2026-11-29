@@ -1,0 +1,166 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { gerarDoTemplateAcao, templatesParaGerarAcao } from "@/app/acoes/templates";
+import { linkDeDownloadAcao } from "@/app/acoes/documentos";
+import { linkDoArquivoDoContratoAcao } from "@/app/acoes/contratos";
+import { Aviso } from "@/components/ui/basicos";
+import { Janela } from "@/components/ui/janela";
+import type { AlvoDoTemplate } from "@/config/templates";
+import type { DocumentoGerado } from "@/server/services/templates";
+
+const campo =
+  "border-border bg-background text-text focus:border-primary w-full rounded-md border px-3 py-1.5 text-sm outline-none";
+const botaoPrimario =
+  "bg-primary text-primary-foreground rounded-md px-3 py-1.5 text-sm font-medium disabled:opacity-60";
+const botaoSecundario =
+  "border-border text-text hover:border-primary rounded-md border px-3 py-1.5 text-sm font-medium disabled:opacity-60";
+
+/**
+ * "Gerar de template" (ADR-0027) nas telas de Negócio e de Contrato: escolhe
+ * o template do destino, gera e mostra os links do documento gerado (no
+ * data room ou nos arquivos do contrato).
+ */
+export function GerarDoTemplate({
+  alvo,
+  alvoId,
+  destinos,
+  editorDocx = false,
+  aoGerar,
+}: {
+  alvo: AlvoDoTemplate;
+  alvoId: string;
+  /** Negócio: etapas em que a pessoa pode enviar (null = geral). */
+  destinos?: { id: string | null; nome: string }[];
+  editorDocx?: boolean;
+  aoGerar?: () => void;
+}) {
+  const t = useTranslations("templates.gerar");
+  const router = useRouter();
+  const [aberta, setAberta] = useState(false);
+  const [templates, setTemplates] = useState<{ id: string; nome: string }[] | null>(null);
+  const [templateId, setTemplateId] = useState("");
+  const [etapaId, setEtapaId] = useState("");
+  const [erro, setErro] = useState<string | null>(null);
+  const [gerando, setGerando] = useState(false);
+  const [gerado, setGerado] = useState<DocumentoGerado | null>(null);
+
+  async function abrir() {
+    setAberta(true);
+    setGerado(null);
+    setErro(null);
+    setEtapaId(destinos?.[0]?.id ?? "");
+    const r = await templatesParaGerarAcao(alvo);
+    if (r.erro) return setErro(r.erro);
+    setTemplates(r.templates ?? []);
+    setTemplateId(r.templates?.[0]?.id ?? "");
+  }
+  async function gerar() {
+    setGerando(true);
+    setErro(null);
+    const r = await gerarDoTemplateAcao(templateId, alvoId, etapaId || null);
+    setGerando(false);
+    if (r.erro || !r.gerado) return setErro(r.erro ?? "");
+    setGerado(r.gerado);
+    router.refresh();
+    aoGerar?.();
+  }
+  async function baixar() {
+    if (!gerado) return;
+    const r =
+      gerado.alvo === "negocio"
+        ? await linkDeDownloadAcao(gerado.versaoId)
+        : await linkDoArquivoDoContratoAcao(gerado.arquivoId);
+    if (r.erro || !r.url) return setErro(r.erro ?? "");
+    window.location.assign(r.url);
+  }
+
+  return (
+    <>
+      <button type="button" onClick={abrir} className={botaoSecundario}>
+        {t("botao")}
+      </button>
+      {aberta && (
+        <Janela
+          titulo={t("titulo")}
+          rotuloFechar={t("fechar")}
+          fechar={() => setAberta(false)}
+          largura="max-w-lg"
+        >
+          <div className="space-y-4 text-sm">
+            {erro && <Aviso>{erro}</Aviso>}
+            {gerado ? (
+              <>
+                <Aviso tipo="ok">
+                  {t("gerado", { nome: gerado.nomeArquivo })}{" "}
+                  {t(gerado.alvo === "negocio" ? "noDataRoom" : "nosArquivos")}
+                </Aviso>
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" onClick={baixar} className={botaoPrimario}>
+                    {t("baixar")}
+                  </button>
+                  {gerado.alvo === "negocio" && editorDocx && (
+                    <a
+                      href={`/documentos/editar/${gerado.versaoId}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={botaoSecundario}
+                    >
+                      {t("editar")}
+                    </a>
+                  )}
+                  <button type="button" onClick={() => setAberta(false)} className={botaoSecundario}>
+                    {t("fechar")}
+                  </button>
+                </div>
+              </>
+            ) : templates === null ? (
+              !erro && <p className="text-muted">{t("carregando")}</p>
+            ) : templates.length === 0 ? (
+              <p className="text-muted">{t("nenhum")}</p>
+            ) : (
+              <>
+                <label className="block">
+                  <span className="text-text mb-1 block font-medium">{t("template")}</span>
+                  <select
+                    value={templateId}
+                    onChange={(e) => setTemplateId(e.target.value)}
+                    className={campo}
+                  >
+                    {templates.map((x) => (
+                      <option key={x.id} value={x.id}>
+                        {x.nome}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {destinos && destinos.length > 0 && (
+                  <label className="block">
+                    <span className="text-text mb-1 block font-medium">{t("etapa")}</span>
+                    <select value={etapaId} onChange={(e) => setEtapaId(e.target.value)} className={campo}>
+                      {destinos.map((d) => (
+                        <option key={d.id ?? ""} value={d.id ?? ""}>
+                          {d.nome}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                <button
+                  type="button"
+                  onClick={gerar}
+                  disabled={gerando || !templateId}
+                  className={botaoPrimario}
+                >
+                  {gerando ? t("gerando") : t("gerar")}
+                </button>
+              </>
+            )}
+          </div>
+        </Janela>
+      )}
+    </>
+  );
+}
