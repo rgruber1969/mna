@@ -40,12 +40,16 @@
       "nenhum": "Nenhum cliente ainda. Inclua na última linha ou importe uma planilha.",
       "confirmarExclusao": "Excluir o cliente {codigo}? Documentos futuros não terão mais esse nome trocado.",
       "filtrar": "Filtrar por nome ou código",
-      "total": "{n, plural, one {# cliente} other {# clientes}}"
+      "total": "{n, plural, one {# cliente} other {# clientes}}",
+      "salvar": "Salvar",
+      "cancelar": "Cancelar",
+      "excluir": "Excluir",
+      "ordenarPor": "Ordenar por {coluna}"
     },
     "importar": {
       "texto": "Envie uma planilha (XLSX ou CSV), no modelo padrão ou em outro formato: o sistema procura o cabeçalho e interpreta as colunas; confira e ajuste antes de importar. Se a planilha tiver várias abas, você escolhe qual ler. Nomes já cadastrados são ignorados.",
       "modelo": "Baixar o modelo padrão",
-      "arquivo": "Arquivo (XLSX, CSV, TXT, DOCX ou PDF, até 10 MB)",
+      "arquivo": "Planilha (XLSX ou CSV, até 10 MB)",
       "ler": "Ler o arquivo",
       "lendo": "Lendo…",
       "previa": "Confira como as colunas foram entendidas ({n, plural, one {# linha} other {# linhas}}):",
@@ -61,7 +65,9 @@
         "grupo": "Grupo econômico",
         "ignorar": "Ignorar"
       },
-      "qualAba": "Esta planilha tem várias abas. Qual delas ler?"
+      "qualAba": "Esta planilha tem várias abas. Qual delas ler?",
+      "cliqueParaLer": "Arquivo escolhido: clique em \"Ler o arquivo\" para ver a prévia.",
+      "carregando": "Carregando a aba escolhida…"
     },
     "negocios": {
       "texto": "A troca dos nomes é oferecida nos documentos enviados a estes negócios (a qualquer pessoa que envie, inclusive do lado comprador).",
