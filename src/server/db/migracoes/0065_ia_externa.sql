@@ -1,0 +1,1 @@
+ALTER TABLE "tenant" ADD COLUMN "ia_externa" boolean DEFAULT false NOT NULL;

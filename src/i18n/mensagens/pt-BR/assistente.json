@@ -2,7 +2,6 @@
   "assistente": {
     "titulo": "Pergunte ao sistema",
     "subtitulo": "Pergunte sobre os seus negócios, tarefas, prazos, documentos, pedidos e ofertas. A resposta usa só o que você já pode ver.",
-    "aviso": "as respostas são montadas por palavras-chave, sem inteligência artificial, com os seus dados reais. A versão com IA vem depois.",
     "exemplo": "Ex.: quais negócios estão atrasados?",
     "perguntar": "Perguntar",
     "pensando": "Procurando nos seus dados…",
@@ -49,6 +48,13 @@
     "erros": {
       "desligado": "O assistente não está disponível.",
       "curta": "Escreva a pergunta com pelo menos 3 letras."
+    },
+    "avisoIa": "Respostas por inteligência artificial com os dados que você vê. Nomes de pessoas, empresas e documentos não saem do sistema: a IA recebe apelidos. Não digite dados pessoais na pergunta.",
+    "avisoLocal": "Respostas montadas por palavras-chave, sem inteligência artificial, com os seus dados reais.",
+    "geradaPorIa": "Resposta gerada por IA: confira os dados nos links.",
+    "semIa": {
+      "limite": "O limite diário de perguntas à IA foi atingido; respondido sem IA.",
+      "falha": "A IA não respondeu agora; respondido sem IA."
     }
   }
 }
