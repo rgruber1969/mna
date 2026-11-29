@@ -9,6 +9,7 @@ import { minhasMensagens, obterHorasDoResumo, obterMeuResumo } from "@/server/se
 import { EstruturaDoTenant } from "@/components/acesso/cabecalho";
 import { portaoDeDoisFatores } from "@/components/acesso/telas";
 import { MensagensRecentes, OpcaoDoResumo } from "@/components/mensagens/recentes";
+import { BuscaDeMensagens } from "@/components/mensagens/busca";
 import { ResumoDeMensagens } from "@/components/mensagens/resumo";
 import { resumoDasMensagens } from "@/server/services/resumos";
 import { Cartao, Titulo } from "@/components/ui/basicos";
@@ -34,6 +35,7 @@ async function Painel() {
           <Titulo sobre={t("paginaAjuda")} ajuda={t("regras")}>
             {t("titulo")}
           </Titulo>
+          <BuscaDeMensagens />
           <ResumoDeMensagens resumo={resumoLocal} />
           <OpcaoDoResumo ligado={resumo} horas={horas} />
           <MensagensRecentes conversas={conversas} />

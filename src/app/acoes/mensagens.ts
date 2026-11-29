@@ -88,3 +88,9 @@ export async function anexoParaDocumentoAcao(anexoId: string): Promise<{ erro?: 
   const r = await anexoParaDocumento(await acesso(), anexoId);
   return "erro" in r ? { erro: await traduzirErro(r) } : {};
 }
+
+/** Busca no texto das mensagens (só conversas e canais que a pessoa vê). */
+export async function buscarMensagensAcao(termo: string, dealId?: string) {
+  const { buscarMensagens } = await import("@/server/services/mensagens");
+  return buscarMensagens(await acesso(), termo, dealId);
+}
