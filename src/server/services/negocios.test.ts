@@ -2181,50 +2181,178 @@ describe("pedidos: compradora sem NDA (2026-11-26)", () => {
   });
 });
 
-describe("templates DOCX (item 13, simulado)", () => {
-  it("gera o DOCX de exemplo com os campos do negócio e do contrato que a pessoa vê, auditado", async () => {
-    const { gerarDocumentoDoTemplate, telaDeTemplates } = await import("./templates");
-    const adm = acesso("admin", true);
-    const tela = await telaDeTemplates(adm);
-    if ("erro" in tela) throw new Error(tela.erro);
-    expect(tela.templates.map((x) => x.codigo)).toEqual([
-      "nda",
-      "term-sheet",
-      "procuracao",
-      "mandato",
-      "honorarios",
+describe("templates de documentos (ADR-0027)", () => {
+  it("envio com proposta de tags (genérica e por registro), revisão e gravação, com permissões e auditoria", async () => {
+    const tp = await import("./templates");
+    const { docxDeParagrafos } = await import("@/server/arquivos/docx-simples");
+    const { paragrafosDoModelo } = await import("@/server/templates/motor");
+    const g = acesso("gestor");
+    const n = await obterNegocio(g, negocioId);
+    const docx = docxDeParagrafos([
+      { texto: `Acordo de confidencialidade do ${n!.codinome}` },
+      { texto: "Vendedora: CNPJ 11.222.333/0001-81, valor R$ 1.500.000,00, em 10/12/2026." },
     ]);
-    expect(tela.negocios.some((n) => n.id === negocioId)).toBe(true);
-    const r = await gerarDocumentoDoTemplate(adm, "nda", negocioId);
-    if ("erro" in r) throw new Error(r.erro);
-    expect(r.nome).toMatch(/^nda-.*-demonstracao\.docx$/);
-    const zip = unzipSync(Buffer.from(r.conteudo, "base64"));
-    expect(Object.keys(zip)).toEqual(expect.arrayContaining(["[Content_Types].xml", "word/document.xml"]));
-    const xml = new TextDecoder().decode(zip["word/document.xml"]);
-    const n = await obterNegocio(adm, negocioId);
-    expect(xml).toContain(n!.nome.replace(/&/g, "&amp;"));
-    expect(xml).toContain("DEMONSTRAÇÃO");
+    // Quem só consulta os cadastros gerais não envia modelos.
+    expect(
+      await tp.previaDoTemplate(acesso("curioso"), { alvo: "negocio", modo: "generico" }, docx, "nda.docx"),
+    ).toEqual({ erro: "erros.acessoNegado" });
+    // Genérico: CNPJ, valor e data, sem tag escolhida.
+    const gen = await tp.previaDoTemplate(g, { alvo: "negocio", modo: "generico" }, docx, "nda.docx");
+    if ("erro" in gen) throw new Error(gen.erro);
+    expect(gen.ocorrencias.map((o) => [o.tipo, o.valor, o.tag])).toEqual([
+      ["cnpj", "11.222.333/0001-81", ""],
+      ["valor", "R$ 1.500.000,00", ""],
+      ["data", "10/12/2026", ""],
+    ]);
+    // Registro de base: o codinome do negócio vira tag proposta.
+    const reg = await tp.previaDoTemplate(
+      g,
+      { alvo: "negocio", modo: "registro", baseId: negocioId },
+      docx,
+      "nda.docx",
+    );
+    if ("erro" in reg) throw new Error(reg.erro);
+    expect(reg.ocorrencias).toContainEqual(
+      expect.objectContaining({ valor: n!.codinome, tag: "{{negocio.codinome}}", vezes: 1 }),
+    );
+    // Registro que a pessoa não vê não serve de base.
+    expect(
+      await tp.previaDoTemplate(
+        acesso("curioso", true),
+        { alvo: "negocio", modo: "registro", baseId: "00000000-0000-4000-8000-000000000000" },
+        docx,
+        "nda.docx",
+      ),
+    ).toEqual({ erro: "templates.erros.negocioObrigatorio" });
+    // Tag fora do catálogo é recusada; só as confirmadas são trocadas.
+    expect(
+      await tp.criarTemplate(
+        g,
+        { nome: "NDA", alvo: "negocio", trocas: [{ valor: "10/12/2026", tag: "{{negocio.inventada}}" }] },
+        docx,
+        "nda.docx",
+      ),
+    ).toMatchObject({ erro: "templates.erros.tagInvalida" });
+    const criado = await tp.criarTemplate(
+      g,
+      {
+        nome: "NDA padrão",
+        alvo: "negocio",
+        trocas: [
+          { valor: n!.codinome, tag: "{{negocio.codinome}}" },
+          { valor: "10/12/2026", tag: "{{data.hoje}}" },
+        ],
+      },
+      docx,
+      "nda.docx",
+    );
+    if ("erro" in criado) throw new Error(criado.erro);
+    expect(criado).toMatchObject({ trocadas: 2, foraDoCatalogo: [] });
+    const tela = await tp.telaDeTemplates(g);
+    if ("erro" in tela) throw new Error(tela.erro);
+    expect(tela.templates).toContainEqual(
+      expect.objectContaining({
+        id: criado.id,
+        nome: "NDA padrão",
+        alvo: "negocio",
+        nomeArquivo: "nda.docx",
+      }),
+    );
     const [ev] = (
       await dono.query(
-        `select alvo_tipo, detalhes from evento_auditoria where tenant_id = $1 and tipo = 'template.gerado'`,
-        [tenantId],
+        `select alvo_tipo, detalhes from evento_auditoria where tenant_id = $1 and tipo = 'template.criado' and alvo_id = $2`,
+        [tenantId, criado.id],
       )
     ).rows;
-    expect(ev).toMatchObject({ alvo_tipo: "deal", detalhes: { template: "nda", simulada: true } });
-    // Quem não vê o negócio não gera; template de contrato não aceita negócio.
-    expect(await gerarDocumentoDoTemplate(acesso("curioso"), "nda", negocioId)).toMatchObject({
+    expect(ev).toMatchObject({ alvo_tipo: "template", detalhes: { alvo: "negocio", trocadas: 2 } });
+
+    // Gerar: vai para o data room com os dados do negócio.
+    expect(await tp.gerarDoTemplate(acesso("curioso"), criado.id, negocioId)).toEqual({
       erro: "templates.erros.negocioObrigatorio",
     });
-    expect(await gerarDocumentoDoTemplate(adm, "mandato", negocioId)).toMatchObject({
-      erro: "templates.erros.contratoObrigatorio",
+    const gerado = await tp.gerarDoTemplate(g, criado.id, negocioId);
+    if ("erro" in gerado) throw new Error(gerado.erro);
+    if (gerado.alvo !== "negocio") throw new Error("destino");
+    const [versao] = (
+      await dono.query(`select chave, situacao from documento_versao where id = $1`, [gerado.versaoId])
+    ).rows as { chave: string; situacao: string }[];
+    expect(versao.situacao).toBe("disponivel");
+    const { lerArquivo } = await import("@/server/arquivos/armazenamento");
+    const texto = paragrafosDoModelo((await lerArquivo(versao.chave))!).join("\n");
+    expect(texto).toContain(`Acordo de confidencialidade do ${n!.codinome}`);
+    expect(texto).toContain(new Date().toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" }));
+    expect(texto).not.toContain("{{");
+
+    // Renomear, baixar e excluir: só com a permissão de cadastros.
+    expect(await tp.editarTemplate(acesso("curioso"), criado.id, { nome: "X", alvo: "negocio" })).toEqual({
+      erro: "erros.acessoNegado",
     });
-    expect(await gerarDocumentoDoTemplate(adm, "inexistente", negocioId)).toMatchObject({
+    expect(await tp.editarTemplate(g, criado.id, { nome: "NDA revisado", alvo: "negocio" })).toEqual({
+      ok: true,
+    });
+    expect(await tp.linkDoTemplate(g, criado.id)).toHaveProperty("url");
+    expect(await tp.excluirTemplate(acesso("curioso"), criado.id)).toEqual({ erro: "erros.acessoNegado" });
+    expect(await tp.excluirTemplate(g, criado.id)).toEqual({ ok: true });
+    expect(await tp.gerarDoTemplate(g, criado.id, negocioId)).toEqual({
       erro: "templates.erros.templateInexistente",
     });
-    if (tela.contratos.length) {
-      const c = await gerarDocumentoDoTemplate(adm, "mandato", tela.contratos[0].id);
-      if ("erro" in c) throw new Error(c.erro);
-      expect(c.nome).toMatch(/^mandato-/);
+  });
+
+  it("contrato: gera nos arquivos do contrato com as listas de partes", async () => {
+    const tp = await import("./templates");
+    const { docxDeParagrafos } = await import("@/server/arquivos/docx-simples");
+    const { paragrafosDoModelo } = await import("@/server/templates/motor");
+    const g = acesso("gestor");
+    const modelo = docxDeParagrafos([
+      { texto: "Contrato: {{contrato.titulo}} ({{contrato.tipo}}), success fee {{contrato.successFee}}." },
+      { texto: "{{#contratantes}}" },
+      { texto: "Contratante: {{nome}}" },
+      { texto: "{{/contratantes}}" },
+    ]);
+    const criado = await tp.criarTemplate(g, { nome: "Carta", alvo: "contrato" }, modelo, "carta.docx");
+    if ("erro" in criado) throw new Error(criado.erro);
+    const tela = await tp.telaDeTemplates(g);
+    if ("erro" in tela) throw new Error(tela.erro);
+    const contrato = tela.contratos.find((c) => c.nome.startsWith("Mandato de venda"));
+    if (!contrato) throw new Error("sem contrato");
+    // Template de contrato não aceita negócio.
+    expect(await tp.gerarDoTemplate(g, criado.id, negocioId)).toEqual({
+      erro: "templates.erros.contratoObrigatorio",
+    });
+    const gerado = await tp.gerarDoTemplate(g, criado.id, contrato.id);
+    if ("erro" in gerado) throw new Error(gerado.erro);
+    if (gerado.alvo !== "contrato") throw new Error("destino");
+    const [arq] = (
+      await dono.query(`select chave, situacao from contrato_arquivo where id = $1`, [gerado.arquivoId])
+    ).rows as { chave: string; situacao: string }[];
+    expect(arq.situacao).toBe("disponivel");
+    const { lerArquivo } = await import("@/server/arquivos/armazenamento");
+    const linhas = paragrafosDoModelo((await lerArquivo(arq.chave))!);
+    expect(linhas[0].replace(/ /g, " ")).toBe(
+      "Contrato: Mandato de venda (Mandato do advisor), success fee 3,5%, mín. R$ 500.000,00.",
+    );
+    expect(linhas.filter((l) => l.startsWith("Contratante: "))).toHaveLength(1);
+    await tp.excluirTemplate(g, criado.id);
+  });
+
+  it("PDF é recusado sem o servidor de edição configurado", async () => {
+    const tp = await import("./templates");
+    const { pdfComTexto } = await import("@/testes/pdf-de-teste");
+    const antes = { url: process.env.EDITOR_DOCX_URL, segredo: process.env.EDITOR_DOCX_SEGREDO };
+    delete process.env.EDITOR_DOCX_URL;
+    delete process.env.EDITOR_DOCX_SEGREDO;
+    try {
+      expect(
+        await tp.previaDoTemplate(
+          acesso("gestor"),
+          { alvo: "negocio", modo: "generico" },
+          pdfComTexto(["Acordo de confidencialidade"]),
+          "nda.pdf",
+        ),
+      ).toEqual({ erro: "templates.erros.pdfSemEditor" });
+    } finally {
+      if (antes.url !== undefined) process.env.EDITOR_DOCX_URL = antes.url;
+      if (antes.segredo !== undefined) process.env.EDITOR_DOCX_SEGREDO = antes.segredo;
     }
   });
 });

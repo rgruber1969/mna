@@ -33,7 +33,7 @@ import {
   salvarItem,
 } from "@/server/services/pedidos";
 import { SITUACOES_DO_ITEM } from "@/config/pedidos";
-import { gerarDocumentoDoTemplate, telaDeTemplates } from "@/server/services/templates";
+import { gerarDoTemplate, templatesParaGerar } from "@/server/services/templates";
 import { telaDoValuation } from "@/server/services/valuation";
 import {
   aprovarVersaoDoEbook,
@@ -726,42 +726,47 @@ export function registrarRotasV1(api: OpenAPIHono) {
 }
 
 /**
- * Funcionalidades simuladas (itens 13, 18 e 19): as mesmas operações das
- * telas, com o mesmo aviso de demonstração no retorno.
+ * Templates de documentos (ADR-0027) e funcionalidades simuladas (itens 18 e
+ * 19): as mesmas operações das telas.
  */
 function registrarRotasDasSimuladas(api: OpenAPIHono) {
   api.openapi(
     createRoute({
       method: "get",
       path: "/v1/templates",
-      tags: ["Templates (demonstração)"],
-      summary: "Templates DOCX e os negócios e contratos que a chave pode usar para preenchê-los",
+      tags: ["Templates"],
+      summary: "Templates de documentos de um destino (negocio ou contrato)",
       security: seguranca,
+      request: { query: z.object({ alvo: z.enum(["negocio", "contrato"]) }) },
       responses: respostas("Templates"),
     }),
-    (c) => comAcesso(c, (a) => telaDeTemplates(a)) as never,
+    (c) => comAcesso(c, (a) => templatesParaGerar(a, c.req.valid("query").alvo)) as never,
   );
   api.openapi(
     createRoute({
       method: "post",
-      path: "/v1/templates/{codigo}/gerar",
-      tags: ["Templates (demonstração)"],
-      summary: "Gera o DOCX de exemplo preenchido com o negócio ou o contrato (conteúdo em base64)",
+      path: "/v1/templates/{id}/gerar",
+      tags: ["Templates"],
+      summary:
+        "Gera o documento do template com os dados do negócio (vai para o data room) ou do contrato (vai para os arquivos do contrato)",
       security: seguranca,
       request: {
-        params: z.object({
-          codigo: z
-            .string()
-            .max(40)
-            .openapi({ param: { name: "codigo", in: "path" } }),
-        }),
-        body: { content: { "application/json": { schema: z.object({ alvoId: z.uuid() }) } } },
+        params: z.object({ id: z.uuid().openapi({ param: { name: "id", in: "path" } }) }),
+        body: {
+          content: {
+            "application/json": {
+              schema: z.object({ alvoId: z.uuid(), etapaId: z.uuid().nullable().optional() }),
+            },
+          },
+        },
       },
-      responses: respostas("Arquivo DOCX em base64"),
+      responses: respostas("Documento gerado"),
     }),
     (c) =>
       comAcesso(c, (a) =>
-        gerarDocumentoDoTemplate(a, c.req.valid("param").codigo, c.req.valid("json").alvoId),
+        gerarDoTemplate(a, c.req.valid("param").id, c.req.valid("json").alvoId, {
+          etapaId: c.req.valid("json").etapaId ?? null,
+        }),
       ) as never,
   );
 

@@ -1,104 +1,196 @@
 {
   "templates": {
     "titulo": "Templates",
-    "ajuda": "Modelos de documentos em Word (DOCX) preenchidos com os campos de um negócio ou de um contrato. Escolha o template, o negócio ou contrato e clique em Gerar: o arquivo sai com os dados que você pode ver.",
-    "aviso": "os templates são exemplos fixos e o DOCX gerado é um modelo de demonstração. O envio dos modelos do escritório (com os campos marcados no Word) chega na versão real.",
-    "colTemplate": "Template",
-    "colCampos": "Campos preenchidos",
-    "colPreencherCom": "Preencher com",
-    "escolhaNegocio": "Escolha o negócio",
-    "escolhaContrato": "Escolha o contrato",
-    "semNegocios": "Nenhum negócio visível para você.",
-    "semContratos": "Nenhum contrato visível para você.",
-    "gerar": "Gerar DOCX",
-    "gerando": "Gerando…",
+    "ajuda": "Modelos de documentos em Word (DOCX) com tags como {exemplo}. Ao gerar a partir de um negócio ou de um contrato, as tags viram os dados que quem gera pode ver, e o documento vai para o data room do negócio ou para os arquivos do contrato.",
+    "minimo": "mín. {valor}",
     "alvos": {
       "negocio": "Negócio",
       "contrato": "Contrato"
     },
-    "campos": {
-      "negocio": "Negócio",
-      "tipo": "Tipo de operação",
-      "vendedoras": "Vendedoras",
-      "compradoras": "Compradoras",
-      "valorEstimado": "Valor estimado",
-      "previsaoFechamento": "Previsão de fechamento",
-      "tenant": "Escritório",
-      "data": "Data de hoje",
-      "contratantes": "Contratantes",
-      "contratadas": "Contratadas",
-      "objeto": "Objeto",
-      "vigencia": "Vigência",
-      "honorarioFixo": "Honorário fixo",
-      "successFee": "Success fee"
+    "origens": {
+      "docx": "Word",
+      "pdf": "PDF convertido"
     },
-    "docx": {
-      "demonstracao": "DOCUMENTO DE DEMONSTRAÇÃO: gerado a partir de um template de exemplo; não usar como documento real.",
-      "camposPreenchidos": "Campos preenchidos automaticamente"
+    "lista": {
+      "nenhum": "Nenhum template cadastrado.",
+      "colNome": "Nome",
+      "colDestino": "Destino",
+      "colArquivo": "Arquivo",
+      "colAtualizado": "Atualizado",
+      "colAcoes": "Ações",
+      "baixar": "Baixar o modelo",
+      "editarNoNavegador": "Editar o modelo no navegador",
+      "editarDados": "Renomear ou trocar o destino",
+      "excluir": "Excluir",
+      "confirmarExcluir": "Excluir o template \"{nome}\"? Os documentos já gerados continuam onde estão.",
+      "excluido": "Template excluído.",
+      "salvo": "Template salvo.",
+      "novo": "Novo template",
+      "verTags": "Tags disponíveis"
     },
-    "modelos": {
-      "nda": {
-        "nome": "Acordo de confidencialidade (NDA)",
-        "descricao": "NDA entre as vendedoras e as compradoras do negócio.",
-        "p1": "Pelo presente instrumento, de um lado {vendedoras} (as \"Reveladoras\") e, de outro, {compradoras} (as \"Receptoras\"), acordam as condições de confidencialidade relativas ao projeto {negocio}.",
-        "p2": "1. Informações confidenciais",
-        "p3": "São confidenciais todas as informações relativas ao projeto {negocio} fornecidas pelas Reveladoras, por qualquer meio, inclusive pelo data room conduzido por {tenant}.",
-        "p4": "2. Obrigações",
-        "p5": "As Receptoras usarão as informações exclusivamente para avaliar a operação e não as divulgarão a terceiros sem autorização prévia e por escrito.",
-        "p6": "3. Prazo",
-        "p7": "As obrigações deste acordo valem por 2 (dois) anos a contar de {data}.",
-        "p8": "Local e data: ____________________, {data}."
+    "editar": {
+      "titulo": "Dados do template",
+      "nome": "Nome",
+      "destino": "Destino",
+      "salvar": "Salvar",
+      "salvando": "Salvando…",
+      "cancelar": "Cancelar",
+      "fechar": "Fechar"
+    },
+    "envio": {
+      "titulo": "Novo template",
+      "nome": "Nome do template",
+      "destino": "Destino",
+      "arquivo": "Arquivo (Word .docx ou PDF, até 10 MB)",
+      "avisoPdf": "A conversão de PDF não é perfeita: revise o modelo (no navegador ou no Word) antes de usar.",
+      "pdfSemEditor": "PDF só é aceito com o servidor de edição configurado; envie o modelo em Word (.docx).",
+      "comoPropor": "Como marcar as tags",
+      "modoRegistro": "A partir de um registro de base",
+      "modoRegistroExplica": "Escolha um negócio ou contrato que já aparece preenchido no documento: os valores dele encontrados no texto viram tags propostas.",
+      "modoGenerico": "Genérico",
+      "modoGenericoExplica": "Procura CNPJs, datas e valores em R$ no texto e pede a tag de cada um.",
+      "registroNegocio": "Negócio de base",
+      "registroContrato": "Contrato de base",
+      "escolha": "Escolha…",
+      "analisar": "Analisar o arquivo",
+      "analisando": "Analisando…",
+      "revisao": "Revisão das tags",
+      "revisaoExplica": "Só os valores marcados em \"Aplicar\" são trocados pelas tags. Nada é gravado antes de \"Salvar template\".",
+      "nenhumaOcorrencia": "Nenhum valor encontrado para trocar. O arquivo pode ser salvo como está (por exemplo, se já tiver as tags).",
+      "colValor": "Valor no documento",
+      "colVezes": "Vezes",
+      "colTipo": "Tipo",
+      "colTag": "Tag",
+      "colAplicar": "Aplicar",
+      "ignorar": "Ignorar",
+      "tagsExistentes": "Tags que o arquivo já tem: {tags}",
+      "foraDoCatalogo": "Tags fora do catálogo (ficam vazias ao gerar): {tags}",
+      "salvar": "Salvar template",
+      "salvando": "Salvando…",
+      "cancelar": "Cancelar",
+      "feito": "Template salvo, com {n, plural, =0 {nenhuma troca} one {# troca} other {# trocas}}."
+    },
+    "tipos": {
+      "texto": "Texto",
+      "numero": "Número",
+      "data": "Data",
+      "valor": "Valor em R$",
+      "cnpj": "CNPJ"
+    },
+    "tags": {
+      "titulo": "Tags disponíveis",
+      "explica": "Escreva as tags no Word exatamente como abaixo, com as chaves duplas. Listas usam repetição: o trecho entre {abre} e {fecha} se repete para cada item (um parágrafo, uma linha de tabela ou um trecho da mesma linha).",
+      "colTag": "Tag",
+      "colDescricao": "O que é",
+      "colExemplo": "Exemplo",
+      "listas": "Listas",
+      "exemploDeLista": "Exemplo: {exemplo}",
+      "campoDaLista": "dentro de {inicio}…{fim}"
+    },
+    "catalogo": {
+      "negocio_numero": { "descricao": "Número do negócio", "exemplo": "27" },
+      "negocio_codinome": { "descricao": "Codinome do negócio", "exemplo": "Projeto Atlas" },
+      "negocio_nome": {
+        "descricao": "Nome do negócio como aparece nas telas (número e codinome)",
+        "exemplo": "N-0027 Projeto Atlas"
       },
-      "term-sheet": {
-        "nome": "Term Sheet (minuta)",
-        "descricao": "Minuta não vinculante com os termos principais da operação.",
-        "p1": "Projeto {negocio}: Term Sheet não vinculante",
-        "p2": "1. Partes",
-        "p3": "Vendedoras: {vendedoras}. Compradoras: {compradoras}.",
-        "p4": "2. Operação",
-        "p5": "Tipo de operação: {tipo}. Valor de referência: {valorEstimado}, sujeito à diligência e aos ajustes usuais de dívida líquida e capital de giro.",
-        "p6": "3. Cronograma",
-        "p7": "Assinatura do QPA prevista para {previsaoFechamento}.",
-        "p8": "4. Natureza",
-        "p9": "Este documento não é vinculante, exceto quanto à confidencialidade e à exclusividade, se houver. Emitido em {data}."
+      "negocio_tipo": { "descricao": "Tipo de operação", "exemplo": "Aquisição total" },
+      "negocio_valorEstimado": { "descricao": "Valor estimado do negócio", "exemplo": "R$ 25.000.000,00" },
+      "negocio_previsaoFechamento": { "descricao": "Previsão de fechamento", "exemplo": "31/03/2027" },
+      "negocio_dataInicio": { "descricao": "Data de início do negócio", "exemplo": "02/09/2026" },
+      "negocio_vendedoras": {
+        "descricao": "Nomes das vendedoras, separados por ponto e vírgula",
+        "exemplo": "Agro Exemplo Ltda; Sementes Teste S.A."
       },
-      "procuracao": {
-        "nome": "Procuração",
-        "descricao": "Procuração das vendedoras ao escritório para atos do negócio.",
-        "p1": "Outorgantes: {vendedoras}.",
-        "p2": "Outorgado: {tenant}.",
-        "p3": "1. Poderes",
-        "p4": "Pelo presente instrumento, as outorgantes nomeiam o outorgado seu procurador para representá-las nas negociações, na diligência e na assinatura de documentos preparatórios relativos ao projeto {negocio}, vedado o substabelecimento sem reserva.",
-        "p5": "2. Validade",
-        "p6": "Esta procuração vale por 12 (doze) meses a contar de {data}.",
-        "p7": "Local e data: ____________________, {data}."
+      "negocio_compradoras": {
+        "descricao": "Nomes das compradoras, separados por ponto e vírgula",
+        "exemplo": "Compradora Exemplo S.A."
       },
-      "mandato": {
-        "nome": "Contrato de mandato de venda",
-        "descricao": "Mandato do advisor para conduzir a venda.",
-        "p1": "Contratantes: {contratantes}. Contratadas: {contratadas}.",
-        "p2": "1. Objeto",
-        "p3": "{objeto}",
-        "p4": "2. Vigência",
-        "p5": "Este mandato vigora em {vigencia}.",
-        "p6": "3. Remuneração",
-        "p7": "Honorário fixo (retainer): {honorarioFixo}. Success fee: {successFee}.",
-        "p8": "Local e data: ____________________, {data}."
+      "vendedoras_nome": { "descricao": "Nome de cada vendedora", "exemplo": "Agro Exemplo Ltda" },
+      "vendedoras_cnpj": { "descricao": "CNPJ de cada vendedora", "exemplo": "11.222.333/0001-81" },
+      "compradoras_nome": { "descricao": "Nome de cada compradora", "exemplo": "Compradora Exemplo S.A." },
+      "compradoras_cnpj": { "descricao": "CNPJ de cada compradora", "exemplo": "11.444.777/0001-61" },
+      "contrato_titulo": { "descricao": "Título do contrato", "exemplo": "Mandato de venda – Projeto Atlas" },
+      "contrato_tipo": { "descricao": "Tipo do contrato", "exemplo": "Mandato do advisor" },
+      "contrato_objeto": {
+        "descricao": "Objeto do contrato",
+        "exemplo": "Assessoria na venda da participação"
       },
-      "honorarios": {
-        "nome": "Carta de honorários advocatícios",
-        "descricao": "Proposta de honorários para assessoria jurídica na operação.",
-        "p1": "Às contratantes {contratantes}.",
-        "p2": "Apresentamos, em nome de {contratadas}, a proposta de honorários para o seguinte objeto: {objeto}.",
-        "p3": "Honorários fixos: {honorarioFixo}. Honorários de êxito: {successFee}.",
-        "p4": "Esta proposta vale por 30 dias a contar de {data}."
+      "contrato_negocio": { "descricao": "Negócio ligado ao contrato", "exemplo": "N-0027 Projeto Atlas" },
+      "contrato_inicio": { "descricao": "Início da vigência", "exemplo": "01/09/2026" },
+      "contrato_fim": { "descricao": "Fim da vigência", "exemplo": "31/08/2027" },
+      "contrato_vigencia": { "descricao": "Vigência (início a fim)", "exemplo": "01/09/2026 a 31/08/2027" },
+      "contrato_dataAssinatura": { "descricao": "Data de assinatura", "exemplo": "28/08/2026" },
+      "contrato_honorarioFixo": { "descricao": "Honorário fixo", "exemplo": "R$ 30.000,00" },
+      "contrato_successFeePercentual": { "descricao": "Percentual do success fee", "exemplo": "3%" },
+      "contrato_successFeeMinimo": { "descricao": "Valor mínimo do success fee", "exemplo": "R$ 500.000,00" },
+      "contrato_successFee": {
+        "descricao": "Success fee (percentual e mínimo)",
+        "exemplo": "3%, mín. R$ 500.000,00"
+      },
+      "contrato_contratantes": {
+        "descricao": "Nomes das contratantes, separados por ponto e vírgula",
+        "exemplo": "Agro Exemplo Ltda"
+      },
+      "contrato_contratadas": {
+        "descricao": "Nomes das contratadas, separados por ponto e vírgula",
+        "exemplo": "Escritório Exemplo Advogados"
+      },
+      "contratantes_nome": { "descricao": "Nome de cada contratante", "exemplo": "Agro Exemplo Ltda" },
+      "contratantes_cnpj": { "descricao": "CNPJ de cada contratante", "exemplo": "11.222.333/0001-81" },
+      "contratadas_nome": {
+        "descricao": "Nome de cada contratada",
+        "exemplo": "Escritório Exemplo Advogados"
+      },
+      "contratadas_cnpj": { "descricao": "CNPJ de cada contratada", "exemplo": "11.444.777/0001-61" },
+      "escritorio_nome": {
+        "descricao": "Nome do escritório (como aparece no sistema)",
+        "exemplo": "Escritório Exemplo"
+      },
+      "data_hoje": { "descricao": "Data em que o documento é gerado", "exemplo": "29/11/2026" },
+      "data_hojeExtenso": {
+        "descricao": "Data em que o documento é gerado, por extenso",
+        "exemplo": "29 de novembro de 2026"
       }
+    },
+    "gerar": {
+      "botao": "Gerar de template",
+      "titulo": "Gerar documento a partir de template",
+      "template": "Template",
+      "etapa": "Etapa do data room",
+      "nenhum": "Nenhum template para este destino. Cadastre em Configurações → Documentos → Templates.",
+      "gerar": "Gerar",
+      "gerando": "Gerando…",
+      "gerado": "Documento gerado: {nome}.",
+      "noDataRoom": "Ele está no data room do negócio, com acesso para o seu lado.",
+      "nosArquivos": "Ele está nos arquivos do contrato.",
+      "baixar": "Baixar",
+      "editar": "Editar no navegador",
+      "fechar": "Fechar",
+      "carregando": "Carregando…",
+      "comentario": "Gerado a partir do template \"{nome}\""
+    },
+    "editor": {
+      "salvarExplica": "Salvar substitui o arquivo do template. Os documentos já gerados não mudam."
     },
     "erros": {
       "funcionalidadeDesligada": "Os templates não estão disponíveis neste ambiente.",
       "templateInexistente": "Template não encontrado.",
       "negocioObrigatorio": "Escolha um negócio que você possa ver.",
-      "contratoObrigatorio": "Escolha um contrato que você possa ver."
+      "contratoObrigatorio": "Escolha um contrato que você possa ver.",
+      "alvo": "Destino inválido.",
+      "arquivo": "Escolha o arquivo do modelo (Word .docx ou PDF, até 10 MB).",
+      "grande": "O arquivo passa de 10 MB.",
+      "formato": "Envie o modelo em Word (.docx) ou PDF.",
+      "arquivoInvalido": "Não foi possível ler o arquivo como documento Word.",
+      "modeloInvalido": "O modelo tem tags mal montadas: {detalhes}",
+      "pdfSemEditor": "PDF só é aceito com o servidor de edição configurado. Envie o modelo em Word (.docx).",
+      "conversao": "Não foi possível converter o PDF em Word. Tente de novo ou envie o modelo em Word (.docx).",
+      "nome": "Informe o nome do template (2 a 150 letras).",
+      "dadosInvalidos": "Dados inválidos.",
+      "tagInvalida": "Tag fora do catálogo: {tag}",
+      "arquivoIndisponivel": "O arquivo do template não está disponível.",
+      "semPermissaoNoNegocio": "Você não pode criar documentos no data room deste negócio."
     }
   }
 }

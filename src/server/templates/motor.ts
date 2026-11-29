@@ -207,7 +207,7 @@ const MESES =
 const PADROES: { tipo: TipoDaTag; re: RegExp; valido?: (s: string) => boolean }[] = [
   { tipo: "cnpj", re: /(?<!\d)\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}(?!\d)/g },
   { tipo: "cnpj", re: /(?<![\d./-])\d{14}(?![\d./-])/g, valido: cnpjValido },
-  { tipo: "valor", re: /R\$\s?\d{1,3}(?:\.\d{3})*(?:,\d{2})?(?![\d,])/g },
+  { tipo: "valor", re: /R\$\s?\d{1,3}(?:\.\d{3})*(?:,\d{2})?(?!\d)/g },
   {
     tipo: "data",
     re: new RegExp(`(?<![\\p{L}\\d])\\d{1,2}º?\\s+de\\s+(?:${MESES})\\s+de\\s+\\d{4}(?!\\d)`, "giu"),

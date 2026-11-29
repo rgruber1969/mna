@@ -42,11 +42,18 @@
       "auditoria": "Auditoria",
       "chave_api": "Chaves de API",
       "conta": "Conta",
-      "fonte_de_documento": "Fontes de documentos"
+      "fonte_de_documento": "Fontes de documentos",
+      "template": "Templates de documentos"
     },
     "tipos": {
       "negocio_exportado": "Negócio exportado (PDF)",
-      "template_gerado": "Documento gerado a partir de template (DOCX)",
+      "template_gerado": "Documento gerado a partir de template",
+      "template_criado": "Template de documento cadastrado",
+      "template_editado": "Template de documento renomeado ou com destino trocado",
+      "template_excluido": "Template de documento excluído",
+      "template_baixado": "Template de documento baixado",
+      "template_editor_aberto": "Template de documento aberto no editor do navegador",
+      "template_editado_no_navegador": "Template de documento editado no navegador",
       "ebook_versao_criada": "Versão do e-book/OnePager criada",
       "ebook_comentado": "Versão do e-book/OnePager comentada",
       "ebook_aprovado": "Versão do e-book/OnePager aprovada",
