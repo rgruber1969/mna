@@ -118,10 +118,9 @@ async function Painel({
         { id: "vinculos", rotulo: t("abaVinculos") },
         { id: "operacoes", rotulo: t("abaOperacoes") },
         { id: "etapas", rotulo: t("abaEtapas") },
-        { id: "categorias", rotulo: t("abaCategorias") },
-        { id: "fontes", rotulo: t("abaFontes") },
+        // "Documentos" (2026-11-29): categorias, templates e fontes numa aba só, com seções.
+        { id: "documentos", rotulo: t("abaDocumentos") },
         { id: "prioridades", rotulo: t("abaPrioridades") },
-        ...(comTemplates ? [{ id: "templates", rotulo: tt("titulo") }] : []),
       ].sort(porNome)
     : [];
   const abas = [
@@ -130,8 +129,15 @@ async function Painel({
   ];
   // "APIs e IA" (2026-11-29): APIs e "IA e MCP" numa aba só, com duas seções; ?aba=ia ainda funciona.
   const pedidaOriginal = await aba;
-  const pedida = pedidaOriginal === "ia" ? "chaves" : pedidaOriginal;
-  const secaoInicial = pedidaOriginal === "ia" ? "ia" : await secao;
+  // Endereços antigos continuam funcionando (?aba=categorias, fontes, templates, ia).
+  const antigas: Record<string, string> = {
+    ia: "chaves",
+    categorias: "documentos",
+    fontes: "documentos",
+    templates: "documentos",
+  };
+  const pedida = (pedidaOriginal && antigas[pedidaOriginal]) || pedidaOriginal;
+  const secaoInicial = pedidaOriginal && antigas[pedidaOriginal] ? pedidaOriginal : await secao;
   const abaInicial = abas.some((a) => a.id === pedida) ? pedida : doTenant.length ? "geral" : abas[0]?.id;
   const permissoes = { podeCriar, podeEditar, podeExcluir };
   return (
@@ -171,29 +177,41 @@ async function Painel({
                 <PainelDeAba id="etapas">
                   <TabelaDeEtapas etapas={etapas} {...permissoes} />
                 </PainelDeAba>
-                <PainelDeAba id="fontes">
-                  <TabelaDeFontes fontes={fontes} {...permissoes} />
-                </PainelDeAba>
                 <PainelDeAba id="prioridades">
                   <FormPrioridades prioridades={prioridades} podeEditar={podeEditar} />
                 </PainelDeAba>
-                {comTemplates && (
-                  <PainelDeAba id="templates">
-                    <p className="text-muted mb-4 text-sm">{tt("ajuda")}</p>
-                    {estaSimulada("templatesDocx") && <AvisoDeSimulacao texto={tt("aviso")} />}
-                    <ListaDeTemplates
-                      templates={comTemplates.templates}
-                      negocios={comTemplates.negocios}
-                      contratos={comTemplates.contratos}
-                    />
-                  </PainelDeAba>
-                )}
-                <PainelDeAba id="categorias">
-                  <TabelaDeTipos
-                    tipos={categorias.map((c) => ({ ...c, comPercentual: c.semNda }))}
-                    qual="categoria"
-                    {...permissoes}
-                  />
+                <PainelDeAba id="documentos">
+                  <Abas
+                    parametro="secao"
+                    inicial={secaoInicial}
+                    abas={[
+                      { id: "categorias", rotulo: t("abaCategorias") },
+                      ...(comTemplates ? [{ id: "templates", rotulo: tt("titulo") }] : []),
+                      { id: "fontes", rotulo: t("abaFontes") },
+                    ]}
+                  >
+                    <PainelDeAba id="categorias">
+                      <TabelaDeTipos
+                        tipos={categorias.map((c) => ({ ...c, comPercentual: c.semNda }))}
+                        qual="categoria"
+                        {...permissoes}
+                      />
+                    </PainelDeAba>
+                    {comTemplates && (
+                      <PainelDeAba id="templates">
+                        <p className="text-muted mb-4 text-sm">{tt("ajuda")}</p>
+                        {estaSimulada("templatesDocx") && <AvisoDeSimulacao texto={tt("aviso")} />}
+                        <ListaDeTemplates
+                          templates={comTemplates.templates}
+                          negocios={comTemplates.negocios}
+                          contratos={comTemplates.contratos}
+                        />
+                      </PainelDeAba>
+                    )}
+                    <PainelDeAba id="fontes">
+                      <TabelaDeFontes fontes={fontes} {...permissoes} />
+                    </PainelDeAba>
+                  </Abas>
                 </PainelDeAba>
               </>
             )}
