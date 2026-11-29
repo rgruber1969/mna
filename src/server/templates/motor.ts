@@ -180,7 +180,9 @@ export type ValorConhecido = { valor: string; tag: string; tipo: TipoDaTag };
 
 /** Conta no texto as ocorrências dos valores (sem diferenciar acentos, maiúsculas e espaços). */
 export function acharValores(paragrafos: string[], valores: ValorConhecido[]): OcorrenciaProposta[] {
-  const porValor = new Map(valores.map((v) => [v.valor, v]));
+  // O mesmo valor em mais de uma tag fica com a primeira (ordem do catálogo).
+  const porValor = new Map<string, ValorConhecido>();
+  for (const v of valores) if (!porValor.has(v.valor)) porValor.set(v.valor, v);
   const b = criarBuscador(valores.map((v) => ({ termo: v.valor, codigo: v.valor })));
   const achados = new Map<string, OcorrenciaProposta>();
   for (const p of paragrafos)
