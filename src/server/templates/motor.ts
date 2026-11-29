@@ -1,0 +1,265 @@
+import Docxtemplater from "docxtemplater";
+import { strFromU8, unzipSync } from "fflate";
+import PizZip from "pizzip";
+import { cnpjValido, formatarCnpj, soDigitos } from "@/config/documentos";
+import { CATALOGO, type AlvoDoTemplate, type TipoDaTag } from "@/config/templates";
+import { anonimizarOoxml, desfazer } from "@/server/anonimizacao/ooxml";
+import { criarBuscador, type Termo } from "@/server/anonimizacao/termos";
+
+/**
+ * Motor dos templates de documentos (ADR-0027). Funções puras: nada aqui lê
+ * banco ou armazenamento, nem registra conteúdo em log.
+ *
+ * - Preenchimento pela biblioteca docxtemplater: delimitadores `{{ }}`,
+ *   repetição de parágrafos, tags com caminho (`negocio.codinome`) e tag sem
+ *   valor vira vazio.
+ * - Proposta de tags: acha no texto dos parágrafos os valores de um registro
+ *   de base ou os padrões (CNPJ, datas, valores em R$) e troca só os
+ *   confirmados, com o mesmo motor de troca de texto da anonimização.
+ */
+
+export const TIPO_DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+
+/** Dados de preenchimento: grupos de tags simples e listas de itens. */
+export type DadosDoTemplate = Record<string, Record<string, string> | Record<string, string>[]>;
+
+type Escopo = Record<string, unknown> | null | undefined;
+
+const opcoesBase = {
+  delimiters: { start: "{{", end: "}}" },
+  paragraphLoop: true,
+  linebreaks: true,
+  errorLogging: false,
+  // "negocio.codinome" anda pelo objeto; "." é o próprio item da lista.
+  parser: (tag: string) => ({
+    get: (escopo: Escopo) =>
+      tag.trim() === "."
+        ? escopo
+        : tag
+            .trim()
+            .split(".")
+            .reduce<unknown>(
+              (o, k) => (o && typeof o === "object" ? (o as Record<string, unknown>)[k] : undefined),
+              escopo,
+            ),
+  }),
+  nullGetter: () => "",
+};
+
+/** Erros de montagem do modelo (tag sem fechar, repetição sem fim...), sem conteúdo do documento. */
+export type ErroDoModelo = { erro: "arquivo_invalido" } | { erro: "modelo_invalido"; detalhes: string[] };
+
+function detalhesDoErro(e: unknown): string[] {
+  const x = e as { properties?: { errors?: { properties?: { explanation?: string; xtag?: string } }[] } };
+  const lista = x.properties?.errors ?? [];
+  const textos = lista
+    .map((y) => y.properties?.explanation ?? y.properties?.xtag ?? "")
+    .filter(Boolean)
+    .slice(0, 10);
+  return textos.length ? textos : [String((e as Error)?.message ?? "")];
+}
+
+function abrir(conteudo: Uint8Array): Docxtemplater | ErroDoModelo {
+  let zip: PizZip;
+  try {
+    zip = new PizZip(conteudo);
+    if (!zip.file("word/document.xml")) return { erro: "arquivo_invalido" };
+  } catch {
+    return { erro: "arquivo_invalido" };
+  }
+  try {
+    return new Docxtemplater(zip, opcoesBase);
+  } catch (e) {
+    return { erro: "modelo_invalido", detalhes: detalhesDoErro(e) };
+  }
+}
+
+/** Preenche o modelo com os dados. */
+export function preencherModelo(conteudo: Uint8Array, dados: DadosDoTemplate): Uint8Array | ErroDoModelo {
+  const doc = abrir(conteudo);
+  if ("erro" in doc) return doc;
+  try {
+    doc.render(dados);
+  } catch (e) {
+    return { erro: "modelo_invalido", detalhes: detalhesDoErro(e) };
+  }
+  return doc.getZip().generate({ type: "uint8array", compression: "DEFLATE" });
+}
+
+/** Tags usadas no modelo: simples (`negocio.codinome`) e listas com os campos usados dentro. */
+export type TagsDoModelo = { simples: string[]; listas: Record<string, string[]> };
+
+/**
+ * Tags do modelo, depois de o docxtemplater conferir a montagem (tags
+ * fechadas, repetições com fim). Lidas do texto dos parágrafos, na ordem.
+ */
+export function tagsDoModelo(conteudo: Uint8Array): TagsDoModelo | ErroDoModelo {
+  const doc = abrir(conteudo);
+  if ("erro" in doc) return doc;
+  const simples = new Set<string>();
+  const listas: Record<string, string[]> = {};
+  const pilha: string[] = [];
+  for (const m of paragrafosDoModelo(conteudo)
+    .join("\n")
+    .matchAll(/\{\{([^{}]+)\}\}/g)) {
+    const tag = m[1].trim();
+    if (/^[#^]/.test(tag)) {
+      const lista = tag.slice(1).trim();
+      listas[lista] ??= [];
+      pilha.push(lista);
+    } else if (tag.startsWith("/")) pilha.pop();
+    else if (pilha.length) {
+      const campos = listas[pilha[pilha.length - 1]];
+      if (!campos.includes(tag)) campos.push(tag);
+    } else simples.add(tag);
+  }
+  return { simples: [...simples], listas };
+}
+
+/** Tags do modelo que não estão no catálogo do destino (apontadas antes de gravar). */
+export function tagsForaDoCatalogo(alvo: AlvoDoTemplate, tags: TagsDoModelo): string[] {
+  const c = CATALOGO[alvo];
+  const simples = new Set(c.tags.map((t) => t.tag));
+  const listas = new Map(c.listas.map((l) => [l.lista, new Set(l.campos.map((f) => f.tag))]));
+  const fora: string[] = [];
+  for (const t of tags.simples) if (!simples.has(t) && !listas.has(t)) fora.push(`{{${t}}}`);
+  for (const [lista, campos] of Object.entries(tags.listas)) {
+    const validos = listas.get(lista);
+    if (!validos) {
+      fora.push(`{{#${lista}}}`);
+      continue;
+    }
+    // Dentro da repetição valem os campos do item e as tags simples (escritório, data...).
+    for (const f of campos) if (!validos.has(f) && !simples.has(f)) fora.push(`{{${lista}: ${f}}}`);
+  }
+  return [...new Set(fora)];
+}
+
+// --- Texto dos parágrafos ---------------------------------------------------------------------
+
+/** Partes do documento cujo texto vira modelo (corpo, cabeçalhos, rodapés e notas). */
+const PARTES_DE_TEXTO = /^word\/(document|header\d*|footer\d*|footnotes|endnotes)\.xml$/;
+
+/** Texto de cada parágrafo (pedaços de formatação juntados), na ordem do documento. */
+export function paragrafosDoModelo(conteudo: Uint8Array): string[] {
+  let arquivos: Record<string, Uint8Array>;
+  try {
+    arquivos = unzipSync(conteudo, { filter: (f) => PARTES_DE_TEXTO.test(f.name) });
+  } catch {
+    return [];
+  }
+  const saida: string[] = [];
+  for (const nome of Object.keys(arquivos).sort((a, b) =>
+    a === "word/document.xml" ? -1 : a.localeCompare(b),
+  )) {
+    const xml = strFromU8(arquivos[nome]);
+    for (const p of xml.matchAll(/<w:p(?:\s[^>]*)?>[\s\S]*?<\/w:p>/g)) {
+      const texto = [...p[0].matchAll(/<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>/g)]
+        .map((m) => desfazer(m[1]))
+        .join("");
+      if (texto.trim()) saida.push(texto);
+    }
+  }
+  return saida;
+}
+
+// --- Proposta de tags ---------------------------------------------------------------------------
+
+/** Valor encontrado no texto, com a tag proposta ("" = quem envia escolhe ou ignora). */
+export type OcorrenciaProposta = {
+  /** Valor procurado (forma de referência); é ele que volta na confirmação. */
+  valor: string;
+  /** Como aparece no documento (primeira ocorrência). */
+  trecho: string;
+  vezes: number;
+  tipo: TipoDaTag;
+  tag: string;
+};
+
+export type ValorConhecido = { valor: string; tag: string; tipo: TipoDaTag };
+
+/** Conta no texto as ocorrências dos valores (sem diferenciar acentos, maiúsculas e espaços). */
+export function acharValores(paragrafos: string[], valores: ValorConhecido[]): OcorrenciaProposta[] {
+  const porValor = new Map(valores.map((v) => [v.valor, v]));
+  const b = criarBuscador(valores.map((v) => ({ termo: v.valor, codigo: v.valor })));
+  const achados = new Map<string, OcorrenciaProposta>();
+  for (const p of paragrafos)
+    for (const o of b.ocorrencias(p)) {
+      const v = porValor.get(o.codigo);
+      if (!v) continue;
+      const atual = achados.get(v.valor);
+      if (atual) atual.vezes++;
+      else
+        achados.set(v.valor, {
+          valor: v.valor,
+          trecho: p.slice(o.inicio, o.fim),
+          vezes: 1,
+          tipo: v.tipo,
+          tag: v.tag,
+        });
+    }
+  // Na ordem em que aparecem no documento.
+  return [...achados.values()];
+}
+
+const MESES =
+  "janeiro|fevereiro|março|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro";
+const PADROES: { tipo: TipoDaTag; re: RegExp; valido?: (s: string) => boolean }[] = [
+  { tipo: "cnpj", re: /(?<!\d)\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}(?!\d)/g },
+  { tipo: "cnpj", re: /(?<![\d./-])\d{14}(?![\d./-])/g, valido: cnpjValido },
+  { tipo: "valor", re: /R\$\s?\d{1,3}(?:\.\d{3})*(?:,\d{2})?(?![\d,])/g },
+  {
+    tipo: "data",
+    re: new RegExp(`(?<![\\p{L}\\d])\\d{1,2}º?\\s+de\\s+(?:${MESES})\\s+de\\s+\\d{4}(?!\\d)`, "giu"),
+  },
+  { tipo: "data", re: /(?<![\d/])(?:0?[1-9]|[12]\d|3[01])\/(?:0?[1-9]|1[0-2])\/\d{4}(?![\d/])/g },
+];
+
+/**
+ * Modo genérico: CNPJs, datas e valores em R$ do texto, cada valor distinto
+ * uma vez, para quem envia escolher a tag (ou ignorar).
+ */
+export function acharPadroes(paragrafos: string[]): OcorrenciaProposta[] {
+  const achados = new Map<string, OcorrenciaProposta>();
+  for (const p of paragrafos)
+    for (const { tipo, re, valido } of PADROES)
+      for (const m of p.matchAll(re)) {
+        const trecho = m[0].replace(/\s+/g, " ");
+        if (valido && !valido(trecho)) continue;
+        const chave = tipo === "cnpj" ? soDigitos(trecho) : trecho.toLowerCase();
+        const atual = achados.get(chave);
+        if (atual) atual.vezes++;
+        else achados.set(chave, { valor: trecho, trecho, vezes: 1, tipo, tag: "" });
+      }
+  return [...achados.values()];
+}
+
+/** Formas do mesmo valor procuradas no texto (CNPJ com e sem pontuação; R$ com e sem espaço). */
+export function variantes(valor: string, tipo: TipoDaTag): string[] {
+  if (tipo === "cnpj") {
+    const d = soDigitos(valor);
+    return d.length === 14 ? [formatarCnpj(d), d] : [valor];
+  }
+  if (tipo === "valor") {
+    const numero = valor.replace(/^R\$\s*/, "");
+    return [`R$ ${numero}`, `R$${numero}`];
+  }
+  return [valor];
+}
+
+/**
+ * Troca no modelo só os valores confirmados pelas tags (texto dos
+ * parágrafos; atributos e propriedades ficam como estão).
+ */
+export function aplicarTags(
+  conteudo: Uint8Array,
+  trocas: { valor: string; tag: string }[],
+): { conteudo: Uint8Array; trocadas: number } | ErroDoModelo {
+  if (!trocas.length) return { conteudo, trocadas: 0 };
+  const termos: Termo[] = trocas.map((t) => ({ termo: t.valor, codigo: t.tag }));
+  const r = anonimizarOoxml(conteudo, criarBuscador(termos), 0, { soParagrafos: true });
+  if ("erro" in r) return { erro: "arquivo_invalido" };
+  let trocadas = 0;
+  for (const n of r.contagem.values()) trocadas += n;
+  return { conteudo: r.conteudo, trocadas };
+}

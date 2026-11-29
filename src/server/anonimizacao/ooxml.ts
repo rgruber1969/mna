@@ -14,7 +14,7 @@ import type { Buscador, Ocorrencia } from "./termos";
  * tratados do mesmo jeito. No fim, `restantes` confere se sobrou algum nome.
  */
 
-const desfazer = (s: string) =>
+export const desfazer = (s: string) =>
   s
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
@@ -137,8 +137,17 @@ const EMBUTIDO = /\.(xlsx|docx|pptx|xlsm|docm)$/i;
 export type ResultadoOoxml =
   { conteudo: Uint8Array; contagem: Contagem; avisos: string[] } | { erro: "arquivo_invalido" };
 
-/** Substitui os nomes em todo o pacote (inclusive pacotes embutidos). */
-export function anonimizarOoxml(conteudo: Uint8Array, b: Buscador, profundidade = 0): ResultadoOoxml {
+/**
+ * Substitui os nomes em todo o pacote (inclusive pacotes embutidos). Com
+ * `soParagrafos` (templates, ADR-0027), só o passo 1: o texto dos parágrafos,
+ * sem atributos nem propriedades do arquivo.
+ */
+export function anonimizarOoxml(
+  conteudo: Uint8Array,
+  b: Buscador,
+  profundidade = 0,
+  opcoes: { soParagrafos?: boolean } = {},
+): ResultadoOoxml {
   let arquivos: Record<string, Uint8Array>;
   try {
     arquivos = unzipSync(conteudo);
@@ -152,10 +161,10 @@ export function anonimizarOoxml(conteudo: Uint8Array, b: Buscador, profundidade 
     if (EH_XML.test(nome)) {
       let xml = strFromU8(dados);
       xml = substituirEmConteineres(xml, b, contagem);
-      xml = substituirNoResto(xml, b, contagem);
+      if (!opcoes.soParagrafos) xml = substituirNoResto(xml, b, contagem);
       saida[nome] = strToU8(xml);
     } else if (EMBUTIDO.test(nome) && profundidade < 2) {
-      const r = anonimizarOoxml(dados, b, profundidade + 1);
+      const r = anonimizarOoxml(dados, b, profundidade + 1, opcoes);
       if ("erro" in r) {
         saida[nome] = dados;
         avisos.push("embutido_ilegivel");
