@@ -44,7 +44,10 @@
       "salvar": "Salvar",
       "cancelar": "Cancelar",
       "excluir": "Excluir",
-      "ordenarPor": "Ordenar por {coluna}"
+      "ordenarPor": "Ordenar por {coluna}",
+      "filtrarGrupo": "Filtrar por grupo econômico",
+      "todosOsGrupos": "Todos os grupos econômicos",
+      "mostrando": "{n} de {total} clientes"
     },
     "importar": {
       "texto": "Envie uma planilha (XLSX ou CSV), no modelo padrão ou em outro formato: o sistema procura o cabeçalho e interpreta as colunas; confira e ajuste antes de importar. Se a planilha tiver várias abas, você escolhe qual ler. Nomes já cadastrados são ignorados.",
