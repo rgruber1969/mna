@@ -1,6 +1,6 @@
 {
   "chaves": {
-    "titulo": "Chaves de API",
+    "titulo": "APIs e MCP",
     "ajuda": "Chaves para sistemas e integrações usarem a API (documentação em /api/docs).\n\n• O segredo aparece uma única vez; o sistema guarda só uma \"impressão digital\" dele, como uma senha. Guarde-o num cofre de senhas.\n• Cada chave age como um usuário de serviço com o perfil escolhido: vê e faz só o que esse perfil permite.\n• Para ver um negócio, inclua a chave como participante; ela aparece como a pessoa \"Chave de API: nome\".\n• Revogar corta o acesso na hora.\n• A chave só funciona no endereço do próprio tenant.\n\nEnvie no cabeçalho: Authorization: Bearer seguido do segredo.",
     "nome": "Nome",
     "nomeDica": "Ex.: Integração do ERP",
@@ -56,6 +56,35 @@
       "abrirGuiaAjuda": "Abre em nova aba: guia com exemplos, todas as rotas com os campos e um botão para testar com a sua chave.",
       "referencia": "Guia e referência",
       "fechar": "Fechar"
+    },
+    "mcp": {
+      "titulo": "Como conectar o Claude ou o ChatGPT (MCP)",
+      "abrirGuia": "Abrir o guia completo, com todas as consultas",
+      "voltar": "← APIs e MCP",
+      "intro": "O MCP deixa um assistente de IA (Claude, ChatGPT e outros) consultar o {produto} por prompt: você pergunta em português e ele busca a resposta nos negócios, tarefas, documentos, pedidos, ofertas, empresas e pessoas. Só leitura: nada é criado ou alterado.",
+      "endereco": "Endereço do MCP deste escritório",
+      "passo1": "1. Crie uma chave de API",
+      "passo1Texto": "Nesta aba, gere uma chave com o perfil que a IA deve ter (o mínimo necessário) e uma data de validade. A IA vê exatamente o que esse perfil vê, nada além.",
+      "claudeCode": "2a. Claude Code (terminal)",
+      "claudeDesktop": "2b. Claude Desktop",
+      "claudeDesktopTexto": "Em Configurações › Desenvolvedor › Editar configuração, acrescente o bloco abaixo ao arquivo claude_desktop_config.json (troque chv_... pela sua chave) e reinicie o Claude Desktop. Precisa do Node.js instalado.",
+      "webEChatgpt": "2c. claude.ai (web) e ChatGPT",
+      "webEChatgptTexto": "Os conectores do claude.ai e do ChatGPT exigem login pelo padrão OAuth, que ainda não está disponível aqui (decisão pendente). Por enquanto, use o Claude Code ou o Claude Desktop.",
+      "perguntas": "3. Exemplos de perguntas",
+      "exemplos": {
+        "p1": "Quais negócios estão em diligência e qual o prazo de cada um?",
+        "p2": "Liste as tarefas atrasadas do Projeto Jatobá.",
+        "p3": "Quais documentos do data room citam \"multa\"?",
+        "p4": "Resuma as ofertas recebidas no N-0009 e compare os valores."
+      },
+      "cuidados": "Cuidados",
+      "listaCuidados": {
+        "c1": "As respostas passam pelo provedor da IA escolhida (Anthropic, OpenAI…): use um perfil restrito e siga a política de dados do escritório.",
+        "c2": "Cada consulta fica na auditoria como \"Consulta por assistente de IA (MCP)\".",
+        "c3": "Dados sensíveis (CPF, RG, contas bancárias) saem mascarados, como nas telas.",
+        "c4": "Revogar a chave corta o acesso da IA na hora."
+      },
+      "ferramentas": "Consultas disponíveis ({n})"
     }
   }
 }

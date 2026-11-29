@@ -1099,6 +1099,20 @@ Aba **Pedidos** no negócio, sem recortes da proposta acima:
   comentários, aprovação e liberação no data room. As seções ficam gravadas
   na versão para a próxima começar delas.
 
+### MCP e busca do cabeçalho (construído em 2026-11-29)
+
+* **Servidor MCP** só de leitura em `/api/mcp` de cada escritório (JSON-RPC
+  sobre HTTP): 13 consultas sobre os mesmos serviços da API v1 (negócios,
+  etapas, tarefas, documentos e busca, pedidos, ofertas, empresas, pessoas).
+  Entra só com chave de API (nunca o login das telas); valem as permissões
+  do perfil da chave e o sigilo entre lados e compradoras; cada consulta é
+  auditada ("Consulta por assistente de IA (MCP)").
+* **Conectar:** Claude Code e Claude Desktop pela chave (guia em
+  Configurações › APIs e MCP); claude.ai e ChatGPT dependem de OAuth (a
+  decidir).
+* **Ctrl K:** além de páginas e ações, acha até 5 negócios, 5 empresas e 5
+  pessoas pelo termo, só entre o que a pessoa vê nas listas.
+
 ## Pendências de domínio
 
 * Gatilhos de tarefas automáticas (a informar).
