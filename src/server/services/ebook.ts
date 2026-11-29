@@ -677,7 +677,6 @@ export async function modeloDoMaterial(
   };
 }
 
-
 /** PDF do material montado no sistema: cabeçalho, seções e (se marcado) números do valuation real. */
 async function montarPdfDoConteudo(
   a: AcessoTenant,
