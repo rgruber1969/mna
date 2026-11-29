@@ -31,6 +31,7 @@ projeto e em `docs/projeto/`.
 | [0020](0020-internacionalizacao-preparada-desde-a-v1.md) | Idiomas | Base de idiomas (next-intl) desde a V1, só português; textos em arquivos de mensagens; idioma por usuário |
 | [0021](0021-leitura-de-documentos-para-cadastro.md) | Leitura de documentos | Local sem IA (texto do PDF, CNPJ/CPF, base pública), sempre com conferência; IA depois no mesmo módulo |
 | [0022](0022-busca-por-conteudo-dos-documentos.md) | Busca em documentos | Texto extraído no servidor, no banco com índice em português; só versões visíveis à pessoa; escaneados depois (OCR) |
+| [0023](0023-ia-externa-etapa-1-dados-nao-pessoais.md) | IA externa (etapa 1) | Perguntas ao sistema com IA externa só com dados não pessoais e apelidos; ligada por tenant; motor local de reserva; porta única no Ctrl K |
 
 ## Premissas de arquitetura
 
@@ -69,7 +70,7 @@ projeto e em `docs/projeto/`.
 | E-book e OnePager no data room | Cada versão é uma versão de documento (categorias próprias); o fluxo de revisão, aprovação e liberação fica por cima; liberar dá acesso ao comprador no data room | 2026-11-24 |
 | Funil de compradoras | Padrão do kanban de negócios na largura toda; coluna opcional "Preparação" com os teasers; atalhos de materiais e ofertas nos cabeçalhos; gaveta à direita; sem aba E-book | 2026-11-24 |
 | Linhas das listas | Linha destacada ao passar o mouse em todas as tabelas; nas listas principais, a linha inteira abre o registro; seletor "Por página" único (10, 25, 50, 100) | 2026-11-23 |
-| Pergunte ao sistema (V1) | Simulado sem IA: entende a pergunta por palavras-chave e responde com os serviços e as permissões de sempre; nada sai do servidor; IA real (via MCP) fica para a V2, depois de decidir o envio de dados a IA externa | 2026-11-25 |
+| Pergunte ao sistema (V1) | Simulado sem IA: entende a pergunta por palavras-chave e responde com os serviços e as permissões de sempre; nada sai do servidor; IA externa decidida no ADR-0023 (etapa 1) | 2026-11-25 |
 | Tela "Sobre" e foto no topo | "Sobre" no menu do usuário, com abas Versão (número em `src/config/versao.ts`), Segurança (o que é criptografado, sem detalhes que ajudem ataque) e Funcionalidades (reais e simuladas); foto do usuário também no topo, ao lado das notificações, abrindo o mesmo menu do rodapé lateral | 2026-11-26 |
 | Lançador de módulos | Ícone de grade no cabeçalho com os módulos que a pessoa pode ver (os itens do menu) e "Outras aplicações" configuradas em `src/config/aplicacoes.ts`, abrindo em nova aba | 2026-11-26 |
 | Valores em reais | Campo com máscara único (`CampoDeValor`: digita só números, "R$" à esquerda) em contratos, ofertas e valor estimado do negócio | 2026-11-26 |
