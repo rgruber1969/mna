@@ -48,6 +48,8 @@
     "tipos": {
       "negocio_exportado": "Negócio exportado (PDF)",
       "template_gerado": "Documento gerado a partir de template",
+      "oferta_importada": "Oferta importada a partir da carta de intenções",
+      "oferta_documento_ligado": "Documento do data room ligado à oferta",
       "template_criado": "Template de documento cadastrado",
       "template_editado": "Template de documento renomeado ou com destino trocado",
       "template_excluido": "Template de documento excluído",

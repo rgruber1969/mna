@@ -2981,3 +2981,114 @@ describe("ofertas: termos da carta (2026-11-30)", () => {
     await tp.excluirTemplate(g, modelo.id);
   });
 });
+
+describe("ofertas: importar a partir da carta de intenções (2026-11-30)", () => {
+  it("prévia preenche a oferta pela análise e a confirmação cria a oferta e grava a carta no data room com sigilo", async () => {
+    const imp = await import("./ofertas-importacao");
+    const { docxDeParagrafos } = await import("@/server/arquivos/docx-simples");
+    const { LOI_DE_TESTE } = await import("@/testes/loi-de-teste");
+    const g = acesso("gestor");
+    // A compradora da carta é a Compradora A do negócio.
+    const texto = ["Carta de intenções", ...LOI_DE_TESTE].map((p) =>
+      p.replace(/ALFA SOFT TECNOLOGIA SA/g, "COMPRADORA A SA"),
+    );
+    const docx = docxDeParagrafos(texto.map((t) => ({ texto: t })));
+    expect(await imp.previaDeOfertaDoDocumento(acesso("curioso"), negocioId, docx)).toEqual({
+      erro: "erros.acessoNegado",
+    });
+    expect(await imp.previaDeOfertaDoDocumento(g, negocioId, new Uint8Array([1, 2, 3]))).toEqual({
+      erro: "ofertas.importar.erros.formato",
+    });
+    const previa = await imp.previaDeOfertaDoDocumento(g, negocioId, docx);
+    if ("erro" in previa) throw new Error(previa.erro);
+    expect(previa.compradoraReconhecida).toBe(true);
+    expect(previa.oferta).toMatchObject({
+      compradoraId: compradoraA,
+      data: "2025-12-08",
+      instrumento: "loi",
+      enterpriseValue: "8.500.000,00",
+      parcelaVista: "5.000.000,00",
+      parcelas: [
+        { valor: "1.500.000,00", data: "", meses: "12" },
+        { valor: "1.500.000,00", data: "", meses: "24" },
+      ],
+      earnoutValor: "500.000,00",
+      earnout: "condicionado ao atingimento das metas de receita",
+      retencaoValor: "500.000,00",
+      correcaoParcelas: "CDI",
+    });
+    expect(previa.oferta.termos).toMatchObject({
+      exclusividadeDias: "90",
+      renovacaoDias: "30",
+      validadeDias: "2",
+      confidencialidadeAnos: "3",
+      earnoutMeses: "18",
+      retencaoPrazo: "5º ano",
+      retencaoMeses: "60",
+      prazoClosing: "entre 3 e 6 meses",
+      naoConcorrenciaPrazo: "2 anos",
+      naoConcorrenciaLimite: "3 anos",
+      naoConcorrenciaMulta: "1.000.000,00",
+      naoConcorrenciaMultaPercentual: "50",
+      exclusividadeMulta: "500.000,00",
+      exclusividadeMultaPercentual: "10",
+      dataAlvo: "2026-03-31",
+      apelidoVendedoras: "GD",
+      apelidoCompradora: "Alfa Soft",
+      testemunhas: [{ nome: "Pedro Ficticio Rocha", email: "" }],
+    });
+    expect(previa.usados).toBeGreaterThanOrEqual(25);
+    // Nada foi gravado na prévia.
+    const antes = (await ofertasDoNegocio(g, negocioId))!.ofertas.length;
+
+    const { termos, parcelas, ...resto } = previa.oferta;
+    const r = await imp.importarOfertaDoDocumento(
+      g,
+      negocioId,
+      {
+        ...resto,
+        parcelas: parcelas.map((p) => ({
+          valor: p.valor,
+          data: p.data,
+          meses: p.meses ? Number(p.meses) : null,
+        })),
+        termos: termos as never,
+        perfis: [await perfilDeDeal("advogado")],
+      },
+      docx,
+      "loi-compradora-a.docx",
+    );
+    if ("erro" in r) throw new Error(r.erro);
+    expect(r.avisoDocumento).toBeUndefined();
+    const lista = (await ofertasDoNegocio(g, negocioId))!;
+    expect(lista.ofertas.length).toBe(antes + 1);
+    const o = lista.ofertas.find((x) => x.id === r.id)!;
+    expect(Number(o.enterpriseValue)).toBe(8500000);
+    expect(o.parcelas).toEqual([
+      { valor: "1500000.00", data: "", meses: 12 },
+      { valor: "1500000.00", data: "", meses: 24 },
+    ]);
+    expect(o.termos).toMatchObject({
+      exclusividadeDias: 90,
+      dataAlvo: "2026-03-31",
+      apelidoVendedoras: "GD",
+    });
+    expect(o.arquivos.map((x) => x.nomeArquivo)).toEqual(["loi-compradora-a.docx"]);
+    const { dataRoomDoNegocio } = await import("./documentos");
+    const verDoc = async (nome: string) =>
+      Boolean(
+        (await dataRoomDoNegocio(acesso(nome), negocioId).catch(() => null))?.documentos.some((d) =>
+          d.versoes.some((v) => v.id === r.versaoId),
+        ),
+      );
+    expect(await verDoc("gestor")).toBe(true);
+    expect(await verDoc("compb2")).toBe(false);
+    const [ev] = (
+      await dono.query(
+        `select detalhes from evento_auditoria where tenant_id = $1 and tipo = 'oferta.importada' order by ocorrido_em desc limit 1`,
+        [tenantId],
+      )
+    ).rows;
+    expect(ev.detalhes).toMatchObject({ ofertaId: r.id, versaoId: r.versaoId });
+  });
+});

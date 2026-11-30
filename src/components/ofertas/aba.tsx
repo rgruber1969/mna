@@ -12,6 +12,8 @@ import {
   linkDoArquivoDaOfertaAcao,
   salvarOfertaAcao,
   aceitarOfertaAcao,
+  importarOfertaAcao,
+  previaDeOfertaAcao,
 } from "@/app/acoes/ofertas";
 import { lerNumero, ratear, totalNominal, valorPresente } from "@/config/ofertas";
 import { Abas, PainelDeAba, useAbas } from "@/components/ui/abas";
@@ -34,6 +36,7 @@ import {
   type TermosNoFormulario,
 } from "./termos";
 import type { OfertaNaTela, OfertasDoNegocio, OpcoesDaOferta } from "@/server/services/ofertas";
+import type { PreviaDaOfertaImportada } from "@/server/services/ofertas-importacao";
 
 const campo = "border-border bg-background text-text w-full rounded-md border px-3 py-2 text-sm";
 const rotulo = "text-text mb-1 block text-sm font-medium";
@@ -172,16 +175,40 @@ function FormOferta({
   ofertas,
   previsao,
   fechar,
+  importacao,
 }: {
   dealId: string;
   oferta: OfertaNaTela | null;
   opcoes: OpcoesDaOferta;
   ofertas: OfertaNaTela[];
   previsao: string | null;
-  fechar: (salvou: boolean) => void;
+  fechar: (salvou: boolean, aviso?: string) => void;
+  /** Importação da carta (2026-11-30): a oferta proposta e o arquivo, que vai ao data room ao salvar. */
+  importacao?: { arquivo: File; previa: PreviaDaOfertaImportada };
 }) {
   const t = useTranslations("ofertas");
-  const [v, setV] = useState<Valores>(() => valoresDe(oferta, opcoes));
+  const [v, setV] = useState<Valores>(() => {
+    const base = valoresDe(oferta, opcoes);
+    if (!importacao) return base;
+    const p = importacao.previa.oferta;
+    const { testemunhas, ...outros } = p.termos;
+    return {
+      ...base,
+      compradoraId: p.compradoraId,
+      data: p.data,
+      instrumento: p.instrumento,
+      enterpriseValue: p.enterpriseValue,
+      equityValue: p.equityValue,
+      parcelaVista: p.parcelaVista,
+      parcelas: p.parcelas,
+      earnout: p.earnout,
+      earnoutValor: p.earnoutValor,
+      retencao: p.retencao,
+      retencaoValor: p.retencaoValor,
+      correcaoParcelas: p.correcaoParcelas,
+      termos: { ...base.termos, ...(outros as Record<string, string>), testemunhas },
+    };
+  });
   const [erro, setErro] = useState<{ texto: string; campo?: string } | null>(null);
   const [salvando, setSalvando] = useState(false);
   const mudar = <K extends keyof Valores>(k: K, valor: Valores[K]) => setV((x) => ({ ...x, [k]: valor }));
@@ -223,13 +250,23 @@ function FormOferta({
     e.preventDefault();
     setSalvando(true);
     setErro(null);
-    const r = await salvarOfertaAcao(dealId, oferta?.id ?? null, {
+    const dados = {
       ...v,
       parcelas: v.parcelas.map(parcelaParaEnvio),
       rateio: comRateio ? v.rateio : [],
       criterioRateio: comRateio ? v.criterioRateio : "",
       termos: termosParaEnvio(v.termos),
-    });
+    };
+    if (importacao) {
+      const f = new FormData();
+      f.set("arquivo", importacao.arquivo);
+      f.set("dados", JSON.stringify(dados));
+      const r = await importarOfertaAcao(dealId, f);
+      setSalvando(false);
+      if (r.erro) return setErro({ texto: r.erro, campo: r.campo });
+      return fechar(true, r.aviso);
+    }
+    const r = await salvarOfertaAcao(dealId, oferta?.id ?? null, dados);
     setSalvando(false);
     if (r.erro) return setErro({ texto: r.erro, campo: r.campo });
     fechar(true);
@@ -237,6 +274,13 @@ function FormOferta({
 
   return (
     <form onSubmit={salvar} className="border-border bg-background mb-4 space-y-4 rounded-md border p-4">
+      {importacao && (
+        <p className="bg-warning-soft text-warning border-warning-fill/40 rounded-md border px-3 py-2 text-sm">
+          {t("importar.confira", { n: importacao.previa.usados, arquivo: importacao.arquivo.name })}
+          {!importacao.previa.compradoraReconhecida &&
+            ` ${t("importar.escolhaCompradora", { nome: importacao.previa.compradoraNoDocumento || "—" })}`}
+        </p>
+      )}
       {erro && <Aviso>{erro.texto}</Aviso>}
       <div className="grid gap-4 sm:grid-cols-4">
         <label className="sm:col-span-2">
@@ -576,6 +620,10 @@ export function AbaDeOfertas({
     novaAoAbrir && dados.podeCriar ? "nova" : null,
   );
   const [aberta, setAberta] = useState<string | null>(null);
+  const [importando, setImportando] = useState<
+    { arquivo: File; previa: PreviaDaOfertaImportada } | "escolher" | null
+  >(null);
+  const [lendo, setLendo] = useState(false);
   const [ok, setOk] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const atualizar = () => router.refresh();
@@ -586,19 +634,81 @@ export function AbaDeOfertas({
         <span className="flex items-center gap-2">
           <Ajuda texto={t("ajuda")} />
         </span>
-        {dados.podeCriar && opcoes && !editando && (
-          <button
-            type="button"
-            onClick={() => {
-              setOk(null);
-              setEditando("nova");
-            }}
-            className="bg-primary text-primary-foreground rounded-md px-3 py-1.5 text-sm font-medium"
-          >
-            {t("nova")}
-          </button>
+        {dados.podeCriar && opcoes && !editando && !importando && (
+          <span className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setOk(null);
+                setErro(null);
+                setImportando("escolher");
+              }}
+              className="border-primary text-primary rounded-md border px-3 py-1.5 text-sm font-medium"
+            >
+              {t("importar.botao")}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setOk(null);
+                setEditando("nova");
+              }}
+              className="bg-primary text-primary-foreground rounded-md px-3 py-1.5 text-sm font-medium"
+            >
+              {t("nova")}
+            </button>
+          </span>
         )}
       </div>
+      {importando === "escolher" && (
+        <div className="border-border mb-4 space-y-3 rounded-md border p-4 text-sm">
+          <p className="text-muted">{t("importar.explica")}</p>
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="border-primary text-primary cursor-pointer rounded-md border px-3 py-1.5 font-medium">
+              {lendo ? t("importar.lendo") : t("importar.escolherArquivo")}
+              <input
+                type="file"
+                accept=".docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                className="sr-only"
+                disabled={lendo}
+                onChange={async (e) => {
+                  const arquivo = e.target.files?.[0];
+                  e.target.value = "";
+                  if (!arquivo) return;
+                  setLendo(true);
+                  setErro(null);
+                  const f = new FormData();
+                  f.set("arquivo", arquivo);
+                  const r = await previaDeOfertaAcao(dealId, f);
+                  setLendo(false);
+                  if (r.erro || !r.previa) return setErro(r.erro ?? "");
+                  setImportando({ arquivo, previa: r.previa });
+                }}
+              />
+            </label>
+            <button type="button" onClick={() => setImportando(null)} className="text-muted">
+              {t("cancelar")}
+            </button>
+          </div>
+        </div>
+      )}
+      {importando && importando !== "escolher" && opcoes && (
+        <FormOferta
+          dealId={dealId}
+          oferta={null}
+          opcoes={opcoes}
+          ofertas={dados.ofertas}
+          previsao={dados.previsaoFechamento}
+          importacao={importando}
+          fechar={(salvou, aviso) => {
+            setImportando(null);
+            if (salvou) {
+              setOk(aviso ? `${t("importar.feito")} ${aviso}` : t("importar.feito"));
+              atualizar();
+            }
+          }}
+        />
+      )}
       {ok && <Aviso tipo="ok">{ok}</Aviso>}
       {erro && <Aviso>{erro}</Aviso>}
       {editando && opcoes && (
