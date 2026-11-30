@@ -9,7 +9,7 @@ histórico do git.
 Esforço estimado na escala do `escopo-v1.md`: **P** (pequeno), **M**
 (médio) e **G** (grande). Entre colchetes, o assunto.
 
-## Concluído depois da V1 (até 2026-11-29)
+## Concluído depois da V1 (até 2026-11-30)
 
 Esqueci minha senha; tela "Sobre"; foto no topo; título da aba com o nome
 do tenant; "Concluir" no Próximo passo; bordas dos campos 3:1 no escuro;
@@ -29,7 +29,17 @@ pessoas, com "Perguntar ao sistema"; IA externa no "Pergunte ao sistema",
 etapa 1 (ADR-0023); aba "APIs e IA" (APIs; IA e MCP); assinatura
 eletrônica pela ZapSign (ADR-0024); editor completo de tema (ADR-0025);
 edição de DOCX no navegador com OnlyOffice (ADR-0026); filtro por grupo
-econômico na anonimização; templates de documentos com tags (ADR-0027). Detalhes em `dominio.md`.
+econômico e CNPJ na anonimização; templates de documentos com tags
+(ADR-0027): análise por contexto, campos livres, tipos por tela (negócio,
+oferta, contrato e os quatro materiais), "Gravar também como template",
+gerar em PDF ou em Word e "Converter em PDF" para qualquer Word do data
+room; termos da carta na oferta, importar oferta da carta e gerar
+documento da oferta; gaveta de materiais nova (abas, tabela, editar a
+versão em revisão); "Ver no navegador" a versão que espera a revisão da
+anonimização; arquivos do contrato no editor do navegador; escolha de
+signatários entre as pessoas do negócio; item "Documentos" e prazo de
+exclusão de versão configurável nas Configurações; logomarca no PDF e no
+PPTX dos materiais. Detalhes em `dominio.md`.
 
 ## Decisões tomadas (a implementar)
 
