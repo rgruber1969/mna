@@ -96,8 +96,8 @@ function colunasDasVersoes(d: Documento, editor?: boolean) {
     // Mesma coluna: assinar (PDF) ou converter em PDF (Word, com o editor ligado).
     assinar: vs.some(
       (v) =>
-        v.podeBaixar &&
-        (v.tipo === "application/pdf" || (Boolean(editor) && d.podeEditar && v.tipo === DOCX)),
+        (v.podeBaixar && v.tipo === "application/pdf") ||
+        (Boolean(editor) && d.podeNovaVersao && v.situacao === "disponivel" && v.tipo === DOCX),
     ),
     original: vs.some((v) => v.podeBaixarOriginal),
     comentar: vs.some((v) => v.podeEditarComentario),
@@ -1027,7 +1027,10 @@ export function DataRoomDoNegocio({
                                       versaoId={v.id}
                                       documento={`${d.titulo} (v${v.numero})`}
                                     />
-                                  ) : dr.editorDocx && d.podeEditar && v.podeBaixar && v.tipo === DOCX ? (
+                                  ) : dr.editorDocx &&
+                                    d.podeNovaVersao &&
+                                    v.situacao === "disponivel" &&
+                                    v.tipo === DOCX ? (
                                     // Word (gerado de template ou enviado): "Converter em PDF" cria nova versão em PDF.
                                     <BotaoDeIcone
                                       tipo="converterPdf"

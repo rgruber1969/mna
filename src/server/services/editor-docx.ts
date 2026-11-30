@@ -689,8 +689,12 @@ async function salvarMaterialDoEditor(
 // --- Converter em PDF (Word gerado ou editado) -----------------------------------------------------
 
 /**
- * Converte uma versão DOCX do data room em PDF: nova versão do mesmo
- * documento, com a mesma lista de acesso (quem edita documentos na etapa).
+ * "Converter em PDF" de qualquer Word do data room: nova versão do mesmo
+ * documento em PDF (o Word fica como versão anterior), com a mesma lista de
+ * acesso, pelo concluirEnvio de sempre (antivírus, anonimização, busca). Só
+ * quem pode criar nova versão do documento, só versão disponível, só com o
+ * servidor de edição. Se a versão mais recente já é o PDF convertido deste
+ * Word, não cria outra.
  */
 export async function converterVersaoEmPdf(
   acesso: Acesso | null,
@@ -701,9 +705,20 @@ export async function converterVersaoEmPdf(
   if (!editorDocxLigado()) return { erro: "templates.erros.pdfSemEditorParaGerar" };
   const x = await versaoAcessivel(a, versaoId);
   if (!x) return { erro: "documentos.erros.naoEncontrado" };
-  if (!x.ctx.podeDoc(x.etapaId, "editar")) return { erro: "documentos.editor.semPermissao" };
+  if (!x.ctx.podeDoc(x.etapaId, "criar")) return { erro: "documentos.editor.semPermissao" };
   if (x.v.situacao !== "disponivel" || x.v.tipoDeConteudo !== TIPO_DOCX)
     return { erro: "documentos.editor.soDocx" };
+  const comentarioDaConversao = `Convertida em PDF a partir da versão ${x.v.numero}`;
+  const [recente] = await comTenant(a.tenant.id, (tx) =>
+    tx
+      .select({ tipo: documentoVersao.tipoDeConteudo, comentario: documentoVersao.comentario })
+      .from(documentoVersao)
+      .where(eq(documentoVersao.documentoId, x.v.documentoId))
+      .orderBy(desc(documentoVersao.numero))
+      .limit(1),
+  );
+  if (recente?.tipo === "application/pdf" && recente.comentario === comentarioDaConversao)
+    return { erro: "documentos.erros.jaConvertidaEmPdf" };
   const docx = await lerArquivo(x.v.chave);
   if (!docx) return { erro: "documentos.erros.naoEncontrado" };
   const nome = x.v.nomeArquivo.replace(/\.docx$/i, "") + ".pdf";
@@ -719,7 +734,7 @@ export async function converterVersaoEmPdf(
     documentoId: x.v.documentoId,
     nomeArquivo: nome,
     tamanho: pdf.length,
-    comentario: `Convertida em PDF a partir da versão ${x.v.numero}`,
+    comentario: comentarioDaConversao,
     perfis: acessos.map((y) => y.perfilId).filter((y): y is string => Boolean(y)),
     usuarios: acessos.map((y) => y.usuarioId).filter((y): y is string => Boolean(y)),
     todos: x.v.todos,
@@ -732,7 +747,7 @@ export async function converterVersaoEmPdf(
   );
   const fim = await concluirEnvio(a, envio.versaoId);
   if ("erro" in fim) return fim;
-  await auditar(a, "documento.convertido_em_pdf", "deal", x.dealId, {
+  await auditar(a, "documento.convertido_pdf", "deal", x.dealId, {
     documentoId: x.v.documentoId,
     versao: x.v.numero,
     versaoId: envio.versaoId,
