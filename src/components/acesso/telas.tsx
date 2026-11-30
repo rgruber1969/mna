@@ -12,6 +12,8 @@ import { Cartao, Carregando, Moldura, Titulo } from "@/components/ui/basicos";
 import { FundoDeLinhas } from "@/components/ui/fundo-de-linhas";
 import { Cabecalho, EstruturaDoTenant } from "./cabecalho";
 import { FormFoto } from "@/components/conta/formulario-foto";
+import { TabelaDeConexoes } from "@/components/conta/conexoes-mcp";
+import { minhasConexoes } from "@/server/services/oauth-mcp";
 import { AvisoDaEntrada } from "./aviso-da-entrada";
 import { FormAutenticador, FormSair } from "./formularios";
 import { BotoesDeLoginSocial } from "./login-social";
@@ -278,6 +280,11 @@ async function ConteudoSeguranca() {
           <FormAutenticador />
         )}
       </Cartao>
+      {acesso.area === "tenant" && !pendenciaDeDoisFatores(acesso) && (
+        <Cartao largura="max-w-3xl">
+          <TabelaDeConexoes conexoes={await minhasConexoes(acesso)} />
+        </Cartao>
+      )}
     </main>
   );
   // No tenant, o menu lateral; no console, a barra superior.

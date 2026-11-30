@@ -9,6 +9,8 @@ import { Ajuda, Etiqueta, estiloTabela } from "@/components/ui/basicos";
 import { dominio, protocolo } from "@/server/enderecos";
 import { BotaoComoUsarAApi } from "@/components/chaves/como-usar";
 import { GuiaDoMcp } from "@/components/chaves/guia-mcp";
+import { TabelaDeConexoes } from "@/components/conta/conexoes-mcp";
+import { conexoesDoTenant } from "@/server/services/oauth-mcp";
 
 /**
  * Bloco "Como usar a API": endereço deste tenant, documentação interativa,
@@ -202,6 +204,9 @@ export async function BlocoDoMcp({ acesso }: { acesso: AcessoTenant }) {
         </a>
         <GuiaDoMcp origem={`${protocolo()}://${acesso.tenant.slug}.${dominio()}`} />
       </BotaoComoUsarAApi>
+      <div className="mt-6">
+        <TabelaDeConexoes conexoes={await conexoesDoTenant(acesso)} administrador />
+      </div>
     </div>
   );
 }
