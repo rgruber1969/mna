@@ -10,6 +10,7 @@ import { dominio, protocolo } from "@/server/enderecos";
 import { BotaoComoUsarAApi } from "@/components/chaves/como-usar";
 import { GuiaDoMcp } from "@/components/chaves/guia-mcp";
 import { TabelaDeConexoes } from "@/components/conta/conexoes-mcp";
+import { ItemDoBacklog } from "@/components/ui/item-do-backlog";
 import { conexoesDoTenant } from "@/server/services/oauth-mcp";
 
 /**
@@ -191,7 +192,10 @@ export async function BlocoDoMcp({ acesso }: { acesso: AcessoTenant }) {
   const t = await getTranslations("chaves");
   return (
     <div className="border-border mt-8 border-t pt-6">
-      <p className="text-text text-sm font-medium">{t("mcp.secaoTitulo")}</p>
+      <p className="text-text flex items-center gap-2 text-sm font-medium">
+        {t("mcp.secaoTitulo")}
+        <ItemDoBacklog tela="apisEIa" />
+      </p>
       <p className="text-muted mb-3 max-w-2xl text-xs">{t("mcp.secaoTexto")}</p>
       <BotaoComoUsarAApi rotulo={t("mcp.titulo")} rotuloFechar={t("api.fechar")}>
         <a
