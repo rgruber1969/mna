@@ -26,7 +26,8 @@
       "excluido": "Template excluído.",
       "salvo": "Template salvo.",
       "novo": "Novo template",
-      "verTags": "Tags disponíveis"
+      "verTags": "Tags disponíveis",
+      "comoFunciona": "Como funciona a análise"
     },
     "editar": {
       "titulo": "Dados do template",
@@ -1003,6 +1004,7 @@
     "dados": {
       "mesesAposClosing": "{n, plural, one {# mês} other {# meses}} após o closing",
       "comCnpj": "{nome}, inscrita no CNPJ sob o nº {cnpj}"
-    }
+    },
+    "ajudaDaAnalise": "• Modo genérico: a análise lê o documento e propõe tags pelo contexto para valores em R$ (com ou sem espaço, como \"R$1.500.000,00\") e o extenso entre parênteses logo depois, percentuais, datas, prazos (\"90 (noventa) dias\"), CNPJ, CEP, e-mails, razões sociais, endereços, apelidos entre aspas, destinatários e blocos de assinatura. O que não existe no cadastro vira campo livre.\n\n• Modo registro de base: primeiro acha os dados que já existem no negócio ou contrato escolhido; depois completa com a análise genérica.\n\n• O mesmo valor não é necessariamente a mesma tag: R$ 500 mil pode ser a última parcela num lugar e o earn-out em outro. A troca é feita na posição de cada trecho; use \"aplicar a todas as ocorrências\" só quando o sentido for o mesmo.\n\n• CPF nunca vira tag (proteção de dados).\n\n• Campos livres são pedidos na hora de gerar o documento, já preenchidos com o exemplo achado no modelo."
   }
 }
