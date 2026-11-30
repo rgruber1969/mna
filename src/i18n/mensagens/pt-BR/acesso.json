@@ -16,7 +16,9 @@
       "passkeyCadastrada": "Passkey cadastrada. Agora entre com ela.",
       "suspensaSobre": "Acesso",
       "suspensaTitulo": "Acesso suspenso",
-      "suspensaTexto": "O acesso a este endereço está suspenso no momento. Fale com o responsável pelo contrato."
+      "suspensaTexto": "O acesso a este endereço está suspenso no momento. Fale com o responsável pelo contrato.",
+      "oauth": "Entre para autorizar a conexão do assistente de IA. Depois do login, você volta para a tela de autorização.",
+      "oauth2fa": "Para autorizar um assistente de IA, entre com dois fatores (passkey, ou senha e o código do aplicativo autenticador)."
     },
     "desenvolvimento": {
       "aviso": "Modo desenvolvimento: entrar só com e-mail",
@@ -175,6 +177,40 @@
       "salvar": "Salvar senha nova",
       "salvando": "Salvando…",
       "irParaEntrada": "Ir para a tela de entrada"
+    },
+    "autorizar": {
+      "sobre": "Assistente de IA",
+      "titulo": "Autorizar conexão",
+      "pedido": "{cliente} quer consultar o sistema em seu nome.",
+      "aplicativo": "Aplicativo",
+      "enderecoDeRetorno": "Volta para",
+      "emNomeDe": "Em nome de",
+      "tenant": "Escritório",
+      "acesso": "Acesso",
+      "somenteLeitura": "Só leitura: o assistente vê o que você vê (mesmas permissões e sigilo) e não cria, altera nem apaga nada.",
+      "avisoNome": "O nome do aplicativo é informado por ele mesmo. Confira o endereço de retorno: autorize só se foi você quem pediu a conexão (por exemplo, em claude.ai ou chatgpt.com).",
+      "avisoAuditoria": "Cada consulta fica na auditoria. Você pode revogar a conexão quando quiser em Minha conta.",
+      "autorizar": "Autorizar",
+      "recusar": "Recusar",
+      "aguarde": "Aguarde…",
+      "invalidoTitulo": "Pedido inválido ou vencido",
+      "invalidoTexto": "Este pedido de autorização não vale mais. Volte ao assistente e conecte de novo.",
+      "erroSessao": "Sua sessão terminou. Entre de novo e repita a conexão pelo assistente.",
+      "erroPedido": "Não foi possível concluir a autorização. Volte ao assistente e conecte de novo."
+    },
+    "conexoes": {
+      "titulo": "Assistentes de IA conectados",
+      "texto": "Aplicativos que você autorizou a consultar este escritório em seu nome (claude.ai, ChatGPT, modo de voz do Claude). Revogar corta o acesso na hora.",
+      "textoAdministrador": "Conexões autorizadas pelas pessoas deste escritório por OAuth (claude.ai, ChatGPT, voz). Cada uma age com as permissões de quem autorizou. Revogar corta o acesso na hora.",
+      "nenhuma": "Nenhuma conexão autorizada.",
+      "aplicativo": "Aplicativo",
+      "pessoa": "Pessoa",
+      "autorizadaEm": "Autorizada em",
+      "ultimoAcesso": "Último acesso",
+      "nunca": "—",
+      "revogar": "Revogar",
+      "confirmarRevogar": "Revogar a conexão de {cliente}? O assistente perde o acesso na hora e precisará ser autorizado de novo.",
+      "revogada": "Conexão revogada."
     }
   }
 }
