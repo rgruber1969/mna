@@ -174,3 +174,35 @@ A carta de intenções (LOI) é a forma típica de uma oferta. Regras:
    senão, a pessoa escolhe) e a pessoa confere no formulário. Ao salvar, a
    oferta é criada pelo serviço de sempre e a carta vai ao data room com o
    acesso da oferta, ligada a ela. Nada é gravado sem a confirmação.
+
+### Adendo de 2026-11-30 (2): destinos como tipos, criação nas telas, PDF ou Word
+
+1. **Destino = tipo do template**, numa lista única e extensível: Negócio,
+   Oferta, Contrato, E-book teaser, OnePager teaser, E-book completo e
+   OnePager completo. Cada tipo tem seu catálogo de tags; os materiais usam
+   as do negócio (lado vendedor) e as do material, e o **teaser não tem as
+   tags que revelam a vendedora** (recusadas na revisão, vazias ao gerar).
+2. **Gerar documento em cada tela** lista só os templates do tipo dela
+   (página do negócio, oferta, arquivos do contrato e nova versão do
+   material).
+3. **Criar template a partir das telas:** "Gravar também como template" no
+   envio (data room, contrato, carta importada como oferta, PDF do
+   material) e "Transformar em template" num documento já enviado abrem o
+   fluxo de criação com o arquivo e o tipo preenchidos.
+4. **Gerar em PDF ou em Word**, à escolha de quem gera: PDF grava só o PDF
+   (sem edição); Word grava o Word para conferir no navegador e, depois,
+   "Converter em PDF" cria uma nova versão em PDF (data room: nova versão do
+   mesmo documento; contrato: novo arquivo). Sem servidor de edição, PDF e
+   conversão ficam indisponíveis com explicação.
+5. **Materiais (e-book e OnePager):** a versão é sempre PDF (Word gerado
+   pelo template e convertido pelo servidor de edição). Escolha: com
+   "Word", o Word fica **ligado à versão** (não há versão "em preparação"):
+   editar no navegador gera o PDF de novo na mesma versão se ela está em
+   revisão, ou numa nova versão se já foi aprovada. Sem servidor de edição,
+   material a partir de template é indisponível.
+6. **Editor nos arquivos do contrato:** salvar cria uma **nova versão** do
+   arquivo (os arquivos do contrato já são versionados; nada é
+   sobrescrito), com conferência de origem, deduplicação e auditoria.
+7. **Converter em PDF** vale para qualquer Word do data room: nova versão
+   com a mesma lista de acesso, só para quem pode criar nova versão, só
+   versão disponível, sem duplicar a conversão.
