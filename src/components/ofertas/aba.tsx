@@ -243,8 +243,10 @@ function FormOferta({
       <CampoDeValor valor={v[k] as string} mudar={(x) => mudar(k, x as never)} />
     </label>
   );
-  const comRateio = opcoes.vendedoras.length > 1;
-  const comAcesso = opcoes.perfis.length > 0 || opcoes.usuarios.length > 0;
+  // Oferta do lado vendedor vista pelo lado comprador: observações, rateio e acesso ficam de fora.
+  const oculto = Boolean(oferta?.internoOculto);
+  const comRateio = !oculto && opcoes.vendedoras.length > 1;
+  const comAcesso = !oculto && (opcoes.perfis.length > 0 || opcoes.usuarios.length > 0);
   const abas = [
     { id: "valores", rotulo: t("abas.valores") },
     { id: "condicoes", rotulo: t("abas.condicoes") },
@@ -385,7 +387,7 @@ function FormOferta({
             {texto("condicoesPrecedentes", true)}
             {texto("correcaoParcelas", true)}
             {texto("condicoesTransicao", true)}
-            {texto("observacoes", true)}
+            {!oculto && texto("observacoes", true)}
           </div>
         </PainelDeAba>
         <PainelDeAba id="garantias">

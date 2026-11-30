@@ -1862,9 +1862,31 @@ describe("ofertas recebidas", () => {
       await criarOferta(g, negocioId, { ...base, compradoraId: compradoraB, anteriorId: r.id }),
     ).toMatchObject({ erro: "ofertas.erros.anteriorInvalida" });
     // Oferta da Compradora B: ela vê a sua; o funil vai a "Proposta recebida".
-    const rb = await criarOferta(g, negocioId, { ...base, compradoraId: compradoraB, perfis: [] });
+    const rb = await criarOferta(g, negocioId, {
+      ...base,
+      compradoraId: compradoraB,
+      perfis: [],
+      observacoes: "Anotação interna fictícia do lado vendedor",
+    });
     if (!("id" in rb)) throw new Error(rb.erro);
     expect(await ve("compb2", rb.id)).toBe(true);
+    // A compradora vê a própria oferta, sem observações, lista de acesso e rateio do lado vendedor.
+    const daCompradora = (await ofertasDoNegocio(acesso("compb2"), negocioId))!;
+    const vistaB = daCompradora.ofertas.find((o) => o.id === rb.id)!;
+    expect(vistaB).toMatchObject({
+      internoOculto: true,
+      observacoes: null,
+      acesso: [],
+      acessoIds: { perfis: [], usuarios: [] },
+      rateio: [],
+      criterioRateio: null,
+    });
+    expect(daCompradora.ladoVendedor).toBe(false);
+    expect(daCompradora.rateioDoNegocio).toBeNull();
+    const vistaG = (await ofertasDoNegocio(g, negocioId))!.ofertas.find((o) => o.id === rb.id)!;
+    expect(vistaG.internoOculto).toBe(false);
+    expect(vistaG.observacoes).toBe("Anotação interna fictícia do lado vendedor");
+    expect(vistaG.acesso.length).toBeGreaterThan(0);
     const funil = await dono.query(
       `select situacao_funil from deal_empresa where deal_id = $1 and empresa_id = $2 and situacao_funil is not null`,
       [negocioId, compradoraB],
