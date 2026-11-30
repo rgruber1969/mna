@@ -1176,6 +1176,17 @@ Aba **Pedidos** no negócio, sem recortes da proposta acima:
   identidade escolhida) e a versão segue o fluxo de sempre: revisão,
   comentários, aprovação e liberação no data room. As seções ficam gravadas
   na versão para a próxima começar delas.
+* **OnePager a partir do e-book (construído em 2026-11-30):** no OnePager,
+  "Gerar a partir do e-book" propõe as seções (sumário, tese e próximos
+  passos) com um resumo da **última versão montada** do e-book
+  correspondente (teaser → OnePager teaser; completo → OnePager completo),
+  pelo módulo único de resumos, **local e sem IA** (primeiras frases das
+  seções de cada tema; capa, aviso legal, agenda e estrutura societária
+  ficam fora). A proposta só preenche o montador: a pessoa revisa antes de
+  criar a versão. No teaser, o nome real das vendedoras (razão social, nome
+  fantasia, com ou sem "Ltda"/"S.A.") é trocado pelo codinome. A IA entra no
+  mesmo botão quando a IA externa etapa 2 for aprovada (troca num ponto só,
+  em `resumos.ts`).
 
 ### MCP e busca do cabeçalho (construído em 2026-11-29)
 

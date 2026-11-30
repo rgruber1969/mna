@@ -2719,6 +2719,70 @@ describe("e-book e OnePager montados no sistema (item 7 da V2)", () => {
     expect(await formatos.criarLinkPrivado(g, v.id)).toEqual({ erro: "ebook.erros.linkSoLiberada" });
     expect(await formatos.materialPorLink("nao-existe", "x".repeat(32))).toBeNull();
   });
+
+  it("OnePager a partir do e-book: proposta pelo resumo local; teaser sem o nome da vendedora", async () => {
+    const eb = await import("./ebook");
+    const g = acesso("gestor");
+    const { tipos } = await opcoesParaNovoNegocio(g);
+    const novo = await criarNegocio(g, {
+      codinome: "Projeto Resumido",
+      nomeInterno: "Venda com OnePager do e-book",
+      tipoOperacaoId: tipos.find((t) => t.nome === "Aquisição total")!.id,
+      percentual: "",
+      papelContratanteId: await papel("escritorio-vendedora"),
+      objeto: "empresas",
+      vendedoras: [vendedora],
+      grupoId: "",
+      dataInicio: "2026-11-30",
+    });
+    if (!("id" in novo)) throw new Error(novo.erro);
+    // Sem e-book montado, não há o que resumir.
+    expect(await eb.propostaDoOnePagerPeloEbook(g, novo.id, "onepager_teaser")).toEqual({
+      erro: "ebook.erros.semEbookTeaser",
+    });
+    expect(await eb.propostaDoOnePagerPeloEbook(g, novo.id, "ebook_teaser")).toEqual({
+      erro: "ebook.erros.materialInvalido",
+    });
+    const secoes = [
+      { titulo: "Capa com codinome do projeto", texto: "Projeto Resumido" },
+      {
+        titulo: "Sumário executivo e grandes números",
+        texto:
+          "A Vendedora Exemplo Ltda fatura R$ 80 mi. Atua em 3 países. Tem 400 funcionários. Outra frase.",
+      },
+      {
+        titulo: "Tese de investimento",
+        texto: "A vendedora exemplo lidera o nicho. Receita recorrente de 70%.",
+      },
+      { titulo: "Próximos passos e contatos do advisor", texto: "Assinar o NDA com o advisor." },
+    ];
+    for (const material of ["ebook_teaser", "ebook_completo"] as const) {
+      const v = await eb.criarVersaoDoEbook(g, novo.id, { material, conteudo: { secoes } });
+      if ("erro" in v) throw new Error(v.erro);
+    }
+    const teaser = await eb.propostaDoOnePagerPeloEbook(g, novo.id, "onepager_teaser");
+    if ("erro" in teaser) throw new Error(teaser.erro);
+    expect(teaser.versaoDoEbook).toBe(1);
+    expect(teaser.secoes.map((s) => s.titulo)).toEqual([
+      "Sumário executivo e grandes números",
+      "Tese de investimento",
+      "Próximos passos e contatos do advisor",
+    ]);
+    const textoTeaser = teaser.secoes.map((s) => s.texto).join(" ");
+    expect(textoTeaser.toLowerCase()).not.toContain("vendedora exemplo");
+    expect(textoTeaser).toContain(
+      "A Projeto Resumido fatura R$ 80 mi. Atua em 3 países. Tem 400 funcionários.",
+    );
+    expect(textoTeaser).not.toContain("Outra frase");
+    // Completo: depois do NDA, o nome real pode aparecer.
+    const completo = await eb.propostaDoOnePagerPeloEbook(g, novo.id, "onepager_completo");
+    if ("erro" in completo) throw new Error(completo.erro);
+    expect(completo.secoes[0].texto).toContain("Vendedora Exemplo Ltda");
+    // Só quem pode criar versões do material (lado vendedor).
+    expect(await eb.propostaDoOnePagerPeloEbook(acesso("externo"), novo.id, "onepager_teaser")).toEqual({
+      erro: "ebook.erros.semPermissao",
+    });
+  });
 });
 
 describe("busca do cabeçalho em registros (item 8 da V2)", () => {

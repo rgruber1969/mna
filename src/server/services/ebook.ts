@@ -20,6 +20,7 @@ import {
   pessoa,
   usuario,
   tipoOperacao,
+  empresa,
   type IdentidadeDoEbook,
   type MaterialDoEbook,
   type SituacaoDoEbook,
@@ -36,6 +37,7 @@ import {
   type EmpresaNoNegocio,
 } from "./negocios";
 import { notificar } from "./notificacoes";
+import { propostaDeOnePager } from "./resumos";
 import { concluirEnvio, dataRoomDoNegocio, excluirVersao, iniciarEnvio, linkDeDownload } from "./documentos";
 import { AcessoNegado } from "./acesso";
 import type { Acao } from "./permissoes/catalogo";
@@ -761,6 +763,81 @@ export async function modeloDoMaterial(
     valuations,
     valuationId: valuations[0]?.id ?? null,
   };
+}
+
+export type PropostaDeOnePager = {
+  secoes: { titulo: string; texto: string }[];
+  valuationId: string | null;
+  /** Versão do e-book de onde saiu a proposta. */
+  versaoDoEbook: number;
+};
+
+/**
+ * "Gerar a partir do e-book" (decisão menor de 2026-11-30): propõe as seções
+ * do OnePager (teaser ← e-book teaser; completo ← e-book completo) a partir
+ * da última versão montada do e-book, pelo módulo único de resumos (local,
+ * sem IA). Só propõe: a pessoa revisa no montador antes de salvar. No teaser,
+ * o nome real das vendedoras é trocado pelo codinome.
+ */
+export async function propostaDoOnePagerPeloEbook(
+  acesso: Acesso | null,
+  dealId: string,
+  material: string,
+): Promise<PropostaDeOnePager | ErroDeServico> {
+  const a = exigirTenant(acesso);
+  if (!estaLigada("ebook")) return desligada;
+  const ctx = await contexto(a, dealId);
+  if (!ctx || !ctx.pode("criar")) return { erro: "ebook.erros.semPermissao" };
+  if (material !== "onepager_teaser" && material !== "onepager_completo")
+    return { erro: "ebook.erros.materialInvalido" };
+  const teaser = material === "onepager_teaser";
+  const origem: MaterialDoEbook = teaser ? "ebook_teaser" : "ebook_completo";
+  const [ultima] = await comTenant(a.tenant.id, (tx) =>
+    tx
+      .select({ numero: ebookVersao.numero, conteudo: ebookVersao.conteudo })
+      .from(ebookVersao)
+      .where(
+        and(
+          eq(ebookVersao.dealId, dealId),
+          eq(ebookVersao.material, origem),
+          sql`${ebookVersao.conteudo} is not null`,
+        ),
+      )
+      .orderBy(desc(ebookVersao.numero))
+      .limit(1),
+  );
+  if (!ultima?.conteudo)
+    return { erro: teaser ? "ebook.erros.semEbookTeaser" : "ebook.erros.semEbookCompleto" };
+  const [n] = await comTenant(a.tenant.id, (tx) =>
+    tx.select({ codinome: deal.codinome }).from(deal).where(eq(deal.id, dealId)),
+  );
+  const vendedoras = teaser
+    ? (await empresasDoNegocio(a, dealId)).filter((e) => e.lado === "vendedor").map((e) => e.empresaId)
+    : [];
+  const nomesProibidos = vendedoras.length
+    ? (
+        await comTenant(a.tenant.id, (tx) =>
+          tx
+            .select({ razao: empresa.razaoSocial, fantasia: empresa.nomeFantasia })
+            .from(empresa)
+            .where(inArray(empresa.id, vendedoras)),
+        )
+      ).flatMap((e) => [e.razao, e.fantasia].filter((x): x is string => Boolean(x)))
+    : [];
+  const tr = await tradutor();
+  const secoes = propostaDeOnePager({
+    secoes: ultima.conteudo.secoes,
+    titulos: Object.fromEntries(SECOES.map((s) => [s, tr(`ebook.secoes.${s}`)])),
+    titulosDoOnePager: {
+      sumario: tr("ebook.secoes.sumario"),
+      tese: tr("ebook.secoes.tese"),
+      proximos: tr("ebook.secoes.proximos"),
+    },
+    teaser,
+    nomesProibidos,
+    substituto: n?.codinome || tr("ebook.montar.aEmpresa"),
+  });
+  return { secoes, valuationId: ultima.conteudo.valuationId ?? null, versaoDoEbook: ultima.numero };
 }
 
 /** PDF do material montado no sistema: cabeçalho, seções e (se marcado) números do valuation real. */
