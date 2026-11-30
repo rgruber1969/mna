@@ -799,6 +799,16 @@ Etapas padrão:
     com o acesso da oferta, ligado a ela. "Importar de documento" na aba de
     ofertas lê a carta (Word ou PDF), preenche a oferta para conferência e,
     ao salvar, cria a oferta e grava a carta no data room com o acesso dela.
+  * **Tipos de template e uso nas telas** (adendo 2 de 2026-11-30): o
+    destino é o tipo (Negócio, Oferta, Contrato e os quatro materiais); cada
+    tela gera só com os templates do seu tipo, em PDF (sem edição) ou em
+    Word (conferir no navegador e "Converter em PDF" depois). Materiais são
+    sempre PDF (convertido); com Word, o Word fica ligado à versão e editar
+    gera o PDF de novo. Teaser sem as tags que revelam a vendedora.
+    "Gravar também como template" e "Transformar em template" criam
+    templates a partir dos documentos das telas. Arquivos Word do contrato
+    abrem no editor (salvar = nova versão). Qualquer Word do data room pode
+    ser convertido em PDF (nova versão, mesma lista de acesso).
   * **Lista:** baixar, editar no navegador (salvar substitui o arquivo do
     modelo), renomear ou trocar o destino e excluir (com confirmação).
     Permissão "Cadastros gerais" (ver, criar, editar, excluir).
