@@ -7,6 +7,7 @@
     "backup:conferir": "node scripts/backup-local.mjs conferir",
     "backup:gerar": "node scripts/backup-local.mjs gerar",
     "backup:restaurar": "node scripts/backup-local.mjs restaurar",
+    "prebuild": "pnpm licencas:gerar",
     "build": "next build",
     "console:convidar-admin": "tsx --env-file=.env scripts/console-convidar-admin.mts",
     "cripto:gerar-chaves": "node scripts/cripto-gerar-chaves.mjs",
@@ -29,7 +30,8 @@
     "verificar": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test",
     "documentos:indexar": "tsx --env-file=.env scripts/documentos-indexar.mts",
     "demo:criar": "tsx --env-file=.env scripts/demo-criar.mts",
-    "api:exemplos": "tsx --env-file=.env scripts/api-gerar-exemplos.mts && prettier --write src/server/api/exemplos-da-api.json"
+    "api:exemplos": "tsx --env-file=.env scripts/api-gerar-exemplos.mts && prettier --write src/server/api/exemplos-da-api.json",
+    "licencas:gerar": "node scripts/licencas-gerar.mjs && prettier --write --log-level warn src/config/componentes-de-codigo-aberto.json"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
