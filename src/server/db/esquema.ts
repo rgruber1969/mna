@@ -230,6 +230,187 @@ export const limiteTentativas = pgTable("limite_tentativas", {
   lastRequest: bigint("ultima_requisicao", { mode: "number" }).notNull(),
 });
 
+// Servidor OAuth do MCP (ADR-0028; plugin @better-auth/oauth-provider). Tabelas
+// globais como as demais do Better Auth: clientes registrados pelo próprio
+// assistente (registro dinâmico) servem a qualquer tenant, mas consentimentos
+// e tokens levam o tenant em `referenceId` (id do tenant) e só valem nele.
+// Tokens e segredos guardados só como hash.
+
+/** Aplicativo cliente OAuth (ex.: claude.ai, ChatGPT), registrado dinamicamente. */
+export const oauthCliente = pgTable("oauth_cliente", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  clientId: text("id_cliente").notNull().unique(),
+  clientSecret: text("segredo_hash"),
+  clientDiscoveryId: text("id_descoberta"),
+  disabled: boolean("desativado").default(false),
+  skipConsent: boolean("dispensa_consentimento"),
+  enableEndSession: boolean("encerra_sessao"),
+  subjectType: text("tipo_sujeito"),
+  scopes: text("escopos").array(),
+  clientCredentialsScopes: text("escopos_credenciais")
+    .array()
+    .default(sql`'{}'::text[]`),
+  userId: uuid("usuario_id").references(() => usuario.id, { onDelete: "cascade" }),
+  createdAt: timestamp("criado_em", { withTimezone: true }),
+  updatedAt: timestamp("atualizado_em", { withTimezone: true }),
+  name: text("nome"),
+  uri: text("endereco"),
+  icon: text("icone"),
+  contacts: text("contatos").array(),
+  tos: text("termos"),
+  policy: text("politica"),
+  softwareId: text("id_software"),
+  softwareVersion: text("versao_software"),
+  softwareStatement: text("declaracao_software"),
+  redirectUris: text("uris_retorno").array().notNull(),
+  postLogoutRedirectUris: text("uris_retorno_saida").array(),
+  backchannelLogoutUri: text("uri_saida_servidor"),
+  backchannelLogoutSessionRequired: boolean("saida_servidor_exige_sessao"),
+  tokenEndpointAuthMethod: text("metodo_autenticacao_token"),
+  applicationType: text("tipo_aplicativo"),
+  jwks: text("jwks"),
+  jwksUri: text("uri_jwks"),
+  grantTypes: text("tipos_concessao").array(),
+  responseTypes: text("tipos_resposta").array(),
+  requirePKCE: boolean("exige_pkce"),
+  dpopBoundAccessTokens: boolean("tokens_dpop").default(false),
+  referenceId: text("referencia"),
+  metadata: jsonb("metadados"),
+});
+
+/** Recurso protegido (o endereço do MCP de cada tenant), criado no primeiro pedido. */
+export const oauthRecurso = pgTable("oauth_recurso", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  identifier: text("identificador").notNull().unique(),
+  name: text("nome").notNull(),
+  accessTokenTtl: integer("validade_token_acesso"),
+  refreshTokenTtl: integer("validade_token_renovacao"),
+  signingAlgorithm: text("algoritmo_assinatura"),
+  signingKeyId: text("id_chave_assinatura"),
+  allowedScopes: text("escopos_permitidos").array(),
+  customClaims: jsonb("declaracoes"),
+  dpopBoundAccessTokensRequired: boolean("exige_dpop").default(false),
+  disabled: boolean("desativado").default(false),
+  createdAt: timestamp("criado_em", { withTimezone: true }),
+  updatedAt: timestamp("atualizado_em", { withTimezone: true }),
+  policyVersion: integer("versao_politica").default(1),
+  metadata: jsonb("metadados"),
+});
+
+export const oauthClienteRecurso = pgTable(
+  "oauth_cliente_recurso",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    clientId: text("id_cliente")
+      .notNull()
+      .references(() => oauthCliente.clientId, { onDelete: "cascade" }),
+    resourceId: text("id_recurso")
+      .notNull()
+      .references(() => oauthRecurso.identifier, { onDelete: "cascade" }),
+    metadata: jsonb("metadados"),
+    createdAt: timestamp("criado_em", { withTimezone: true }),
+  },
+  (t) => [
+    uniqueIndex("oauth_cliente_recurso_unico").on(t.clientId, t.resourceId),
+    index("oauth_cliente_recurso_recurso_idx").on(t.resourceId),
+  ],
+);
+
+/** Token de renovação (hash). `referenceId` = id do tenant. */
+export const oauthTokenRenovacao = pgTable(
+  "oauth_token_renovacao",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    token: text("token_hash").notNull().unique(),
+    clientId: text("id_cliente")
+      .notNull()
+      .references(() => oauthCliente.clientId, { onDelete: "cascade" }),
+    sessionId: uuid("sessao_id").references(() => sessao.id, { onDelete: "set null" }),
+    userId: uuid("usuario_id")
+      .notNull()
+      .references(() => usuario.id, { onDelete: "cascade" }),
+    referenceId: text("referencia"),
+    authorizationCodeId: text("id_codigo_autorizacao"),
+    resources: text("recursos").array(),
+    requestedUserInfoClaims: text("declaracoes_pedidas").array(),
+    expiresAt: timestamp("expira_em", { withTimezone: true }),
+    createdAt: timestamp("criado_em", { withTimezone: true }),
+    revoked: timestamp("revogado_em", { withTimezone: true }),
+    rotatedAt: timestamp("renovado_em", { withTimezone: true }),
+    rotationReplayResponse: text("resposta_reenvio"),
+    rotationReplayExpiresAt: timestamp("resposta_reenvio_expira_em", { withTimezone: true }),
+    authTime: timestamp("autenticado_em", { withTimezone: true }),
+    confirmation: jsonb("confirmacao"),
+    scopes: text("escopos").array().notNull(),
+  },
+  (t) => [
+    index("oauth_token_renovacao_cliente_idx").on(t.clientId),
+    index("oauth_token_renovacao_usuario_idx").on(t.userId),
+    index("oauth_token_renovacao_sessao_idx").on(t.sessionId),
+    index("oauth_token_renovacao_codigo_idx").on(t.authorizationCodeId),
+  ],
+);
+
+/** Token de acesso opaco (hash). `referenceId` = id do tenant em que vale. */
+export const oauthTokenAcesso = pgTable(
+  "oauth_token_acesso",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    token: text("token_hash").unique(),
+    clientId: text("id_cliente")
+      .notNull()
+      .references(() => oauthCliente.clientId, { onDelete: "cascade" }),
+    sessionId: uuid("sessao_id").references(() => sessao.id, { onDelete: "set null" }),
+    userId: uuid("usuario_id").references(() => usuario.id, { onDelete: "cascade" }),
+    referenceId: text("referencia"),
+    authorizationCodeId: text("id_codigo_autorizacao"),
+    resources: text("recursos").array(),
+    requestedUserInfoClaims: text("declaracoes_pedidas").array(),
+    refreshId: uuid("token_renovacao_id").references(() => oauthTokenRenovacao.id, { onDelete: "cascade" }),
+    expiresAt: timestamp("expira_em", { withTimezone: true }),
+    createdAt: timestamp("criado_em", { withTimezone: true }),
+    revoked: timestamp("revogado_em", { withTimezone: true }),
+    confirmation: jsonb("confirmacao"),
+    scopes: text("escopos").array().notNull(),
+  },
+  (t) => [
+    index("oauth_token_acesso_cliente_idx").on(t.clientId),
+    index("oauth_token_acesso_usuario_idx").on(t.userId),
+    index("oauth_token_acesso_sessao_idx").on(t.sessionId),
+    index("oauth_token_acesso_codigo_idx").on(t.authorizationCodeId),
+    index("oauth_token_acesso_renovacao_idx").on(t.refreshId),
+  ],
+);
+
+/** Consentimento ("conexão autorizada"): um por cliente, pessoa e tenant (`referenceId`). */
+export const oauthConsentimento = pgTable(
+  "oauth_consentimento",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    clientId: text("id_cliente")
+      .notNull()
+      .references(() => oauthCliente.clientId, { onDelete: "cascade" }),
+    userId: uuid("usuario_id").references(() => usuario.id, { onDelete: "cascade" }),
+    referenceId: text("referencia"),
+    resources: text("recursos").array(),
+    requestedUserInfoClaims: text("declaracoes_pedidas").array(),
+    scopes: text("escopos").array().notNull(),
+    createdAt: timestamp("criado_em", { withTimezone: true }),
+    updatedAt: timestamp("atualizado_em", { withTimezone: true }),
+  },
+  (t) => [
+    index("oauth_consentimento_cliente_idx").on(t.clientId),
+    index("oauth_consentimento_usuario_idx").on(t.userId),
+    index("oauth_consentimento_referencia_idx").on(t.referenceId),
+  ],
+);
+
+/** Asserções de cliente já usadas (private_key_jwt; uso único). */
+export const oauthAssercaoCliente = pgTable("oauth_assercao_cliente", {
+  id: text("id").primaryKey(),
+  expiresAt: timestamp("expira_em", { withTimezone: true }).notNull(),
+});
+
 /** Convites para o console (usuários da plataforma). Token só como hash. */
 export const convitePlataforma = pgTable("convite_plataforma", {
   id: uuid("id").primaryKey().defaultRandom(),
