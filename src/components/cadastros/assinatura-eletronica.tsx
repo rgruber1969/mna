@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { salvarConfiguracaoDaAssinaturaAcao, testarConexaoDaAssinaturaAcao } from "@/app/acoes/assinaturas";
 import { Aviso } from "@/components/ui/basicos";
+import { ItemDoBacklog } from "@/components/ui/item-do-backlog";
 import type { ConfiguracaoDaAssinatura } from "@/server/services/assinaturas";
 
 const campo =
@@ -42,7 +43,10 @@ export function PainelDeAssinatura({ config }: { config: ConfiguracaoDaAssinatur
   return (
     <div className="max-w-2xl space-y-4 text-sm">
       <div>
-        <p className="text-text font-medium">{t("titulo")}</p>
+        <p className="text-text flex items-center gap-2 font-medium">
+          {t("titulo")}
+          <ItemDoBacklog tela="assinatura" />
+        </p>
         <p className="text-muted text-xs">{t("explicacao")}</p>
       </div>
       {erro && <Aviso>{erro}</Aviso>}

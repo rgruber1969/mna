@@ -1,5 +1,7 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
+import { ItemDoBacklog } from "@/components/ui/item-do-backlog";
+import type { TelaDoBacklog } from "@/config/backlog-nas-telas";
 import { useId, type ComponentProps, type ReactNode } from "react";
 
 /**
@@ -92,13 +94,25 @@ export function Cartao({ children, largura = "max-w-md" }: { children: ReactNode
  * `ajuda`: explicação da tela, aberta pelo ícone "?" ao lado do título (não
  * ocupa espaço na tela).
  */
-export function Titulo({ sobre, ajuda, children }: { sobre?: string; ajuda?: string; children: ReactNode }) {
+export function Titulo({
+  sobre,
+  ajuda,
+  backlog,
+  children,
+}: {
+  sobre?: string;
+  ajuda?: string;
+  /** Mostra o ícone "Próximas versões" com os itens do backlog desta tela. */
+  backlog?: TelaDoBacklog;
+  children: ReactNode;
+}) {
   return (
     <header className="mb-6">
       {sobre && <p className="text-muted text-xs font-semibold tracking-wider uppercase">{sobre}</p>}
       <h1 className="text-text mt-1 flex items-center gap-2 text-xl font-bold">
         {children}
         {ajuda && <Ajuda texto={ajuda} />}
+        {backlog && <ItemDoBacklog tela={backlog} />}
       </h1>
     </header>
   );
