@@ -62,14 +62,33 @@
       "abrirGuia": "Abrir o guia completo, com todas as consultas",
       "voltar": "← APIs e IA",
       "intro": "O MCP deixa um assistente de IA (Claude, ChatGPT e outros) consultar o {produto} por prompt: você pergunta em português e ele busca a resposta nos negócios, tarefas, documentos, pedidos, ofertas, empresas e pessoas. Só leitura: nada é criado ou alterado.",
-      "endereco": "Endereço do MCP deste escritório",
-      "passo1": "1. Crie uma chave de API",
+      "endereco": "Endereço do MCP deste escritório (é o mesmo em todos os assistentes)",
+      "formas": "Há duas formas de conectar: pelo login da própria pessoa (OAuth), no claude.ai, no ChatGPT e no modo de voz do Claude; ou por uma chave de API, no Claude Code e no Claude Desktop (integrações).",
+      "oauthTitulo": "1. Pelo seu login (claude.ai, ChatGPT e voz)",
+      "oauthTexto": "Cada pessoa conecta com o próprio login neste escritório e autoriza o acesso numa tela de confirmação. O assistente vê exatamente o que a pessoa vê (mesmas permissões e sigilo), só lê, e a conexão pode ser revogada a qualquer momento em Minha conta (o administrador vê e revoga todas aqui, em IA e MCP).",
+      "claudeWeb": "1a. claude.ai (navegador e aplicativo do Claude)",
+      "claudeWebPassos": {
+        "p1": "No claude.ai, abra Configurações › Conectores e clique em \"Adicionar conector personalizado\". Nos planos Team e Enterprise, quem adiciona é o proprietário da organização (Configurações da organização › Conectores); depois cada pessoa clica em Conectar.",
+        "p2": "Dê um nome (por exemplo, o nome do escritório) e cole o endereço do MCP acima. Não preencha ID nem segredo do cliente: o registro é automático.",
+        "p3": "Clique em Conectar: abre a tela de entrada deste escritório. Entre (com 2FA, se for exigido de você) e confira a tela \"Autorizar conexão\": aplicativo, endereço de retorno (claude.ai), seu nome e o escritório. Clique em Autorizar.",
+        "p4": "Numa conversa, ative o conector no menu de ferramentas (ícone abaixo da caixa de mensagem) e pergunte normalmente."
+      },
+      "voz": "1b. Modo de voz do aplicativo do Claude",
+      "vozTexto": "Usa o mesmo conector do claude.ai: depois de conectado no item 1a, abra o aplicativo do Claude no celular com a mesma conta, confira que o conector está ativo na conversa e toque no ícone de voz. Pergunte em voz alta (por exemplo, \"quais tarefas do Projeto Jatobá vencem esta semana?\"). Nada precisa ser instalado aqui.",
+      "chatgpt": "1c. ChatGPT",
+      "chatgptPassos": {
+        "p1": "No ChatGPT, abra Configurações › Aplicativos e conectores (pode aparecer como \"Apps\"). Em Configurações avançadas, ative o modo de desenvolvedor, se o seu plano pedir. Nos planos de empresa, o administrador do workspace precisa liberar conectores personalizados.",
+        "p2": "Clique em Criar (ou \"Adicionar conector\"), dê um nome, cole o endereço do MCP acima e escolha a autenticação OAuth.",
+        "p3": "Ao conectar, entre neste escritório e clique em Autorizar na tela de confirmação (o endereço de retorno é chatgpt.com).",
+        "p4": "Numa conversa, escolha o conector no menu de ferramentas (+) e pergunte. Os nomes dos menus mudam com frequência; a ideia é sempre \"conector personalizado\" ou \"MCP remoto\" com o endereço acima."
+      },
+      "chaveTitulo": "2. Por chave de API (Claude Code, Claude Desktop e integrações)",
+      "passo1": "2a. Crie uma chave de API",
       "passo1Texto": "Nesta aba, gere uma chave com o perfil que a IA deve ter (o mínimo necessário) e uma data de validade. A IA vê exatamente o que esse perfil vê, nada além.",
-      "claudeCode": "2a. Claude Code (terminal)",
-      "claudeDesktop": "2b. Claude Desktop",
+      "claudeCode": "2b. Claude Code (terminal)",
+      "claudeCodeOAuth": "O Claude Code também conecta pelo seu login, sem chave: adicione o servidor sem o cabeçalho e use o comando /mcp para entrar e autorizar.",
+      "claudeDesktop": "2c. Claude Desktop",
       "claudeDesktopTexto": "Em Configurações › Desenvolvedor › Editar configuração, acrescente o bloco abaixo ao arquivo claude_desktop_config.json (troque chv_... pela sua chave) e reinicie o Claude Desktop. Precisa do Node.js instalado.",
-      "webEChatgpt": "2c. claude.ai (web) e ChatGPT",
-      "webEChatgptTexto": "Os conectores do claude.ai e do ChatGPT exigem login pelo padrão OAuth, que ainda não está disponível aqui (decisão pendente). Por enquanto, use o Claude Code ou o Claude Desktop.",
       "perguntas": "3. Exemplos de perguntas",
       "exemplos": {
         "p1": "Quais negócios estão em diligência e qual o prazo de cada um?",
@@ -82,11 +101,11 @@
         "c1": "As respostas passam pelo provedor da IA escolhida (Anthropic, OpenAI…): use um perfil restrito e siga a política de dados do escritório.",
         "c2": "Cada consulta fica na auditoria como \"Consulta por assistente de IA (MCP)\".",
         "c3": "Dados sensíveis (CPF, RG, contas bancárias) saem mascarados, como nas telas.",
-        "c4": "Revogar a chave corta o acesso da IA na hora."
+        "c4": "Revogar a conexão (Minha conta ou, pelo administrador, IA e MCP) ou a chave corta o acesso da IA na hora; revogar o acesso da pessoa ao escritório também."
       },
       "ferramentas": "Consultas disponíveis ({n})",
       "secaoTitulo": "Assistentes de IA externos (MCP)",
-      "secaoTexto": "Para consultar o sistema a partir do Claude, do ChatGPT ou de outro assistente que você já usa. A conexão usa uma chave de API (seção APIs), com as permissões do perfil da chave, e só lê."
+      "secaoTexto": "Para consultar o sistema a partir do Claude (inclusive por voz), do ChatGPT ou de outro assistente que você já usa. Cada pessoa conecta com o próprio login (OAuth) e as próprias permissões; integrações usam uma chave de API (seção APIs). Só leitura."
     }
   }
 }

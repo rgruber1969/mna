@@ -506,7 +506,7 @@ licença.
 
 ### V10.3 OAuth Resource Server
 
-**Como atendemos:** Servidor MCP (futuro)
+**Como atendemos:** Servidor MCP (ADR-0028): token opaco conferido no banco a cada chamada; só vale para o MCP do tenant em que foi emitido (recurso e tenant gravados no token), com o escopo `mcp:leitura`, e age como a pessoa que autorizou (vínculo ativo e 2FA conferidos a cada uso)
 
 | ID | Nível | Situação | Verificado | Requisito (texto oficial) |
 |---|---|---|---|---|
@@ -517,7 +517,7 @@ licença.
 
 ### V10.4 OAuth Authorization Server
 
-**Como atendemos:** Servidor de autorização OAuth para MCP (futuro)
+**Como atendemos:** Servidor de autorização OAuth do MCP pelo Better Auth (ADR-0028): só código com PKCE S256, registro dinâmico de clientes públicos, URIs de retorno exatas, tokens e segredos só como hash, consentimento explícito com login e 2FA, revogação pela pessoa e pelo administrador
 
 | ID | Nível | Situação | Verificado | Requisito (texto oficial) |
 |---|---|---|---|---|
