@@ -6,6 +6,7 @@ import { traduzirErro } from "@/i18n/servidor";
 import { obterAcesso } from "@/server/services/acesso";
 import {
   acessoDaUltimaVersao,
+  acessoDoUltimoEnvio,
   alterarAcessoDaVersao,
   editarComentarioDaVersao,
   editarDocumento,
@@ -84,6 +85,11 @@ export async function excluirVersaoAcao(_: Estado, f: FormData): Promise<Estado>
 
 export async function acessoDaUltimaVersaoAcao(documentoId: string) {
   return acessoDaUltimaVersao(await acesso(), documentoId);
+}
+
+/** Lista de acesso (com nomes) da última versão que a pessoa enviou no negócio. */
+export async function acessoDoUltimoEnvioAcao(dealId: string) {
+  return acessoDoUltimoEnvio(await acesso(), dealId);
 }
 
 export async function salvarCategoriaAcao(_: Estado, f: FormData): Promise<Estado> {
