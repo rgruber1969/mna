@@ -5,12 +5,13 @@ import { milhoes } from "./formato";
 
 /**
  * Painel visual do valuation (item 18): um eixo só (R$ milhões), uma barra
- * por método (mesma cor: a identidade vem do rótulo), a faixa mínimo–máximo
+ * por método com peso (os zerados ficam fora) (mesma cor: a identidade vem do rótulo), a faixa mínimo–máximo
  * sombreada, o ponderado como linha tracejada e as ofertas como losangos com
  * rótulo. Cada marca tem balão (title) e a mesma informação está nas tabelas.
  */
 export function GraficoDoValuation({
   valores,
+  metodos = [...METODOS],
   ponderado,
   faixa,
   ofertas,
@@ -18,6 +19,8 @@ export function GraficoDoValuation({
 }: {
   semOfertas?: boolean;
   valores: Record<Metodo, number>;
+  /** Métodos desenhados (os com peso maior que zero), na ordem dos métodos. */
+  metodos?: Metodo[];
   ponderado: number;
   faixa: { minimo: number; maximo: number };
   ofertas: { id: string; rotulo: string; total: number }[];
@@ -28,10 +31,10 @@ export function GraficoDoValuation({
   const DIR = 24;
   const LINHA = 34;
   const TOPO = 44;
-  const linhas = METODOS.length + (ofertas.length ? 1 : 0);
+  const linhas = metodos.length + (ofertas.length ? 1 : 0);
   const A = TOPO + linhas * LINHA + 28;
   const brutoMaior = Math.max(
-    ...Object.values(valores),
+    ...metodos.map((m) => valores[m]),
     faixa.maximo,
     ponderado,
     ...ofertas.map((o) => o.total),
@@ -85,7 +88,7 @@ export function GraficoDoValuation({
           {t("painel.eixo")}
         </text>
         {/* Barras dos métodos. */}
-        {METODOS.map((m, i) => {
+        {metodos.map((m, i) => {
           const y = TOPO + i * LINHA;
           return (
             <g key={m}>
@@ -113,7 +116,7 @@ export function GraficoDoValuation({
           <g>
             <text
               x={ESQ - 10}
-              y={TOPO + METODOS.length * LINHA + LINHA / 2 + 4}
+              y={TOPO + metodos.length * LINHA + LINHA / 2 + 4}
               textAnchor="end"
               className="fill-text text-[12px]"
             >
@@ -121,7 +124,7 @@ export function GraficoDoValuation({
             </text>
             {ofertas.map((o) => {
               const cx = x(o.total);
-              const cy = TOPO + METODOS.length * LINHA + LINHA / 2;
+              const cy = TOPO + metodos.length * LINHA + LINHA / 2;
               return (
                 <path
                   key={o.id}

@@ -11,6 +11,44 @@ export type Metodo = (typeof METODOS)[number];
 export const CENARIOS = ["pessimista", "base", "otimista"] as const;
 export type Cenario = (typeof CENARIOS)[number];
 
+/**
+ * Pesos de um valuation novo (decisão de 2026-11-30): fluxo de caixa
+ * descontado 40%, múltiplos e transações comparáveis 30% cada; patrimonial e
+ * regra de bolso zerados (quem monta pode ligá-los). Valuations já gravados
+ * mantêm os pesos que têm.
+ */
+export const PESOS_PADRAO: Record<Metodo, number> = {
+  dcf: 40,
+  multiplos: 30,
+  transacoes: 30,
+  patrimonial: 0,
+  regraDeBolso: 0,
+};
+
+/**
+ * Métodos do comparativo (tela, gráfico, PDF e Excel): só os com peso maior
+ * que zero, na ordem dos métodos. Vale também para os valuations já gravados.
+ */
+export function metodosNoComparativo(pesos: Record<Metodo, number>): Metodo[] {
+  return METODOS.filter((m) => (pesos[m] ?? 0) > 0);
+}
+
+/**
+ * Abas de preenchimento do valuation: dados gerais, uma por método (na ordem
+ * dos métodos, começando pelo fluxo de caixa descontado) e depois ponte,
+ * pesos, faixa, rateio e visão do comprador.
+ */
+export const ABAS_DE_PREENCHIMENTO = [
+  "dados",
+  ...METODOS,
+  "ajustes",
+  "pesos",
+  "faixa",
+  "vendedoras",
+  "visaoDoComprador",
+] as const;
+export type AbaDePreenchimento = (typeof ABAS_DE_PREENCHIMENTO)[number];
+
 export type DadosDoValuation = {
   titulo: string;
   empresa: string;
@@ -215,6 +253,8 @@ export function ponderar(valores: Record<Metodo, number>, pesos: Record<Metodo, 
 
 export type ResultadoDoValuation = {
   valores: Record<Metodo, number>;
+  /** Métodos com peso maior que zero (os que aparecem no comparativo). */
+  metodosNoComparativo: Metodo[];
   ponderado: number;
   somaDosPesos: number;
   cenarios: Record<Cenario, number>;
@@ -234,6 +274,7 @@ export function resultadoDoValuation(v: DadosDoValuation): ResultadoDoValuation 
   const descontos = descontosDoEquity(v);
   return {
     valores,
+    metodosNoComparativo: metodosNoComparativo(v.pesos),
     ponderado,
     somaDosPesos: METODOS.reduce((s, m) => s + v.pesos[m], 0),
     cenarios,
@@ -321,7 +362,7 @@ export function valuationEmBranco(titulo: string, empresa: string, anoBase: numb
     multiplos: { evEbitda: 0, evReceita: 0, evArr: 0 },
     transacoes: [],
     regraDeBolso: 0,
-    pesos: { dcf: 40, multiplos: 30, transacoes: 20, patrimonial: 0, regraDeBolso: 10 },
+    pesos: { ...PESOS_PADRAO },
     cenarios: {
       pessimista: { crescimento: -3, margem: -2 },
       base: { crescimento: 0, margem: 0 },
