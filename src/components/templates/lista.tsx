@@ -19,9 +19,12 @@ import {
   CATALOGO,
   chaveDaTag,
   codigoDaTag,
+  TIPOS_DE_CAMPO_LIVRE,
+  comExtenso,
   opcoesDeTag,
   type AlvoDoTemplate,
-  type TipoDaTag,
+  type CampoLivre,
+  type TipoDeCampoLivre,
 } from "@/config/templates";
 import type { PreviaDoTemplate, TelaDeTemplates } from "@/server/services/templates";
 
@@ -134,7 +137,227 @@ export function AjudaDasTags({ fechar }: { fechar: () => void }) {
   );
 }
 
-type Ocorrencia = PreviaDoTemplate["ocorrencias"][number] & { aplicar: boolean };
+type Achado = PreviaDoTemplate["achados"][number];
+type Linha = { a: Achado; tag: string; aplicar: boolean };
+
+/** Tipo do campo livre a partir do tipo do achado. */
+const tipoLivreDe = (t: Achado["tipo"]): TipoDeCampoLivre =>
+  t === "valor"
+    ? "valor"
+    : t === "percentual"
+      ? "percentual"
+      : t === "data"
+        ? "data"
+        : t === "prazo"
+          ? "prazo"
+          : "texto";
+const nomeDoLivre = (tag: string) => /^\{\{livre\.(\w+?)(Extenso)?\}\}$/.exec(tag);
+const ORDEM_DOS_GRUPOS = [...ASSUNTOS, "livres", "outros", "ignorados"];
+
+/**
+ * Revisão das tags propostas (ADR-0027): trechos agrupados por assunto, com
+ * o achado destacado no contexto, a tag sugerida editável (catálogo, campo
+ * livre ou ignorar) e "aplicar a todas" as ocorrências do mesmo valor. CPF e
+ * log da plataforma de assinatura chegam ignorados.
+ */
+function RevisaoDasTags({
+  alvo,
+  linhas,
+  setLinhas,
+  livres,
+  setLivres,
+}: {
+  alvo: AlvoDoTemplate;
+  linhas: Linha[];
+  setLinhas: (f: (ls: Linha[]) => Linha[]) => void;
+  livres: Record<string, CampoLivre>;
+  setLivres: (f: (ls: Record<string, CampoLivre>) => Record<string, CampoLivre>) => void;
+}) {
+  const t = useTranslations("templates");
+  const opcoes = opcoesDeTag(alvo);
+  const mudar = (id: string, x: Partial<Linha>) =>
+    setLinhas((ls) => ls.map((l) => (l.a.id === id ? { ...l, ...x } : l)));
+  function novoLivre(l: Linha) {
+    const base = l.a.livre?.nome ?? `campo_${l.a.tipo}`;
+    let nome = base;
+    for (let i = 2; livres[nome]; i++) nome = `${base}_${i}`;
+    setLivres((ls) => ({
+      ...ls,
+      [nome]: { nome, rotulo: nome.replace(/_/g, " "), exemplo: l.a.valor, tipo: tipoLivreDe(l.a.tipo) },
+    }));
+    mudar(l.a.id, { tag: `{{livre.${nome}}}`, aplicar: true });
+  }
+  function renomear(antigo: string, novo: string) {
+    if (
+      !/^[A-Za-z][A-Za-z0-9_]{0,49}$/.test(novo) ||
+      novo.endsWith("Extenso") ||
+      (livres[novo] && novo !== antigo)
+    )
+      return;
+    setLivres((ls) => {
+      const { [antigo]: campoAntigo, ...resto } = ls;
+      return { ...resto, [novo]: { ...campoAntigo, nome: novo, rotulo: novo.replace(/_/g, " ") } };
+    });
+    setLinhas((ls) =>
+      ls.map((l) => {
+        const m = nomeDoLivre(l.tag);
+        return m && m[1] === antigo ? { ...l, tag: `{{livre.${novo}${m[2] ?? ""}}}` } : l;
+      }),
+    );
+  }
+  const grupos = ORDEM_DOS_GRUPOS.map((g) => ({ g, itens: linhas.filter((l) => l.a.assunto === g) })).filter(
+    (x) => x.itens.length,
+  );
+  const rotuloDoGrupo = (g: string) =>
+    (ASSUNTOS as readonly string[]).includes(g)
+      ? t(`assuntos.${g}` as never)
+      : t(`envio.grupos.${g}` as never);
+  return (
+    <div className="space-y-5">
+      {grupos.map(({ g, itens }) => (
+        <section key={g}>
+          <h4 className="text-primary mb-2 text-xs font-semibold uppercase">
+            {rotuloDoGrupo(g)} ({itens.length})
+          </h4>
+          <div className="overflow-x-auto">
+            <table className={estiloTabela.tabela}>
+              <thead className={estiloTabela.cabecalho}>
+                <tr>
+                  <th className={estiloTabela.th}>{t("envio.colTrecho")}</th>
+                  <th className={estiloTabela.th}>{t("envio.colTag")}</th>
+                  <th className={estiloTabela.th}>{t("envio.colAplicar")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {itens.map((l) => {
+                  const cpf = l.a.ignorado === "cpf";
+                  const livre = nomeDoLivre(l.tag);
+                  const iguais = linhas.filter((x) => x.a.valor === l.a.valor && !x.a.ignorado);
+                  const foraDoCatalogo = l.tag && !livre && !opcoes.some((o) => o.codigo === l.tag);
+                  return (
+                    <tr key={l.a.id} className={`${estiloTabela.linha} align-top`}>
+                      <td className={`${estiloTabela.td} max-w-md text-xs`}>
+                        <span className="text-muted">…{l.a.antes.slice(-50)}</span>
+                        <mark className="bg-primary-soft text-primary rounded px-0.5 font-medium">
+                          {l.a.valor}
+                        </mark>
+                        <span className="text-muted">{l.a.depois.slice(0, 50)}…</span>
+                        <span className="text-muted mt-1 block">
+                          {t(`envio.tiposDeAchado.${l.a.tipo}` as never)} · {t(`envio.origens.${l.a.origem}`)}
+                          {l.a.ignorado && ` · ${t(`envio.ignorados.${l.a.ignorado}`)}`}
+                        </span>
+                      </td>
+                      <td className={`${estiloTabela.td} min-w-72`}>
+                        <select
+                          aria-label={t("envio.colTag")}
+                          value={l.tag}
+                          disabled={cpf}
+                          onChange={(e) =>
+                            e.target.value === "__novo__"
+                              ? novoLivre(l)
+                              : mudar(l.a.id, { tag: e.target.value, aplicar: Boolean(e.target.value) })
+                          }
+                          className={`${campo} font-mono text-xs`}
+                        >
+                          <option value="">{t("envio.ignorar")}</option>
+                          {foraDoCatalogo && <option value={l.tag}>{l.tag}</option>}
+                          {ASSUNTOS.map((as) => {
+                            const doAssunto = opcoes.filter((o) => o.assunto === as);
+                            return doAssunto.length ? (
+                              <optgroup key={as} label={t(`assuntos.${as}`)}>
+                                {doAssunto.map((x) => (
+                                  <option key={x.codigo} value={x.codigo}>
+                                    {x.codigo} – {t(`catalogo.${x.chave}.descricao` as never)}
+                                  </option>
+                                ))}
+                              </optgroup>
+                            ) : null;
+                          })}
+                          <optgroup label={t("envio.grupos.livres")}>
+                            {Object.values(livres).flatMap((c) => [
+                              <option key={c.nome} value={`{{livre.${c.nome}}}`}>
+                                {`{{livre.${c.nome}}}`}
+                              </option>,
+                              ...(comExtenso(c.tipo)
+                                ? [
+                                    <option key={`${c.nome}Extenso`} value={`{{livre.${c.nome}Extenso}}`}>
+                                      {`{{livre.${c.nome}Extenso}}`}
+                                    </option>,
+                                  ]
+                                : []),
+                            ])}
+                            <option value="__novo__">{t("envio.novoLivre")}</option>
+                          </optgroup>
+                        </select>
+                        {livre && !livre[2] && livres[livre[1]] && (
+                          <div className="mt-2 flex flex-wrap gap-2">
+                            <label className="text-muted text-xs">
+                              {t("envio.nomeDoCampo")}
+                              <input
+                                defaultValue={livre[1]}
+                                onBlur={(e) => renomear(livre[1], e.target.value.trim())}
+                                className={`${campo} mt-0.5 w-48 font-mono text-xs`}
+                              />
+                            </label>
+                            <label className="text-muted text-xs">
+                              {t("envio.tipoDoCampo")}
+                              <select
+                                value={livres[livre[1]].tipo}
+                                onChange={(e) =>
+                                  setLivres((ls) => ({
+                                    ...ls,
+                                    [livre[1]]: { ...ls[livre[1]], tipo: e.target.value as TipoDeCampoLivre },
+                                  }))
+                                }
+                                className={`${campo} mt-0.5 w-36 text-xs`}
+                              >
+                                {TIPOS_DE_CAMPO_LIVRE.map((x) => (
+                                  <option key={x} value={x}>
+                                    {t(`envio.tiposLivres.${x}`)}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                          </div>
+                        )}
+                        {iguais.length > 1 && l.tag && !cpf && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setLinhas((ls) =>
+                                ls.map((x) =>
+                                  x.a.valor === l.a.valor && !x.a.ignorado
+                                    ? { ...x, tag: l.tag, aplicar: true }
+                                    : x,
+                                ),
+                              )
+                            }
+                            className="text-primary mt-1 block text-xs font-medium"
+                          >
+                            {t("envio.aplicarATodas", { n: iguais.length })}
+                          </button>
+                        )}
+                      </td>
+                      <td className={`${estiloTabela.td} text-center`}>
+                        <input
+                          type="checkbox"
+                          aria-label={t("envio.colAplicar")}
+                          checked={l.aplicar && Boolean(l.tag)}
+                          disabled={!l.tag || cpf}
+                          onChange={(e) => mudar(l.a.id, { aplicar: e.target.checked })}
+                        />
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ))}
+    </div>
+  );
+}
 
 /**
  * Envio do modelo em duas etapas: analisar (prévia com as tags propostas,
@@ -156,15 +379,16 @@ function EnvioDeTemplate({
   const [baseId, setBaseId] = useState("");
   const [arquivo, setArquivo] = useState<File | null>(null);
   const [previa, setPrevia] = useState<PreviaDoTemplate | null>(null);
-  const [ocorrencias, setOcorrencias] = useState<Ocorrencia[]>([]);
+  const [linhas, setLinhas] = useState<Linha[]>([]);
+  const [livres, setLivres] = useState<Record<string, CampoLivre>>({});
   const [erro, setErro] = useState<string | null>(null);
   const [trabalhando, setTrabalhando] = useState(false);
-  const opcoes = opcoesDeTag(alvo);
   const registros = alvo === "negocio" ? tela.negocios : tela.contratos;
   const ehPdf = arquivo?.name.toLowerCase().endsWith(".pdf") ?? false;
   const recomecar = () => {
     setPrevia(null);
-    setOcorrencias([]);
+    setLinhas([]);
+    setLivres({});
   };
 
   async function analisar() {
@@ -181,7 +405,12 @@ function EnvioDeTemplate({
     setTrabalhando(false);
     if (r.erro || !r.previa) return setErro(r.erro ?? "");
     setPrevia(r.previa);
-    setOcorrencias(r.previa.ocorrencias.map((o) => ({ ...o, aplicar: Boolean(o.tag) })));
+    setLinhas(
+      r.previa.achados.map((a) => ({ a, tag: a.sugestao, aplicar: Boolean(a.sugestao) && !a.ignorado })),
+    );
+    const campos: Record<string, CampoLivre> = {};
+    for (const a of r.previa.achados) if (a.livre && !campos[a.livre.nome]) campos[a.livre.nome] = a.livre;
+    setLivres(campos);
   }
 
   async function salvar() {
@@ -199,33 +428,30 @@ function EnvioDeTemplate({
     f.set("nome", nome);
     f.set("alvo", alvo);
     f.set("origem", previa.origem);
+    const escolhidas = linhas.filter((l) => l.aplicar && l.tag);
+    const usados = new Set(escolhidas.map((l) => nomeDoLivre(l.tag)?.[1]).filter(Boolean));
     f.set(
       "trocas",
       JSON.stringify(
-        ocorrencias.filter((o) => o.aplicar && o.tag).map((o) => ({ valor: o.valor, tag: o.tag })),
+        escolhidas.map((l) => ({
+          paragrafo: l.a.paragrafo,
+          inicio: l.a.inicio,
+          fim: l.a.fim,
+          valor: l.a.valor,
+          tag: l.tag,
+        })),
       ),
     );
+    f.set("livres", JSON.stringify(Object.values(livres).filter((c) => usados.has(c.nome))));
     const r = await criarTemplateAcao(f);
     setTrabalhando(false);
     if (r.erro) return setErro(r.erro);
     aoSalvar(t("envio.feito", { n: r.trocadas ?? 0 }));
   }
 
-  const mudar = (i: number, x: Partial<Ocorrencia>) =>
-    setOcorrencias((os) => os.map((o, j) => (j === i ? { ...o, ...x } : o)));
-  /** Tags do mesmo tipo primeiro (ajuda no modo genérico). */
-  /** Tags por assunto; as do mesmo tipo do valor (CNPJ, data, R$) primeiro em cada assunto. */
-  const porAssunto = (tipo: TipoDaTag) =>
-    ASSUNTOS.map((as) => ({
-      assunto: as,
-      itens: [
-        ...opcoes.filter((o) => o.assunto === as && o.tipo === tipo),
-        ...opcoes.filter((o) => o.assunto === as && o.tipo !== tipo),
-      ],
-    })).filter((g) => g.itens.length);
-
+  const aplicadas = linhas.filter((l) => l.aplicar && l.tag).length;
   return (
-    <Janela titulo={t("envio.titulo")} rotuloFechar={t("editar.fechar")} fechar={fechar} largura="max-w-4xl">
+    <Janela titulo={t("envio.titulo")} rotuloFechar={t("editar.fechar")} fechar={fechar} largura="max-w-6xl">
       <div className="space-y-4 text-sm">
         {erro && <Aviso>{erro}</Aviso>}
         <div className="grid gap-4 sm:grid-cols-2">
@@ -333,6 +559,7 @@ function EnvioDeTemplate({
           <section className="border-border space-y-3 border-t pt-4">
             <h3 className="text-text font-semibold">{t("envio.revisao")}</h3>
             <p className="text-muted">{t("envio.revisaoExplica")}</p>
+            <p className="text-text">{t("envio.resumo", { n: linhas.length, m: aplicadas })}</p>
             {previa.origem === "pdf" && (
               <p className="bg-warning-soft text-warning border-warning-fill/40 rounded-md border px-3 py-2">
                 {t("envio.avisoPdf")}
@@ -348,61 +575,16 @@ function EnvioDeTemplate({
                 {t("envio.foraDoCatalogo", { tags: previa.foraDoCatalogo.join(", ") })}
               </p>
             )}
-            {ocorrencias.length === 0 ? (
+            {linhas.length === 0 ? (
               <p className="text-muted">{t("envio.nenhumaOcorrencia")}</p>
             ) : (
-              <div className="overflow-x-auto">
-                <table className={estiloTabela.tabela}>
-                  <thead className={estiloTabela.cabecalho}>
-                    <tr>
-                      <th className={estiloTabela.th}>{t("envio.colValor")}</th>
-                      <th className={estiloTabela.th}>{t("envio.colVezes")}</th>
-                      <th className={estiloTabela.th}>{t("envio.colTipo")}</th>
-                      <th className={estiloTabela.th}>{t("envio.colTag")}</th>
-                      <th className={estiloTabela.th}>{t("envio.colAplicar")}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {ocorrencias.map((o, i) => (
-                      <tr key={o.valor} className={estiloTabela.linha}>
-                        <td className={`${estiloTabela.td} text-text`}>{o.trecho}</td>
-                        <td className={`${estiloTabela.td} text-muted`}>{o.vezes}</td>
-                        <td className={`${estiloTabela.td} text-muted text-xs`}>{t(`tipos.${o.tipo}`)}</td>
-                        <td className={estiloTabela.td}>
-                          <select
-                            aria-label={t("envio.colTag")}
-                            value={o.tag}
-                            onChange={(e) =>
-                              mudar(i, { tag: e.target.value, aplicar: Boolean(e.target.value) })
-                            }
-                            className={`${campo} min-w-64 font-mono text-xs`}
-                          >
-                            <option value="">{t("envio.ignorar")}</option>
-                            {porAssunto(o.tipo).map((g) => (
-                              <optgroup key={g.assunto} label={t(`assuntos.${g.assunto}`)}>
-                                {g.itens.map((x) => (
-                                  <option key={x.codigo} value={x.codigo}>
-                                    {x.codigo} – {t(`catalogo.${x.chave}.descricao` as never)}
-                                  </option>
-                                ))}
-                              </optgroup>
-                            ))}
-                          </select>
-                        </td>
-                        <td className={`${estiloTabela.td} text-center`}>
-                          <input
-                            type="checkbox"
-                            aria-label={t("envio.colAplicar")}
-                            checked={o.aplicar && Boolean(o.tag)}
-                            disabled={!o.tag}
-                            onChange={(e) => mudar(i, { aplicar: e.target.checked })}
-                          />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <RevisaoDasTags
+                alvo={alvo}
+                linhas={linhas}
+                setLinhas={setLinhas}
+                livres={livres}
+                setLivres={setLivres}
+              />
             )}
             <button
               type="button"
