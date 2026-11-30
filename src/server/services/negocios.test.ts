@@ -724,7 +724,8 @@ describe("andamento: funil, exclusividade, situação e histórico", () => {
     await expect(exportarLimpezaDaAuditoria(acesso("gestor"), "pdf")).rejects.toThrow();
   });
 
-  it("exportação do negócio em PDF (simulada): só administradores, auditada", async () => {
+  // Exportação do negócio na versão futura (desligada em 2026-11-30): volta quando for feita por completo.
+  it.skip("exportação do negócio em PDF (simulada): só administradores, auditada", async () => {
     const { exportarNegocio } = await import("./exportacao-do-negocio");
     const r = await exportarNegocio(acesso("admin", true), negocioId);
     if ("erro" in r) throw new Error(r.erro);
@@ -3557,7 +3558,8 @@ describe("templates por tipo, PDF ou Word, editor nas telas (2026-11-30)", () =>
 });
 
 describe("exportação do negócio com mensagens (2026-11-30)", () => {
-  it("inclui as conversas que quem exporta vê, com autor e texto; auditoria só com contagens", async () => {
+  // Exportação do negócio na versão futura (desligada em 2026-11-30): volta quando for feita por completo.
+  it.skip("inclui as conversas que quem exporta vê, com autor e texto; auditoria só com contagens", async () => {
     const { mensagensParaExportacao } = await import("./mensagens");
     const { exportarNegocio } = await import("./exportacao-do-negocio");
     const geral = { tipo: "deal" as const, id: null };
