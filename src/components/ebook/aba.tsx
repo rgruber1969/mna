@@ -16,11 +16,12 @@ import {
   liberarVersaoDoEbookAcao,
   pdfDaVersaoDoEbookAcao,
   pptxDaVersaoAcao,
+  propostaDoOnePagerAcao,
   criarLinkPrivadoAcao,
   revogarLinkPrivadoAcao,
 } from "@/app/acoes/ebook";
 import { AvisoDeSimulacao } from "@/components/ui/aviso-de-simulacao";
-import { Aviso } from "@/components/ui/basicos";
+import { Ajuda, Aviso } from "@/components/ui/basicos";
 import { Janela } from "@/components/ui/janela";
 import { MontadorDoMaterial, type ConteudoMontado } from "@/components/ebook/montador";
 import { Visualizar } from "@/components/cadastros/previa-do-anexo";
@@ -79,6 +80,14 @@ export function NovaVersao({
   const [conteudo, setConteudo] = useState<ConteudoMontado | null>(null);
   const [comoTemplate, setComoTemplate] = useState(false);
   const [templateDe, setTemplateDe] = useState<File | null>(null);
+  // "Gerar a partir do e-book" (OnePager): proposta pelo resumo local, revisada no montador.
+  const [proposta, setProposta] = useState<{
+    conteudo: ConteudoMontado;
+    versao: number;
+    material: string;
+  } | null>(null);
+  const [gerando, iniciarGeracao] = useTransition();
+  const propostaAtual = proposta?.material === material ? proposta : null;
   if (gravado && atualizando) return <Atualizando />;
   const botaoNova = (
     <button
@@ -185,14 +194,45 @@ export function NovaVersao({
               ))}
             </div>
           </fieldset>
+          {origem === "montar" && material.startsWith("onepager") && (
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              <button
+                type="button"
+                disabled={gerando}
+                onClick={() =>
+                  iniciarGeracao(async () => {
+                    setErro(null);
+                    const r = await propostaDoOnePagerAcao(dealId, material);
+                    if (r.erro || !r.proposta) return setErro(r.erro ?? null);
+                    setProposta({
+                      conteudo: { secoes: r.proposta.secoes, valuationId: r.proposta.valuationId },
+                      versao: r.proposta.versaoDoEbook,
+                      material,
+                    });
+                  })
+                }
+                className={botao}
+              >
+                {gerando ? t("montar.gerandoDoEbook") : t("montar.gerarDoEbook")}
+              </button>
+              <Ajuda texto={t("montar.gerarDoEbookAjuda")} />
+              {propostaAtual && (
+                <span className="text-muted text-xs">
+                  {t("montar.propostaDoEbook", { numero: propostaAtual.versao })}
+                </span>
+              )}
+            </div>
+          )}
           {origem === "montar" && (
             <MontadorDoMaterial
+              // Nova proposta do e-book: o montador recomeça dela.
+              key={propostaAtual ? `proposta-${propostaAtual.versao}-${material}` : "modelo"}
               dealId={dealId}
               material={material}
               incluiValuation={incluiValuation}
               mudar={setConteudo}
               lugarDoValuation={lugarDoValuation}
-              inicial={partirDe}
+              inicial={propostaAtual?.conteudo ?? partirDe}
             />
           )}
           {origem === "template" && (

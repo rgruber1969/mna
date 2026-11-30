@@ -155,3 +155,119 @@ export async function resumoDoDocumento(
     ultima: { numero: ultima.numero, mudancas: anterior && atual ? compararTextos(anterior, atual) : null },
   };
 }
+
+// --- OnePager a partir do e-book ---------------------------------------------------------
+
+/** Seções do OnePager e de quais seções do e-book cada uma tira o resumo (na ordem). */
+const ONEPAGER_DE: Record<"sumario" | "tese" | "proximos", readonly string[]> = {
+  sumario: ["sumario", "historico", "produtos", "mercado", "clientes", "operacao", "parcerias"],
+  tese: ["tese", "financeiro", "plano"],
+  proximos: ["transacao", "proximos"],
+};
+/** Seções do e-book que não entram no OnePager (capa, aviso legal, agenda, estrutura societária). */
+const FORA_DO_ONEPAGER = new Set(["capa", "avisoLegal", "agenda", "societaria"]);
+const LIMITE_DA_SECAO = 1200;
+
+export type SecaoDoMaterial = { titulo: string; texto: string };
+
+export type PedidoDeOnePager = {
+  /** Seções da última versão montada do e-book correspondente. */
+  secoes: SecaoDoMaterial[];
+  /** Título de cada seção padrão do e-book (para reconhecer a seção pelo título). */
+  titulos: Record<string, string>;
+  /** Títulos das seções do OnePager. */
+  titulosDoOnePager: Record<"sumario" | "tese" | "proximos", string>;
+  /** Teaser: troca o nome real das vendedoras por `substituto` (codinome). */
+  teaser: boolean;
+  nomesProibidos: string[];
+  substituto: string;
+};
+
+const semAcento = (x: string) =>
+  x
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+
+/** Primeiras frases do texto (ou itens de lista), até `max` frases. */
+export function frasesPrincipais(texto: string, max: number): string[] {
+  const frases: string[] = [];
+  for (const bloco of texto.split(/\n+/)) {
+    const limpo = bloco.replace(/\s+/g, " ").trim();
+    if (!limpo) continue;
+    if (/^[-•*·]\s/.test(limpo)) frases.push(limpo.replace(/^[-•*·]\s+/, "• "));
+    else frases.push(...(limpo.match(/[^.!?]+[.!?]+(?=\s|$)|[^.!?]+$/g) ?? [limpo]).map((f) => f.trim()));
+    if (frases.length >= max) break;
+  }
+  return frases.filter(Boolean).slice(0, max);
+}
+
+/** Sem acento e em minúsculas, letra a letra (mesmo comprimento, para achar a posição no original). */
+const dobrar = (x: string) =>
+  x
+    .split("")
+    .map((c) => (c.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase() || c)[0])
+    .join("");
+
+/**
+ * Tira do texto o nome real das vendedoras (razão social, nome fantasia e o
+ * nome sem "Ltda", "S.A." etc.), sem diferenciar maiúsculas e acentos.
+ */
+export function semNomesProibidos(texto: string, nomes: string[], substituto: string): string {
+  const variantes = new Set<string>();
+  for (const n of nomes) {
+    const nome = n.trim();
+    if (nome.length < 3) continue;
+    variantes.add(nome);
+    const nucleo = nome.replace(/[\s,.-]+(ltda|s\.?\s?a|s\/a|eireli|me|epp|ss)\.?$/i, "").trim();
+    if (nucleo.length >= 3) variantes.add(nucleo);
+  }
+  // Mais longas primeiro, para "Vendedora Exemplo Ltda" sair inteira antes de "Vendedora Exemplo".
+  let saida = texto;
+  for (const v of [...variantes].sort((x, y) => y.length - x.length)) {
+    const alvo = dobrar(v);
+    let i = dobrar(saida).indexOf(alvo);
+    while (i >= 0) {
+      saida = saida.slice(0, i) + substituto + saida.slice(i + alvo.length);
+      i = dobrar(saida).indexOf(alvo, i + substituto.length);
+    }
+  }
+  return saida;
+}
+
+/**
+ * Proposta das seções do OnePager a partir das seções do e-book, pelo resumo
+ * local (sem IA): cada seção do OnePager junta as primeiras frases das seções
+ * do e-book que a alimentam (a seção de mesmo tema inteira até 3 frases; as
+ * demais, a primeira frase). Seções próprias do e-book (título fora do
+ * padrão) entram no sumário. Sempre revisada pela pessoa antes de salvar.
+ *
+ * PONTO DE TROCA PARA A IA: quando a IA externa etapa 2 for aprovada
+ * (decisão menor "OnePager a partir do e-book", 2026-11-30), é só aqui que
+ * muda: esta função passa a pedir o resumo à IA (pelo módulo de IA externa,
+ * com as mesmas regras de dados) e devolve o mesmo formato. Telas, serviço
+ * do e-book e a regra do teaser (`semNomesProibidos`, aplicada também ao
+ * que a IA devolver) ficam como estão.
+ */
+export function propostaDeOnePager(p: PedidoDeOnePager): SecaoDoMaterial[] {
+  const chaveDe = new Map(Object.entries(p.titulos).map(([chave, titulo]) => [semAcento(titulo), chave]));
+  const porChave = new Map<string, string[]>();
+  for (const s of p.secoes) {
+    if (!s.texto.trim()) continue;
+    const chave = chaveDe.get(semAcento(s.titulo.trim())) ?? `proprio:${s.titulo}`;
+    if (FORA_DO_ONEPAGER.has(chave)) continue;
+    porChave.set(chave, [...(porChave.get(chave) ?? []), s.texto]);
+  }
+  const proprias = [...porChave.keys()].filter((k) => k.startsWith("proprio:"));
+  const limpar = (x: string) => (p.teaser ? semNomesProibidos(x, p.nomesProibidos, p.substituto) : x);
+  return (Object.keys(ONEPAGER_DE) as (keyof typeof ONEPAGER_DE)[]).map((destino) => {
+    const fontes = [...ONEPAGER_DE[destino], ...(destino === "sumario" ? proprias : [])];
+    const linhas: string[] = [];
+    for (const fonte of fontes)
+      for (const texto of porChave.get(fonte) ?? [])
+        linhas.push(frasesPrincipais(texto, fonte === destino ? 3 : 1).join(" "));
+    let texto = linhas.filter(Boolean).join("\n\n");
+    if (texto.length > LIMITE_DA_SECAO) texto = `${texto.slice(0, LIMITE_DA_SECAO - 1).trimEnd()}…`;
+    return { titulo: p.titulosDoOnePager[destino], texto: limpar(texto) };
+  });
+}

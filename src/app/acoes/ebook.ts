@@ -5,6 +5,7 @@ import { traduzirErro } from "@/i18n/servidor";
 import { obterAcesso } from "@/server/services/acesso";
 import {
   modeloDoMaterial,
+  propostaDoOnePagerPeloEbook,
   aprovarVersaoDoEbook,
   comentarVersaoDoEbook,
   concluirVersaoDoEbook,
@@ -33,6 +34,11 @@ export async function criarVersaoDoEbookAcao(
 export async function modeloDoMaterialAcao(dealId: string, material: string) {
   const r = await modeloDoMaterial(await acesso(), dealId, material);
   return "erro" in r ? { erro: await traduzirErro(r) } : { modelo: r };
+}
+
+export async function propostaDoOnePagerAcao(dealId: string, material: string) {
+  const r = await propostaDoOnePagerPeloEbook(await acesso(), dealId, material);
+  return "erro" in r ? { erro: await traduzirErro(r) } : { proposta: r };
 }
 
 export async function concluirVersaoDoEbookAcao(versaoId: string): Promise<Resposta> {
