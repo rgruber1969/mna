@@ -20,6 +20,13 @@ import { CampoDeValor } from "@/components/ui/campo-de-valor";
 import { lerNumero } from "@/config/ofertas";
 import { Abas, PainelDeAba } from "@/components/ui/abas";
 import {
+  TIPOS_DE_PREMIO,
+  sugestaoParaOWacc,
+  type ReferenciaDeMercado,
+  type SugestoesDoWacc,
+  type TipoDeReferencia,
+} from "@/config/referencias-de-mercado";
+import {
   ABAS_DE_PREENCHIMENTO,
   METODOS,
   type AbaDePreenchimento,
@@ -87,8 +94,100 @@ function Reais({ valor, mudar, rotulo }: { valor: number; mudar: (n: number) => 
   );
 }
 
+/**
+ * Sugestões da tabela de referência da RGRUBER para o WACC (beta do setor e
+ * prêmios), cada uma com fonte e data; "Usar" copia o número para o campo e
+ * quem monta pode mudar depois.
+ */
+function ReferenciasDoWacc({
+  referencias,
+  setor,
+  mudarSetor,
+  usar,
+}: {
+  referencias: SugestoesDoWacc;
+  setor: string | null;
+  mudarSetor: (id: string) => void;
+  usar: (parcial: Partial<NonNullable<DadosDoValuation["waccComponentes"]>>) => void;
+}) {
+  const t = useTranslations("valuation.edicao.referencias");
+  const tc = useTranslations("valuation.edicao.componentes");
+  const beta = referencias.betas.find((b) => b.id === setor) ?? null;
+  const linhas: [TipoDeReferencia, ReferenciaDeMercado | null | undefined][] = [
+    ["beta", beta],
+    ...TIPOS_DE_PREMIO.map(
+      (p) => [p, referencias.premios[p]] as [TipoDeReferencia, ReferenciaDeMercado | undefined],
+    ),
+  ];
+  if (!referencias.betas.length && !TIPOS_DE_PREMIO.some((p) => referencias.premios[p])) return null;
+  return (
+    <div className="border-border mb-4 rounded-lg border border-dashed p-3 text-xs">
+      <div className="mb-2 flex flex-wrap items-center gap-2">
+        <span className="text-text text-sm font-medium">{t("titulo")}</span>
+        {referencias.betas.length > 0 && (
+          <label className="text-muted flex items-center gap-2">
+            {t("setor")}
+            <select
+              value={setor ?? ""}
+              onChange={(e) => mudarSetor(e.target.value)}
+              className="border-border bg-background text-text rounded-md border px-2 py-1 text-xs"
+            >
+              {referencias.betas.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.setor}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <button
+          type="button"
+          onClick={() => usar(sugestaoParaOWacc(referencias, setor))}
+          className="border-primary text-primary hover:bg-primary-soft ml-auto rounded-full border px-3 py-1 font-semibold"
+        >
+          {t("usarTodas")}
+        </button>
+      </div>
+      <ul className="divide-border divide-y">
+        {linhas.map(([campo, r]) =>
+          r ? (
+            <li key={campo} className="flex flex-wrap items-center justify-between gap-2 py-1.5">
+              <span>
+                <span className="text-text font-medium">
+                  {tc(campo)}: {r.valor.toLocaleString("pt-BR", { maximumFractionDigits: 4 })}
+                </span>{" "}
+                <span className="text-muted">
+                  {t("fonteEData", { fonte: r.fonte, data: r.data.split("-").reverse().join("/") })}
+                </span>
+                {r.exemplo && <span className="text-warning ml-2 font-semibold">{t("exemplo")}</span>}
+              </span>
+              <button
+                type="button"
+                onClick={() => usar({ [campo]: r.valor })}
+                className="text-primary font-medium"
+              >
+                {t("usar")}
+              </button>
+            </li>
+          ) : null,
+        )}
+      </ul>
+      <p className="text-muted mt-2">{t("ajuda")}</p>
+    </div>
+  );
+}
+
 /** Editor dos números do valuation (todos os métodos e as partes da V2). */
-export function EditorDoValuation({ id, inicial }: { id: string; inicial: DadosDoValuation }) {
+export function EditorDoValuation({
+  id,
+  inicial,
+  referencias,
+}: {
+  id: string;
+  inicial: DadosDoValuation;
+  /** Tabela de referência da RGRUBER (beta por setor e prêmios), sugerida no WACC. */
+  referencias?: SugestoesDoWacc;
+}) {
   const t = useTranslations("valuation.edicao");
   const tm = useTranslations("valuation.metodos");
   const ta = useTranslations("valuation.edicao.abas");
@@ -101,7 +200,13 @@ export function EditorDoValuation({ id, inicial }: { id: string; inicial: DadosD
   // Taxa livre de risco sugerida pelo Banco Central (Selic meta); quem monta pode mudar.
   const [buscandoRf, iniciarRf] = useTransition();
   const [rf, setRf] = useState<{ texto?: string; erro?: string } | null>(null);
-  const [rfVersao, setRfVersao] = useState(0);
+  // Valor trazido de fora (Banco Central ou tabela de referência) remonta os campos do WACC.
+  const [versaoDoWacc, setVersaoDoWacc] = useState(0);
+  const [setorDoBeta, setSetorDoBeta] = useState<string | null>(referencias?.betas[0]?.id ?? null);
+  const usarReferencias = (parcial: Partial<typeof wc>) => {
+    muda({ waccComponentes: { ...wc, ...parcial } });
+    setVersaoDoWacc((n) => n + 1);
+  };
   const co = d.comprador!;
   const somaPesos = METODOS.reduce((s, m) => s + d.pesos[m], 0);
   // Importar a planilha troca os números de uma vez: a "versão" remonta os campos.
@@ -269,14 +374,13 @@ export function EditorDoValuation({ id, inicial }: { id: string; inicial: DadosD
                 iniciarRf(async () => {
                   const r = await taxaLivreDeRiscoAcao();
                   if (r.erro || !r.taxa) return setRf({ erro: r.erro ?? "" });
-                  muda({ waccComponentes: { ...wc, taxaLivreDeRisco: r.taxa.valor } });
+                  usarReferencias({ taxaLivreDeRisco: r.taxa.valor });
                   setRf({
                     texto: t("rfBuscada", {
                       valor: String(r.taxa.valor).replace(".", ","),
                       data: r.taxa.data.split("-").reverse().join("/"),
                     }),
                   });
-                  setRfVersao((n) => n + 1);
                 })
               }
               className="border-primary text-primary hover:bg-primary-soft rounded-full border px-3 py-1 text-xs font-semibold disabled:opacity-60"
@@ -286,6 +390,14 @@ export function EditorDoValuation({ id, inicial }: { id: string; inicial: DadosD
             {rf?.texto && <span className="text-muted text-xs">{rf.texto}</span>}
             {rf?.erro && <span className="text-danger text-xs">{rf.erro}</span>}
           </div>
+          {referencias && (
+            <ReferenciasDoWacc
+              referencias={referencias}
+              setor={setorDoBeta}
+              mudarSetor={setSetorDoBeta}
+              usar={usarReferencias}
+            />
+          )}
           <div className="grid gap-4 sm:grid-cols-4">
             {(
               [
@@ -301,7 +413,7 @@ export function EditorDoValuation({ id, inicial }: { id: string; inicial: DadosD
             ).map((k) => (
               <Rotulo key={k} texto={t(`componentes.${k}`)}>
                 <Numero
-                  key={k === "taxaLivreDeRisco" ? `rf-${rfVersao}` : k}
+                  key={`${k}-${versaoDoWacc}`}
                   valor={wc[k]}
                   mudar={(n) => muda({ waccComponentes: { ...wc, [k]: n } })}
                   rotulo={t(`componentes.${k}`)}
