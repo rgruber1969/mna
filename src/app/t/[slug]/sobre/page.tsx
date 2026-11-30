@@ -10,6 +10,9 @@ import { Abas, PainelDeAba } from "@/components/ui/abas";
 import { AssinaturaRgruber, Cartao, Titulo } from "@/components/ui/basicos";
 import { EsqueletoDeTela } from "@/components/ui/esqueletos";
 import { FUNCIONALIDADES, modoDa, type Funcionalidade } from "@/config/funcionalidades";
+import { chaveDaIaConfigurada, iaAtivaPara } from "@/server/services/assistente-ia";
+import { configuracaoDaAssinatura } from "@/server/services/assinaturas";
+import { editorDocxLigado } from "@/server/services/editor-docx";
 import { produto } from "@/config/produto";
 import { ambienteDaVersao, VERSAO } from "@/config/versao";
 import componentes from "@/config/componentes-de-codigo-aberto.json";
@@ -50,7 +53,28 @@ async function Painel({ aba }: { aba: Promise<string | undefined> }) {
   if (portao) return portao;
   const [t, tRodape] = await Promise.all([getTranslations("sobre"), getTranslations("rodape")]);
   const ids = Object.keys(FUNCIONALIDADES) as Funcionalidade[];
-  const modos = ids.map((id) => [id, modoDa(id)] as const);
+  const modos = ids.map((id) => [id, "futura" in FUNCIONALIDADES[id] ? "futura" : modoDa(id)] as const);
+  // Integrações que dependem de configuração (servidor, chave ou plataforma contratada).
+  const assinatura = acesso.administrador ? await configuracaoDaAssinatura(acesso).catch(() => null) : null;
+  const integracoes = [
+    ["editorDocx", editorDocxLigado() ? "configurada" : "naoConfigurada"],
+    [
+      "iaExterna",
+      (await iaAtivaPara(acesso))
+        ? "ligada"
+        : chaveDaIaConfigurada()
+          ? "desligadaNoEscritorio"
+          : "naoConfigurada",
+    ],
+    [
+      "assinatura",
+      assinatura?.plataforma && assinatura.tokenConfigurado
+        ? assinatura.ambiente === "teste"
+          ? "teste"
+          : "configurada"
+        : "naoConfigurada",
+    ],
+  ] as const;
   const ambiente = ambienteDaVersao();
   const p = "text-muted text-sm leading-relaxed";
   return (
@@ -146,6 +170,16 @@ async function Painel({ aba }: { aba: Promise<string | undefined> }) {
                         className={`py-2 ${modo === "real" ? "text-success" : modo === "simulada" ? "text-warning" : "text-muted"}`}
                       >
                         {t(`funcionalidades.modos.${modo}`)}
+                      </td>
+                    </tr>
+                  ))}
+                  {integracoes.map(([id, situacao]) => (
+                    <tr key={id} className="border-border hover:bg-surface border-b">
+                      <td className="text-text py-2 pr-4">{t(`funcionalidades.nomes.${id}`)}</td>
+                      <td
+                        className={`py-2 ${situacao === "configurada" || situacao === "ligada" ? "text-success" : situacao === "teste" ? "text-warning" : "text-muted"}`}
+                      >
+                        {t(`funcionalidades.situacoes.${situacao}`)}
                       </td>
                     </tr>
                   ))}

@@ -92,7 +92,8 @@
       "modos": {
         "real": "Real",
         "simulada": "Simulada (demonstração)",
-        "desligada": "Desligada"
+        "desligada": "Desligada",
+        "futura": "Versão futura"
       },
       "nomes": {
         "loginSocial": "Entrar com Google e Microsoft",
@@ -103,7 +104,17 @@
         "limpezaDeAuditoria": "Limpeza da auditoria com exportação",
         "exportacaoDoNegocio": "Exportação completa do negócio",
         "gatilhosDeTarefas": "Tarefas automáticas e gatilhos",
-        "assistente": "Pergunte ao sistema"
+        "assistente": "Pergunte ao sistema",
+        "editorDocx": "Edição de documentos Word no navegador (OnlyOffice)",
+        "iaExterna": "IA externa no \"Pergunte ao sistema\"",
+        "assinatura": "Assinatura eletrônica"
+      },
+      "situacoes": {
+        "configurada": "Real (configurada)",
+        "ligada": "Real (ligada neste escritório)",
+        "desligadaNoEscritorio": "Desligada neste escritório",
+        "teste": "Ambiente de teste (sem validade jurídica)",
+        "naoConfigurada": "Não configurada"
       }
     },
     "termos": {

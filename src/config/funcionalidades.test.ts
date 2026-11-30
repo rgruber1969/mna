@@ -12,10 +12,17 @@ describe("funcionalidades simuladas", () => {
   it("a variável escolhe o modo; 'real' não vale para o que ainda não foi construído", () => {
     const ambiente = {
       NODE_ENV: "development",
-      FUNCIONALIDADES: "valuation:desligada, ebook:real, x:simulada",
+      FUNCIONALIDADES: "valuation:desligada, diagramaDeEtapas:real, x:simulada",
     };
     expect(modoDa("valuation", ambiente)).toBe("desligada");
-    expect(modoDa("ebook", ambiente)).toBe("simulada");
+    expect(modoDa("diagramaDeEtapas", ambiente)).toBe("simulada");
+    // Versão futura: desligada mesmo pedindo outro modo.
+    expect(
+      modoDa("exportacaoDoNegocio", {
+        NODE_ENV: "development",
+        FUNCIONALIDADES: "exportacaoDoNegocio:simulada",
+      }),
+    ).toBe("desligada");
   });
 
   it("recusa iniciar em produção com alguma funcionalidade simulada", () => {
