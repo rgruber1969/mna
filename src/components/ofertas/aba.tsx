@@ -29,6 +29,12 @@ import {
 import { Ajuda, Aviso, estiloTabela } from "@/components/ui/basicos";
 import { GerarDoTemplate } from "@/components/templates/gerar";
 import {
+  JanelaNovaEmpresa,
+  NOVA_EMPRESA,
+  OpcaoNovaEmpresa,
+  usePodeCriarEmpresa,
+} from "@/components/cadastros/nova-empresa-rapida";
+import {
   CaixaGravarComoTemplate,
   NovoTemplateDaTela,
   TransformarEmTemplate,
@@ -220,6 +226,14 @@ function FormOferta({
   const [comoTemplate, setComoTemplate] = useState(false);
   const [templateDe, setTemplateDe] = useState<File | null>(null);
   const mudar = <K extends keyof Valores>(k: K, valor: Valores[K]) => setV((x) => ({ ...x, [k]: valor }));
+  // "+ Nova empresa": cadastrada na janela, entra no negócio como compradora e já fica escolhida.
+  const podeCriarEmpresa = usePodeCriarEmpresa({ compradoraDoNegocio: dealId });
+  const [criandoEmpresa, setCriandoEmpresa] = useState(false);
+  const [novasCompradoras, setNovasCompradoras] = useState<{ id: string; nome: string }[]>([]);
+  const compradoras = [
+    ...novasCompradoras.filter((n) => !opcoes.compradoras.some((c) => c.id === n.id)),
+    ...opcoes.compradoras,
+  ];
   const anteriores = ofertas.filter((o) => o.compradoraId === v.compradoraId && o.id !== oferta?.id);
   const texto = (k: keyof Valores, longo = false) => (
     <label key={k} className={longo ? "sm:col-span-2" : ""}>
@@ -300,18 +314,33 @@ function FormOferta({
           <span className={rotulo}>{t("compradora")}</span>
           <select
             value={v.compradoraId}
-            onChange={(e) => setV((x) => ({ ...x, compradoraId: e.target.value, anteriorId: "" }))}
+            onChange={(e) =>
+              e.target.value === NOVA_EMPRESA
+                ? setCriandoEmpresa(true)
+                : setV((x) => ({ ...x, compradoraId: e.target.value, anteriorId: "" }))
+            }
             required
             className={campo}
           >
             <option value="">{t("escolha")}</option>
-            {opcoes.compradoras.map((c) => (
+            {podeCriarEmpresa && !oferta && <OpcaoNovaEmpresa />}
+            {compradoras.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.nome}
               </option>
             ))}
           </select>
         </label>
+        {criandoEmpresa && (
+          <JanelaNovaEmpresa
+            contexto={{ compradoraDoNegocio: dealId }}
+            fechar={() => setCriandoEmpresa(false)}
+            aoCriar={(e) => {
+              setNovasCompradoras((n) => [e, ...n.filter((x) => x.id !== e.id)]);
+              setV((x) => ({ ...x, compradoraId: e.id, anteriorId: "" }));
+            }}
+          />
+        )}
         <label className="sm:col-span-2">
           <span className={rotulo}>{t("anterior")}</span>
           <select

@@ -12,6 +12,13 @@ import { useAcaoComAtualizacao } from "@/components/usuarios/formularios";
 import { useAbas } from "@/components/ui/abas";
 import { CampoDeValor } from "@/components/ui/campo-de-valor";
 import { Aviso, Botao } from "@/components/ui/basicos";
+import {
+  BotaoNovaEmpresa,
+  JanelaNovaEmpresa,
+  NOVA_EMPRESA,
+  OpcaoNovaEmpresa,
+  usePodeCriarEmpresa,
+} from "@/components/cadastros/nova-empresa-rapida";
 
 /** Formulários dos negócios (dominio.md, "Deal (Negócio)"). */
 
@@ -127,6 +134,8 @@ export function FormNovoNegocio({
   const [estado, criar, criando] = useAcaoComAtualizacao(criarNegocioAcao);
   const [valores, mudar] = useValores({ objeto: "empresas", dataInicio: hoje });
   const [vendedoras, setVendedoras] = useState<string[]>([]);
+  // Empresas cadastradas aqui mesmo ("+ Nova empresa"): entram na lista já marcadas.
+  const [novas, setNovas] = useState<Opcao[]>([]);
   const lado = papeis.find((p) => p.id === valores.papelContratanteId)?.lado;
   return (
     <form action={criar}>
@@ -227,7 +236,7 @@ export function FormNovoNegocio({
           <div className="mb-4">
             <span className="text-text mb-1 block text-sm font-medium">{t("vendedoras")}</span>
             <div className="border-border max-h-56 overflow-y-auto rounded-md border p-2 text-sm">
-              {empresas.map((e) => (
+              {[...novas, ...empresas].map((e) => (
                 <label key={e.id} className="flex items-center gap-2 py-1">
                   <input
                     type="checkbox"
@@ -242,6 +251,14 @@ export function FormNovoNegocio({
                 </label>
               ))}
             </div>
+            <BotaoNovaEmpresa
+              aoCriar={(e) => {
+                setNovas((n) =>
+                  n.some((x) => x.id === e.id) || empresas.some((x) => x.id === e.id) ? n : [e, ...n],
+                );
+                setVendedoras((v) => (v.includes(e.id) ? v : [...v, e.id]));
+              }}
+            />
             <span className="text-muted mt-1 block text-xs">{t("vendedorasAjuda")}</span>
           </div>
         )}
@@ -338,8 +355,17 @@ export function FormIncluirEmpresa({
   compradoras: { empresaId: string; nome: string }[];
 }) {
   const t = useTranslations("negocios.empresas");
-  const [estado, incluir, incluindo] = useAcaoComAtualizacao(adicionarEmpresaAoNegocioAcao);
+  const [empresaId, setEmpresaId] = useState("");
+  const [estado, incluir, incluindo] = useAcaoComAtualizacao(async (anterior, dados) => {
+    const r = await adicionarEmpresaAoNegocioAcao(anterior, dados);
+    // Incluída: o seletor volta ao vazio (era o comportamento do campo não controlado).
+    if (r?.ok) setEmpresaId("");
+    return r;
+  });
   const [papelId, setPapelId] = useState("");
+  const [novas, setNovas] = useState<Opcao[]>([]);
+  const [criandoEmpresa, setCriandoEmpresa] = useState(false);
+  const podeCriarEmpresa = usePodeCriarEmpresa();
   const papel = papeis.find((p) => p.id === papelId);
   // Escritório, advisor etc. do lado comprador: com várias compradoras, escolhe para qual trabalha.
   const pedeCompradora =
@@ -350,15 +376,35 @@ export function FormIncluirEmpresa({
       <Mensagem estado={estado} />
       <input type="hidden" name="dealId" value={dealId} />
       <Rotulo texto={t("empresa")}>
-        <select name="empresaId" required defaultValue="" className={estiloCampo}>
+        <select
+          name="empresaId"
+          required
+          value={empresaId}
+          onChange={(e) =>
+            e.target.value === NOVA_EMPRESA ? setCriandoEmpresa(true) : setEmpresaId(e.target.value)
+          }
+          className={estiloCampo}
+        >
           <option value="" disabled />
-          {empresas.map((e) => (
+          {podeCriarEmpresa && <OpcaoNovaEmpresa />}
+          {[...novas, ...empresas].map((e) => (
             <option key={e.id} value={e.id}>
               {e.nome}
             </option>
           ))}
         </select>
       </Rotulo>
+      {criandoEmpresa && (
+        <JanelaNovaEmpresa
+          fechar={() => setCriandoEmpresa(false)}
+          aoCriar={(e) => {
+            setNovas((n) =>
+              n.some((x) => x.id === e.id) || empresas.some((x) => x.id === e.id) ? n : [e, ...n],
+            );
+            setEmpresaId(e.id);
+          }}
+        />
+      )}
       <Rotulo texto={t("papel")}>
         <select
           name="papelId"

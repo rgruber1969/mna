@@ -45,6 +45,12 @@ import {
   cadastrarEmpresaSocia,
   removerParticipacao,
 } from "@/server/services/participacoes";
+import {
+  criarEmpresaRapida,
+  podeCriarEmpresaRapida,
+  type ContextoDaEmpresaRapida,
+  type EmpresaRapida,
+} from "@/server/services/empresa-rapida";
 import type { Estado } from "./acesso";
 
 /** Empresas, pessoas e cadastros gerais: só repassam para a camada de serviços (ADR-0004). */
@@ -110,6 +116,38 @@ export async function salvarEmpresaAcao(_: EstadoEmpresa, f: FormData): Promise<
   if ("erro" in r) return { erro: await traduzirErro(r), parecida: r.parecida, campo: r.campo };
   if (!id && texto(f, "naTela")) return { ok: t("empresaSalva") };
   return id ? { ok: t("empresaSalva") } : { destino: `/empresas/${r.id}` };
+}
+
+/** "+ Nova empresa" nos seletores: aparece só para quem pode criar (e, na oferta, editar o negócio). */
+export async function podeCriarEmpresaRapidaAcao(contexto: ContextoDaEmpresaRapida): Promise<boolean> {
+  return podeCriarEmpresaRapida(await acesso(), contexto);
+}
+
+export type ResultadoEmpresaRapida =
+  | { id: string; nome: string }
+  | { erro: string; campo?: string; existenteId?: string; parecida?: { id: string; nome: string } };
+
+/** Cadastro rápido de empresa (CNPJ, razão social, nome fantasia) que devolve a empresa para selecionar. */
+export async function criarEmpresaRapidaAcao(
+  dados: EmpresaRapida,
+  opcoes: ContextoDaEmpresaRapida & { ignorarParecida?: boolean; existenteId?: string },
+): Promise<ResultadoEmpresaRapida> {
+  const r = await criarEmpresaRapida(
+    await acesso(),
+    {
+      cnpj: String(dados?.cnpj ?? ""),
+      razaoSocial: String(dados?.razaoSocial ?? ""),
+      nomeFantasia: String(dados?.nomeFantasia ?? ""),
+    },
+    {
+      compradoraDoNegocio: opcoes?.compradoraDoNegocio ? String(opcoes.compradoraDoNegocio) : undefined,
+      ignorarParecida: Boolean(opcoes?.ignorarParecida),
+      existenteId: opcoes?.existenteId ? String(opcoes.existenteId) : undefined,
+    },
+  );
+  if ("erro" in r)
+    return { erro: await traduzirErro(r), campo: r.campo, existenteId: r.existenteId, parecida: r.parecida };
+  return r;
 }
 
 export async function inativarEmpresaAcao(_: Estado, f: FormData): Promise<Estado> {
