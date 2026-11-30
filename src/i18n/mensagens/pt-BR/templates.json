@@ -46,20 +46,17 @@
       "pdfSemEditor": "PDF só é aceito com o servidor de edição configurado; envie o modelo em Word (.docx).",
       "comoPropor": "Como marcar as tags",
       "modoRegistro": "A partir de um registro de base",
-      "modoRegistroExplica": "Escolha um negócio ou contrato que já aparece preenchido no documento: os valores dele encontrados no texto viram tags propostas.",
+      "modoRegistroExplica": "Escolha um negócio ou contrato que já aparece preenchido no documento: os valores dele encontrados no texto viram tags propostas, e o restante é analisado como no modo genérico.",
       "modoGenerico": "Genérico",
-      "modoGenericoExplica": "Procura CNPJs, datas e valores em R$ no texto e pede a tag de cada um.",
+      "modoGenericoExplica": "Procura valores em R$ (e o extenso), percentuais, prazos, datas, CNPJ, CEP, e-mails, empresas, endereço, apelidos, destinatários e assinaturas, e sugere a tag de cada um pelo contexto. O que não existe no cadastro vira campo livre, preenchido ao gerar.",
       "registroNegocio": "Negócio de base",
       "registroContrato": "Contrato de base",
       "escolha": "Escolha…",
       "analisar": "Analisar o arquivo",
       "analisando": "Analisando…",
       "revisao": "Revisão das tags",
-      "revisaoExplica": "Só os valores marcados em \"Aplicar\" são trocados pelas tags. Nada é gravado antes de \"Salvar template\".",
+      "revisaoExplica": "Confira cada trecho: a tag sugerida pode ser trocada por outra do catálogo, por um campo livre (preenchido ao gerar) ou ignorada. Só os trechos marcados em \"Aplicar\" são trocados. Nada é gravado antes de \"Salvar template\".",
       "nenhumaOcorrencia": "Nenhum valor encontrado para trocar. O arquivo pode ser salvo como está (por exemplo, se já tiver as tags).",
-      "colValor": "Valor no documento",
-      "colVezes": "Vezes",
-      "colTipo": "Tipo",
       "colTag": "Tag",
       "colAplicar": "Aplicar",
       "ignorar": "Ignorar",
@@ -68,7 +65,47 @@
       "salvar": "Salvar template",
       "salvando": "Salvando…",
       "cancelar": "Cancelar",
-      "feito": "Template salvo, com {n, plural, =0 {nenhuma troca} one {# troca} other {# trocas}}."
+      "feito": "Template salvo, com {n, plural, =0 {nenhuma troca} one {# troca} other {# trocas}}.",
+      "resumo": "{n, plural, =0 {Nenhum trecho achado} one {# trecho achado} other {# trechos achados}}; {m} para aplicar.",
+      "colTrecho": "Trecho no documento",
+      "origens": {
+        "registro": "do registro de base",
+        "generico": "pelo contexto"
+      },
+      "ignorados": {
+        "cpf": "CPF nunca vira tag",
+        "plataforma": "registro da plataforma de assinatura"
+      },
+      "grupos": {
+        "livres": "Campos livres (preenchidos ao gerar)",
+        "outros": "Sem tag sugerida",
+        "ignorados": "Ignorados automaticamente"
+      },
+      "novoLivre": "Novo campo livre…",
+      "nomeDoCampo": "Nome do campo",
+      "tipoDoCampo": "Tipo",
+      "aplicarATodas": "Usar esta tag nas {n} ocorrências deste valor",
+      "tiposLivres": {
+        "texto": "Texto",
+        "valor": "Valor em R$ (com extenso)",
+        "percentual": "Percentual (com extenso)",
+        "data": "Data",
+        "prazo": "Prazo"
+      },
+      "tiposDeAchado": {
+        "texto": "Texto",
+        "numero": "Número",
+        "data": "Data",
+        "valor": "Valor em R$",
+        "cnpj": "CNPJ",
+        "percentual": "Percentual",
+        "prazo": "Prazo",
+        "email": "E-mail",
+        "cep": "CEP",
+        "cpf": "CPF",
+        "nome": "Nome",
+        "endereco": "Endereço"
+      }
     },
     "tipos": {
       "texto": "Texto",
@@ -875,6 +912,34 @@
       "contratadas_endereco": {
         "descricao": "Endereço completo numa linha de cada contratada",
         "exemplo": "Rua das Palmeiras, 100, Sala 12, Centro, Cidade Exemplo/SC, CEP 89000-000"
+      },
+      "compradora_estado": {
+        "descricao": "Estado da compradora escolhida, por extenso",
+        "exemplo": "Santa Catarina"
+      },
+      "vendedora_estado": {
+        "descricao": "Estado da vendedora principal, por extenso",
+        "exemplo": "Santa Catarina"
+      },
+      "compradoras_estado": {
+        "descricao": "Estado de cada compradora, por extenso",
+        "exemplo": "Santa Catarina"
+      },
+      "vendedoras_estado": {
+        "descricao": "Estado de cada vendedora, por extenso",
+        "exemplo": "Santa Catarina"
+      },
+      "contratantes_estado": {
+        "descricao": "Estado de cada contratante, por extenso",
+        "exemplo": "Santa Catarina"
+      },
+      "contratadas_estado": {
+        "descricao": "Estado de cada contratada, por extenso",
+        "exemplo": "Santa Catarina"
+      },
+      "negocio_destinatarios": {
+        "descricao": "Sócios e representantes da vendedora com e-mail, unidos como numa carta",
+        "exemplo": "Maria Exemplo (maria@exemplo.test) e João Exemplo (joao@exemplo.test)"
       }
     },
     "gerar": {
@@ -892,7 +957,9 @@
       "editar": "Editar no navegador",
       "fechar": "Fechar",
       "carregando": "Carregando…",
-      "comentario": "Gerado a partir do template \"{nome}\""
+      "comentario": "Gerado a partir do template \"{nome}\"",
+      "camposLivres": "Campos livres",
+      "camposLivresExplica": "Valores que não estão no cadastro. Vêm preenchidos com o exemplo do modelo; ajuste antes de gerar."
     },
     "editor": {
       "salvarExplica": "Salvar substitui o arquivo do template. Os documentos já gerados não mudam."
@@ -914,7 +981,9 @@
       "dadosInvalidos": "Dados inválidos.",
       "tagInvalida": "Tag fora do catálogo: {tag}",
       "arquivoIndisponivel": "O arquivo do template não está disponível.",
-      "semPermissaoNoNegocio": "Você não pode criar documentos no data room deste negócio."
+      "semPermissaoNoNegocio": "Você não pode criar documentos no data room deste negócio.",
+      "nomeDoCampoLivre": "Nome de campo livre inválido ou repetido (use letras, números e sublinhado).",
+      "cpf": "CPF não pode virar tag."
     },
     "assuntos": {
       "negocio": "Negócio",

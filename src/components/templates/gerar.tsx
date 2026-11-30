@@ -8,7 +8,7 @@ import { linkDeDownloadAcao } from "@/app/acoes/documentos";
 import { linkDoArquivoDoContratoAcao } from "@/app/acoes/contratos";
 import { Aviso } from "@/components/ui/basicos";
 import { Janela } from "@/components/ui/janela";
-import type { AlvoDoTemplate } from "@/config/templates";
+import type { AlvoDoTemplate, CampoLivre } from "@/config/templates";
 import type { DocumentoGerado } from "@/server/services/templates";
 
 const campo =
@@ -38,10 +38,16 @@ export function GerarDoTemplate({
   aoGerar?: () => void;
 }) {
   const t = useTranslations("templates.gerar");
+  const [templateId, setTemplateId] = useState("");
   const router = useRouter();
   const [aberta, setAberta] = useState(false);
-  const [templates, setTemplates] = useState<{ id: string; nome: string }[] | null>(null);
-  const [templateId, setTemplateId] = useState("");
+  const [templates, setTemplates] = useState<
+    { id: string; nome: string; camposLivres: CampoLivre[] }[] | null
+  >(null);
+  /** Campos livres do template escolhido (pré-preenchidos com o exemplo do modelo). */
+  const [campos, setCampos] = useState<Record<string, string>>({});
+  const escolhido = templates?.find((x) => x.id === templateId);
+
   const [etapaId, setEtapaId] = useState("");
   const [erro, setErro] = useState<string | null>(null);
   const [gerando, setGerando] = useState(false);
@@ -55,12 +61,16 @@ export function GerarDoTemplate({
     const r = await templatesParaGerarAcao(alvo);
     if (r.erro) return setErro(r.erro);
     setTemplates(r.templates ?? []);
-    setTemplateId(r.templates?.[0]?.id ?? "");
+    escolher(r.templates?.[0]);
+  }
+  function escolher(x: { id: string; camposLivres: CampoLivre[] } | undefined) {
+    setTemplateId(x?.id ?? "");
+    setCampos(Object.fromEntries((x?.camposLivres ?? []).map((c) => [c.nome, c.exemplo])));
   }
   async function gerar() {
     setGerando(true);
     setErro(null);
-    const r = await gerarDoTemplateAcao(templateId, alvoId, etapaId || null);
+    const r = await gerarDoTemplateAcao(templateId, alvoId, etapaId || null, campos);
     setGerando(false);
     if (r.erro || !r.gerado) return setErro(r.erro ?? "");
     setGerado(r.gerado);
@@ -126,7 +136,7 @@ export function GerarDoTemplate({
                   <span className="text-text mb-1 block font-medium">{t("template")}</span>
                   <select
                     value={templateId}
-                    onChange={(e) => setTemplateId(e.target.value)}
+                    onChange={(e) => escolher(templates.find((x) => x.id === e.target.value))}
                     className={campo}
                   >
                     {templates.map((x) => (
@@ -136,6 +146,26 @@ export function GerarDoTemplate({
                     ))}
                   </select>
                 </label>
+                {escolhido && escolhido.camposLivres.length > 0 && (
+                  <fieldset className="border-border space-y-3 rounded-md border p-3">
+                    <legend className="text-text px-1 font-medium">{t("camposLivres")}</legend>
+                    <p className="text-muted text-xs">{t("camposLivresExplica")}</p>
+                    {escolhido.camposLivres.map((c) => (
+                      <label key={c.nome} className="block">
+                        <span className="text-text mb-1 block text-sm">
+                          {c.rotulo}{" "}
+                          <span className="text-muted font-mono text-xs">{`{{livre.${c.nome}}}`}</span>
+                        </span>
+                        <input
+                          value={campos[c.nome] ?? ""}
+                          maxLength={1000}
+                          onChange={(e) => setCampos((x) => ({ ...x, [c.nome]: e.target.value }))}
+                          className={campo}
+                        />
+                      </label>
+                    ))}
+                  </fieldset>
+                )}
                 {destinos && destinos.length > 0 && (
                   <label className="block">
                     <span className="text-text mb-1 block font-medium">{t("etapa")}</span>
