@@ -63,10 +63,7 @@ PPTX dos materiais. Detalhes em `dominio.md`.
     possíveis (tabela da RGRUBER ou provedor pago), escolhido por
     configuração, sem mudar as telas; cache diário no servidor; cada
     número mostra a fonte e a data. Exige ADR na hora da contratação.
-* **MCP — conectores do claude.ai e do ChatGPT** (decisão de 2026-11-29:
-  ficar só com a chave de API por enquanto; demonstrar pelo Claude Code e
-  pelo Claude Desktop). OAuth pelo próprio Better Auth quando os
-  escritórios pedirem (exige ADR).
+* **MCP — conectores do claude.ai e do ChatGPT:** OAuth pelo próprio Better Auth decidido em 2026-11-30 (ADR-0028), em implementação.
 
 ## Dúvidas pendentes
 

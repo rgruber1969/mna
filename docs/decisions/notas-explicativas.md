@@ -660,3 +660,16 @@ quem não distingue cores.
 * **Registro de base:** ao subir um documento já preenchido de um negócio, o
   sistema reconhece no texto os dados daquele negócio e propõe trocá-los
   pelas tags; você confirma cada troca.
+
+
+## OAuth no MCP (ADR-0028)
+
+* **OAuth:** um jeito de um aplicativo (o claude.ai, por exemplo) acessar
+  o sistema em seu nome sem receber a sua senha. Você entra no sistema,
+  vê o pedido ("o Claude quer ler seus negócios") e autoriza; o aplicativo
+  recebe um "crachá" (token) temporário, que só abre o que você pode ver e
+  que você pode cancelar quando quiser. É como dar ao manobrista a chave
+  que só liga o carro, não a que abre o porta-malas.
+* **PKCE e registro dinâmico:** detalhes do OAuth que o MCP exige para
+  que qualquer assistente compatível se conecte com segurança, sem cadastro
+  manual prévio.
