@@ -18,6 +18,7 @@ import {
   adicionarVinculo,
   cadastrarSocioSugerido,
   criarPessoa,
+  criarPessoaNaEmpresa,
   definirPessoaInativa,
   editarPessoa,
   excluirPessoa,
@@ -221,6 +222,33 @@ export async function adicionarVinculoAcao(_: Estado, f: FormData): Promise<Esta
     percentual: texto(f, "percentual"),
   });
   return "erro" in r ? { erro: await traduzirErro(r) } : { ok: t("vinculoAdicionado") };
+}
+
+export type EstadoPessoaNaEmpresa =
+  (NonNullable<Estado> & { existenteId?: string; pessoaId?: string }) | undefined;
+
+/** Nova pessoa pela tela da empresa (cria e vincula); e-mail repetido oferece vincular a existente. */
+export async function criarPessoaNaEmpresaAcao(
+  _: EstadoPessoaNaEmpresa,
+  f: FormData,
+): Promise<EstadoPessoaNaEmpresa> {
+  const t = await getTranslations("cadastros.mensagens");
+  const existente = texto(f, "existenteId");
+  const r = await criarPessoaNaEmpresa(
+    await acesso(),
+    {
+      empresaId: texto(f, "empresaId"),
+      tipoId: texto(f, "tipoId"),
+      cargo: texto(f, "cargo"),
+      percentual: texto(f, "percentual"),
+      nome: texto(f, "nome"),
+      email: texto(f, "email"),
+      telefone: texto(f, "telefone"),
+    },
+    existente || undefined,
+  );
+  if ("erro" in r) return { erro: await traduzirErro(r), campo: r.campo, existenteId: r.existenteId };
+  return { ok: t(existente ? "pessoaExistenteVinculada" : "pessoaCriadaEVinculada"), pessoaId: r.id };
 }
 
 export async function removerVinculoAcao(_: Estado, f: FormData): Promise<Estado> {
