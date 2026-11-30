@@ -2928,5 +2928,56 @@ describe("ofertas: termos da carta (2026-11-30)", () => {
       exclusividadeDias: 90,
       apelidoVendedoras: "GD",
     });
+
+    // Gerar documento a partir da oferta (destino "oferta"): data room com o sigilo da oferta, ligado a ela.
+    const tp = await import("./templates");
+    const { docxDeParagrafos } = await import("@/server/arquivos/docx-simples");
+    const { paragrafosDoModelo } = await import("@/server/templates/motor");
+    const modelo = await tp.criarTemplate(
+      g,
+      { nome: "LOI", alvo: "oferta" },
+      docxDeParagrafos([
+        { texto: "{{oferta.compradora}} ({{condicoes.apelidoCompradora}}), {{oferta.instrumento}}" },
+        { texto: "Valuation: {{condicoes.valuation}} ({{condicoes.valuationExtenso}})" },
+        {
+          texto:
+            "Exclusividade por {{condicoes.exclusividadeDiasTexto}}, multa de {{condicoes.exclusividadeMulta}}.",
+        },
+        { texto: "{{#testemunhas}}Testemunha: {{nome}}{{/testemunhas}}" },
+      ]),
+      "loi.docx",
+    );
+    if ("erro" in modelo) throw new Error(modelo.erro);
+    expect(modelo.foraDoCatalogo).toEqual([]);
+    expect(await tp.gerarDoTemplate(acesso("compb2"), modelo.id, r.id)).toEqual({
+      erro: "templates.erros.ofertaObrigatorio",
+    });
+    const gerado = await tp.gerarDoTemplate(g, modelo.id, r.id);
+    if ("erro" in gerado) throw new Error(gerado.erro);
+    if (gerado.alvo !== "oferta") throw new Error("destino");
+    const [versao] = (
+      await dono.query(`select chave, situacao from documento_versao where id = $1`, [gerado.versaoId])
+    ).rows as { chave: string; situacao: string }[];
+    expect(versao.situacao).toBe("disponivel");
+    const { lerArquivo } = await import("@/server/arquivos/armazenamento");
+    expect(paragrafosDoModelo((await lerArquivo(versao.chave))!)).toEqual([
+      "Compradora A S.A. (Alfa Soft), LOI",
+      "Valuation: R$ 8.500.000,00 (oito milhões e quinhentos mil reais)",
+      "Exclusividade por 90 (noventa) dias, multa de R$ 500.000,00.",
+      "Testemunha: Pedro Ficticio Rocha",
+    ]);
+    const daOferta = (await ofertasDoNegocio(g, negocioId))!.ofertas.find((x) => x.id === r.id)!;
+    expect(daOferta.arquivos.map((x) => x.nomeArquivo)).toContain(gerado.nomeArquivo);
+    // Outra compradora não vê o documento no data room.
+    const { dataRoomDoNegocio } = await import("./documentos");
+    const verDoc = async (nome: string) =>
+      Boolean(
+        (await dataRoomDoNegocio(acesso(nome), negocioId).catch(() => null))?.documentos.some((d) =>
+          d.versoes.some((v) => v.id === gerado.versaoId),
+        ),
+      );
+    expect(await verDoc("gestor")).toBe(true);
+    expect(await verDoc("compb2")).toBe(false);
+    await tp.excluirTemplate(g, modelo.id);
   });
 });

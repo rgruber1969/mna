@@ -23,6 +23,7 @@ import {
   type ParcelaDaOferta,
   type CondicoesDaOferta,
   condicoesDoNegocio,
+  documentoVersao,
   type RateioDaOferta,
   type TermosDaOferta,
 } from "@/server/db/esquema";
@@ -999,3 +1000,65 @@ export async function salvarCondicoesDaOferta(
   return { ok: true };
 }
 export type { CondicoesDaOferta, TermosDaOferta } from "@/server/db/esquema";
+
+// --- Documento do data room ligado à oferta (2026-11-30) ------------------------------------------
+
+/** Negócio e lista de acesso de uma oferta que a pessoa vê (para gravar documentos com o mesmo sigilo). */
+export async function acessoDaOferta(
+  acesso: Acesso | null,
+  ofertaId: string,
+): Promise<{
+  dealId: string;
+  compradora: string;
+  perfis: string[];
+  usuarios: string[];
+  podeEditar: boolean;
+} | null> {
+  const a = exigirTenant(acesso);
+  const v = await linhaVisivel(a, ofertaId);
+  if (!v) return null;
+  return {
+    dealId: v.o.dealId,
+    compradora: v.tela.compradora,
+    perfis: v.tela.acessoIds.perfis,
+    usuarios: v.tela.acessoIds.usuarios,
+    podeEditar: v.tela.podeEditar,
+  };
+}
+
+/**
+ * Liga uma versão do data room à oferta como arquivo dela (carta importada
+ * ou documento gerado): o arquivo é o mesmo da versão, que já passou pelo
+ * antivírus. Auditado.
+ */
+export async function ligarDocumentoAOferta(
+  acesso: Acesso | null,
+  ofertaId: string,
+  versaoId: string,
+): Promise<{ arquivoId: string } | ErroDeServico> {
+  const a = exigirTenant(acesso);
+  const v = await linhaVisivel(a, ofertaId);
+  if (!v) return { erro: "ofertas.erros.naoEncontrada" };
+  if (!uuidValido(versaoId)) return { erro: "documentos.erros.naoEncontrado" };
+  const [d] = await comTenant(a.tenant.id, (tx) =>
+    tx.select().from(documentoVersao).where(eq(documentoVersao.id, versaoId)),
+  );
+  if (!d || d.situacao !== "disponivel") return { erro: "documentos.erros.naoEncontrado" };
+  const id = randomUUID();
+  await comTenant(a.tenant.id, (tx) =>
+    tx.insert(ofertaArquivo).values({
+      id,
+      tenantId: a.tenant.id,
+      ofertaId,
+      nomeArquivo: d.nomeArquivo,
+      tamanho: d.tamanho,
+      tipoDeConteudo: d.tipoDeConteudo,
+      chave: d.chave,
+      situacao: "disponivel",
+      enviadoPor: a.usuario.id,
+      documentoVersaoId: versaoId,
+    }),
+  );
+  await auditar(a, "oferta.documento_ligado", "deal", v.o.dealId, { ofertaId, versaoId });
+  return { arquivoId: id };
+}

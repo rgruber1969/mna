@@ -35,10 +35,11 @@ import { AcessoNegado, exigirTenant, type Acesso, type AcessoTenant } from "./ac
 import { soDigitos } from "@/config/documentos";
 import { verificarArquivo } from "./antivirus";
 import { concluirArquivoDoContrato, iniciarArquivoDoContrato, listarContratos } from "./contratos";
-import { concluirEnvio, dataRoomDoNegocio, iniciarEnvio } from "./documentos";
 import { converterPdfEmDocx, editorDocxLigado } from "./editor-docx";
 import { auditar } from "./empresas";
 import { paginaDeNegocios } from "./negocios";
+import { gravarDocumentoNoDataRoom } from "./documentos-gerados";
+import { acessoDaOferta, ligarDocumentoAOferta } from "./ofertas";
 import { dadosDoContrato, dadosDoNegocio, valoresDoRegistro, valoresLivres } from "./templates-dados";
 import type { Acao } from "./permissoes/catalogo";
 import { exigirPermissao } from "./permissoes/verificador";
@@ -229,12 +230,7 @@ export async function previaDoTemplate(
   const { alvo, modo, baseId } = p.data;
   let valores: ValorConhecido[] = [];
   if (modo === "registro") {
-    const base =
-      baseId && z.uuid().safeParse(baseId).success
-        ? alvo === "negocio"
-          ? await dadosDoNegocio(a, baseId)
-          : await dadosDoContrato(a, baseId)
-        : null;
+    const base = baseId && z.uuid().safeParse(baseId).success ? await dadosDoRegistro(a, alvo, baseId) : null;
     if (!base) return { erro: `templates.erros.${alvo}Obrigatorio` };
     valores = valoresDoRegistro(alvo, base.dados);
   }
@@ -436,7 +432,16 @@ export async function linkDoTemplate(
 
 export type DocumentoGerado =
   | { alvo: "negocio"; dealId: string; versaoId: string; nomeArquivo: string }
+  | { alvo: "oferta"; dealId: string; ofertaId: string; versaoId: string; nomeArquivo: string }
   | { alvo: "contrato"; contratoId: string; arquivoId: string; nomeArquivo: string };
+
+/** Dados do registro do destino (negócio, contrato ou oferta) que a pessoa vê. */
+async function dadosDoRegistro(a: AcessoTenant, alvo: AlvoDoTemplate, id: string) {
+  if (alvo === "negocio") return dadosDoNegocio(a, id);
+  if (alvo === "contrato") return dadosDoContrato(a, id);
+  const o = await acessoDaOferta(a, id);
+  return o ? dadosDoNegocio(a, o.dealId, { ofertaId: id }) : null;
+}
 
 const paraNome = (s: string) =>
   s
@@ -463,7 +468,7 @@ export async function gerarDoTemplate(
   const t = await linha(a, templateId);
   if (!t) return { erro: "templates.erros.templateInexistente" };
   if (!z.uuid().safeParse(alvoId).success) return { erro: `templates.erros.${t.alvo}Obrigatorio` };
-  const registro = t.alvo === "negocio" ? await dadosDoNegocio(a, alvoId) : await dadosDoContrato(a, alvoId);
+  const registro = await dadosDoRegistro(a, t.alvo, alvoId);
   if (!registro) return { erro: `templates.erros.${t.alvo}Obrigatorio` };
   if ("podeEditar" in registro && !registro.podeEditar) return semPermissao;
   const modelo = await lerArquivo(t.chave);
@@ -479,27 +484,42 @@ export async function gerarDoTemplate(
   const tr = await tradutor();
   const comentario = tr("templates.gerar.comentario", { nome: t.nome });
   if (t.alvo === "negocio") {
-    const dr = await dataRoomDoNegocio(a, alvoId).catch(() => null);
-    let envio;
-    try {
-      envio = await iniciarEnvio(a, alvoId, {
-        titulo: t.nome,
-        etapaId: opcoes.etapaId ?? null,
-        nomeArquivo,
-        tamanho: gerado.length,
-        comentario,
-        usuarios: dr?.meuLado ?? [],
-      });
-    } catch (e) {
-      if (e instanceof AcessoNegado) return { erro: "templates.erros.semPermissaoNoNegocio" };
-      throw e;
-    }
-    if ("erro" in envio) return envio;
-    await gravarArquivo(chaveDoArquivo(a.tenant.id, "documentos", alvoId, envio.versaoId), gerado, TIPO_DOCX);
-    const fim = await concluirEnvio(a, envio.versaoId);
-    if ("erro" in fim) return fim;
-    await auditar(a, "template.gerado", "deal", alvoId, { templateId: t.id, versaoId: envio.versaoId });
-    return { alvo: "negocio", dealId: alvoId, versaoId: envio.versaoId, nomeArquivo };
+    const r = await gravarDocumentoNoDataRoom(a, alvoId, {
+      titulo: t.nome,
+      etapaId: opcoes.etapaId ?? null,
+      nomeArquivo,
+      conteudo: gerado,
+      tipo: TIPO_DOCX,
+      comentario,
+    });
+    if ("erro" in r) return r;
+    await auditar(a, "template.gerado", "deal", alvoId, { templateId: t.id, versaoId: r.versaoId });
+    return { alvo: "negocio", dealId: alvoId, versaoId: r.versaoId, nomeArquivo };
+  }
+  if (t.alvo === "oferta") {
+    // Mesmo sigilo da oferta: a lista de acesso da versão é a da oferta.
+    const o = await acessoDaOferta(a, alvoId);
+    if (!o) return { erro: "templates.erros.ofertaObrigatorio" };
+    const r = await gravarDocumentoNoDataRoom(a, o.dealId, {
+      titulo: `${t.nome} – ${o.compradora}`,
+      etapaId: opcoes.etapaId ?? null,
+      categoria: /oferta|proposta/i,
+      nomeArquivo,
+      conteudo: gerado,
+      tipo: TIPO_DOCX,
+      comentario,
+      perfis: o.perfis,
+      usuarios: o.usuarios,
+    });
+    if ("erro" in r) return r;
+    const ligado = await ligarDocumentoAOferta(a, alvoId, r.versaoId);
+    if ("erro" in ligado) return ligado;
+    await auditar(a, "template.gerado", "deal", o.dealId, {
+      templateId: t.id,
+      versaoId: r.versaoId,
+      ofertaId: alvoId,
+    });
+    return { alvo: "oferta", dealId: o.dealId, ofertaId: alvoId, versaoId: r.versaoId, nomeArquivo };
   }
   const inicio = await iniciarArquivoDoContrato(a, alvoId, {
     nomeArquivo,

@@ -383,7 +383,7 @@ function EnvioDeTemplate({
   const [livres, setLivres] = useState<Record<string, CampoLivre>>({});
   const [erro, setErro] = useState<string | null>(null);
   const [trabalhando, setTrabalhando] = useState(false);
-  const registros = alvo === "negocio" ? tela.negocios : tela.contratos;
+  const registros = alvo === "negocio" ? tela.negocios : alvo === "contrato" ? tela.contratos : [];
   const ehPdf = arquivo?.name.toLowerCase().endsWith(".pdf") ?? false;
   const recomecar = () => {
     setPrevia(null);
@@ -466,6 +466,7 @@ function EnvioDeTemplate({
               onChange={(e) => {
                 setAlvo(e.target.value as AlvoDoTemplate);
                 setBaseId("");
+                if (e.target.value === "oferta") setModo("generico");
                 recomecar();
               }}
               className={campo}
@@ -501,6 +502,7 @@ function EnvioDeTemplate({
               <input
                 type="radio"
                 name="modo"
+                disabled={m === "registro" && alvo === "oferta"}
                 checked={modo === m}
                 onChange={() => {
                   setModo(m);
@@ -518,7 +520,8 @@ function EnvioDeTemplate({
               </span>
             </label>
           ))}
-          {modo === "registro" && (
+          {alvo === "oferta" && <p className="text-muted pl-6 text-xs">{t("envio.registroIndisponivel")}</p>}
+          {modo === "registro" && alvo !== "oferta" && (
             <label className="block pl-6">
               <span className="text-muted mb-1 block">
                 {t(alvo === "negocio" ? "envio.registroNegocio" : "envio.registroContrato")}
