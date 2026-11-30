@@ -152,6 +152,14 @@ Regras:
     logo discreta da RGRUBER, a mesma em todos os tenants.
   * Fica para depois: título da aba com o nome do tenant (hoje só o ícone
     muda) e logo em SVG.
+* Adendo (2026-11-30): **logo em SVG** (regra 10), implementado a pedido do
+  responsável: só nos logos (o ícone da aba continua JPG, PNG ou WebP), até
+  512 KB, higienizado no servidor com DOMPurify (jsdom, perfil SVG) e uma
+  revisão própria por lista de permissões (sem scripts, eventos on*,
+  foreignObject, animações, links externos, url() externas e @import;
+  DOCTYPE e entidades descartados). Guarda-se o SVG limpo, servido como
+  `image/svg+xml` com CSP `default-src 'none'; style-src 'unsafe-inline'`,
+  e um PNG gerado dele (sharp) para os e-mails e materiais.
 * Adendo (2026-11-23): **paleta "2 bases + 1 acento" e cores de situação**,
   escolhidas pelo responsável nas propostas de layout v2/v3
   (`docs/design/propostas-de-layout-v3-2026-11-23.pdf`):
