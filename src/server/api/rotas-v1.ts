@@ -34,6 +34,7 @@ import {
 } from "@/server/services/pedidos";
 import { SITUACOES_DO_ITEM } from "@/config/pedidos";
 import { gerarDoTemplate, templatesParaGerar } from "@/server/services/templates";
+import { ALVOS_DE_TEMPLATE } from "@/config/templates";
 import { telaDoValuation } from "@/server/services/valuation";
 import {
   aprovarVersaoDoEbook,
@@ -774,7 +775,7 @@ function registrarRotasDasSimuladas(api: OpenAPIHono) {
       tags: ["Templates"],
       summary: "Templates de documentos de um destino (negocio, contrato ou oferta)",
       security: seguranca,
-      request: { query: z.object({ alvo: z.enum(["negocio", "contrato", "oferta"]) }) },
+      request: { query: z.object({ alvo: z.enum(ALVOS_DE_TEMPLATE) }) },
       responses: respostas("Templates"),
     }),
     (c) => comAcesso(c, (a) => templatesParaGerar(a, c.req.valid("query").alvo)) as never,
@@ -797,6 +798,15 @@ function registrarRotasDasSimuladas(api: OpenAPIHono) {
                 etapaId: z.uuid().nullable().optional(),
                 /** Campos livres do template (nome → valor); sem eles, vale o exemplo gravado no modelo. */
                 campos: z.record(z.string().max(50), z.string().max(1000)).optional(),
+                /** "pdf" (convertido, sem edição) ou "docx" (padrão). Materiais: alvoId é o negócio. */
+                formato: z.enum(["docx", "pdf"]).optional(),
+                material: z
+                  .object({
+                    identidade: z.enum(["tenant", "vendedora", "advisor", "combinada"]).optional(),
+                    incluiValuation: z.boolean().optional(),
+                    observacoes: z.string().max(2000).optional(),
+                  })
+                  .optional(),
               }),
             },
           },
@@ -809,6 +819,8 @@ function registrarRotasDasSimuladas(api: OpenAPIHono) {
         gerarDoTemplate(a, c.req.valid("param").id, c.req.valid("json").alvoId, {
           etapaId: c.req.valid("json").etapaId ?? null,
           campos: c.req.valid("json").campos,
+          formato: c.req.valid("json").formato,
+          material: c.req.valid("json").material,
         }),
       ) as never,
   );
