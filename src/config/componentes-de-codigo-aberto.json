@@ -1,0 +1,4244 @@
+[
+  {
+    "nome": "@ai-sdk/gateway",
+    "versao": "4.0.152",
+    "licenca": "Apache-2.0",
+    "link": "https://ai-sdk.dev/docs"
+  },
+  {
+    "nome": "@ai-sdk/provider",
+    "versao": "4.0.39",
+    "licenca": "Apache-2.0",
+    "link": "https://ai-sdk.dev/docs"
+  },
+  {
+    "nome": "@ai-sdk/provider-utils",
+    "versao": "5.0.83",
+    "licenca": "Apache-2.0",
+    "link": "https://ai-sdk.dev/docs"
+  },
+  {
+    "nome": "@ai-sdk/vue",
+    "versao": "4.0.179",
+    "licenca": "Apache-2.0",
+    "link": "https://ai-sdk.dev/docs"
+  },
+  {
+    "nome": "@anthropic-ai/sdk",
+    "versao": "1.14.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/anthropics/anthropic-sdk-typescript#readme"
+  },
+  {
+    "nome": "@asteasolutions/zod-to-openapi",
+    "versao": "9.1.0",
+    "licenca": "MIT",
+    "link": "https://github.com/asteasolutions/zod-to-openapi"
+  },
+  {
+    "nome": "@aws-sdk/checksums",
+    "versao": "3.1002.5",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/aws/aws-sdk-js-v3/tree/main/packages-internal/checksums"
+  },
+  {
+    "nome": "@aws-sdk/client-s3",
+    "versao": "3.1169.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/aws/aws-sdk-js-v3/tree/main/clients/client-s3"
+  },
+  {
+    "nome": "@aws-sdk/core",
+    "versao": "3.981.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/aws/aws-sdk-js-v3/tree/main/packages-internal/core"
+  },
+  {
+    "nome": "@aws-sdk/credential-provider-env",
+    "versao": "3.972.84",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/aws/aws-sdk-js-v3/tree/main/packages-internal/credential-provider-env"
+  },
+  {
+    "nome": "@aws-sdk/credential-provider-http",
+    "versao": "3.972.86",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/aws/aws-sdk-js-v3/tree/main/packages-internal/credential-provider-http"
+  },
+  {
+    "nome": "@aws-sdk/credential-provider-ini",
+    "versao": "3.973.30",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/aws/aws-sdk-js-v3/tree/main/packages-internal/credential-provider-ini"
+  },
+  {
+    "nome": "@aws-sdk/credential-provider-login",
+    "versao": "3.972.92",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/aws/aws-sdk-js-v3/tree/main/packages-internal/credential-provider-login"
+  },
+  {
+    "nome": "@aws-sdk/credential-provider-node",
+    "versao": "3.972.97",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/aws/aws-sdk-js-v3/tree/main/packages-internal/credential-provider-node"
+  },
+  {
+    "nome": "@aws-sdk/credential-provider-process",
+    "versao": "3.972.84",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/aws/aws-sdk-js-v3/tree/main/packages-internal/credential-provider-process"
+  },
+  {
+    "nome": "@aws-sdk/credential-provider-sso",
+    "versao": "3.973.28",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/aws/aws-sdk-js-v3/tree/main/packages-internal/credential-provider-sso"
+  },
+  {
+    "nome": "@aws-sdk/credential-provider-web-identity",
+    "versao": "3.972.90",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/aws/aws-sdk-js-v3/tree/main/packages-internal/credential-provider-web-identity"
+  },
+  {
+    "nome": "@aws-sdk/middleware-sdk-s3",
+    "versao": "3.972.89",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/aws/aws-sdk-js-v3/tree/main/packages-internal/middleware-sdk-s3"
+  },
+  {
+    "nome": "@aws-sdk/nested-clients",
+    "versao": "3.998.3",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/aws/aws-sdk-js-v3/tree/main/packages/nested-clients"
+  },
+  {
+    "nome": "@aws-sdk/s3-request-presigner",
+    "versao": "3.1169.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/aws/aws-sdk-js-v3/tree/main/packages/s3-request-presigner"
+  },
+  {
+    "nome": "@aws-sdk/signature-v4-multi-region",
+    "versao": "3.996.52",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/aws/aws-sdk-js-v3/tree/main/packages/signature-v4-multi-region"
+  },
+  {
+    "nome": "@aws-sdk/token-providers",
+    "versao": "3.1166.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/aws/aws-sdk-js-v3/tree/main/packages/token-providers"
+  },
+  {
+    "nome": "@aws-sdk/types",
+    "versao": "3.975.1",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/aws/aws-sdk-js-v3/tree/main/packages-internal/types"
+  },
+  {
+    "nome": "@aws-sdk/xml-builder",
+    "versao": "3.972.43",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/aws/aws-sdk-js-v3/tree/main/packages-internal/xml-builder"
+  },
+  {
+    "nome": "@aws/lambda-invoke-store",
+    "versao": "0.3.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/awslabs/aws-lambda-invoke-store"
+  },
+  {
+    "nome": "@babel/code-frame",
+    "versao": "7.29.7",
+    "licenca": "MIT",
+    "link": "https://babel.dev/docs/en/next/babel-code-frame"
+  },
+  {
+    "nome": "@babel/compat-data",
+    "versao": "7.29.7",
+    "licenca": "MIT",
+    "link": "https://github.com/babel/babel#readme"
+  },
+  {
+    "nome": "@babel/core",
+    "versao": "7.29.13",
+    "licenca": "MIT",
+    "link": "https://babel.dev/docs/en/next/babel-core"
+  },
+  {
+    "nome": "@babel/generator",
+    "versao": "7.29.14",
+    "licenca": "MIT",
+    "link": "https://babel.dev/docs/en/next/babel-generator"
+  },
+  {
+    "nome": "@babel/helper-compilation-targets",
+    "versao": "7.29.13",
+    "licenca": "MIT",
+    "link": "https://github.com/babel/babel#readme"
+  },
+  {
+    "nome": "@babel/helper-globals",
+    "versao": "7.29.7",
+    "licenca": "MIT",
+    "link": "https://github.com/babel/babel#readme"
+  },
+  {
+    "nome": "@babel/helper-module-imports",
+    "versao": "7.29.7",
+    "licenca": "MIT",
+    "link": "https://babel.dev/docs/en/next/babel-helper-module-imports"
+  },
+  {
+    "nome": "@babel/helper-module-transforms",
+    "versao": "7.29.14",
+    "licenca": "MIT",
+    "link": "https://babel.dev/docs/en/next/babel-helper-module-transforms"
+  },
+  {
+    "nome": "@babel/helper-string-parser",
+    "versao": "7.29.14",
+    "licenca": "MIT",
+    "link": "https://babel.dev/docs/en/next/babel-helper-string-parser"
+  },
+  {
+    "nome": "@babel/helper-validator-identifier",
+    "versao": "7.29.7",
+    "licenca": "MIT",
+    "link": "https://github.com/babel/babel#readme"
+  },
+  {
+    "nome": "@babel/helper-validator-option",
+    "versao": "7.29.7",
+    "licenca": "MIT",
+    "link": "https://github.com/babel/babel#readme"
+  },
+  {
+    "nome": "@babel/helpers",
+    "versao": "7.29.14",
+    "licenca": "MIT",
+    "link": "https://babel.dev/docs/en/next/babel-helpers"
+  },
+  {
+    "nome": "@babel/parser",
+    "versao": "7.29.14",
+    "licenca": "MIT",
+    "link": "https://babel.dev/docs/en/next/babel-parser"
+  },
+  {
+    "nome": "@babel/runtime",
+    "versao": "7.29.16",
+    "licenca": "MIT",
+    "link": "https://babel.dev/docs/en/next/babel-runtime"
+  },
+  {
+    "nome": "@babel/template",
+    "versao": "7.29.7",
+    "licenca": "MIT",
+    "link": "https://babel.dev/docs/en/next/babel-template"
+  },
+  {
+    "nome": "@babel/traverse",
+    "versao": "7.29.14",
+    "licenca": "MIT",
+    "link": "https://babel.dev/docs/en/next/babel-traverse"
+  },
+  {
+    "nome": "@babel/types",
+    "versao": "7.29.14",
+    "licenca": "MIT",
+    "link": "https://babel.dev/docs/en/next/babel-types"
+  },
+  {
+    "nome": "@better-auth/core",
+    "versao": "1.7.25",
+    "licenca": "MIT",
+    "link": "https://www.better-auth.com"
+  },
+  {
+    "nome": "@better-auth/drizzle-adapter",
+    "versao": "1.7.25",
+    "licenca": "MIT",
+    "link": "https://www.better-auth.com/docs/adapters/drizzle"
+  },
+  {
+    "nome": "@better-auth/kysely-adapter",
+    "versao": "1.7.25",
+    "licenca": "MIT",
+    "link": "https://www.better-auth.com/docs/adapters/kysely"
+  },
+  {
+    "nome": "@better-auth/memory-adapter",
+    "versao": "1.7.25",
+    "licenca": "MIT",
+    "link": "https://www.better-auth.com"
+  },
+  {
+    "nome": "@better-auth/mongo-adapter",
+    "versao": "1.7.25",
+    "licenca": "MIT",
+    "link": "https://www.better-auth.com/docs/adapters/mongodb"
+  },
+  {
+    "nome": "@better-auth/passkey",
+    "versao": "1.7.25",
+    "licenca": "MIT",
+    "link": "https://www.better-auth.com/docs/plugins/passkey"
+  },
+  {
+    "nome": "@better-auth/prisma-adapter",
+    "versao": "1.7.25",
+    "licenca": "MIT",
+    "link": "https://www.better-auth.com/docs/adapters/prisma"
+  },
+  {
+    "nome": "@better-auth/telemetry",
+    "versao": "1.7.25",
+    "licenca": "MIT",
+    "link": "https://www.better-auth.com"
+  },
+  {
+    "nome": "@better-auth/utils",
+    "versao": "0.5.1",
+    "licenca": "MIT",
+    "link": "https://github.com/better-auth/utils#readme"
+  },
+  {
+    "nome": "@better-fetch/fetch",
+    "versao": "1.3.3",
+    "licenca": "MIT",
+    "link": "https://github.com/better-auth/better-fetch#readme"
+  },
+  {
+    "nome": "@bufbuild/protobuf",
+    "versao": "2.17.0",
+    "licenca": "(Apache-2.0 AND BSD-3-Clause)",
+    "link": "https://protobufes.com/"
+  },
+  {
+    "nome": "@codemirror/autocomplete",
+    "versao": "6.20.4",
+    "licenca": "MIT",
+    "link": "https://www.npmjs.com/package/@codemirror/autocomplete"
+  },
+  {
+    "nome": "@codemirror/commands",
+    "versao": "6.11.2",
+    "licenca": "MIT",
+    "link": "https://www.npmjs.com/package/@codemirror/commands"
+  },
+  {
+    "nome": "@codemirror/lang-css",
+    "versao": "6.3.1",
+    "licenca": "MIT",
+    "link": "https://github.com/codemirror/lang-css#readme"
+  },
+  {
+    "nome": "@codemirror/lang-html",
+    "versao": "6.4.12",
+    "licenca": "MIT",
+    "link": "https://www.npmjs.com/package/@codemirror/lang-html"
+  },
+  {
+    "nome": "@codemirror/lang-javascript",
+    "versao": "6.2.5",
+    "licenca": "MIT",
+    "link": "https://github.com/codemirror/lang-javascript#readme"
+  },
+  {
+    "nome": "@codemirror/lang-json",
+    "versao": "6.0.2",
+    "licenca": "MIT",
+    "link": "https://github.com/codemirror/lang-json#readme"
+  },
+  {
+    "nome": "@codemirror/lang-xml",
+    "versao": "6.1.0",
+    "licenca": "MIT",
+    "link": "https://github.com/codemirror/lang-xml#readme"
+  },
+  {
+    "nome": "@codemirror/lang-yaml",
+    "versao": "6.1.3",
+    "licenca": "MIT",
+    "link": "https://github.com/codemirror/lang-yaml#readme"
+  },
+  {
+    "nome": "@codemirror/language",
+    "versao": "6.13.1",
+    "licenca": "MIT",
+    "link": "https://www.npmjs.com/package/@codemirror/language"
+  },
+  {
+    "nome": "@codemirror/lint",
+    "versao": "6.9.8",
+    "licenca": "MIT",
+    "link": "https://www.npmjs.com/package/@codemirror/lint"
+  },
+  {
+    "nome": "@codemirror/state",
+    "versao": "6.7.6",
+    "licenca": "MIT",
+    "link": "https://www.npmjs.com/package/@codemirror/state"
+  },
+  {
+    "nome": "@codemirror/streamparser",
+    "versao": "6.0.0",
+    "licenca": "MIT",
+    "link": "https://www.npmjs.com/package/@codemirror/streamparser"
+  },
+  {
+    "nome": "@codemirror/view",
+    "versao": "6.44.1",
+    "licenca": "MIT",
+    "link": "https://www.npmjs.com/package/@codemirror/view"
+  },
+  {
+    "nome": "@eloqnt/config",
+    "versao": "0.1.2",
+    "licenca": "MIT",
+    "link": "https://cli.eloqnt.dev/docs/configuration"
+  },
+  {
+    "nome": "@eloqnt/format-json",
+    "versao": "0.1.1",
+    "licenca": "MIT",
+    "link": "https://cli.eloqnt.dev/docs/configuration"
+  },
+  {
+    "nome": "@eloqnt/format-po",
+    "versao": "0.1.2",
+    "licenca": "MIT",
+    "link": "https://cli.eloqnt.dev/docs/formats/po"
+  },
+  {
+    "nome": "@esbuild/win32-x64",
+    "versao": "0.28.2",
+    "licenca": "MIT",
+    "link": "https://github.com/evanw/esbuild#readme"
+  },
+  {
+    "nome": "@floating-ui/core",
+    "versao": "1.8.0",
+    "licenca": "MIT",
+    "link": "https://floating-ui.com"
+  },
+  {
+    "nome": "@floating-ui/dom",
+    "versao": "1.8.0",
+    "licenca": "MIT",
+    "link": "https://floating-ui.com"
+  },
+  {
+    "nome": "@floating-ui/utils",
+    "versao": "0.2.12",
+    "licenca": "MIT",
+    "link": "https://floating-ui.com"
+  },
+  {
+    "nome": "@floating-ui/vue",
+    "versao": "1.1.11",
+    "licenca": "MIT",
+    "link": "https://floating-ui.com/docs/vue"
+  },
+  {
+    "nome": "@floating-ui/vue",
+    "versao": "2.0.1",
+    "licenca": "MIT",
+    "link": "https://floating-ui.com/docs/vue"
+  },
+  {
+    "nome": "@formatjs/fast-memoize",
+    "versao": "3.1.7",
+    "licenca": "MIT",
+    "link": "https://github.com/formatjs/formatjs#readme"
+  },
+  {
+    "nome": "@formatjs/icu-messageformat-parser",
+    "versao": "3.5.23",
+    "licenca": "MIT",
+    "link": "https://github.com/formatjs/formatjs#readme"
+  },
+  {
+    "nome": "@formatjs/icu-skeleton-parser",
+    "versao": "2.1.13",
+    "licenca": "MIT",
+    "link": "https://github.com/formatjs/formatjs#readme"
+  },
+  {
+    "nome": "@formatjs/intl-localematcher",
+    "versao": "0.8.14",
+    "licenca": "MIT",
+    "link": "https://github.com/formatjs/formatjs#readme"
+  },
+  {
+    "nome": "@grpc/grpc-js",
+    "versao": "1.14.7",
+    "licenca": "Apache-2.0",
+    "link": "https://grpc.io/"
+  },
+  {
+    "nome": "@grpc/proto-loader",
+    "versao": "0.8.1",
+    "licenca": "Apache-2.0",
+    "link": "https://grpc.io/"
+  },
+  {
+    "nome": "@headlessui/tailwindcss",
+    "versao": "0.2.2",
+    "licenca": "MIT",
+    "link": "https://github.com/tailwindlabs/headlessui#readme"
+  },
+  {
+    "nome": "@headlessui/vue",
+    "versao": "1.7.23",
+    "licenca": "MIT",
+    "link": "https://github.com/tailwindlabs/headlessui#readme"
+  },
+  {
+    "nome": "@hexagon/base64",
+    "versao": "1.1.28",
+    "licenca": "MIT",
+    "link": "https://base64.56k.guru"
+  },
+  {
+    "nome": "@hono/swagger-ui",
+    "versao": "0.6.2",
+    "licenca": "MIT",
+    "link": "https://github.com/honojs/middleware"
+  },
+  {
+    "nome": "@hono/zod-openapi",
+    "versao": "1.6.3",
+    "licenca": "MIT",
+    "link": "https://github.com/honojs/middleware"
+  },
+  {
+    "nome": "@hono/zod-validator",
+    "versao": "0.9.1",
+    "licenca": "MIT",
+    "link": "https://github.com/honojs/middleware"
+  },
+  {
+    "nome": "@img/colour",
+    "versao": "1.1.0",
+    "licenca": "MIT",
+    "link": "https://github.com/lovell/colour#readme"
+  },
+  {
+    "nome": "@img/sharp-win32-x64",
+    "versao": "0.35.5",
+    "licenca": "Apache-2.0 AND LGPL-3.0-or-later",
+    "link": "https://sharp.pixelplumbing.com"
+  },
+  {
+    "nome": "@inngest/ai",
+    "versao": "0.1.8",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/inngest/inngest-js/tree/main/packages/ai#readme"
+  },
+  {
+    "nome": "@internationalized/date",
+    "versao": "3.12.4",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/adobe/react-spectrum/tree/main#readme"
+  },
+  {
+    "nome": "@internationalized/number",
+    "versao": "3.6.9",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/adobe/react-spectrum#readme"
+  },
+  {
+    "nome": "@isaacs/cliui",
+    "versao": "8.0.2",
+    "licenca": "ISC",
+    "link": "https://github.com/yargs/cliui#readme"
+  },
+  {
+    "nome": "@jpwilliams/waitgroup",
+    "versao": "2.1.1",
+    "licenca": "MIT",
+    "link": "https://github.com/jpwilliams/waitgroup#readme"
+  },
+  {
+    "nome": "@jridgewell/gen-mapping",
+    "versao": "0.3.13",
+    "licenca": "MIT",
+    "link": "https://github.com/jridgewell/sourcemaps/tree/main/packages/gen-mapping"
+  },
+  {
+    "nome": "@jridgewell/remapping",
+    "versao": "2.3.5",
+    "licenca": "MIT",
+    "link": "https://github.com/jridgewell/sourcemaps/tree/main/packages/remapping"
+  },
+  {
+    "nome": "@jridgewell/resolve-uri",
+    "versao": "3.1.3",
+    "licenca": "MIT",
+    "link": "https://github.com/jridgewell/resolve-uri#readme"
+  },
+  {
+    "nome": "@jridgewell/sourcemap-codec",
+    "versao": "1.6.0",
+    "licenca": "MIT",
+    "link": "https://github.com/jridgewell/sourcemaps/tree/main/packages/sourcemap-codec"
+  },
+  {
+    "nome": "@jridgewell/trace-mapping",
+    "versao": "0.3.31",
+    "licenca": "MIT",
+    "link": "https://github.com/jridgewell/sourcemaps/tree/main/packages/trace-mapping"
+  },
+  {
+    "nome": "@js-sdsl/ordered-map",
+    "versao": "4.4.2",
+    "licenca": "MIT",
+    "link": "https://js-sdsl.org"
+  },
+  {
+    "nome": "@levischuck/tiny-cbor",
+    "versao": "0.2.11",
+    "licenca": "MIT",
+    "link": "https://github.com/levischuck/tiny-cbor#readme"
+  },
+  {
+    "nome": "@lezer/common",
+    "versao": "1.5.7",
+    "licenca": "MIT",
+    "link": "https://www.npmjs.com/package/@lezer/common"
+  },
+  {
+    "nome": "@lezer/css",
+    "versao": "1.3.9",
+    "licenca": "MIT",
+    "link": "https://www.npmjs.com/package/@lezer/css"
+  },
+  {
+    "nome": "@lezer/highlight",
+    "versao": "1.2.5",
+    "licenca": "MIT",
+    "link": "https://www.npmjs.com/package/@lezer/highlight"
+  },
+  {
+    "nome": "@lezer/html",
+    "versao": "1.3.13",
+    "licenca": "MIT",
+    "link": "https://github.com/lezer-parser/html#readme"
+  },
+  {
+    "nome": "@lezer/javascript",
+    "versao": "1.5.7",
+    "licenca": "MIT",
+    "link": "https://www.npmjs.com/package/@lezer/javascript"
+  },
+  {
+    "nome": "@lezer/json",
+    "versao": "1.0.3",
+    "licenca": "MIT",
+    "link": "https://github.com/lezer-parser/json#readme"
+  },
+  {
+    "nome": "@lezer/lr",
+    "versao": "1.4.13",
+    "licenca": "MIT",
+    "link": "https://www.npmjs.com/package/@lezer/lr"
+  },
+  {
+    "nome": "@lezer/xml",
+    "versao": "1.0.6",
+    "licenca": "MIT",
+    "link": "https://github.com/lezer-parser/xml#readme"
+  },
+  {
+    "nome": "@lezer/yaml",
+    "versao": "1.0.4",
+    "licenca": "MIT",
+    "link": "https://github.com/lezer-parser/yaml#readme"
+  },
+  {
+    "nome": "@marijn/find-cluster-break",
+    "versao": "1.0.4",
+    "licenca": "MIT",
+    "link": "https://code.haverbeke.berlin/marijn/find-cluster-break"
+  },
+  {
+    "nome": "@next/env",
+    "versao": "16.4.6",
+    "licenca": "MIT",
+    "link": "https://github.com/vercel/next.js#readme"
+  },
+  {
+    "nome": "@next/swc-win32-x64-msvc",
+    "versao": "16.4.6",
+    "licenca": "MIT",
+    "link": "https://github.com/vercel/next.js#readme"
+  },
+  {
+    "nome": "@noble/ciphers",
+    "versao": "2.4.0",
+    "licenca": "MIT",
+    "link": "https://paulmillr.com/noble/"
+  },
+  {
+    "nome": "@noble/hashes",
+    "versao": "2.4.0",
+    "licenca": "MIT",
+    "link": "https://paulmillr.com/noble/"
+  },
+  {
+    "nome": "@opentelemetry/api",
+    "versao": "1.10.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js/tree/main/api"
+  },
+  {
+    "nome": "@opentelemetry/api-logs",
+    "versao": "0.203.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/api-logs"
+  },
+  {
+    "nome": "@opentelemetry/api-logs",
+    "versao": "0.223.2",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/api-logs"
+  },
+  {
+    "nome": "@opentelemetry/auto-instrumentations-node",
+    "versao": "0.83.1",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/auto-instrumentations-node#readme"
+  },
+  {
+    "nome": "@opentelemetry/configuration",
+    "versao": "0.301.2",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/configuration"
+  },
+  {
+    "nome": "@opentelemetry/context-async-hooks",
+    "versao": "2.12.1",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js/tree/main/packages/opentelemetry-context-async-hooks"
+  },
+  {
+    "nome": "@opentelemetry/context-async-hooks",
+    "versao": "3.1.1",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js/tree/main/packages/opentelemetry-context-async-hooks"
+  },
+  {
+    "nome": "@opentelemetry/core",
+    "versao": "2.12.1",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js/tree/main/packages/opentelemetry-core"
+  },
+  {
+    "nome": "@opentelemetry/core",
+    "versao": "3.1.1",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js/tree/main/packages/opentelemetry-core"
+  },
+  {
+    "nome": "@opentelemetry/exporter-logs-otlp-grpc",
+    "versao": "0.301.2",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/exporter-logs-otlp-grpc"
+  },
+  {
+    "nome": "@opentelemetry/exporter-logs-otlp-http",
+    "versao": "0.301.2",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/exporter-logs-otlp-http"
+  },
+  {
+    "nome": "@opentelemetry/exporter-logs-otlp-proto",
+    "versao": "0.301.2",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/exporter-logs-otlp-proto"
+  },
+  {
+    "nome": "@opentelemetry/exporter-metrics-otlp-grpc",
+    "versao": "0.301.2",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/opentelemetry-exporter-metrics-otlp-grpc"
+  },
+  {
+    "nome": "@opentelemetry/exporter-metrics-otlp-http",
+    "versao": "0.301.2",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/opentelemetry-exporter-metrics-otlp-http"
+  },
+  {
+    "nome": "@opentelemetry/exporter-metrics-otlp-proto",
+    "versao": "0.301.2",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/opentelemetry-exporter-metrics-otlp-proto"
+  },
+  {
+    "nome": "@opentelemetry/exporter-prometheus",
+    "versao": "0.301.2",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/opentelemetry-exporter-prometheus"
+  },
+  {
+    "nome": "@opentelemetry/exporter-trace-otlp-grpc",
+    "versao": "0.301.2",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/exporter-trace-otlp-grpc"
+  },
+  {
+    "nome": "@opentelemetry/exporter-trace-otlp-http",
+    "versao": "0.223.2",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/exporter-trace-otlp-http"
+  },
+  {
+    "nome": "@opentelemetry/exporter-trace-otlp-http",
+    "versao": "0.301.2",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/exporter-trace-otlp-http"
+  },
+  {
+    "nome": "@opentelemetry/exporter-trace-otlp-proto",
+    "versao": "0.301.2",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/exporter-trace-otlp-proto"
+  },
+  {
+    "nome": "@opentelemetry/exporter-zipkin",
+    "versao": "3.1.1",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js/tree/main/packages/opentelemetry-exporter-zipkin"
+  },
+  {
+    "nome": "@opentelemetry/instrumentation",
+    "versao": "0.203.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/opentelemetry-instrumentation"
+  },
+  {
+    "nome": "@opentelemetry/instrumentation",
+    "versao": "0.223.2",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/opentelemetry-instrumentation"
+  },
+  {
+    "nome": "@opentelemetry/instrumentation",
+    "versao": "0.301.2",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/opentelemetry-instrumentation"
+  },
+  {
+    "nome": "@opentelemetry/instrumentation-amqplib",
+    "versao": "0.72.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-amqplib#readme"
+  },
+  {
+    "nome": "@opentelemetry/instrumentation-aws-lambda",
+    "versao": "0.77.1",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-aws-lambda#readme"
+  },
+  {
+    "nome": "@opentelemetry/instrumentation-aws-sdk",
+    "versao": "0.80.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-aws-sdk#readme"
+  },
+  {
+    "nome": "@opentelemetry/instrumentation-bunyan",
+    "versao": "0.70.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-bunyan#readme"
+  },
+  {
+    "nome": "@opentelemetry/instrumentation-cassandra-driver",
+    "versao": "0.70.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-cassandra-driver#readme"
+  },
+  {
+    "nome": "@opentelemetry/instrumentation-connect",
+    "versao": "0.68.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-connect#readme"
+  },
+  {
+    "nome": "@opentelemetry/instrumentation-cucumber",
+    "versao": "0.41.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-cucumber#readme"
+  },
+  {
+    "nome": "@opentelemetry/instrumentation-dataloader",
+    "versao": "0.42.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-dataloader#readme"
+  },
+  {
+    "nome": "@opentelemetry/instrumentation-dns",
+    "versao": "0.68.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-dns#readme"
+  },
+  {
+    "nome": "@opentelemetry/instrumentation-express",
+    "versao": "0.73.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-express#readme"
+  },
+  {
+    "nome": "@opentelemetry/instrumentation-fs",
+    "versao": "0.44.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-fs#readme"
+  },
+  {
+    "nome": "@opentelemetry/instrumentation-generic-pool",
+    "versao": "0.68.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-generic-pool#readme"
+  },
+  {
+    "nome": "@opentelemetry/instrumentation-graphql",
+    "versao": "0.73.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-graphql#readme"
+  },
+  {
+    "nome": "@opentelemetry/instrumentation-grpc",
+    "versao": "0.301.2",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/opentelemetry-instrumentation-grpc"
+  },
+  {
+    "nome": "@opentelemetry/instrumentation-hapi",
+    "versao": "0.71.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-hapi#readme"
+  },
+  {
+    "nome": "@opentelemetry/instrumentation-host-metrics",
+    "versao": "0.8.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-host-metrics#readme"
+  },
+  {
+    "nome": "@opentelemetry/instrumentation-http",
+    "versao": "0.301.2",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/opentelemetry-instrumentation-http"
+  },
+  {
+    "nome": "@opentelemetry/instrumentation-ioredis",
+    "versao": "0.73.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-ioredis#readme"
+  },
+  {
+    "nome": "@opentelemetry/instrumentation-kafkajs",
+    "versao": "0.34.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-kafkajs#readme"
+  },
+  {
+    "nome": "@opentelemetry/instrumentation-knex",
+    "versao": "0.69.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-knex#readme"
+  },
+  {
+    "nome": "@opentelemetry/instrumentation-koa",
+    "versao": "0.73.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-koa#readme"
+  },
+  {
+    "nome": "@opentelemetry/instrumentation-lru-memoizer",
+    "versao": "0.69.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-lru-memoizer#readme"
+  },
+  {
+    "nome": "@opentelemetry/instrumentation-memcached",
+    "versao": "0.68.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-memcached#readme"
+  },
+  {
+    "nome": "@opentelemetry/instrumentation-mongodb",
+    "versao": "0.78.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-mongodb#readme"
+  },
+  {
+    "nome": "@opentelemetry/instrumentation-mongoose",
+    "versao": "0.71.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-mongoose#readme"
+  },
+  {
+    "nome": "@opentelemetry/instrumentation-mysql",
+    "versao": "0.71.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-mysql#readme"
+  },
+  {
+    "nome": "@opentelemetry/instrumentation-mysql2",
+    "versao": "0.71.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-mysql2#readme"
+  },
+  {
+    "nome": "@opentelemetry/instrumentation-nestjs-core",
+    "versao": "0.72.1",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-nestjs-core#readme"
+  },
+  {
+    "nome": "@opentelemetry/instrumentation-net",
+    "versao": "0.69.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-net#readme"
+  },
+  {
+    "nome": "@opentelemetry/instrumentation-openai",
+    "versao": "0.23.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-openai#readme"
+  },
+  {
+    "nome": "@opentelemetry/instrumentation-oracledb",
+    "versao": "0.50.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-oracledb#readme"
+  },
+  {
+    "nome": "@opentelemetry/instrumentation-pg",
+    "versao": "0.78.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-pg#readme"
+  },
+  {
+    "nome": "@opentelemetry/instrumentation-pino",
+    "versao": "0.71.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-pino#readme"
+  },
+  {
+    "nome": "@opentelemetry/instrumentation-redis",
+    "versao": "0.73.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-redis#readme"
+  },
+  {
+    "nome": "@opentelemetry/instrumentation-restify",
+    "versao": "0.70.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-restify#readme"
+  },
+  {
+    "nome": "@opentelemetry/instrumentation-router",
+    "versao": "0.69.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-router#readme"
+  },
+  {
+    "nome": "@opentelemetry/instrumentation-runtime-node",
+    "versao": "0.38.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-runtime-node#readme"
+  },
+  {
+    "nome": "@opentelemetry/instrumentation-socket.io",
+    "versao": "0.72.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-socket.io#readme"
+  },
+  {
+    "nome": "@opentelemetry/instrumentation-tedious",
+    "versao": "0.44.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-tedious#readme"
+  },
+  {
+    "nome": "@opentelemetry/instrumentation-undici",
+    "versao": "0.35.1",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-undici#readme"
+  },
+  {
+    "nome": "@opentelemetry/instrumentation-winston",
+    "versao": "0.70.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-winston#readme"
+  },
+  {
+    "nome": "@opentelemetry/otlp-exporter-base",
+    "versao": "0.223.2",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/otlp-exporter-base"
+  },
+  {
+    "nome": "@opentelemetry/otlp-exporter-base",
+    "versao": "0.301.2",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/otlp-exporter-base"
+  },
+  {
+    "nome": "@opentelemetry/otlp-grpc-exporter-base",
+    "versao": "0.301.2",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/otlp-grpc-exporter-base"
+  },
+  {
+    "nome": "@opentelemetry/otlp-transformer",
+    "versao": "0.223.2",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/otlp-transformer"
+  },
+  {
+    "nome": "@opentelemetry/otlp-transformer",
+    "versao": "0.301.2",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/otlp-transformer"
+  },
+  {
+    "nome": "@opentelemetry/propagator-aws-xray",
+    "versao": "3.0.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/propagator-aws-xray#readme"
+  },
+  {
+    "nome": "@opentelemetry/propagator-b3",
+    "versao": "3.1.1",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js/tree/main/packages/opentelemetry-propagator-b3"
+  },
+  {
+    "nome": "@opentelemetry/redis-common",
+    "versao": "0.39.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/redis-common#readme"
+  },
+  {
+    "nome": "@opentelemetry/resource-detector-alibaba-cloud",
+    "versao": "0.40.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/resource-detector-alibaba-cloud#readme"
+  },
+  {
+    "nome": "@opentelemetry/resource-detector-aws",
+    "versao": "3.1.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/resource-detector-aws#readme"
+  },
+  {
+    "nome": "@opentelemetry/resource-detector-azure",
+    "versao": "0.33.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/resource-detector-azure#readme"
+  },
+  {
+    "nome": "@opentelemetry/resource-detector-container",
+    "versao": "0.9.1",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/resource-detector-container#readme"
+  },
+  {
+    "nome": "@opentelemetry/resource-detector-gcp",
+    "versao": "0.60.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/resource-detector-gcp#readme"
+  },
+  {
+    "nome": "@opentelemetry/resources",
+    "versao": "2.12.1",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js/tree/main/packages/opentelemetry-resources"
+  },
+  {
+    "nome": "@opentelemetry/resources",
+    "versao": "3.1.1",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js/tree/main/packages/opentelemetry-resources"
+  },
+  {
+    "nome": "@opentelemetry/sdk-logs",
+    "versao": "0.223.2",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js/tree/main/packages/sdk-logs"
+  },
+  {
+    "nome": "@opentelemetry/sdk-logs",
+    "versao": "3.1.1",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js/tree/main/packages/sdk-logs"
+  },
+  {
+    "nome": "@opentelemetry/sdk-metrics",
+    "versao": "2.12.1",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js/tree/main/packages/sdk-metrics"
+  },
+  {
+    "nome": "@opentelemetry/sdk-metrics",
+    "versao": "3.1.1",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js/tree/main/packages/sdk-metrics"
+  },
+  {
+    "nome": "@opentelemetry/sdk-node",
+    "versao": "0.301.2",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/opentelemetry-sdk-node"
+  },
+  {
+    "nome": "@opentelemetry/sdk-trace",
+    "versao": "2.12.1",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js/tree/main/packages/sdk-trace"
+  },
+  {
+    "nome": "@opentelemetry/sdk-trace",
+    "versao": "3.1.1",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js/tree/main/packages/sdk-trace"
+  },
+  {
+    "nome": "@opentelemetry/sdk-trace-base",
+    "versao": "2.12.1",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js/tree/main/packages/opentelemetry-sdk-trace-base"
+  },
+  {
+    "nome": "@opentelemetry/semantic-conventions",
+    "versao": "1.45.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js/tree/main/semantic-conventions"
+  },
+  {
+    "nome": "@opentelemetry/sql-common",
+    "versao": "0.43.1",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/sql-common#readme"
+  },
+  {
+    "nome": "@oxc-project/types",
+    "versao": "0.156.0",
+    "licenca": "MIT",
+    "link": "https://oxc.rs"
+  },
+  {
+    "nome": "@parcel/watcher",
+    "versao": "2.6.0",
+    "licenca": "MIT",
+    "link": "https://github.com/parcel-bundler/watcher#readme"
+  },
+  {
+    "nome": "@parcel/watcher-win32-x64",
+    "versao": "2.6.0",
+    "licenca": "MIT",
+    "link": "https://github.com/parcel-bundler/watcher#readme"
+  },
+  {
+    "nome": "@pdf-lib/standard-fonts",
+    "versao": "1.0.0",
+    "licenca": "MIT",
+    "link": "https://github.com/Hopding/standard-fonts"
+  },
+  {
+    "nome": "@pdf-lib/upng",
+    "versao": "1.0.1",
+    "licenca": "MIT",
+    "link": "https://github.com/Hopding/upng#readme"
+  },
+  {
+    "nome": "@peculiar/asn1-android",
+    "versao": "2.11.1",
+    "licenca": "MIT",
+    "link": "https://github.com/PeculiarVentures/asn1-schema/tree/master/packages/android#readme"
+  },
+  {
+    "nome": "@peculiar/asn1-cms",
+    "versao": "2.11.1",
+    "licenca": "MIT",
+    "link": "https://github.com/PeculiarVentures/asn1-schema/tree/master/packages/cms#readme"
+  },
+  {
+    "nome": "@peculiar/asn1-csr",
+    "versao": "2.11.1",
+    "licenca": "MIT",
+    "link": "https://github.com/PeculiarVentures/asn1-schema/tree/master/packages/csr#readme"
+  },
+  {
+    "nome": "@peculiar/asn1-ecc",
+    "versao": "2.11.1",
+    "licenca": "MIT",
+    "link": "https://github.com/PeculiarVentures/asn1-schema/tree/master/packages/ecc#readme"
+  },
+  {
+    "nome": "@peculiar/asn1-pfx",
+    "versao": "2.11.1",
+    "licenca": "MIT",
+    "link": "https://github.com/PeculiarVentures/asn1-schema/tree/master/packages/pfx#readme"
+  },
+  {
+    "nome": "@peculiar/asn1-pkcs8",
+    "versao": "2.11.1",
+    "licenca": "MIT",
+    "link": "https://github.com/PeculiarVentures/asn1-schema/tree/master/packages/pkcs8#readme"
+  },
+  {
+    "nome": "@peculiar/asn1-pkcs9",
+    "versao": "2.11.1",
+    "licenca": "MIT",
+    "link": "https://github.com/PeculiarVentures/asn1-schema/tree/master/packages/pkcs9#readme"
+  },
+  {
+    "nome": "@peculiar/asn1-rsa",
+    "versao": "2.11.1",
+    "licenca": "MIT",
+    "link": "https://github.com/PeculiarVentures/asn1-schema/tree/master/packages/rsa#readme"
+  },
+  {
+    "nome": "@peculiar/asn1-schema",
+    "versao": "2.11.1",
+    "licenca": "MIT",
+    "link": "https://github.com/PeculiarVentures/asn1-schema/tree/master/packages/schema#readme"
+  },
+  {
+    "nome": "@peculiar/asn1-x509",
+    "versao": "2.11.1",
+    "licenca": "MIT",
+    "link": "https://github.com/PeculiarVentures/asn1-schema/tree/master/packages/x509#readme"
+  },
+  {
+    "nome": "@peculiar/asn1-x509-attr",
+    "versao": "2.11.1",
+    "licenca": "MIT",
+    "link": "https://github.com/PeculiarVentures/asn1-schema/tree/master/packages/x509-attr#readme"
+  },
+  {
+    "nome": "@peculiar/utils",
+    "versao": "2.0.3",
+    "licenca": "MIT",
+    "link": "https://github.com/PeculiarVentures/pvtsutils#readme"
+  },
+  {
+    "nome": "@peculiar/x509",
+    "versao": "1.14.3",
+    "licenca": "MIT",
+    "link": "https://github.com/PeculiarVentures/x509#readme"
+  },
+  {
+    "nome": "@phosphor-icons/core",
+    "versao": "2.1.1",
+    "licenca": "MIT",
+    "link": "https://github.com/phosphor-icons/phosphor-core#readme"
+  },
+  {
+    "nome": "@pkgjs/parseargs",
+    "versao": "0.11.0",
+    "licenca": "MIT",
+    "link": "https://github.com/pkgjs/parseargs#readme"
+  },
+  {
+    "nome": "@protobufjs/aspromise",
+    "versao": "1.1.2",
+    "licenca": "BSD-3-Clause",
+    "link": "https://github.com/dcodeIO/protobuf.js#readme"
+  },
+  {
+    "nome": "@protobufjs/base64",
+    "versao": "1.1.2",
+    "licenca": "BSD-3-Clause",
+    "link": "https://github.com/dcodeIO/protobuf.js#readme"
+  },
+  {
+    "nome": "@protobufjs/codegen",
+    "versao": "2.0.5",
+    "licenca": "BSD-3-Clause",
+    "link": "https://github.com/dcodeIO/protobuf.js#readme"
+  },
+  {
+    "nome": "@protobufjs/eventemitter",
+    "versao": "1.1.1",
+    "licenca": "BSD-3-Clause",
+    "link": "https://github.com/dcodeIO/protobuf.js#readme"
+  },
+  {
+    "nome": "@protobufjs/fetch",
+    "versao": "1.1.1",
+    "licenca": "BSD-3-Clause",
+    "link": "https://github.com/dcodeIO/protobuf.js#readme"
+  },
+  {
+    "nome": "@protobufjs/float",
+    "versao": "1.0.2",
+    "licenca": "BSD-3-Clause",
+    "link": "https://github.com/dcodeIO/protobuf.js#readme"
+  },
+  {
+    "nome": "@protobufjs/path",
+    "versao": "1.1.2",
+    "licenca": "BSD-3-Clause",
+    "link": "https://github.com/dcodeIO/protobuf.js#readme"
+  },
+  {
+    "nome": "@protobufjs/pool",
+    "versao": "1.1.0",
+    "licenca": "BSD-3-Clause",
+    "link": "https://github.com/dcodeIO/protobuf.js#readme"
+  },
+  {
+    "nome": "@protobufjs/utf8",
+    "versao": "1.1.2",
+    "licenca": "BSD-3-Clause",
+    "link": "https://github.com/protobufjs/protobuf.js#readme"
+  },
+  {
+    "nome": "@rolldown/binding-win32-x64-msvc",
+    "versao": "1.2.19",
+    "licenca": "MIT",
+    "link": "https://rolldown.rs/"
+  },
+  {
+    "nome": "@rolldown/pluginutils",
+    "versao": "1.1.1",
+    "licenca": "MIT",
+    "link": "https://github.com/rolldown/plugins/tree/main/packages/pluginutils#readme"
+  },
+  {
+    "nome": "@scalar/agent-chat",
+    "versao": "0.12.59",
+    "licenca": "MIT",
+    "link": "https://github.com/scalar/scalar"
+  },
+  {
+    "nome": "@scalar/api-client",
+    "versao": "3.29.1",
+    "licenca": "MIT",
+    "link": "https://github.com/scalar/scalar"
+  },
+  {
+    "nome": "@scalar/api-reference",
+    "versao": "1.84.0",
+    "licenca": "MIT",
+    "link": "https://github.com/scalar/scalar"
+  },
+  {
+    "nome": "@scalar/asyncapi-to-markdown",
+    "versao": "0.2.15",
+    "licenca": "MIT",
+    "link": "https://github.com/scalar/scalar"
+  },
+  {
+    "nome": "@scalar/asyncapi-upgrader",
+    "versao": "0.1.24",
+    "licenca": "MIT",
+    "link": "https://github.com/scalar/scalar"
+  },
+  {
+    "nome": "@scalar/blocks",
+    "versao": "0.10.0",
+    "licenca": "MIT",
+    "link": "https://github.com/scalar/scalar"
+  },
+  {
+    "nome": "@scalar/components",
+    "versao": "0.36.0",
+    "licenca": "MIT",
+    "link": "https://github.com/scalar/scalar"
+  },
+  {
+    "nome": "@scalar/helpers",
+    "versao": "0.20.0",
+    "licenca": "MIT",
+    "link": "https://github.com/scalar/scalar"
+  },
+  {
+    "nome": "@scalar/highlight",
+    "versao": "0.9.0",
+    "licenca": "MIT",
+    "link": "https://github.com/scalar/scalar"
+  },
+  {
+    "nome": "@scalar/icons",
+    "versao": "0.7.12",
+    "licenca": "MIT",
+    "link": "https://github.com/scalar/scalar"
+  },
+  {
+    "nome": "@scalar/json-magic",
+    "versao": "0.23.0",
+    "licenca": "MIT",
+    "link": "https://github.com/scalar/scalar"
+  },
+  {
+    "nome": "@scalar/localization",
+    "versao": "0.2.16",
+    "licenca": "MIT",
+    "link": "https://github.com/scalar/scalar"
+  },
+  {
+    "nome": "@scalar/markdown",
+    "versao": "0.1.3",
+    "licenca": "MIT",
+    "link": "https://github.com/scalar/scalar"
+  },
+  {
+    "nome": "@scalar/oas-utils",
+    "versao": "0.20.28",
+    "licenca": "MIT",
+    "link": "https://github.com/scalar/scalar"
+  },
+  {
+    "nome": "@scalar/openapi-to-markdown",
+    "versao": "1.7.13",
+    "licenca": "MIT",
+    "link": "https://github.com/scalar/scalar"
+  },
+  {
+    "nome": "@scalar/openapi-types",
+    "versao": "0.9.10",
+    "licenca": "MIT",
+    "link": "https://github.com/scalar/scalar"
+  },
+  {
+    "nome": "@scalar/openapi-upgrader",
+    "versao": "0.5.2",
+    "licenca": "MIT",
+    "link": "https://github.com/scalar/scalar"
+  },
+  {
+    "nome": "@scalar/schemas",
+    "versao": "0.20.1",
+    "licenca": "MIT",
+    "link": "https://github.com/scalar/scalar"
+  },
+  {
+    "nome": "@scalar/sidebar",
+    "versao": "0.13.3",
+    "licenca": "MIT",
+    "link": "https://github.com/scalar/scalar"
+  },
+  {
+    "nome": "@scalar/snippetz",
+    "versao": "0.10.23",
+    "licenca": "MIT",
+    "link": "https://github.com/scalar/scalar"
+  },
+  {
+    "nome": "@scalar/themes",
+    "versao": "0.21.1",
+    "licenca": "MIT",
+    "link": "https://github.com/scalar/scalar"
+  },
+  {
+    "nome": "@scalar/typebox",
+    "versao": "0.1.4",
+    "licenca": "MIT",
+    "link": "https://github.com/scalar/typebox#readme"
+  },
+  {
+    "nome": "@scalar/types",
+    "versao": "0.32.1",
+    "licenca": "MIT",
+    "link": "https://github.com/scalar/scalar"
+  },
+  {
+    "nome": "@scalar/use-codemirror",
+    "versao": "0.14.21",
+    "licenca": "MIT",
+    "link": "https://github.com/scalar/scalar"
+  },
+  {
+    "nome": "@scalar/use-hooks",
+    "versao": "0.5.0",
+    "licenca": "MIT",
+    "link": "https://github.com/scalar/scalar"
+  },
+  {
+    "nome": "@scalar/use-toasts",
+    "versao": "0.10.10",
+    "licenca": "MIT",
+    "link": "https://github.com/scalar/scalar"
+  },
+  {
+    "nome": "@scalar/validation",
+    "versao": "0.6.9",
+    "licenca": "MIT",
+    "link": "https://github.com/scalar/scalar"
+  },
+  {
+    "nome": "@scalar/workspace-store",
+    "versao": "0.77.0",
+    "licenca": "MIT",
+    "link": "https://github.com/scalar/scalar"
+  },
+  {
+    "nome": "@schummar/icu-type-parser",
+    "versao": "1.21.5",
+    "licenca": "MIT",
+    "link": "https://github.com/schummar/schummar-translate#readme"
+  },
+  {
+    "nome": "@simplewebauthn/browser",
+    "versao": "13.3.0",
+    "licenca": "MIT",
+    "link": "https://github.com/MasterKale/SimpleWebAuthn/tree/master/packages/browser#readme"
+  },
+  {
+    "nome": "@simplewebauthn/server",
+    "versao": "13.3.3",
+    "licenca": "MIT",
+    "link": "https://github.com/MasterKale/SimpleWebAuthn/tree/master/packages/server#readme"
+  },
+  {
+    "nome": "@smithy/core",
+    "versao": "3.41.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/smithy-lang/smithy-typescript/tree/main/packages/core"
+  },
+  {
+    "nome": "@smithy/credential-provider-imds",
+    "versao": "4.5.2",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/smithy-lang/smithy-typescript/tree/main/packages/credential-provider-imds"
+  },
+  {
+    "nome": "@smithy/fetch-http-handler",
+    "versao": "5.8.1",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/smithy-lang/smithy-typescript/tree/main/packages/fetch-http-handler"
+  },
+  {
+    "nome": "@smithy/node-http-handler",
+    "versao": "4.14.2",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/smithy-lang/smithy-typescript/tree/main/packages/node-http-handler"
+  },
+  {
+    "nome": "@smithy/signature-v4",
+    "versao": "5.7.5",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/smithy-lang/smithy-typescript/tree/main/packages/signature-v4"
+  },
+  {
+    "nome": "@smithy/types",
+    "versao": "4.20.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/smithy-lang/smithy-typescript/tree/main/packages/types"
+  },
+  {
+    "nome": "@stablelib/base64",
+    "versao": "1.0.1",
+    "licenca": "MIT",
+    "link": "https://github.com/StableLib/stablelib/tree/master/packages/base64"
+  },
+  {
+    "nome": "@standard-schema/spec",
+    "versao": "1.1.0",
+    "licenca": "MIT",
+    "link": "https://standardschema.dev"
+  },
+  {
+    "nome": "@swc/core",
+    "versao": "1.16.22",
+    "licenca": "Apache-2.0",
+    "link": "https://swc.rs"
+  },
+  {
+    "nome": "@swc/core-win32-x64-msvc",
+    "versao": "1.16.22",
+    "licenca": "Apache-2.0 AND MIT",
+    "link": "https://swc.rs"
+  },
+  {
+    "nome": "@swc/counter",
+    "versao": "0.1.3",
+    "licenca": "Apache-2.0",
+    "link": "https://swc.rs"
+  },
+  {
+    "nome": "@swc/helpers",
+    "versao": "0.5.23",
+    "licenca": "Apache-2.0",
+    "link": "https://swc.rs"
+  },
+  {
+    "nome": "@swc/types",
+    "versao": "0.1.28",
+    "licenca": "Apache-2.0",
+    "link": "https://swc.rs"
+  },
+  {
+    "nome": "@tanstack/virtual-core",
+    "versao": "3.19.13",
+    "licenca": "MIT",
+    "link": "https://tanstack.com/virtual"
+  },
+  {
+    "nome": "@tanstack/vue-virtual",
+    "versao": "3.13.54",
+    "licenca": "MIT",
+    "link": "https://tanstack.com/virtual"
+  },
+  {
+    "nome": "@traceloop/ai-semantic-conventions",
+    "versao": "0.20.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/traceloop/openllmetry-js/tree/main/packages/ai-semantic-conventions"
+  },
+  {
+    "nome": "@traceloop/instrumentation-anthropic",
+    "versao": "0.20.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/traceloop/openllmetry-js/tree/main/packages/instrumentation-anthropic"
+  },
+  {
+    "nome": "@types/aws-lambda",
+    "versao": "8.10.164",
+    "licenca": "MIT",
+    "link": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/aws-lambda"
+  },
+  {
+    "nome": "@types/connect",
+    "versao": "3.4.38",
+    "licenca": "MIT",
+    "link": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/connect"
+  },
+  {
+    "nome": "@types/debug",
+    "versao": "4.1.13",
+    "licenca": "MIT",
+    "link": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/debug"
+  },
+  {
+    "nome": "@types/har-format",
+    "versao": "1.2.16",
+    "licenca": "MIT",
+    "link": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/har-format"
+  },
+  {
+    "nome": "@types/hast",
+    "versao": "3.0.5",
+    "licenca": "MIT",
+    "link": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/hast"
+  },
+  {
+    "nome": "@types/mdast",
+    "versao": "4.0.4",
+    "licenca": "MIT",
+    "link": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/mdast"
+  },
+  {
+    "nome": "@types/memcached",
+    "versao": "2.2.10",
+    "licenca": "MIT",
+    "link": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/memcached"
+  },
+  {
+    "nome": "@types/ms",
+    "versao": "2.1.0",
+    "licenca": "MIT",
+    "link": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/ms"
+  },
+  {
+    "nome": "@types/node",
+    "versao": "20.19.43",
+    "licenca": "MIT",
+    "link": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/node"
+  },
+  {
+    "nome": "@types/node",
+    "versao": "22.20.7",
+    "licenca": "MIT",
+    "link": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/node"
+  },
+  {
+    "nome": "@types/node",
+    "versao": "24.19.4",
+    "licenca": "MIT",
+    "link": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/node"
+  },
+  {
+    "nome": "@types/pg",
+    "versao": "8.15.6",
+    "licenca": "MIT",
+    "link": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/pg"
+  },
+  {
+    "nome": "@types/pg",
+    "versao": "8.23.1",
+    "licenca": "MIT",
+    "link": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/pg"
+  },
+  {
+    "nome": "@types/pg-pool",
+    "versao": "2.0.7",
+    "licenca": "MIT",
+    "link": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/pg-pool"
+  },
+  {
+    "nome": "@types/unist",
+    "versao": "3.0.3",
+    "licenca": "MIT",
+    "link": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/unist"
+  },
+  {
+    "nome": "@types/web-bluetooth",
+    "versao": "0.0.20",
+    "licenca": "MIT",
+    "link": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/web-bluetooth"
+  },
+  {
+    "nome": "@types/web-bluetooth",
+    "versao": "0.0.21",
+    "licenca": "MIT",
+    "link": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/web-bluetooth"
+  },
+  {
+    "nome": "@ungap/structured-clone",
+    "versao": "1.4.0",
+    "licenca": "ISC",
+    "link": "https://github.com/ungap/structured-clone#readme"
+  },
+  {
+    "nome": "@unhead/bundler",
+    "versao": "3.5.3",
+    "licenca": "MIT",
+    "link": "https://unhead.unjs.io"
+  },
+  {
+    "nome": "@unhead/vue",
+    "versao": "3.5.3",
+    "licenca": "MIT",
+    "link": "https://unhead.unjs.io"
+  },
+  {
+    "nome": "@vercel/oidc",
+    "versao": "3.2.0",
+    "licenca": "Apache-2.0",
+    "link": "https://vercel.com"
+  },
+  {
+    "nome": "@vue/compiler-core",
+    "versao": "3.5.46",
+    "licenca": "MIT",
+    "link": "https://github.com/vuejs/core/tree/main/packages/compiler-core#readme"
+  },
+  {
+    "nome": "@vue/compiler-dom",
+    "versao": "3.5.46",
+    "licenca": "MIT",
+    "link": "https://github.com/vuejs/core/tree/main/packages/compiler-dom#readme"
+  },
+  {
+    "nome": "@vue/compiler-sfc",
+    "versao": "3.5.46",
+    "licenca": "MIT",
+    "link": "https://github.com/vuejs/core/tree/main/packages/compiler-sfc#readme"
+  },
+  {
+    "nome": "@vue/compiler-ssr",
+    "versao": "3.5.46",
+    "licenca": "MIT",
+    "link": "https://github.com/vuejs/core/tree/main/packages/compiler-ssr#readme"
+  },
+  {
+    "nome": "@vue/reactivity",
+    "versao": "3.5.46",
+    "licenca": "MIT",
+    "link": "https://github.com/vuejs/core/tree/main/packages/reactivity#readme"
+  },
+  {
+    "nome": "@vue/runtime-core",
+    "versao": "3.5.46",
+    "licenca": "MIT",
+    "link": "https://github.com/vuejs/core/tree/main/packages/runtime-core#readme"
+  },
+  {
+    "nome": "@vue/runtime-dom",
+    "versao": "3.5.46",
+    "licenca": "MIT",
+    "link": "https://github.com/vuejs/core/tree/main/packages/runtime-dom#readme"
+  },
+  {
+    "nome": "@vue/server-renderer",
+    "versao": "3.5.46",
+    "licenca": "MIT",
+    "link": "https://github.com/vuejs/core/tree/main/packages/server-renderer#readme"
+  },
+  {
+    "nome": "@vue/shared",
+    "versao": "3.5.46",
+    "licenca": "MIT",
+    "link": "https://github.com/vuejs/core/tree/main/packages/shared#readme"
+  },
+  {
+    "nome": "@vueuse/core",
+    "versao": "10.11.1",
+    "licenca": "MIT",
+    "link": "https://github.com/vueuse/vueuse#readme"
+  },
+  {
+    "nome": "@vueuse/core",
+    "versao": "15.0.0",
+    "licenca": "MIT",
+    "link": "https://github.com/vueuse/vueuse#readme"
+  },
+  {
+    "nome": "@vueuse/integrations",
+    "versao": "15.0.0",
+    "licenca": "MIT",
+    "link": "https://github.com/vueuse/vueuse/tree/main/packages/integrations#readme"
+  },
+  {
+    "nome": "@vueuse/metadata",
+    "versao": "10.11.1",
+    "licenca": "MIT",
+    "link": "https://github.com/vueuse/vueuse/tree/main/packages/metadata#readme"
+  },
+  {
+    "nome": "@vueuse/metadata",
+    "versao": "15.0.0",
+    "licenca": "MIT",
+    "link": "https://github.com/vueuse/vueuse/tree/main/packages/metadata#readme"
+  },
+  {
+    "nome": "@vueuse/shared",
+    "versao": "10.11.1",
+    "licenca": "MIT",
+    "link": "https://github.com/vueuse/vueuse/tree/main/packages/shared#readme"
+  },
+  {
+    "nome": "@vueuse/shared",
+    "versao": "15.0.0",
+    "licenca": "MIT",
+    "link": "https://github.com/vueuse/vueuse/tree/main/packages/shared#readme"
+  },
+  {
+    "nome": "@workflow/serde",
+    "versao": "4.1.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/vercel/workflow#readme"
+  },
+  {
+    "nome": "@xmldom/xmldom",
+    "versao": "0.9.12",
+    "licenca": "MIT",
+    "link": "https://github.com/xmldom/xmldom"
+  },
+  {
+    "nome": "acorn",
+    "versao": "8.19.0",
+    "licenca": "MIT",
+    "link": "https://github.com/acornjs/acorn"
+  },
+  {
+    "nome": "acorn-import-attributes",
+    "versao": "1.9.5",
+    "licenca": "MIT",
+    "link": "https://github.com/xtuc/acorn-import-attributes#readme"
+  },
+  {
+    "nome": "agent-base",
+    "versao": "7.1.4",
+    "licenca": "MIT",
+    "link": "https://github.com/TooTallNate/proxy-agents#readme"
+  },
+  {
+    "nome": "ai",
+    "versao": "7.0.179",
+    "licenca": "Apache-2.0",
+    "link": "https://ai-sdk.dev/docs"
+  },
+  {
+    "nome": "ansi-regex",
+    "versao": "5.0.1",
+    "licenca": "MIT",
+    "link": "https://github.com/chalk/ansi-regex#readme"
+  },
+  {
+    "nome": "ansi-regex",
+    "versao": "6.6.0",
+    "licenca": "MIT",
+    "link": "https://github.com/chalk/ansi-regex#readme"
+  },
+  {
+    "nome": "ansi-styles",
+    "versao": "4.3.0",
+    "licenca": "MIT",
+    "link": "https://github.com/chalk/ansi-styles#readme"
+  },
+  {
+    "nome": "ansi-styles",
+    "versao": "6.2.3",
+    "licenca": "MIT",
+    "link": "https://github.com/chalk/ansi-styles#readme"
+  },
+  {
+    "nome": "aria-hidden",
+    "versao": "1.2.6",
+    "licenca": "MIT",
+    "link": "https://github.com/theKashey/aria-hidden#readme"
+  },
+  {
+    "nome": "asn1js",
+    "versao": "3.1.0",
+    "licenca": "BSD-3-Clause",
+    "link": "https://github.com/PeculiarVentures/ASN1.js#readme"
+  },
+  {
+    "nome": "bail",
+    "versao": "2.0.2",
+    "licenca": "MIT",
+    "link": "https://github.com/wooorm/bail#readme"
+  },
+  {
+    "nome": "balanced-match",
+    "versao": "1.0.2",
+    "licenca": "MIT",
+    "link": "https://github.com/juliangruber/balanced-match"
+  },
+  {
+    "nome": "baseline-browser-mapping",
+    "versao": "2.11.37",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/web-platform-dx/baseline-browser-mapping#readme"
+  },
+  {
+    "nome": "better-auth",
+    "versao": "1.7.25",
+    "licenca": "MIT",
+    "link": "https://better-auth.com"
+  },
+  {
+    "nome": "better-call",
+    "versao": "1.4.5",
+    "licenca": "MIT",
+    "link": "https://github.com/better-auth/better-call#readme"
+  },
+  {
+    "nome": "bignumber.js",
+    "versao": "9.3.1",
+    "licenca": "MIT",
+    "link": "https://github.com/MikeMcl/bignumber.js#readme"
+  },
+  {
+    "nome": "bowser",
+    "versao": "2.15.0",
+    "licenca": "MIT",
+    "link": "https://github.com/bowser-js/bowser"
+  },
+  {
+    "nome": "brace-expansion",
+    "versao": "2.1.8",
+    "licenca": "MIT",
+    "link": "https://github.com/juliangruber/brace-expansion"
+  },
+  {
+    "nome": "browserslist",
+    "versao": "4.29.6",
+    "licenca": "MIT",
+    "link": "https://github.com/browserslist/browserslist#readme"
+  },
+  {
+    "nome": "camelcase",
+    "versao": "5.3.1",
+    "licenca": "MIT",
+    "link": "https://github.com/sindresorhus/camelcase#readme"
+  },
+  {
+    "nome": "caniuse-lite",
+    "versao": "1.0.30001826",
+    "licenca": "CC-BY-4.0",
+    "link": "https://github.com/browserslist/caniuse-lite#readme"
+  },
+  {
+    "nome": "canonicalize",
+    "versao": "1.0.8",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/erdtman/canonicalize#readme"
+  },
+  {
+    "nome": "ccount",
+    "versao": "2.0.1",
+    "licenca": "MIT",
+    "link": "https://github.com/wooorm/ccount#readme"
+  },
+  {
+    "nome": "chalk",
+    "versao": "6.0.1",
+    "licenca": "MIT",
+    "link": "https://github.com/chalk/chalk#readme"
+  },
+  {
+    "nome": "character-entities",
+    "versao": "2.0.2",
+    "licenca": "MIT",
+    "link": "https://github.com/wooorm/character-entities#readme"
+  },
+  {
+    "nome": "character-entities-html4",
+    "versao": "2.1.0",
+    "licenca": "MIT",
+    "link": "https://github.com/wooorm/character-entities-html4#readme"
+  },
+  {
+    "nome": "character-entities-legacy",
+    "versao": "3.0.0",
+    "licenca": "MIT",
+    "link": "https://github.com/wooorm/character-entities-legacy#readme"
+  },
+  {
+    "nome": "cjs-module-lexer",
+    "versao": "1.4.3",
+    "licenca": "MIT",
+    "link": "https://github.com/nodejs/cjs-module-lexer#readme"
+  },
+  {
+    "nome": "cjs-module-lexer",
+    "versao": "2.3.0",
+    "licenca": "MIT",
+    "link": "https://github.com/nodejs/cjs-module-lexer#readme"
+  },
+  {
+    "nome": "client-only",
+    "versao": "0.0.1",
+    "licenca": "MIT",
+    "link": "https://reactjs.org/"
+  },
+  {
+    "nome": "cliui",
+    "versao": "6.0.0",
+    "licenca": "ISC",
+    "link": "https://github.com/yargs/cliui#readme"
+  },
+  {
+    "nome": "cliui",
+    "versao": "8.0.1",
+    "licenca": "ISC",
+    "link": "https://github.com/yargs/cliui#readme"
+  },
+  {
+    "nome": "clsx",
+    "versao": "2.1.1",
+    "licenca": "MIT",
+    "link": "https://github.com/lukeed/clsx#readme"
+  },
+  {
+    "nome": "collapse-white-space",
+    "versao": "2.1.0",
+    "licenca": "MIT",
+    "link": "https://github.com/wooorm/collapse-white-space#readme"
+  },
+  {
+    "nome": "color-convert",
+    "versao": "2.0.1",
+    "licenca": "MIT",
+    "link": "https://github.com/Qix-/color-convert#readme"
+  },
+  {
+    "nome": "color-name",
+    "versao": "1.1.4",
+    "licenca": "MIT",
+    "link": "https://github.com/colorjs/color-name"
+  },
+  {
+    "nome": "comma-separated-tokens",
+    "versao": "2.0.3",
+    "licenca": "MIT",
+    "link": "https://github.com/wooorm/comma-separated-tokens#readme"
+  },
+  {
+    "nome": "content-type",
+    "versao": "2.1.0",
+    "licenca": "MIT",
+    "link": "https://github.com/jshttp/content-type#readme"
+  },
+  {
+    "nome": "convert-source-map",
+    "versao": "2.0.0",
+    "licenca": "MIT",
+    "link": "https://github.com/thlorenz/convert-source-map"
+  },
+  {
+    "nome": "core-util-is",
+    "versao": "1.0.3",
+    "licenca": "MIT",
+    "link": "https://github.com/isaacs/core-util-is#readme"
+  },
+  {
+    "nome": "crelt",
+    "versao": "1.0.7",
+    "licenca": "MIT",
+    "link": "https://code.haverbeke.berlin/marijn/crelt"
+  },
+  {
+    "nome": "cross-fetch",
+    "versao": "4.1.0",
+    "licenca": "MIT",
+    "link": "https://github.com/lquixada/cross-fetch"
+  },
+  {
+    "nome": "cross-spawn",
+    "versao": "7.0.6",
+    "licenca": "MIT",
+    "link": "https://github.com/moxystudio/node-cross-spawn"
+  },
+  {
+    "nome": "csstype",
+    "versao": "3.2.4",
+    "licenca": "MIT",
+    "link": "https://github.com/frenic/csstype#readme"
+  },
+  {
+    "nome": "cva",
+    "versao": "1.0.0-beta.4",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/joe-bell/cva#readme"
+  },
+  {
+    "nome": "data-uri-to-buffer",
+    "versao": "4.0.1",
+    "licenca": "MIT",
+    "link": "https://github.com/TooTallNate/node-data-uri-to-buffer"
+  },
+  {
+    "nome": "debug",
+    "versao": "4.4.3",
+    "licenca": "MIT",
+    "link": "https://github.com/debug-js/debug#readme"
+  },
+  {
+    "nome": "decamelize",
+    "versao": "1.2.0",
+    "licenca": "MIT",
+    "link": "https://github.com/sindresorhus/decamelize#readme"
+  },
+  {
+    "nome": "decode-named-character-reference",
+    "versao": "1.3.0",
+    "licenca": "MIT",
+    "link": "https://github.com/wooorm/decode-named-character-reference#readme"
+  },
+  {
+    "nome": "defu",
+    "versao": "6.1.7",
+    "licenca": "MIT",
+    "link": "https://github.com/unjs/defu#readme"
+  },
+  {
+    "nome": "dequal",
+    "versao": "2.0.3",
+    "licenca": "MIT",
+    "link": "https://github.com/lukeed/dequal#readme"
+  },
+  {
+    "nome": "detect-libc",
+    "versao": "2.1.2",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/lovell/detect-libc#readme"
+  },
+  {
+    "nome": "devlop",
+    "versao": "1.1.0",
+    "licenca": "MIT",
+    "link": "https://github.com/wooorm/devlop#readme"
+  },
+  {
+    "nome": "dijkstrajs",
+    "versao": "1.0.3",
+    "licenca": "MIT",
+    "link": "https://github.com/tcort/dijkstrajs"
+  },
+  {
+    "nome": "docxtemplater",
+    "versao": "3.71.1",
+    "licenca": "MIT",
+    "link": "https://github.com/open-xml-templating/docxtemplater#readme"
+  },
+  {
+    "nome": "drizzle-orm",
+    "versao": "0.45.4",
+    "licenca": "Apache-2.0",
+    "link": "https://orm.drizzle.team"
+  },
+  {
+    "nome": "eastasianwidth",
+    "versao": "0.2.0",
+    "licenca": "MIT",
+    "link": "https://github.com/komagata/eastasianwidth#readme"
+  },
+  {
+    "nome": "electron-to-chromium",
+    "versao": "1.5.486",
+    "licenca": "ISC",
+    "link": "https://github.com/Kilian/electron-to-chromium#readme"
+  },
+  {
+    "nome": "emoji-regex",
+    "versao": "8.0.0",
+    "licenca": "MIT",
+    "link": "https://mths.be/emoji-regex"
+  },
+  {
+    "nome": "emoji-regex",
+    "versao": "9.2.2",
+    "licenca": "MIT",
+    "link": "https://mths.be/emoji-regex"
+  },
+  {
+    "nome": "entities",
+    "versao": "7.0.1",
+    "licenca": "BSD-2-Clause",
+    "link": "https://github.com/fb55/entities#readme"
+  },
+  {
+    "nome": "entities",
+    "versao": "9.0.0",
+    "licenca": "BSD-2-Clause",
+    "link": "https://github.com/fb55/entities#readme"
+  },
+  {
+    "nome": "es-errors",
+    "versao": "1.3.0",
+    "licenca": "MIT",
+    "link": "https://github.com/ljharb/es-errors#readme"
+  },
+  {
+    "nome": "es-module-lexer",
+    "versao": "3.0.5",
+    "licenca": "MIT",
+    "link": "https://github.com/guybedford/es-module-lexer#readme"
+  },
+  {
+    "nome": "esbuild",
+    "versao": "0.28.2",
+    "licenca": "MIT",
+    "link": "https://github.com/evanw/esbuild#readme"
+  },
+  {
+    "nome": "escalade",
+    "versao": "3.2.0",
+    "licenca": "MIT",
+    "link": "https://github.com/lukeed/escalade#readme"
+  },
+  {
+    "nome": "escape-string-regexp",
+    "versao": "5.0.0",
+    "licenca": "MIT",
+    "link": "https://github.com/sindresorhus/escape-string-regexp#readme"
+  },
+  {
+    "nome": "estree-walker",
+    "versao": "2.0.2",
+    "licenca": "MIT",
+    "link": "https://github.com/Rich-Harris/estree-walker#readme"
+  },
+  {
+    "nome": "eventsource-parser",
+    "versao": "3.1.1",
+    "licenca": "MIT",
+    "link": "https://github.com/rexxars/eventsource-parser#readme"
+  },
+  {
+    "nome": "extend",
+    "versao": "3.0.2",
+    "licenca": "MIT",
+    "link": "https://github.com/justmoon/node-extend#readme"
+  },
+  {
+    "nome": "fast-deep-equal",
+    "versao": "3.1.3",
+    "licenca": "MIT",
+    "link": "https://github.com/epoberezkin/fast-deep-equal#readme"
+  },
+  {
+    "nome": "fast-sha256",
+    "versao": "1.3.0",
+    "licenca": "Unlicense",
+    "link": "https://github.com/dchest/fast-sha256-js#readme"
+  },
+  {
+    "nome": "fdir",
+    "versao": "6.5.0",
+    "licenca": "MIT",
+    "link": "https://github.com/thecodrr/fdir#readme"
+  },
+  {
+    "nome": "fetch-blob",
+    "versao": "3.2.0",
+    "licenca": "MIT",
+    "link": "https://github.com/node-fetch/fetch-blob#readme"
+  },
+  {
+    "nome": "fflate",
+    "versao": "0.8.2",
+    "licenca": "MIT",
+    "link": "https://101arrowz.github.io/fflate"
+  },
+  {
+    "nome": "find-up",
+    "versao": "4.1.0",
+    "licenca": "MIT",
+    "link": "https://github.com/sindresorhus/find-up#readme"
+  },
+  {
+    "nome": "flatted",
+    "versao": "3.4.4",
+    "licenca": "ISC",
+    "link": "https://github.com/WebReflection/flatted#readme"
+  },
+  {
+    "nome": "focus-trap",
+    "versao": "8.2.6",
+    "licenca": "MIT",
+    "link": "https://github.com/focus-trap/focus-trap#readme"
+  },
+  {
+    "nome": "foreground-child",
+    "versao": "3.3.1",
+    "licenca": "ISC",
+    "link": "https://github.com/tapjs/foreground-child#readme"
+  },
+  {
+    "nome": "formdata-polyfill",
+    "versao": "4.0.10",
+    "licenca": "MIT",
+    "link": "https://github.com/jimmywarting/FormData#readme"
+  },
+  {
+    "nome": "forwarded-parse",
+    "versao": "2.2.0",
+    "licenca": "MIT",
+    "link": "https://github.com/lpinca/forwarded-parse"
+  },
+  {
+    "nome": "function-bind",
+    "versao": "1.1.2",
+    "licenca": "MIT",
+    "link": "https://github.com/Raynos/function-bind"
+  },
+  {
+    "nome": "fuse.js",
+    "versao": "7.5.0",
+    "licenca": "Apache-2.0",
+    "link": "http://fusejs.io"
+  },
+  {
+    "nome": "gaxios",
+    "versao": "7.1.3",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/googleapis/google-cloud-node-core/tree/main/packages/gaxios"
+  },
+  {
+    "nome": "gcp-metadata",
+    "versao": "8.1.4",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/googleapis/google-cloud-node/tree/main/core/packages/gcp-metadata"
+  },
+  {
+    "nome": "gensync",
+    "versao": "1.0.0-beta.2",
+    "licenca": "MIT",
+    "link": "https://github.com/loganfsmyth/gensync"
+  },
+  {
+    "nome": "get-caller-file",
+    "versao": "2.0.5",
+    "licenca": "ISC",
+    "link": "https://github.com/stefanpenner/get-caller-file#readme"
+  },
+  {
+    "nome": "glob",
+    "versao": "10.5.0",
+    "licenca": "ISC",
+    "link": "https://github.com/isaacs/node-glob#readme"
+  },
+  {
+    "nome": "google-logging-utils",
+    "versao": "1.1.3",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/googleapis/google-cloud-node-core/tree/main/dev-packages/logging-utils"
+  },
+  {
+    "nome": "guess-json-indent",
+    "versao": "3.0.1",
+    "licenca": "MIT",
+    "link": "https://www.github.com/ehmicky/guess-json-indent"
+  },
+  {
+    "nome": "has-flag",
+    "versao": "4.0.0",
+    "licenca": "MIT",
+    "link": "https://github.com/sindresorhus/has-flag#readme"
+  },
+  {
+    "nome": "hash.js",
+    "versao": "1.1.7",
+    "licenca": "MIT",
+    "link": "https://github.com/indutny/hash.js"
+  },
+  {
+    "nome": "hasown",
+    "versao": "2.0.4",
+    "licenca": "MIT",
+    "link": "https://github.com/inspect-js/hasOwn#readme"
+  },
+  {
+    "nome": "hast-util-embedded",
+    "versao": "3.0.0",
+    "licenca": "MIT",
+    "link": "https://github.com/syntax-tree/hast-util-embedded#readme"
+  },
+  {
+    "nome": "hast-util-format",
+    "versao": "1.1.0",
+    "licenca": "MIT",
+    "link": "https://github.com/syntax-tree/hast-util-format#readme"
+  },
+  {
+    "nome": "hast-util-from-html",
+    "versao": "2.1.0",
+    "licenca": "MIT",
+    "link": "https://github.com/syntax-tree/hast-util-from-html#readme"
+  },
+  {
+    "nome": "hast-util-from-parse5",
+    "versao": "8.0.4",
+    "licenca": "MIT",
+    "link": "https://github.com/syntax-tree/hast-util-from-parse5#readme"
+  },
+  {
+    "nome": "hast-util-has-property",
+    "versao": "3.0.0",
+    "licenca": "MIT",
+    "link": "https://github.com/syntax-tree/hast-util-has-property#readme"
+  },
+  {
+    "nome": "hast-util-is-body-ok-link",
+    "versao": "3.0.1",
+    "licenca": "MIT",
+    "link": "https://github.com/rehypejs/rehype-minify/tree/main#readme"
+  },
+  {
+    "nome": "hast-util-is-element",
+    "versao": "3.0.0",
+    "licenca": "MIT",
+    "link": "https://github.com/syntax-tree/hast-util-is-element#readme"
+  },
+  {
+    "nome": "hast-util-minify-whitespace",
+    "versao": "1.0.1",
+    "licenca": "MIT",
+    "link": "https://github.com/rehypejs/rehype-minify/tree/main#readme"
+  },
+  {
+    "nome": "hast-util-parse-selector",
+    "versao": "4.0.0",
+    "licenca": "MIT",
+    "link": "https://github.com/syntax-tree/hast-util-parse-selector#readme"
+  },
+  {
+    "nome": "hast-util-phrasing",
+    "versao": "3.0.1",
+    "licenca": "MIT",
+    "link": "https://github.com/syntax-tree/hast-util-phrasing#readme"
+  },
+  {
+    "nome": "hast-util-raw",
+    "versao": "9.2.1",
+    "licenca": "MIT",
+    "link": "https://github.com/syntax-tree/hast-util-raw#readme"
+  },
+  {
+    "nome": "hast-util-sanitize",
+    "versao": "5.0.2",
+    "licenca": "MIT",
+    "link": "https://github.com/syntax-tree/hast-util-sanitize#readme"
+  },
+  {
+    "nome": "hast-util-to-html",
+    "versao": "9.0.7",
+    "licenca": "MIT",
+    "link": "https://github.com/syntax-tree/hast-util-to-html#readme"
+  },
+  {
+    "nome": "hast-util-to-mdast",
+    "versao": "10.1.4",
+    "licenca": "MIT",
+    "link": "https://github.com/syntax-tree/hast-util-to-mdast#readme"
+  },
+  {
+    "nome": "hast-util-to-parse5",
+    "versao": "8.0.1",
+    "licenca": "MIT",
+    "link": "https://github.com/syntax-tree/hast-util-to-parse5#readme"
+  },
+  {
+    "nome": "hast-util-to-text",
+    "versao": "4.0.5",
+    "licenca": "MIT",
+    "link": "https://github.com/syntax-tree/hast-util-to-text#readme"
+  },
+  {
+    "nome": "hast-util-whitespace",
+    "versao": "3.0.0",
+    "licenca": "MIT",
+    "link": "https://github.com/syntax-tree/hast-util-whitespace#readme"
+  },
+  {
+    "nome": "hastscript",
+    "versao": "9.0.3",
+    "licenca": "MIT",
+    "link": "https://github.com/syntax-tree/hastscript#readme"
+  },
+  {
+    "nome": "hono",
+    "versao": "4.13.19",
+    "licenca": "MIT",
+    "link": "https://hono.dev"
+  },
+  {
+    "nome": "hookable",
+    "versao": "6.1.2",
+    "licenca": "MIT",
+    "link": "https://github.com/unjs/hookable#readme"
+  },
+  {
+    "nome": "html-void-elements",
+    "versao": "3.0.0",
+    "licenca": "MIT",
+    "link": "https://github.com/wooorm/html-void-elements#readme"
+  },
+  {
+    "nome": "html-whitespace-sensitive-tag-names",
+    "versao": "3.0.1",
+    "licenca": "MIT",
+    "link": "https://github.com/rehypejs/rehype-minify/tree/main#readme"
+  },
+  {
+    "nome": "https",
+    "versao": "1.0.0",
+    "licenca": "ISC",
+    "link": "https://www.npmjs.com/package/https"
+  },
+  {
+    "nome": "https-proxy-agent",
+    "versao": "7.0.6",
+    "licenca": "MIT",
+    "link": "https://github.com/TooTallNate/proxy-agents#readme"
+  },
+  {
+    "nome": "icu-minify",
+    "versao": "4.15.2",
+    "licenca": "MIT",
+    "link": "https://next-intl.dev"
+  },
+  {
+    "nome": "image-size",
+    "versao": "1.2.1",
+    "licenca": "MIT",
+    "link": "https://github.com/image-size/image-size#readme"
+  },
+  {
+    "nome": "immediate",
+    "versao": "3.0.6",
+    "licenca": "MIT",
+    "link": "https://github.com/calvinmetcalf/immediate#readme"
+  },
+  {
+    "nome": "import-in-the-middle",
+    "versao": "1.15.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/nodejs/import-in-the-middle#readme"
+  },
+  {
+    "nome": "import-in-the-middle",
+    "versao": "3.6.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/nodejs/import-in-the-middle#readme"
+  },
+  {
+    "nome": "inherits",
+    "versao": "2.0.4",
+    "licenca": "ISC",
+    "link": "https://github.com/isaacs/inherits#readme"
+  },
+  {
+    "nome": "inngest",
+    "versao": "4.26.2",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/inngest/inngest-js#readme"
+  },
+  {
+    "nome": "intl-messageformat",
+    "versao": "12.2.0",
+    "licenca": "BSD-3-Clause",
+    "link": "https://github.com/formatjs/formatjs"
+  },
+  {
+    "nome": "is-absolute-url",
+    "versao": "4.0.1",
+    "licenca": "MIT",
+    "link": "https://github.com/sindresorhus/is-absolute-url#readme"
+  },
+  {
+    "nome": "is-core-module",
+    "versao": "2.18.0",
+    "licenca": "MIT",
+    "link": "https://github.com/inspect-js/is-core-module"
+  },
+  {
+    "nome": "is-extglob",
+    "versao": "2.1.1",
+    "licenca": "MIT",
+    "link": "https://github.com/jonschlinkert/is-extglob"
+  },
+  {
+    "nome": "is-fullwidth-code-point",
+    "versao": "3.0.0",
+    "licenca": "MIT",
+    "link": "https://github.com/sindresorhus/is-fullwidth-code-point#readme"
+  },
+  {
+    "nome": "is-glob",
+    "versao": "4.0.3",
+    "licenca": "MIT",
+    "link": "https://github.com/micromatch/is-glob"
+  },
+  {
+    "nome": "is-plain-obj",
+    "versao": "4.1.0",
+    "licenca": "MIT",
+    "link": "https://github.com/sindresorhus/is-plain-obj#readme"
+  },
+  {
+    "nome": "isarray",
+    "versao": "1.0.0",
+    "licenca": "MIT",
+    "link": "https://github.com/juliangruber/isarray"
+  },
+  {
+    "nome": "isexe",
+    "versao": "2.0.0",
+    "licenca": "ISC",
+    "link": "https://github.com/isaacs/isexe#readme"
+  },
+  {
+    "nome": "jackspeak",
+    "versao": "3.4.3",
+    "licenca": "BlueOak-1.0.0",
+    "link": "https://github.com/isaacs/jackspeak#readme"
+  },
+  {
+    "nome": "jiti",
+    "versao": "2.7.0",
+    "licenca": "MIT",
+    "link": "https://github.com/unjs/jiti#readme"
+  },
+  {
+    "nome": "jose",
+    "versao": "6.2.17",
+    "licenca": "MIT",
+    "link": "https://github.com/panva/jose"
+  },
+  {
+    "nome": "js-base64",
+    "versao": "3.9.7",
+    "licenca": "BSD-3-Clause",
+    "link": "https://github.com/dankogai/js-base64#readme"
+  },
+  {
+    "nome": "js-tokens",
+    "versao": "4.0.0",
+    "licenca": "MIT",
+    "link": "https://github.com/lydell/js-tokens#readme"
+  },
+  {
+    "nome": "jsesc",
+    "versao": "3.1.0",
+    "licenca": "MIT",
+    "link": "https://mths.be/jsesc"
+  },
+  {
+    "nome": "json-bigint",
+    "versao": "1.0.0",
+    "licenca": "MIT",
+    "link": "https://github.com/sidorares/json-bigint#readme"
+  },
+  {
+    "nome": "json-schema",
+    "versao": "0.4.0",
+    "licenca": "(AFL-2.1 OR BSD-3-Clause)",
+    "link": "https://github.com/kriszyp/json-schema#readme"
+  },
+  {
+    "nome": "json-schema-to-ts",
+    "versao": "3.1.1",
+    "licenca": "MIT",
+    "link": "https://github.com/ThomasAribart/json-schema-to-ts#readme"
+  },
+  {
+    "nome": "json-stringify-safe",
+    "versao": "5.0.1",
+    "licenca": "ISC",
+    "link": "https://github.com/isaacs/json-stringify-safe"
+  },
+  {
+    "nome": "json5",
+    "versao": "2.2.3",
+    "licenca": "MIT",
+    "link": "http://json5.org/"
+  },
+  {
+    "nome": "jsonc-parser",
+    "versao": "3.3.1",
+    "licenca": "MIT",
+    "link": "https://github.com/microsoft/node-jsonc-parser#readme"
+  },
+  {
+    "nome": "jszip",
+    "versao": "3.10.2",
+    "licenca": "(MIT OR GPL-3.0-or-later)",
+    "link": "https://github.com/Stuk/jszip#readme"
+  },
+  {
+    "nome": "kysely",
+    "versao": "0.29.9",
+    "licenca": "MIT",
+    "link": "https://kysely.dev"
+  },
+  {
+    "nome": "lie",
+    "versao": "3.3.0",
+    "licenca": "MIT",
+    "link": "https://github.com/calvinmetcalf/lie#readme"
+  },
+  {
+    "nome": "lightningcss",
+    "versao": "1.33.0",
+    "licenca": "MPL-2.0",
+    "link": "https://github.com/parcel-bundler/lightningcss#readme"
+  },
+  {
+    "nome": "lightningcss-win32-x64-msvc",
+    "versao": "1.33.0",
+    "licenca": "MPL-2.0",
+    "link": "https://github.com/parcel-bundler/lightningcss#readme"
+  },
+  {
+    "nome": "locate-path",
+    "versao": "5.0.0",
+    "licenca": "MIT",
+    "link": "https://github.com/sindresorhus/locate-path#readme"
+  },
+  {
+    "nome": "lodash.camelcase",
+    "versao": "4.3.0",
+    "licenca": "MIT",
+    "link": "https://lodash.com/"
+  },
+  {
+    "nome": "long",
+    "versao": "5.3.2",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/dcodeIO/long.js#readme"
+  },
+  {
+    "nome": "longest-streak",
+    "versao": "3.1.0",
+    "licenca": "MIT",
+    "link": "https://github.com/wooorm/longest-streak#readme"
+  },
+  {
+    "nome": "lru-cache",
+    "versao": "10.4.3",
+    "licenca": "ISC",
+    "link": "https://github.com/isaacs/node-lru-cache#readme"
+  },
+  {
+    "nome": "lru-cache",
+    "versao": "5.1.1",
+    "licenca": "ISC",
+    "link": "https://github.com/isaacs/node-lru-cache#readme"
+  },
+  {
+    "nome": "magic-string",
+    "versao": "0.30.21",
+    "licenca": "MIT",
+    "link": "https://github.com/Rich-Harris/magic-string#readme"
+  },
+  {
+    "nome": "magic-string",
+    "versao": "1.4.5",
+    "licenca": "MIT",
+    "link": "https://github.com/Rich-Harris/magic-string#readme"
+  },
+  {
+    "nome": "markdown-table",
+    "versao": "3.1.0",
+    "licenca": "MIT",
+    "link": "https://github.com/wooorm/markdown-table#readme"
+  },
+  {
+    "nome": "mdast-util-find-and-replace",
+    "versao": "3.0.5",
+    "licenca": "MIT",
+    "link": "https://github.com/syntax-tree/mdast-util-find-and-replace#readme"
+  },
+  {
+    "nome": "mdast-util-from-markdown",
+    "versao": "2.1.0",
+    "licenca": "MIT",
+    "link": "https://github.com/syntax-tree/mdast-util-from-markdown#readme"
+  },
+  {
+    "nome": "mdast-util-gfm",
+    "versao": "3.1.0",
+    "licenca": "MIT",
+    "link": "https://github.com/syntax-tree/mdast-util-gfm#readme"
+  },
+  {
+    "nome": "mdast-util-gfm-autolink-literal",
+    "versao": "2.1.2",
+    "licenca": "MIT",
+    "link": "https://github.com/syntax-tree/mdast-util-gfm-autolink-literal#readme"
+  },
+  {
+    "nome": "mdast-util-gfm-footnote",
+    "versao": "2.1.0",
+    "licenca": "MIT",
+    "link": "https://github.com/syntax-tree/mdast-util-gfm-footnote#readme"
+  },
+  {
+    "nome": "mdast-util-gfm-strikethrough",
+    "versao": "2.0.1",
+    "licenca": "MIT",
+    "link": "https://github.com/syntax-tree/mdast-util-gfm-strikethrough#readme"
+  },
+  {
+    "nome": "mdast-util-gfm-table",
+    "versao": "2.0.1",
+    "licenca": "MIT",
+    "link": "https://github.com/syntax-tree/mdast-util-gfm-table#readme"
+  },
+  {
+    "nome": "mdast-util-gfm-task-list-item",
+    "versao": "2.0.1",
+    "licenca": "MIT",
+    "link": "https://github.com/syntax-tree/mdast-util-gfm-task-list-item#readme"
+  },
+  {
+    "nome": "mdast-util-phrasing",
+    "versao": "4.1.0",
+    "licenca": "MIT",
+    "link": "https://github.com/syntax-tree/mdast-util-phrasing#readme"
+  },
+  {
+    "nome": "mdast-util-to-hast",
+    "versao": "13.2.2",
+    "licenca": "MIT",
+    "link": "https://github.com/syntax-tree/mdast-util-to-hast#readme"
+  },
+  {
+    "nome": "mdast-util-to-markdown",
+    "versao": "2.2.4",
+    "licenca": "MIT",
+    "link": "https://github.com/syntax-tree/mdast-util-to-markdown#readme"
+  },
+  {
+    "nome": "mdast-util-to-string",
+    "versao": "4.0.0",
+    "licenca": "MIT",
+    "link": "https://github.com/syntax-tree/mdast-util-to-string#readme"
+  },
+  {
+    "nome": "microdiff",
+    "versao": "1.6.0",
+    "licenca": "MIT",
+    "link": "https://github.com/AsyncBanana/microdiff#readme"
+  },
+  {
+    "nome": "micromark",
+    "versao": "4.0.3",
+    "licenca": "MIT",
+    "link": "https://github.com/micromark/micromark/tree/main#readme"
+  },
+  {
+    "nome": "micromark-core-commonmark",
+    "versao": "2.0.4",
+    "licenca": "MIT",
+    "link": "https://github.com/micromark/micromark/tree/main#readme"
+  },
+  {
+    "nome": "micromark-extension-gfm",
+    "versao": "3.0.0",
+    "licenca": "MIT",
+    "link": "https://github.com/micromark/micromark-extension-gfm#readme"
+  },
+  {
+    "nome": "micromark-extension-gfm-autolink-literal",
+    "versao": "2.1.0",
+    "licenca": "MIT",
+    "link": "https://github.com/micromark/micromark-extension-gfm-autolink-literal#readme"
+  },
+  {
+    "nome": "micromark-extension-gfm-footnote",
+    "versao": "2.1.0",
+    "licenca": "MIT",
+    "link": "https://github.com/micromark/micromark-extension-gfm-footnote#readme"
+  },
+  {
+    "nome": "micromark-extension-gfm-strikethrough",
+    "versao": "2.1.0",
+    "licenca": "MIT",
+    "link": "https://github.com/micromark/micromark-extension-gfm-strikethrough#readme"
+  },
+  {
+    "nome": "micromark-extension-gfm-table",
+    "versao": "2.1.2",
+    "licenca": "MIT",
+    "link": "https://github.com/micromark/micromark-extension-gfm-table#readme"
+  },
+  {
+    "nome": "micromark-extension-gfm-tagfilter",
+    "versao": "2.0.0",
+    "licenca": "MIT",
+    "link": "https://github.com/micromark/micromark-extension-gfm-tagfilter#readme"
+  },
+  {
+    "nome": "micromark-extension-gfm-task-list-item",
+    "versao": "2.1.0",
+    "licenca": "MIT",
+    "link": "https://github.com/micromark/micromark-extension-gfm-task-list-item#readme"
+  },
+  {
+    "nome": "micromark-factory-destination",
+    "versao": "2.0.1",
+    "licenca": "MIT",
+    "link": "https://github.com/micromark/micromark/tree/main#readme"
+  },
+  {
+    "nome": "micromark-factory-label",
+    "versao": "2.0.1",
+    "licenca": "MIT",
+    "link": "https://github.com/micromark/micromark/tree/main#readme"
+  },
+  {
+    "nome": "micromark-factory-space",
+    "versao": "2.1.0",
+    "licenca": "MIT",
+    "link": "https://github.com/micromark/micromark/tree/main#readme"
+  },
+  {
+    "nome": "micromark-factory-title",
+    "versao": "2.0.1",
+    "licenca": "MIT",
+    "link": "https://github.com/micromark/micromark/tree/main#readme"
+  },
+  {
+    "nome": "micromark-factory-whitespace",
+    "versao": "2.0.1",
+    "licenca": "MIT",
+    "link": "https://github.com/micromark/micromark/tree/main#readme"
+  },
+  {
+    "nome": "micromark-util-character",
+    "versao": "2.1.1",
+    "licenca": "MIT",
+    "link": "https://github.com/micromark/micromark/tree/main#readme"
+  },
+  {
+    "nome": "micromark-util-chunked",
+    "versao": "2.0.1",
+    "licenca": "MIT",
+    "link": "https://github.com/micromark/micromark/tree/main#readme"
+  },
+  {
+    "nome": "micromark-util-classify-character",
+    "versao": "2.0.1",
+    "licenca": "MIT",
+    "link": "https://github.com/micromark/micromark/tree/main#readme"
+  },
+  {
+    "nome": "micromark-util-combine-extensions",
+    "versao": "2.0.1",
+    "licenca": "MIT",
+    "link": "https://github.com/micromark/micromark/tree/main#readme"
+  },
+  {
+    "nome": "micromark-util-decode-numeric-character-reference",
+    "versao": "2.0.2",
+    "licenca": "MIT",
+    "link": "https://github.com/micromark/micromark/tree/main#readme"
+  },
+  {
+    "nome": "micromark-util-decode-string",
+    "versao": "2.0.1",
+    "licenca": "MIT",
+    "link": "https://github.com/micromark/micromark/tree/main#readme"
+  },
+  {
+    "nome": "micromark-util-edit-map",
+    "versao": "1.0.0",
+    "licenca": "MIT",
+    "link": "https://github.com/micromark/micromark/tree/main#readme"
+  },
+  {
+    "nome": "micromark-util-encode",
+    "versao": "2.0.1",
+    "licenca": "MIT",
+    "link": "https://github.com/micromark/micromark/tree/main#readme"
+  },
+  {
+    "nome": "micromark-util-html-tag-name",
+    "versao": "2.0.1",
+    "licenca": "MIT",
+    "link": "https://github.com/micromark/micromark/tree/main#readme"
+  },
+  {
+    "nome": "micromark-util-normalize-identifier",
+    "versao": "2.0.1",
+    "licenca": "MIT",
+    "link": "https://github.com/micromark/micromark/tree/main#readme"
+  },
+  {
+    "nome": "micromark-util-resolve-all",
+    "versao": "2.0.1",
+    "licenca": "MIT",
+    "link": "https://github.com/micromark/micromark/tree/main#readme"
+  },
+  {
+    "nome": "micromark-util-sanitize-uri",
+    "versao": "2.0.1",
+    "licenca": "MIT",
+    "link": "https://github.com/micromark/micromark/tree/main#readme"
+  },
+  {
+    "nome": "micromark-util-subtokenize",
+    "versao": "2.1.0",
+    "licenca": "MIT",
+    "link": "https://github.com/micromark/micromark/tree/main#readme"
+  },
+  {
+    "nome": "micromark-util-symbol",
+    "versao": "2.0.1",
+    "licenca": "MIT",
+    "link": "https://github.com/micromark/micromark/tree/main#readme"
+  },
+  {
+    "nome": "micromark-util-types",
+    "versao": "2.0.3",
+    "licenca": "MIT",
+    "link": "https://github.com/micromark/micromark/tree/main#readme"
+  },
+  {
+    "nome": "minimalistic-assert",
+    "versao": "1.0.1",
+    "licenca": "ISC",
+    "link": "https://github.com/calvinmetcalf/minimalistic-assert"
+  },
+  {
+    "nome": "minimatch",
+    "versao": "9.0.9",
+    "licenca": "ISC",
+    "link": "https://github.com/isaacs/minimatch#readme"
+  },
+  {
+    "nome": "minipass",
+    "versao": "7.1.3",
+    "licenca": "BlueOak-1.0.0",
+    "link": "https://github.com/isaacs/minipass#readme"
+  },
+  {
+    "nome": "module-details-from-path",
+    "versao": "1.0.4",
+    "licenca": "MIT",
+    "link": "https://github.com/watson/module-details-from-path#readme"
+  },
+  {
+    "nome": "ms",
+    "versao": "2.1.3",
+    "licenca": "MIT",
+    "link": "https://github.com/vercel/ms#readme"
+  },
+  {
+    "nome": "nanoid",
+    "versao": "3.3.20",
+    "licenca": "MIT",
+    "link": "https://github.com/ai/nanoid#readme"
+  },
+  {
+    "nome": "nanoid",
+    "versao": "5.1.16",
+    "licenca": "MIT",
+    "link": "https://github.com/ai/nanoid#readme"
+  },
+  {
+    "nome": "nanoid",
+    "versao": "6.0.2",
+    "licenca": "MIT",
+    "link": "https://github.com/ai/nanoid#readme"
+  },
+  {
+    "nome": "nanostores",
+    "versao": "1.5.5",
+    "licenca": "MIT",
+    "link": "https://github.com/nanostores/nanostores#readme"
+  },
+  {
+    "nome": "negotiator",
+    "versao": "1.1.0",
+    "licenca": "MIT",
+    "link": "https://github.com/jshttp/negotiator#readme"
+  },
+  {
+    "nome": "neverpanic",
+    "versao": "0.0.8",
+    "licenca": "MIT",
+    "link": "https://github.com/bgrcs/neverpanic#readme"
+  },
+  {
+    "nome": "next",
+    "versao": "16.4.6",
+    "licenca": "MIT",
+    "link": "https://nextjs.org"
+  },
+  {
+    "nome": "next-intl",
+    "versao": "4.15.1",
+    "licenca": "MIT",
+    "link": "https://next-intl.dev"
+  },
+  {
+    "nome": "next-intl-swc-plugin-extractor",
+    "versao": "4.15.1",
+    "licenca": "MIT",
+    "link": "https://next-intl.dev"
+  },
+  {
+    "nome": "node-addon-api",
+    "versao": "7.1.1",
+    "licenca": "MIT",
+    "link": "https://github.com/nodejs/node-addon-api"
+  },
+  {
+    "nome": "node-domexception",
+    "versao": "1.0.0",
+    "licenca": "MIT",
+    "link": "https://github.com/jimmywarting/node-domexception#readme"
+  },
+  {
+    "nome": "node-fetch",
+    "versao": "2.7.0",
+    "licenca": "MIT",
+    "link": "https://github.com/node-fetch/node-fetch"
+  },
+  {
+    "nome": "node-fetch",
+    "versao": "3.3.2",
+    "licenca": "MIT",
+    "link": "https://github.com/node-fetch/node-fetch"
+  },
+  {
+    "nome": "node-releases",
+    "versao": "2.0.64",
+    "licenca": "MIT",
+    "link": "https://github.com/chicoxyzzy/node-releases#readme"
+  },
+  {
+    "nome": "nodemailer",
+    "versao": "10.6.0",
+    "licenca": "MIT-0",
+    "link": "https://nodemailer.com/"
+  },
+  {
+    "nome": "openapi3-ts",
+    "versao": "4.6.2",
+    "licenca": "MIT",
+    "link": "https://github.com/metadevpro/openapi3-ts#readme"
+  },
+  {
+    "nome": "oxc-walker",
+    "versao": "1.1.1",
+    "licenca": "MIT",
+    "link": "https://github.com/oxc-project/oxc-walker#readme"
+  },
+  {
+    "nome": "p-limit",
+    "versao": "2.3.0",
+    "licenca": "MIT",
+    "link": "https://github.com/sindresorhus/p-limit#readme"
+  },
+  {
+    "nome": "p-locate",
+    "versao": "4.1.0",
+    "licenca": "MIT",
+    "link": "https://github.com/sindresorhus/p-locate#readme"
+  },
+  {
+    "nome": "p-try",
+    "versao": "2.2.0",
+    "licenca": "MIT",
+    "link": "https://github.com/sindresorhus/p-try#readme"
+  },
+  {
+    "nome": "package-json-from-dist",
+    "versao": "1.0.1",
+    "licenca": "BlueOak-1.0.0",
+    "link": "https://github.com/isaacs/package-json-from-dist#readme"
+  },
+  {
+    "nome": "pako",
+    "versao": "1.0.11",
+    "licenca": "(MIT AND Zlib)",
+    "link": "https://github.com/nodeca/pako#readme"
+  },
+  {
+    "nome": "pako",
+    "versao": "2.2.0",
+    "licenca": "(MIT AND Zlib)",
+    "link": "https://github.com/nodeca/pako#readme"
+  },
+  {
+    "nome": "parse5",
+    "versao": "8.1.1",
+    "licenca": "MIT",
+    "link": "https://parse5.js.org"
+  },
+  {
+    "nome": "path-exists",
+    "versao": "4.0.0",
+    "licenca": "MIT",
+    "link": "https://github.com/sindresorhus/path-exists#readme"
+  },
+  {
+    "nome": "path-key",
+    "versao": "3.1.1",
+    "licenca": "MIT",
+    "link": "https://github.com/sindresorhus/path-key#readme"
+  },
+  {
+    "nome": "path-parse",
+    "versao": "1.0.7",
+    "licenca": "MIT",
+    "link": "https://github.com/jbgutierrez/path-parse#readme"
+  },
+  {
+    "nome": "path-scurry",
+    "versao": "1.11.1",
+    "licenca": "BlueOak-1.0.0",
+    "link": "https://github.com/isaacs/path-scurry#readme"
+  },
+  {
+    "nome": "pathe",
+    "versao": "2.0.3",
+    "licenca": "MIT",
+    "link": "https://github.com/unjs/pathe#readme"
+  },
+  {
+    "nome": "pdf-lib",
+    "versao": "1.17.1",
+    "licenca": "MIT",
+    "link": "https://pdf-lib.js.org"
+  },
+  {
+    "nome": "pg",
+    "versao": "8.23.1",
+    "licenca": "MIT",
+    "link": "https://github.com/brianc/node-postgres"
+  },
+  {
+    "nome": "pg-cloudflare",
+    "versao": "1.4.1",
+    "licenca": "MIT",
+    "link": "https://github.com/brianc/node-postgres#readme"
+  },
+  {
+    "nome": "pg-connection-string",
+    "versao": "2.14.1",
+    "licenca": "MIT",
+    "link": "https://github.com/brianc/node-postgres/tree/master/packages/pg-connection-string"
+  },
+  {
+    "nome": "pg-int8",
+    "versao": "1.0.1",
+    "licenca": "ISC",
+    "link": "https://github.com/charmander/pg-int8#readme"
+  },
+  {
+    "nome": "pg-pool",
+    "versao": "3.14.0",
+    "licenca": "MIT",
+    "link": "https://github.com/brianc/node-postgres/tree/master/packages/pg-pool#readme"
+  },
+  {
+    "nome": "pg-protocol",
+    "versao": "1.16.1",
+    "licenca": "MIT",
+    "link": "https://github.com/brianc/node-postgres#readme"
+  },
+  {
+    "nome": "pg-types",
+    "versao": "2.2.0",
+    "licenca": "MIT",
+    "link": "https://github.com/brianc/node-pg-types"
+  },
+  {
+    "nome": "pgpass",
+    "versao": "1.0.5",
+    "licenca": "MIT",
+    "link": "https://github.com/hoegaarden/pgpass#readme"
+  },
+  {
+    "nome": "picocolors",
+    "versao": "1.1.1",
+    "licenca": "ISC",
+    "link": "https://github.com/alexeyraspopov/picocolors#readme"
+  },
+  {
+    "nome": "picomatch",
+    "versao": "4.0.7",
+    "licenca": "MIT",
+    "link": "https://github.com/micromatch/picomatch"
+  },
+  {
+    "nome": "pizzip",
+    "versao": "3.3.0",
+    "licenca": "(MIT OR GPL-3.0)",
+    "link": "https://github.com/open-xml-templating/pizzip#readme"
+  },
+  {
+    "nome": "pngjs",
+    "versao": "5.0.0",
+    "licenca": "MIT",
+    "link": "https://github.com/lukeapage/pngjs"
+  },
+  {
+    "nome": "po-parser",
+    "versao": "2.2.0",
+    "licenca": "MIT",
+    "link": "https://github.com/amannn/po-parser"
+  },
+  {
+    "nome": "postcss",
+    "versao": "8.5.23",
+    "licenca": "MIT",
+    "link": "https://postcss.org/"
+  },
+  {
+    "nome": "postcss",
+    "versao": "8.5.33",
+    "licenca": "MIT",
+    "link": "https://postcss.org/"
+  },
+  {
+    "nome": "postgres-array",
+    "versao": "2.0.0",
+    "licenca": "MIT",
+    "link": "https://github.com/bendrucker/postgres-array#readme"
+  },
+  {
+    "nome": "postgres-bytea",
+    "versao": "1.0.1",
+    "licenca": "MIT",
+    "link": "https://github.com/bendrucker/postgres-bytea#readme"
+  },
+  {
+    "nome": "postgres-date",
+    "versao": "1.0.7",
+    "licenca": "MIT",
+    "link": "https://github.com/bendrucker/postgres-date#readme"
+  },
+  {
+    "nome": "postgres-interval",
+    "versao": "1.2.0",
+    "licenca": "MIT",
+    "link": "https://github.com/bendrucker/postgres-interval#readme"
+  },
+  {
+    "nome": "pptxgenjs",
+    "versao": "4.0.1",
+    "licenca": "MIT",
+    "link": "https://gitbrent.github.io/PptxGenJS/"
+  },
+  {
+    "nome": "pretty-ms",
+    "versao": "10.0.0",
+    "licenca": "MIT",
+    "link": "https://github.com/sindresorhus/pretty-ms#readme"
+  },
+  {
+    "nome": "process-nextick-args",
+    "versao": "2.0.1",
+    "licenca": "MIT",
+    "link": "https://github.com/calvinmetcalf/process-nextick-args"
+  },
+  {
+    "nome": "property-information",
+    "versao": "7.2.0",
+    "licenca": "MIT",
+    "link": "https://github.com/wooorm/property-information#readme"
+  },
+  {
+    "nome": "proto-parser",
+    "versao": "0.0.9",
+    "licenca": "ISC",
+    "link": "https://github.com/lancewuz/proto-parser"
+  },
+  {
+    "nome": "protobufjs",
+    "versao": "7.6.6",
+    "licenca": "BSD-3-Clause",
+    "link": "https://protobufjs.github.io/protobuf.js/"
+  },
+  {
+    "nome": "pvtsutils",
+    "versao": "1.3.6",
+    "licenca": "MIT",
+    "link": "https://github.com/PeculiarVentures/pvtsutils#readme"
+  },
+  {
+    "nome": "pvutils",
+    "versao": "1.2.0",
+    "licenca": "MIT",
+    "link": "https://github.com/PeculiarVentures/pvutils#readme"
+  },
+  {
+    "nome": "qrcode",
+    "versao": "1.5.4",
+    "licenca": "MIT",
+    "link": "http://github.com/soldair/node-qrcode"
+  },
+  {
+    "nome": "queue",
+    "versao": "6.0.2",
+    "licenca": "MIT",
+    "link": "https://github.com/jessetane/queue#readme"
+  },
+  {
+    "nome": "radix-vue",
+    "versao": "1.9.17",
+    "licenca": "MIT",
+    "link": "https://github.com/unovue/radix-vue"
+  },
+  {
+    "nome": "react",
+    "versao": "19.3.0",
+    "licenca": "MIT",
+    "link": "https://react.dev/"
+  },
+  {
+    "nome": "react-dom",
+    "versao": "19.3.0",
+    "licenca": "MIT",
+    "link": "https://react.dev/"
+  },
+  {
+    "nome": "readable-stream",
+    "versao": "2.3.8",
+    "licenca": "MIT",
+    "link": "https://github.com/nodejs/readable-stream#readme"
+  },
+  {
+    "nome": "reflect-metadata",
+    "versao": "0.2.2",
+    "licenca": "Apache-2.0",
+    "link": "http://rbuckton.github.io/reflect-metadata"
+  },
+  {
+    "nome": "rehype-external-links",
+    "versao": "3.0.0",
+    "licenca": "MIT",
+    "link": "https://github.com/rehypejs/rehype-external-links#readme"
+  },
+  {
+    "nome": "rehype-format",
+    "versao": "5.0.1",
+    "licenca": "MIT",
+    "link": "https://github.com/rehypejs/rehype-format#readme"
+  },
+  {
+    "nome": "rehype-minify-whitespace",
+    "versao": "6.0.2",
+    "licenca": "MIT",
+    "link": "https://github.com/rehypejs/rehype-minify/tree/main#readme"
+  },
+  {
+    "nome": "rehype-parse",
+    "versao": "9.0.1",
+    "licenca": "MIT",
+    "link": "https://github.com/rehypejs/rehype"
+  },
+  {
+    "nome": "rehype-raw",
+    "versao": "7.0.0",
+    "licenca": "MIT",
+    "link": "https://github.com/rehypejs/rehype-raw#readme"
+  },
+  {
+    "nome": "rehype-remark",
+    "versao": "10.0.1",
+    "licenca": "MIT",
+    "link": "https://github.com/rehypejs/rehype-remark#readme"
+  },
+  {
+    "nome": "rehype-sanitize",
+    "versao": "6.0.0",
+    "licenca": "MIT",
+    "link": "https://github.com/rehypejs/rehype-sanitize#readme"
+  },
+  {
+    "nome": "rehype-stringify",
+    "versao": "10.0.1",
+    "licenca": "MIT",
+    "link": "https://github.com/rehypejs/rehype"
+  },
+  {
+    "nome": "remark-gfm",
+    "versao": "4.0.1",
+    "licenca": "MIT",
+    "link": "https://github.com/remarkjs/remark-gfm#readme"
+  },
+  {
+    "nome": "remark-parse",
+    "versao": "11.0.0",
+    "licenca": "MIT",
+    "link": "https://remark.js.org"
+  },
+  {
+    "nome": "remark-rehype",
+    "versao": "11.1.2",
+    "licenca": "MIT",
+    "link": "https://github.com/remarkjs/remark-rehype#readme"
+  },
+  {
+    "nome": "remark-stringify",
+    "versao": "11.0.0",
+    "licenca": "MIT",
+    "link": "https://remark.js.org"
+  },
+  {
+    "nome": "require-directory",
+    "versao": "2.1.1",
+    "licenca": "MIT",
+    "link": "https://github.com/troygoode/node-require-directory/"
+  },
+  {
+    "nome": "require-in-the-middle",
+    "versao": "7.5.2",
+    "licenca": "MIT",
+    "link": "https://github.com/nodejs/require-in-the-middle#readme"
+  },
+  {
+    "nome": "require-in-the-middle",
+    "versao": "8.0.1",
+    "licenca": "MIT",
+    "link": "https://github.com/nodejs/require-in-the-middle#readme"
+  },
+  {
+    "nome": "require-main-filename",
+    "versao": "2.0.0",
+    "licenca": "ISC",
+    "link": "https://github.com/yargs/require-main-filename#readme"
+  },
+  {
+    "nome": "resolve",
+    "versao": "1.22.14",
+    "licenca": "MIT",
+    "link": "https://github.com/browserify/resolve#readme"
+  },
+  {
+    "nome": "rimraf",
+    "versao": "5.0.10",
+    "licenca": "ISC",
+    "link": "https://github.com/isaacs/rimraf#readme"
+  },
+  {
+    "nome": "rolldown",
+    "versao": "1.2.19",
+    "licenca": "MIT",
+    "link": "https://rolldown.rs/"
+  },
+  {
+    "nome": "rou3",
+    "versao": "0.9.2",
+    "licenca": "MIT",
+    "link": "https://github.com/h3js/rou3#readme"
+  },
+  {
+    "nome": "safe-buffer",
+    "versao": "5.1.2",
+    "licenca": "MIT",
+    "link": "https://github.com/feross/safe-buffer"
+  },
+  {
+    "nome": "scheduler",
+    "versao": "0.28.0",
+    "licenca": "MIT",
+    "link": "https://react.dev/"
+  },
+  {
+    "nome": "semver",
+    "versao": "6.3.2",
+    "licenca": "ISC",
+    "link": "https://github.com/npm/node-semver#readme"
+  },
+  {
+    "nome": "semver",
+    "versao": "7.8.6",
+    "licenca": "ISC",
+    "link": "https://github.com/npm/node-semver#readme"
+  },
+  {
+    "nome": "set-blocking",
+    "versao": "2.0.0",
+    "licenca": "ISC",
+    "link": "https://github.com/yargs/set-blocking#readme"
+  },
+  {
+    "nome": "set-cookie-parser",
+    "versao": "3.2.3",
+    "licenca": "MIT",
+    "link": "https://github.com/nfriedly/set-cookie-parser"
+  },
+  {
+    "nome": "set-cookie-parser",
+    "versao": "4.0.0",
+    "licenca": "MIT",
+    "link": "https://github.com/nfriedly/set-cookie-parser"
+  },
+  {
+    "nome": "setimmediate",
+    "versao": "1.0.5",
+    "licenca": "MIT",
+    "link": "https://github.com/YuzuJS/setImmediate#readme"
+  },
+  {
+    "nome": "sharp",
+    "versao": "0.35.5",
+    "licenca": "Apache-2.0",
+    "link": "https://sharp.pixelplumbing.com"
+  },
+  {
+    "nome": "shebang-command",
+    "versao": "2.0.0",
+    "licenca": "MIT",
+    "link": "https://github.com/kevva/shebang-command#readme"
+  },
+  {
+    "nome": "shebang-regex",
+    "versao": "3.0.0",
+    "licenca": "MIT",
+    "link": "https://github.com/sindresorhus/shebang-regex#readme"
+  },
+  {
+    "nome": "signal-exit",
+    "versao": "4.1.0",
+    "licenca": "ISC",
+    "link": "https://github.com/tapjs/signal-exit#readme"
+  },
+  {
+    "nome": "source-map-js",
+    "versao": "1.2.2",
+    "licenca": "BSD-3-Clause",
+    "link": "https://github.com/7rulnik/source-map-js"
+  },
+  {
+    "nome": "source-map-js",
+    "versao": "1.2.4",
+    "licenca": "BSD-3-Clause",
+    "link": "https://github.com/7rulnik/source-map-js"
+  },
+  {
+    "nome": "space-separated-tokens",
+    "versao": "2.0.2",
+    "licenca": "MIT",
+    "link": "https://github.com/wooorm/space-separated-tokens#readme"
+  },
+  {
+    "nome": "split2",
+    "versao": "4.2.0",
+    "licenca": "ISC",
+    "link": "https://github.com/mcollina/split2#readme"
+  },
+  {
+    "nome": "standardwebhooks",
+    "versao": "1.3.0",
+    "licenca": "MIT",
+    "link": "https://github.com/standard-webhooks/standard-webhooks/tree/main/libraries/javascript"
+  },
+  {
+    "nome": "string_decoder",
+    "versao": "1.1.1",
+    "licenca": "MIT",
+    "link": "https://github.com/nodejs/string_decoder"
+  },
+  {
+    "nome": "string-byte-length",
+    "versao": "3.0.1",
+    "licenca": "MIT",
+    "link": "https://www.github.com/ehmicky/string-byte-length"
+  },
+  {
+    "nome": "string-byte-slice",
+    "versao": "3.0.1",
+    "licenca": "MIT",
+    "link": "https://www.github.com/ehmicky/string-byte-slice"
+  },
+  {
+    "nome": "string-width",
+    "versao": "4.2.3",
+    "licenca": "MIT",
+    "link": "https://github.com/sindresorhus/string-width#readme"
+  },
+  {
+    "nome": "string-width",
+    "versao": "5.1.2",
+    "licenca": "MIT",
+    "link": "https://github.com/sindresorhus/string-width#readme"
+  },
+  {
+    "nome": "stringify-entities",
+    "versao": "4.0.5",
+    "licenca": "MIT",
+    "link": "https://github.com/wooorm/stringify-entities#readme"
+  },
+  {
+    "nome": "strip-ansi",
+    "versao": "6.0.1",
+    "licenca": "MIT",
+    "link": "https://github.com/chalk/strip-ansi#readme"
+  },
+  {
+    "nome": "strip-ansi",
+    "versao": "7.2.0",
+    "licenca": "MIT",
+    "link": "https://github.com/chalk/strip-ansi#readme"
+  },
+  {
+    "nome": "style-mod",
+    "versao": "4.1.5",
+    "licenca": "MIT",
+    "link": "https://code.haverbeke.berlin/marijn/style-mod"
+  },
+  {
+    "nome": "styled-jsx",
+    "versao": "5.1.6",
+    "licenca": "MIT",
+    "link": "https://github.com/vercel/styled-jsx#readme"
+  },
+  {
+    "nome": "supports-color",
+    "versao": "7.2.0",
+    "licenca": "MIT",
+    "link": "https://github.com/chalk/supports-color#readme"
+  },
+  {
+    "nome": "supports-preserve-symlinks-flag",
+    "versao": "1.0.0",
+    "licenca": "MIT",
+    "link": "https://github.com/inspect-js/node-supports-preserve-symlinks-flag#readme"
+  },
+  {
+    "nome": "swrv",
+    "versao": "1.3.0",
+    "licenca": "Apache-2.0",
+    "link": "https://github.com/Kong/swrv#readme"
+  },
+  {
+    "nome": "systeminformation",
+    "versao": "5.33.23",
+    "licenca": "MIT",
+    "link": "https://systeminformation.io"
+  },
+  {
+    "nome": "tabbable",
+    "versao": "6.5.2",
+    "licenca": "MIT",
+    "link": "https://github.com/focus-trap/tabbable#readme"
+  },
+  {
+    "nome": "tagged-tag",
+    "versao": "1.0.0",
+    "licenca": "MIT",
+    "link": "https://github.com/sindresorhus/tagged-tag#readme"
+  },
+  {
+    "nome": "tailwind-merge",
+    "versao": "3.7.1",
+    "licenca": "MIT",
+    "link": "https://github.com/dcastil/tailwind-merge"
+  },
+  {
+    "nome": "tailwindcss",
+    "versao": "4.3.3",
+    "licenca": "MIT",
+    "link": "https://tailwindcss.com"
+  },
+  {
+    "nome": "temporal-polyfill",
+    "versao": "0.2.5",
+    "licenca": "MIT",
+    "link": "https://github.com/fullcalendar/temporal-polyfill#readme"
+  },
+  {
+    "nome": "temporal-spec",
+    "versao": "0.2.4",
+    "licenca": "ISC",
+    "link": "https://github.com/fullcalendar/temporal-polyfill#readme"
+  },
+  {
+    "nome": "tinyglobby",
+    "versao": "0.2.17",
+    "licenca": "MIT",
+    "link": "https://superchupu.dev/tinyglobby"
+  },
+  {
+    "nome": "tr46",
+    "versao": "0.0.3",
+    "licenca": "MIT",
+    "link": "https://github.com/Sebmaster/tr46.js#readme"
+  },
+  {
+    "nome": "trim-lines",
+    "versao": "3.0.1",
+    "licenca": "MIT",
+    "link": "https://github.com/wooorm/trim-lines#readme"
+  },
+  {
+    "nome": "trim-trailing-lines",
+    "versao": "2.1.0",
+    "licenca": "MIT",
+    "link": "https://github.com/wooorm/trim-trailing-lines#readme"
+  },
+  {
+    "nome": "trough",
+    "versao": "2.2.0",
+    "licenca": "MIT",
+    "link": "https://github.com/wooorm/trough#readme"
+  },
+  {
+    "nome": "truncate-json",
+    "versao": "3.0.1",
+    "licenca": "MIT",
+    "link": "https://www.github.com/ehmicky/truncate-json"
+  },
+  {
+    "nome": "ts-algebra",
+    "versao": "2.0.0",
+    "licenca": "MIT",
+    "link": "https://github.com/ThomasAribart/ts-algebra#readme"
+  },
+  {
+    "nome": "tslib",
+    "versao": "1.14.1",
+    "licenca": "0BSD",
+    "link": "https://www.typescriptlang.org/"
+  },
+  {
+    "nome": "tslib",
+    "versao": "2.9.1",
+    "licenca": "0BSD",
+    "link": "https://www.typescriptlang.org/"
+  },
+  {
+    "nome": "tsyringe",
+    "versao": "4.10.0",
+    "licenca": "MIT",
+    "link": "https://github.com/Microsoft/tsyringe#readme"
+  },
+  {
+    "nome": "type-fest",
+    "versao": "5.10.0",
+    "licenca": "(MIT OR CC0-1.0)",
+    "link": "https://github.com/sindresorhus/type-fest#readme"
+  },
+  {
+    "nome": "ulid",
+    "versao": "2.4.0",
+    "licenca": "MIT",
+    "link": "https://github.com/ulid/javascript#readme"
+  },
+  {
+    "nome": "undici",
+    "versao": "8.13.1",
+    "licenca": "MIT",
+    "link": "https://undici.nodejs.org"
+  },
+  {
+    "nome": "undici-types",
+    "versao": "6.21.0",
+    "licenca": "MIT",
+    "link": "https://undici.nodejs.org"
+  },
+  {
+    "nome": "undici-types",
+    "versao": "7.24.6",
+    "licenca": "MIT",
+    "link": "https://undici.nodejs.org"
+  },
+  {
+    "nome": "unhead",
+    "versao": "3.5.3",
+    "licenca": "MIT",
+    "link": "https://unhead.unjs.io"
+  },
+  {
+    "nome": "unified",
+    "versao": "11.0.5",
+    "licenca": "MIT",
+    "link": "https://unifiedjs.com"
+  },
+  {
+    "nome": "unist-util-is",
+    "versao": "6.0.1",
+    "licenca": "MIT",
+    "link": "https://github.com/syntax-tree/unist-util-is#readme"
+  },
+  {
+    "nome": "unist-util-position",
+    "versao": "5.0.0",
+    "licenca": "MIT",
+    "link": "https://github.com/syntax-tree/unist-util-position#readme"
+  },
+  {
+    "nome": "unist-util-stringify-position",
+    "versao": "4.0.0",
+    "licenca": "MIT",
+    "link": "https://github.com/syntax-tree/unist-util-stringify-position#readme"
+  },
+  {
+    "nome": "unist-util-visit",
+    "versao": "5.2.0",
+    "licenca": "MIT",
+    "link": "https://github.com/syntax-tree/unist-util-visit#readme"
+  },
+  {
+    "nome": "unist-util-visit-parents",
+    "versao": "6.1.0",
+    "licenca": "MIT",
+    "link": "https://github.com/syntax-tree/unist-util-visit-parents#readme"
+  },
+  {
+    "nome": "unpdf",
+    "versao": "2.2.1",
+    "licenca": "MIT",
+    "link": "https://github.com/unjs/unpdf#readme"
+  },
+  {
+    "nome": "unplugin",
+    "versao": "3.7.0",
+    "licenca": "MIT",
+    "link": "https://unplugin.unjs.io"
+  },
+  {
+    "nome": "update-browserslist-db",
+    "versao": "1.4.0",
+    "licenca": "MIT",
+    "link": "https://github.com/browserslist/update-db#readme"
+  },
+  {
+    "nome": "use-intl",
+    "versao": "4.15.1",
+    "licenca": "MIT",
+    "link": "https://next-intl.dev"
+  },
+  {
+    "nome": "util-deprecate",
+    "versao": "1.0.2",
+    "licenca": "MIT",
+    "link": "https://github.com/TooTallNate/util-deprecate"
+  },
+  {
+    "nome": "vfile",
+    "versao": "6.0.3",
+    "licenca": "MIT",
+    "link": "https://github.com/vfile/vfile#readme"
+  },
+  {
+    "nome": "vfile-location",
+    "versao": "5.0.4",
+    "licenca": "MIT",
+    "link": "https://github.com/vfile/vfile-location#readme"
+  },
+  {
+    "nome": "vfile-message",
+    "versao": "4.0.4",
+    "licenca": "MIT",
+    "link": "https://github.com/vfile/vfile-message#readme"
+  },
+  {
+    "nome": "vite",
+    "versao": "8.3.8",
+    "licenca": "MIT",
+    "link": "https://vite.dev"
+  },
+  {
+    "nome": "vue",
+    "versao": "3.5.46",
+    "licenca": "MIT",
+    "link": "https://vuejs.org/"
+  },
+  {
+    "nome": "vue-component-type-helpers",
+    "versao": "3.3.14",
+    "licenca": "MIT",
+    "link": "https://github.com/vuejs/language-tools#readme"
+  },
+  {
+    "nome": "vue-demi",
+    "versao": "0.14.10",
+    "licenca": "MIT",
+    "link": "https://github.com/antfu/vue-demi#readme"
+  },
+  {
+    "nome": "vue-sonner",
+    "versao": "2.0.9",
+    "licenca": "MIT",
+    "link": "https://github.com/xiaoluoboding/vue-sonner"
+  },
+  {
+    "nome": "w3c-keyname",
+    "versao": "2.2.8",
+    "licenca": "MIT",
+    "link": "https://github.com/marijnh/w3c-keyname#readme"
+  },
+  {
+    "nome": "web-namespaces",
+    "versao": "2.0.1",
+    "licenca": "MIT",
+    "link": "https://github.com/wooorm/web-namespaces#readme"
+  },
+  {
+    "nome": "web-streams-polyfill",
+    "versao": "3.3.3",
+    "licenca": "MIT",
+    "link": "https://github.com/MattiasBuelens/web-streams-polyfill#readme"
+  },
+  {
+    "nome": "webidl-conversions",
+    "versao": "3.0.1",
+    "licenca": "BSD-2-Clause",
+    "link": "https://github.com/jsdom/webidl-conversions#readme"
+  },
+  {
+    "nome": "webpack-virtual-modules",
+    "versao": "0.6.2",
+    "licenca": "MIT",
+    "link": "https://github.com/sysgears/webpack-virtual-modules#readme"
+  },
+  {
+    "nome": "whatwg-url",
+    "versao": "5.0.0",
+    "licenca": "MIT",
+    "link": "https://github.com/jsdom/whatwg-url#readme"
+  },
+  {
+    "nome": "which",
+    "versao": "2.0.2",
+    "licenca": "ISC",
+    "link": "https://github.com/isaacs/node-which#readme"
+  },
+  {
+    "nome": "which-module",
+    "versao": "2.0.1",
+    "licenca": "ISC",
+    "link": "https://github.com/nexdrew/which-module#readme"
+  },
+  {
+    "nome": "wrap-ansi",
+    "versao": "6.2.0",
+    "licenca": "MIT",
+    "link": "https://github.com/chalk/wrap-ansi#readme"
+  },
+  {
+    "nome": "wrap-ansi",
+    "versao": "7.0.0",
+    "licenca": "MIT",
+    "link": "https://github.com/chalk/wrap-ansi#readme"
+  },
+  {
+    "nome": "wrap-ansi",
+    "versao": "8.1.0",
+    "licenca": "MIT",
+    "link": "https://github.com/chalk/wrap-ansi#readme"
+  },
+  {
+    "nome": "xtend",
+    "versao": "4.0.2",
+    "licenca": "MIT",
+    "link": "https://github.com/Raynos/xtend"
+  },
+  {
+    "nome": "y18n",
+    "versao": "4.0.3",
+    "licenca": "ISC",
+    "link": "https://github.com/yargs/y18n"
+  },
+  {
+    "nome": "y18n",
+    "versao": "5.0.8",
+    "licenca": "ISC",
+    "link": "https://github.com/yargs/y18n"
+  },
+  {
+    "nome": "yallist",
+    "versao": "3.1.1",
+    "licenca": "ISC",
+    "link": "https://github.com/isaacs/yallist#readme"
+  },
+  {
+    "nome": "yaml",
+    "versao": "2.9.1",
+    "licenca": "ISC",
+    "link": "https://eemeli.org/yaml/"
+  },
+  {
+    "nome": "yargs",
+    "versao": "15.4.1",
+    "licenca": "MIT",
+    "link": "https://yargs.js.org/"
+  },
+  {
+    "nome": "yargs",
+    "versao": "17.7.3",
+    "licenca": "MIT",
+    "link": "https://yargs.js.org/"
+  },
+  {
+    "nome": "yargs-parser",
+    "versao": "18.1.3",
+    "licenca": "ISC",
+    "link": "https://github.com/yargs/yargs-parser#readme"
+  },
+  {
+    "nome": "yargs-parser",
+    "versao": "21.1.1",
+    "licenca": "ISC",
+    "link": "https://github.com/yargs/yargs-parser#readme"
+  },
+  {
+    "nome": "zod",
+    "versao": "4.6.7",
+    "licenca": "MIT",
+    "link": "https://zod.dev"
+  },
+  {
+    "nome": "zwitch",
+    "versao": "2.0.4",
+    "licenca": "MIT",
+    "link": "https://github.com/wooorm/zwitch#readme"
+  }
+]

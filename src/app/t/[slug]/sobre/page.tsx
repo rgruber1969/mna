@@ -11,7 +11,10 @@ import { AssinaturaRgruber, Cartao, Titulo } from "@/components/ui/basicos";
 import { EsqueletoDeTela } from "@/components/ui/esqueletos";
 import { FUNCIONALIDADES, modoDa, type Funcionalidade } from "@/config/funcionalidades";
 import { produto } from "@/config/produto";
-import { VERSAO } from "@/config/versao";
+import { ambienteDaVersao, VERSAO } from "@/config/versao";
+import componentes from "@/config/componentes-de-codigo-aberto.json";
+import { ComponentesDeCodigoAberto } from "@/components/sobre/componentes-de-codigo-aberto";
+import { TermosEPrivacidade } from "@/components/sobre/termos";
 
 const ITENS_CRIPTOGRAFADOS = ["cpf", "conjuge", "banco", "anexos", "senha", "links"] as const;
 const NOVIDADES = ["a", "b", "c", "d", "e"] as const;
@@ -34,7 +37,11 @@ function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
   );
 }
 
-/** Tela "Sobre" (pedido de 2026-11-25): versão, segurança dos dados e funcionalidades. */
+/**
+ * Tela "Sobre" (pedido de 2026-11-25): versão, segurança dos dados,
+ * funcionalidades, termos de uso e privacidade (rascunho) e componentes de
+ * código aberto (pedido de 2026-11-30).
+ */
 async function Painel({ aba }: { aba: Promise<string | undefined> }) {
   await connection();
   const acesso = await obterAcesso(new Headers(await headers()));
@@ -44,12 +51,7 @@ async function Painel({ aba }: { aba: Promise<string | undefined> }) {
   const [t, tRodape] = await Promise.all([getTranslations("sobre"), getTranslations("rodape")]);
   const ids = Object.keys(FUNCIONALIDADES) as Funcionalidade[];
   const modos = ids.map((id) => [id, modoDa(id)] as const);
-  const ambiente =
-    process.env.NODE_ENV !== "production"
-      ? "local"
-      : modos.some(([, m]) => m === "simulada")
-        ? "demonstracao"
-        : "producao";
+  const ambiente = ambienteDaVersao();
   const p = "text-muted text-sm leading-relaxed";
   return (
     <EstruturaDoTenant acesso={acesso}>
@@ -62,6 +64,8 @@ async function Painel({ aba }: { aba: Promise<string | undefined> }) {
               { id: "versao", rotulo: t("abas.versao") },
               { id: "seguranca", rotulo: t("abas.seguranca") },
               { id: "funcionalidades", rotulo: t("abas.funcionalidades") },
+              { id: "termos", rotulo: t("abas.termos") },
+              { id: "componentes", rotulo: t("abas.componentes") },
             ]}
           >
             <PainelDeAba id="versao">
@@ -147,6 +151,12 @@ async function Painel({ aba }: { aba: Promise<string | undefined> }) {
                   ))}
                 </tbody>
               </table>
+            </PainelDeAba>
+            <PainelDeAba id="termos">
+              <TermosEPrivacidade />
+            </PainelDeAba>
+            <PainelDeAba id="componentes">
+              <ComponentesDeCodigoAberto itens={componentes} />
             </PainelDeAba>
           </Abas>
         </Cartao>

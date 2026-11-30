@@ -1,11 +1,14 @@
 {
   "sobre": {
     "titulo": "Sobre",
-    "subtitulo": "Versão, segurança dos dados e funcionalidades do {produto}.",
+    "subtitulo": "Versão, segurança dos dados, funcionalidades, termos e componentes do {produto}.",
+    "subtituloConsole": "Versão, termos e componentes de código aberto do {produto}.",
     "abas": {
       "versao": "Versão",
       "seguranca": "Segurança",
-      "funcionalidades": "Funcionalidades"
+      "funcionalidades": "Funcionalidades",
+      "termos": "Termos de uso e privacidade",
+      "componentes": "Componentes de código aberto"
     },
     "versao": {
       "produto": "Produto",
@@ -102,6 +105,90 @@
         "gatilhosDeTarefas": "Tarefas automáticas e gatilhos",
         "assistente": "Pergunte ao sistema"
       }
+    },
+    "termos": {
+      "rascunhoTitulo": "RASCUNHO — texto-modelo, ainda sem validade.",
+      "rascunho": "Este texto é um modelo genérico, a ser revisado e completado pelo jurídico antes de valer. Até lá, valem os contratos assinados entre o escritório e os clientes dele e entre a plataforma e o escritório.",
+      "indice": "Índice",
+      "termosTitulo": "Termos de uso",
+      "termosIntro": "Estes termos tratam do uso do {produto}, sistema de acompanhamento de processos de M&A oferecido aos escritórios contratantes. Ao usar o sistema, a pessoa declara conhecer estes termos. [A revisar pelo jurídico.]",
+      "termos": {
+        "objeto": {
+          "titulo": "Objeto",
+          "texto": "O {produto} permite organizar negócios, etapas, documentos, tarefas, mensagens e contratos ligados a processos de M&A. O uso depende de contrato entre o escritório e a plataforma. [Detalhar o escopo contratado.]"
+        },
+        "conta": {
+          "titulo": "Conta e acesso",
+          "texto": "O acesso é pessoal e intransferível, liberado por convite do escritório. Cada pessoa guarda a própria senha e os fatores de verificação e avisa o administrador do escritório em caso de suspeita de uso indevido. [Confirmar responsabilidades.]"
+        },
+        "uso": {
+          "titulo": "Uso permitido",
+          "texto": "O sistema deve ser usado só para as finalidades dos processos em que a pessoa participa, respeitando o sigilo dos negócios e as permissões recebidas. É proibido tentar acessar dados de outros escritórios ou de negócios sem permissão. [Completar as condutas vedadas.]"
+        },
+        "conteudo": {
+          "titulo": "Conteúdo enviado",
+          "texto": "Documentos, mensagens e dados enviados continuam pertencendo a quem os enviou ou ao cliente do escritório. A plataforma só os trata para prestar o serviço contratado. [Revisar cláusula de propriedade e licença de uso.]"
+        },
+        "disponibilidade": {
+          "titulo": "Disponibilidade e suporte",
+          "texto": "A plataforma busca manter o sistema disponível e avisa com antecedência as manutenções programadas. O suporte é feito por meio do administrador do escritório. [Definir níveis de serviço, se houver.]"
+        },
+        "responsabilidade": {
+          "titulo": "Responsabilidades",
+          "texto": "Cada parte responde pelo que estiver sob o seu controle, nos limites do contrato. [Cláusula a redigir pelo jurídico.]"
+        },
+        "alteracoes": {
+          "titulo": "Alterações destes termos",
+          "texto": "Mudanças nestes termos serão avisadas no próprio sistema antes de entrarem em vigor. [Definir prazo de aviso.]"
+        }
+      },
+      "termosPrivacidade": "O tratamento de dados pessoais segue a",
+      "privacidadeTitulo": "Política de privacidade",
+      "privacidadeIntro": "Esta política explica, em linguagem simples, como o {produto} trata dados pessoais, conforme a Lei Geral de Proteção de Dados (LGPD). [A revisar pelo jurídico.]",
+      "privacidade": {
+        "papeis": {
+          "titulo": "Quem é responsável",
+          "texto": "Em regra, o escritório contratante decide sobre os dados dos seus clientes e negócios (controlador) e a plataforma os trata em nome dele (operadora). [Confirmar papéis e indicar o encarregado (DPO) de cada um.]"
+        },
+        "dados": {
+          "titulo": "Dados tratados",
+          "texto": "Dados de cadastro (nome, e-mail, telefone), dados das pessoas e empresas envolvidas nos negócios, documentos enviados e registros de uso e de segurança (auditoria). Dados mais sensíveis, como CPF, RG e dados bancários, são criptografados um a um. [Conferir com o inventário de dados pessoais.]"
+        },
+        "finalidades": {
+          "titulo": "Para que os dados são usados",
+          "texto": "Para executar os contratos de assessoria e de uso do sistema, cumprir obrigações legais e manter a segurança (base legal: execução de contrato, obrigação legal e legítimo interesse, conforme o caso). [Revisar bases legais.]"
+        },
+        "compartilhamento": {
+          "titulo": "Compartilhamento",
+          "texto": "Os dados só são compartilhados com fornecedores necessários ao funcionamento do sistema (hospedagem, armazenamento, envio de e-mails e, quando ligada pelo escritório, assinatura eletrônica), sob contrato e com dados guardados no Brasil sempre que possível. [Listar os fornecedores.]"
+        },
+        "retencao": {
+          "titulo": "Por quanto tempo",
+          "texto": "Os dados ficam guardados enquanto durar o contrato e pelos prazos exigidos por lei; depois, são excluídos ou anonimizados. [Definir prazos.]"
+        },
+        "direitos": {
+          "titulo": "Seus direitos",
+          "texto": "Você pode pedir confirmação, acesso, correção, anonimização, portabilidade ou exclusão dos seus dados, além de informações sobre o compartilhamento. Fale primeiro com o administrador do seu escritório. [Indicar canal formal e prazos de resposta.]"
+        },
+        "seguranca": {
+          "titulo": "Segurança",
+          "texto": "Os dados de cada escritório ficam separados pelo próprio banco de dados, o acesso segue perfis e permissões, ações relevantes ficam registradas e nenhum dado pessoal vai para os registros técnicos (logs). Mais detalhes na aba Segurança."
+        },
+        "contato": {
+          "titulo": "Contato",
+          "texto": "Dúvidas sobre esta política: administrador do seu escritório. [Incluir contato do encarregado (DPO).]"
+        }
+      }
+    },
+    "componentes": {
+      "intro": "Componentes de código aberto usados pelo sistema em produção ({total} pacotes), com a licença de cada um. A lista é gerada automaticamente a cada versão.",
+      "buscar": "Buscar por nome ou licença",
+      "nenhum": "Nenhum componente encontrado.",
+      "colunaNome": "Componente",
+      "colunaVersao": "Versão",
+      "colunaLicenca": "Licença",
+      "colunaLink": "Página",
+      "abrir": "Abrir"
     }
   }
 }

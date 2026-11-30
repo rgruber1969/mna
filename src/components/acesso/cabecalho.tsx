@@ -35,7 +35,7 @@ export async function Cabecalho({
 }: {
   area: string;
   usuario: { nome: string; foto?: string | null };
-  /** Console da plataforma: mostra o link para a equipe da RGRUBER. */
+  /** Console da plataforma: mostra os links para a equipe da RGRUBER e para "Sobre". */
   console?: boolean;
 }) {
   const t = await getTranslations("cabecalho");
@@ -46,9 +46,14 @@ export async function Cabecalho({
       </Link>
       <div className="flex items-center gap-4 text-sm">
         {noConsole && (
-          <Link href="/equipe" className="text-primary font-medium">
-            {t("equipe")}
-          </Link>
+          <>
+            <Link href="/equipe" className="text-primary font-medium">
+              {t("equipe")}
+            </Link>
+            <Link href="/sobre" className="text-primary font-medium">
+              {t("sobre")}
+            </Link>
+          </>
         )}
         <Usuario usuario={usuario} />
       </div>
