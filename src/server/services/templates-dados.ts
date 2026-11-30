@@ -32,7 +32,7 @@ import { listarContratos, obterContrato } from "./contratos";
 import { etapasDoNegocio } from "./etapas";
 import { andamentoDoNegocio } from "./negocios-andamento";
 import { obterNegocio } from "./negocios";
-import { condicoesDaOferta, ofertasDoNegocio } from "./ofertas";
+import { condicoesDaOferta, ofertasDoNegocio, type TermosDaOferta } from "./ofertas";
 import { pode } from "./permissoes/verificador";
 import { valuationsDoNegocio } from "./valuations";
 
@@ -143,7 +143,16 @@ const vazio = (campos: string[]): Linha => Object.fromEntries(campos.map((c) => 
 /** Tipos de vínculo que contam como sócios e representantes da vendedora (destinatários). */
 const VINCULOS_DE_SOCIOS = new Set(["socio", "administrador", "representante-legal", "procurador"]);
 
-export async function dadosDoNegocio(a: AcessoTenant, id: string): Promise<Registro | null> {
+/**
+ * Dados do negócio para as tags. Com `ofertaId` (destino "oferta", adendo de
+ * 2026-11-30), as condições, a compradora e as parcelas são as daquela oferta
+ * (que a pessoa precisa ver), e entra o grupo `oferta`.
+ */
+export async function dadosDoNegocio(
+  a: AcessoTenant,
+  id: string,
+  opcoes: { ofertaId?: string } = {},
+): Promise<Registro | null> {
   const n = await obterNegocio(a, id).catch(() => null);
   if (!n) return null;
   const tr = await tradutor();
@@ -195,10 +204,15 @@ export async function dadosDoNegocio(a: AcessoTenant, id: string): Promise<Regis
   const vendedoras = vendedorasDoNegocio.map(naLista);
   const compradoras = compradorasDoNegocio.map(naLista);
   // Compradora escolhida: a "Escolhida" no funil, a da oferta aceita ou a única que a pessoa vê.
-  const escolhida =
-    compradorasDoNegocio.find((e) => e.situacaoFunil === "escolhida") ??
-    compradorasDoNegocio.find((e) => e.empresaId === condicoes?.condicoes.compradoraId) ??
-    (compradorasDoNegocio.length === 1 ? compradorasDoNegocio[0] : undefined);
+  // Destino oferta: a oferta pedida, entre as que a pessoa vê.
+  const daOferta = opcoes.ofertaId ? ofertas?.ofertas.find((o) => o.id === opcoes.ofertaId) : undefined;
+  if (opcoes.ofertaId && !daOferta) return null;
+  const escolhida = daOferta
+    ? (compradorasDoNegocio.find((e) => e.empresaId === daOferta.compradoraId) ??
+      n.empresas.find((e) => e.empresaId === daOferta.compradoraId))
+    : (compradorasDoNegocio.find((e) => e.situacaoFunil === "escolhida") ??
+      compradorasDoNegocio.find((e) => e.empresaId === condicoes?.condicoes.compradoraId) ??
+      (compradorasDoNegocio.length === 1 ? compradorasDoNegocio[0] : undefined));
   const comoEmpresa = (e: (typeof n.empresas)[number] | undefined): Linha =>
     e
       ? {
@@ -271,7 +285,7 @@ export async function dadosDoNegocio(a: AcessoTenant, id: string): Promise<Regis
       }));
 
   // Preço e estrutura: condições da oferta escolhida (só para quem vê aquela oferta).
-  const c = condicoes?.condicoes;
+  const c = daOferta ?? condicoes?.condicoes;
   const base = num(c?.enterpriseValue) ?? num(c?.equityValue);
   const pctDe = (v: number | null) => (v !== null && base ? (v / base) * 100 : null);
   const vista = num(c?.parcelaVista);
@@ -288,7 +302,8 @@ export async function dadosDoNegocio(a: AcessoTenant, id: string): Promise<Regis
   });
   const parcelado = (c?.parcelas ?? []).reduce((s, p) => s + (num(p.valor) ?? 0), 0);
   const earnout = num(c?.earnoutValor);
-  const oferta = condicoes?.ofertaId ? ofertas?.ofertas.find((o) => o.id === condicoes.ofertaId) : undefined;
+  const oferta =
+    daOferta ?? (condicoes?.ofertaId ? ofertas?.ofertas.find((o) => o.id === condicoes.ofertaId) : undefined);
   const condicoesDados: Linha = c
     ? {
         compradora: c.compradora,
@@ -315,6 +330,7 @@ export async function dadosDoNegocio(a: AcessoTenant, id: string): Promise<Regis
         exclusividade: c.exclusividade ?? "",
         naoConcorrencia: c.naoConcorrencia ?? "",
         observacoes: c.observacoes ?? "",
+        ...termosParaDados(c.termos, tr),
       }
     : {};
 
@@ -403,8 +419,73 @@ export async function dadosDoNegocio(a: AcessoTenant, id: string): Promise<Regis
       coordenadores: n.participantes
         .filter((p) => p.coordenador)
         .map((p) => ({ nome: p.nome, email: emailDe.get(p.pessoaId) ?? "" })),
+      testemunhas: (c?.termos?.testemunhas ?? []).map((w) => ({ nome: w.nome, email: w.email ?? "" })),
+      ...(daOferta
+        ? {
+            oferta: {
+              rodada: String(daOferta.rodada),
+              data: br(daOferta.data),
+              dataExtenso: dataPorExtenso(daOferta.data),
+              instrumento: tr(`ofertas.instrumentos.${daOferta.instrumento}`),
+              compradora: daOferta.compradora,
+            },
+          }
+        : {}),
     },
   };
+}
+
+/** "2026-03-31" → "31 de março de 2026". */
+function dataPorExtenso(iso: string | null | undefined): string {
+  if (!iso) return "";
+  const [ano, mes, dia] = iso.split("-").map(Number);
+  return new Date(Date.UTC(ano, mes - 1, dia, 12)).toLocaleDateString("pt-BR", {
+    timeZone: "UTC",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
+
+/** Termos da carta (2026-11-30) para as tags: números com extenso e o texto da carta ("90 (noventa) dias"). */
+function termosParaDados(
+  t: TermosDaOferta | undefined,
+  tr: (k: string, p?: Record<string, string | number>) => string,
+): Linha {
+  const x = t ?? {};
+  const saida: Linha = {};
+  const prazo = (campo: keyof TermosDaOferta, unidade: "dias" | "meses" | "anos") => {
+    const n = x[campo] as number | null | undefined;
+    saida[campo] = n ? String(n) : "";
+    saida[`${campo}Extenso`] = n ? inteiroPorExtenso(n) : "";
+    saida[`${campo}Texto`] = n
+      ? `${n} (${inteiroPorExtenso(n)}) ${tr(`templates.dados.${unidade}`, { n })}`
+      : "";
+  };
+  prazo("negociacaoDias", "dias");
+  prazo("renovacaoDias", "dias");
+  prazo("validadeDias", "dias");
+  prazo("exclusividadeDias", "dias");
+  prazo("confidencialidadeAnos", "anos");
+  prazo("retencaoMeses", "meses");
+  prazo("earnoutMeses", "meses");
+  saida.dataAlvo = br(x.dataAlvo);
+  saida.dataAlvoExtenso = dataPorExtenso(x.dataAlvo);
+  for (const k of [
+    "prazoClosing",
+    "naoConcorrenciaPrazo",
+    "naoConcorrenciaLimite",
+    "retencaoPrazo",
+    "earnoutApuracao",
+    "apelidoVendedoras",
+    "apelidoCompradora",
+  ] as const)
+    saida[k] = x[k] ?? "";
+  Object.assign(saida, reaisEExtenso("exclusividadeMulta", x.exclusividadeMulta));
+  Object.assign(saida, reaisEExtenso("naoConcorrenciaMulta", x.naoConcorrenciaMulta));
+  Object.assign(saida, pctEExtenso("exclusividadeMultaPercentual", num(x.exclusividadeMultaPercentual)));
+  Object.assign(saida, pctEExtenso("naoConcorrenciaMultaPercentual", num(x.naoConcorrenciaMultaPercentual)));
+  return saida;
 }
 
 // --- Contrato --------------------------------------------------------------------------------

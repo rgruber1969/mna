@@ -37,7 +37,7 @@ describe("análise do modelo (LOI fictícia)", () => {
     expect(sugestao(3, "450")).toBe("{{compradora.numero}}");
     expect(sugestao(3, "Jardim Exemplo")).toBe("{{compradora.bairro}}");
     expect(sugestao(3, "89000-123")).toBe("{{compradora.cep}}");
-    expect(sugestao(3, "Alfa Soft")).toBe("{{compradora.nomeFantasia}}");
+    expect(sugestao(3, "Alfa Soft")).toBe("{{condicoes.apelidoCompradora}}");
   });
 
   it("5–6. percentual com extenso e vendedoras com CNPJ e apelido coletivo", () => {
@@ -50,10 +50,9 @@ describe("análise do modelo (LOI fictícia)", () => {
       ),
     ).toBe("{{negocio.vendedorasComCnpj}}");
     const gd = achados.find((a) => a.valor === "GD");
-    expect(gd).toMatchObject({
-      sugestao: "{{livre.apelido_vendedoras}}",
-      livre: { tipo: "texto", exemplo: "GD" },
-    });
+    // O apelido das vendedoras agora é campo da oferta (termos da carta).
+    expect(gd).toMatchObject({ sugestao: "{{condicoes.apelidoVendedoras}}" });
+    expect(gd?.livre).toBeUndefined();
   });
 
   it("7–9. valuation, à vista e parcelado com os extensos e a lista de parcelas", () => {
@@ -77,34 +76,39 @@ describe("análise do modelo (LOI fictícia)", () => {
   it("10–12. retenção (com espaço não separável), correção e earn-out", () => {
     expect(sugestao(7, "R$ 500.000,00")).toBe("{{condicoes.retencaoValor}}");
     expect(sugestao(7, "quinhentos mil reais")).toBe("{{condicoes.retencaoValorExtenso}}");
-    expect(sugestao(7, "5º ano")).toBe("{{livre.prazo_retencao}}");
+    expect(sugestao(7, "5º ano")).toBe("{{condicoes.retencaoPrazo}}");
     expect(sugestao(8, "CDI")).toBe("{{condicoes.correcao}}");
     expect(sugestao(9, "5,88%")).toBe("{{condicoes.earnoutPercentual}}");
     expect(sugestao(9, "R$ 500.000,00")).toBe("{{condicoes.earnoutValor}}");
     expect(sugestao(9, "quinhentos mil reais")).toBe("{{condicoes.earnoutValorExtenso}}");
-    expect(sugestao(9, "18 meses")).toBe("{{livre.prazo_earnout}}");
+    expect(sugestao(9, "18 meses")).toBe("{{condicoes.earnoutMesesTexto}}");
     expect(sugestao(9, "condicionado ao atingimento das metas de receita")).toBe("{{condicoes.earnout}}");
   });
 
-  it("13–18. não-concorrência, confidencialidade, prazos, multas, validade e closing viram campos livres", () => {
-    expect(sugestao(10, "2 anos")).toBe("{{livre.prazo_nao_concorrencia}}");
-    expect(sugestao(10, "3 anos")).toBe("{{livre.limite_nao_concorrencia}}");
-    expect(sugestao(10, "R$ 1.000.000,00")).toBe("{{livre.multa_nao_concorrencia}}");
-    expect(sugestao(10, "50%")).toBe("{{livre.multa_percentual_nao_concorrencia}}");
-    expect(sugestao(11, "3 (três) anos")).toBe("{{livre.prazo_confidencialidade}}");
-    expect(sugestao(12, "90 (noventa) dias")).toBe("{{livre.prazo_exclusividade}}");
-    expect(sugestao(12, "30 (trinta) dias")).toBe("{{livre.prazo_renovacao}}");
-    expect(sugestao(12, "31 de março de 2026")).toBe("{{livre.data_assinatura}}");
-    expect(sugestao(13, "R$ 500.000,00")).toBe("{{livre.multa_exclusividade}}");
-    expect(sugestao(13, "quinhentos mil reais")).toBe("{{livre.multa_exclusividadeExtenso}}");
-    expect(sugestao(13, "10%")).toBe("{{livre.multa_percentual_exclusividade}}");
-    expect(sugestao(14, "2 (dois) dias")).toBe("{{livre.prazo_validade}}");
-    expect(sugestao(15, "entre 3 e 6 meses")).toBe("{{livre.prazo_closing}}");
-    const multa = achados.find((a) => a.sugestao === "{{livre.multa_exclusividade}}");
-    expect(multa?.livre).toMatchObject({ tipo: "valor", exemplo: "R$ 500.000,00" });
+  it("13–18. não-concorrência, confidencialidade, prazos, multas, validade e closing viram termos da oferta", () => {
+    expect(sugestao(10, "2 anos")).toBe("{{condicoes.naoConcorrenciaPrazo}}");
+    expect(sugestao(10, "3 anos")).toBe("{{condicoes.naoConcorrenciaLimite}}");
+    expect(sugestao(10, "R$ 1.000.000,00")).toBe("{{condicoes.naoConcorrenciaMulta}}");
+    expect(sugestao(10, "50%")).toBe("{{condicoes.naoConcorrenciaMultaPercentual}}");
+    expect(sugestao(11, "3 (três) anos")).toBe("{{condicoes.confidencialidadeAnosTexto}}");
+    expect(sugestao(12, "90 (noventa) dias")).toBe("{{condicoes.exclusividadeDiasTexto}}");
+    expect(sugestao(12, "30 (trinta) dias")).toBe("{{condicoes.renovacaoDiasTexto}}");
+    expect(sugestao(12, "31 de março de 2026")).toBe("{{condicoes.dataAlvoExtenso}}");
+    expect(sugestao(13, "R$ 500.000,00")).toBe("{{condicoes.exclusividadeMulta}}");
+    expect(sugestao(13, "quinhentos mil reais")).toBe("{{condicoes.exclusividadeMultaExtenso}}");
+    expect(sugestao(13, "10%")).toBe("{{condicoes.exclusividadeMultaPercentual}}");
+    expect(sugestao(14, "2 (dois) dias")).toBe("{{condicoes.validadeDiasTexto}}");
+    expect(sugestao(15, "entre 3 e 6 meses")).toBe("{{condicoes.prazoClosing}}");
+    // Num contrato não há esses campos: viram campos livres.
+    const doContrato = reconhecer(paragrafos, "contrato");
+    const multa = doContrato.find((a) => a.paragrafo === 13 && a.tipo === "valor");
+    expect(multa).toMatchObject({
+      sugestao: "{{livre.multa_exclusividade}}",
+      livre: { tipo: "valor", exemplo: "R$ 500.000,00" },
+    });
   });
 
-  it("19. assinaturas por lado (nome e cargo) e testemunha como campo livre", () => {
+  it("19. assinaturas por lado (nome e cargo) e testemunha", () => {
     expect(sugestao(16, "ALFA SOFT TECNOLOGIA SA")).toBe("{{compradora.razaoSocial}}");
     expect(sugestao(17, "Carlos Exemplo Pereira")).toBe("{{signatariosComprador.0.nome}}");
     expect(sugestao(18, "Diretor Presidente")).toBe("{{signatariosComprador.0.cargo}}");
@@ -112,7 +116,7 @@ describe("análise do modelo (LOI fictícia)", () => {
     expect(sugestao(20, "Maria Teste Silva")).toBe("{{signatariosVendedor.0.nome}}");
     expect(sugestao(21, "João Exemplo Souza")).toBe("{{signatariosVendedor.1.nome}}");
     expect(sugestao(22, "Ana Ficticia Lima")).toBe("{{signatariosVendedor.2.nome}}");
-    expect(sugestao(23, "Pedro Ficticio Rocha")).toBe("{{livre.testemunha_1}}");
+    expect(sugestao(23, "Pedro Ficticio Rocha")).toBe("{{testemunhas.0.nome}}");
   });
 
   it("20. CPF nunca é proposto e o log da plataforma de assinatura vem ignorado", () => {
@@ -129,7 +133,7 @@ describe("análise do modelo (LOI fictícia)", () => {
     const propostos = achados.filter((a) => a.sugestao);
     expect(propostos.length).toBeGreaterThanOrEqual(55);
     expect(new Set(propostos.map((a) => a.assunto))).toEqual(
-      new Set(["datas", "vendedoras", "compradora", "negocio", "preco", "livres", "partes"]),
+      new Set(["datas", "vendedoras", "compradora", "negocio", "preco", "livres", "partes", "prazos"]),
     );
   });
 
@@ -159,25 +163,38 @@ describe("análise do modelo (LOI fictícia)", () => {
     expect(r.trocadas).toBe(escolhidos.length);
     const modelo = paragrafosDoModelo(r.conteudo);
     expect(modelo[13]).toBe(
-      "10. Exclusividade: em caso de descumprimento, multa de {{livre.multa_exclusividade}} ({{livre.multa_exclusividadeExtenso}}), além de multa no valor de {{livre.multa_percentual_exclusividade}} do valuation.",
+      "10. Exclusividade: em caso de descumprimento, multa de {{condicoes.exclusividadeMulta}} ({{condicoes.exclusividadeMultaExtenso}}), além de multa no valor de {{condicoes.exclusividadeMultaPercentual}} do valuation.",
     );
+    expect(modelo[6]).toContain("após {{livre.prazo_parcela}} do Closing");
     expect(modelo[25]).toContain("123.456.789-09");
     const tags = tagsDoModelo(r.conteudo);
     if ("erro" in tags) throw new Error(tags.erro);
     expect(tagsForaDoCatalogo("negocio", tags, livres)).toEqual([]);
     const gerado = preencherModelo(r.conteudo, {
-      livre: valoresLivres(livres, { multa_exclusividade: "750000", multa_percentual_exclusividade: "12,5" }),
-      parcelas: [{ valor: "R$ 1.000,00", valorExtenso: "mil reais" }],
+      livre: valoresLivres(livres, { prazo_parcela: "dezoito meses" }),
+      condicoes: {
+        exclusividadeMulta: "R$ 750.000,00",
+        exclusividadeMultaExtenso: "setecentos e cinquenta mil reais",
+        exclusividadeMultaPercentual: "12,50%",
+      },
     });
     if ("erro" in gerado) throw new Error(gerado.erro);
     const linhas = paragrafosDoModelo(gerado);
     // Parágrafos que ficaram vazios (tags sem dados no teste) somem da lista: procura pelo começo.
     expect(linhas.find((l) => l.startsWith("10. "))).toBe(
-      "10. Exclusividade: em caso de descumprimento, multa de R$ 750.000,00 (setecentos e cinquenta mil reais), além de multa no valor de 12,5% do valuation.",
+      "10. Exclusividade: em caso de descumprimento, multa de R$ 750.000,00 (setecentos e cinquenta mil reais), além de multa no valor de 12,50% do valuation.",
     );
-    // Sem valor informado, vale o exemplo achado no modelo.
-    expect(linhas.find((l) => l.startsWith("8. "))).toBe(
-      "8. Confidencialidade: as partes manterão sigilo por até 3 (três) anos.",
-    );
+    // Campo livre informado e, sem valor informado, o exemplo achado no modelo.
+    expect(linhas.find((l) => l.startsWith("3. "))).toContain("após dezoito meses do Closing");
+    expect(linhas.find((l) => l.startsWith("3. "))).toContain("após 2 anos do Closing");
+    // Valor livre ganha o extenso automático.
+    expect(
+      valoresLivres([{ nome: "multa", rotulo: "Multa", exemplo: "R$ 500.000,00", tipo: "valor" }], {
+        multa: "750000",
+      }),
+    ).toEqual({
+      multa: "R$ 750.000,00",
+      multaExtenso: "setecentos e cinquenta mil reais",
+    });
   });
 });
