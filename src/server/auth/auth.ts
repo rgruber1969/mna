@@ -4,6 +4,8 @@ import { nextCookies } from "better-auth/next-js";
 import { magicLink } from "better-auth/plugins/magic-link";
 import { twoFactor } from "better-auth/plugins/two-factor";
 import { passkey } from "@better-auth/passkey";
+import { oauthProvider } from "@better-auth/oauth-provider";
+import { APIError } from "better-auth/api";
 import type { BetterAuthPlugin } from "better-auth";
 import { and, eq } from "drizzle-orm";
 import { produto } from "@/config/produto";
@@ -14,6 +16,13 @@ import {
   chaveDeAcesso,
   doisFatores,
   limiteTentativas,
+  oauthAssercaoCliente,
+  oauthCliente,
+  oauthClienteRecurso,
+  oauthConsentimento,
+  oauthRecurso,
+  oauthTokenAcesso,
+  oauthTokenRenovacao,
   sessao,
   tenant,
   usuario,
@@ -108,6 +117,49 @@ const doisFatoresNoLinkMagico = {
   },
 } satisfies BetterAuthPlugin;
 
+/** Escopo único do MCP (só leitura, ADR-0028); offline_access permite renovar sem novo login. */
+export const ESCOPO_MCP = "mcp:leitura";
+export const ESCOPOS_OAUTH = [ESCOPO_MCP, "offline_access"];
+/** Prefixos dos tokens OAuth (identificam o tipo, como chv_ nas chaves de API). */
+export const PREFIXO_TOKEN_OAUTH = "oat_";
+export const PREFIXO_RENOVACAO_OAUTH = "ort_";
+
+/** Tenant da sessão ("tenant:<id>"), ou null no console. */
+export function tenantDaArea(area: unknown): string | null {
+  return typeof area === "string" && area.startsWith("tenant:") ? area.slice("tenant:".length) : null;
+}
+
+/**
+ * Servidor OAuth do MCP (ADR-0028). O consentimento e os tokens ficam
+ * presos ao tenant da sessão (referenceId = id do tenant); o endereço
+ * protegido de cada tenant é criado no primeiro pedido (servicos/oauth-mcp.ts),
+ * que também confere login, vínculo e 2FA antes de chegar aqui.
+ */
+const servidorOAuth = oauthProvider({
+  loginPage: "/entrar",
+  consentPage: "/autorizar",
+  scopes: ESCOPOS_OAUTH,
+  grantTypes: ["authorization_code", "refresh_token"],
+  // Tokens opacos (só hash no banco): dispensa o plugin JWT e a tabela de chaves.
+  disableJwtPlugin: true,
+  // Registro dinâmico aberto, como o MCP pede (claude.ai, ChatGPT, Claude Code).
+  allowDynamicClientRegistration: true,
+  allowUnauthenticatedClientRegistration: true,
+  clientRegistrationDefaultApplicationType: "infer",
+  // Os recursos são os endereços do MCP de cada tenant; o tenant é conferido em oauth-mcp.ts.
+  enforcePerClientResources: false,
+  prefix: { opaqueAccessToken: PREFIXO_TOKEN_OAUTH, refreshToken: PREFIXO_RENOVACAO_OAUTH },
+  postLogin: {
+    page: "/entrar",
+    shouldRedirect: async () => false,
+    consentReferenceId: async ({ session }) => {
+      const tenantId = tenantDaArea((session as { area?: unknown }).area);
+      if (!tenantId) throw new APIError("FORBIDDEN", { message: "Autorização só no endereço de um tenant." });
+      return tenantId;
+    },
+  },
+});
+
 /** Passkeys: no localhost, presas ao subdomínio; fora dele, valem em todo o domínio (ADR-0011). */
 const hostBase = dominio().split(":")[0];
 const rpID = hostBase === "localhost" ? undefined : hostBase;
@@ -131,6 +183,13 @@ export const auth = betterAuth({
       twoFactor: doisFatores,
       passkey: chaveDeAcesso,
       rateLimit: limiteTentativas,
+      oauthClient: oauthCliente,
+      oauthResource: oauthRecurso,
+      oauthClientResource: oauthClienteRecurso,
+      oauthRefreshToken: oauthTokenRenovacao,
+      oauthAccessToken: oauthTokenAcesso,
+      oauthConsent: oauthConsentimento,
+      oauthClientAssertion: oauthAssercaoCliente,
     },
   }),
   emailAndPassword: {
@@ -213,6 +272,7 @@ export const auth = betterAuth({
       rpName: produto.nome,
       authenticatorSelection: { residentKey: "required", userVerification: "required" },
     }),
+    servidorOAuth,
     nextCookies(), // precisa ser o último plugin
   ],
 });
