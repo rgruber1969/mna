@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { traduzirErro, type ErroDeServico } from "@/i18n/servidor";
+import type { CampoLivre } from "@/config/templates";
 import { obterAcesso } from "@/server/services/acesso";
 import {
   criarTemplate,
@@ -54,15 +55,23 @@ export async function criarTemplateAcao(
 ): Promise<{ erro?: string; id?: string; trocadas?: number; foraDoCatalogo?: string[] }> {
   const arq = await arquivoDe(f);
   if (!arq) return erro({ erro: "templates.erros.arquivo" });
-  let trocas: { valor: string; tag: string }[] = [];
+  let trocas: never[] = [];
+  let livres: never[] = [];
   try {
-    trocas = JSON.parse(texto(f, "trocas") || "[]") as typeof trocas;
+    trocas = JSON.parse(texto(f, "trocas") || "[]") as never[];
+    livres = JSON.parse(texto(f, "livres") || "[]") as never[];
   } catch {
     return erro({ erro: "templates.erros.dadosInvalidos" });
   }
   const r = await criarTemplate(
     await acesso(),
-    { nome: texto(f, "nome"), alvo: texto(f, "alvo") as never, origem: texto(f, "origem") as never, trocas },
+    {
+      nome: texto(f, "nome"),
+      alvo: texto(f, "alvo") as never,
+      origem: texto(f, "origem") as never,
+      trocas,
+      livres,
+    },
     arq.conteudo,
     arq.nome,
   );
@@ -86,7 +95,7 @@ export async function linkDoTemplateAcao(id: string): Promise<{ erro?: string; u
 
 export async function templatesParaGerarAcao(
   alvo: "negocio" | "contrato",
-): Promise<{ erro?: string; templates?: { id: string; nome: string }[] }> {
+): Promise<{ erro?: string; templates?: { id: string; nome: string; camposLivres: CampoLivre[] }[] }> {
   const r = await templatesParaGerar(await acesso(), alvo);
   return "erro" in r ? erro(r) : { templates: r };
 }
@@ -95,7 +104,8 @@ export async function gerarDoTemplateAcao(
   templateId: string,
   alvoId: string,
   etapaId?: string | null,
+  campos?: Record<string, string>,
 ): Promise<{ erro?: string; gerado?: DocumentoGerado }> {
-  const r = await gerarDoTemplate(await acesso(), templateId, alvoId, { etapaId: etapaId ?? null });
+  const r = await gerarDoTemplate(await acesso(), templateId, alvoId, { etapaId: etapaId ?? null, campos });
   return "erro" in r ? erro(r) : { gerado: r };
 }
