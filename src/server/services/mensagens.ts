@@ -587,6 +587,99 @@ export async function conversasDoNegocio(
   return lista;
 }
 
+export type ConversaExportada = {
+  alvo: Alvo;
+  /** Nome do item (etapa, documento e versão, tarefa); vazio na conversa geral. */
+  rotulo: string;
+  canal: Omit<CanalNaTela, "naoLidas">;
+  mensagens: { autor: string | null; em: string; texto: string; anexos: string[] }[];
+};
+
+/**
+ * Conversas e mensagens para a exportação do negócio em PDF: só os canais e
+ * itens que quem exporta vê (o mesmo sigilo entre lados e compradoras da aba
+ * Mensagens), agrupadas por conversa e canal, em ordem cronológica; anexos
+ * só pelo nome. Não marca nada como lido.
+ */
+export async function mensagensParaExportacao(
+  acesso: Acesso | null,
+  dealId: string,
+): Promise<ConversaExportada[] | null> {
+  const a = exigirTenant(acesso);
+  if (!uuidValido(dealId)) return null;
+  const ctx = await contextoSemErro(a, dealId);
+  if (!ctx) return null;
+  if (ctx.canais.length === 0) return [];
+  const linhas = await comTenant(a.tenant.id, (tx) =>
+    tx
+      .select({
+        id: mensagem.id,
+        alvoTipo: mensagem.alvoTipo,
+        alvoId: mensagem.alvoId,
+        canal: mensagem.canal,
+        autor: usuario.name,
+        texto: mensagem.texto,
+        criadoEm: mensagem.criadoEm,
+      })
+      .from(mensagem)
+      .leftJoin(usuario, eq(usuario.id, mensagem.autorId))
+      .where(
+        and(
+          eq(mensagem.dealId, dealId),
+          inArray(
+            mensagem.canal,
+            ctx.canais.map((x) => x.id),
+          ),
+        ),
+      )
+      .orderBy(mensagem.criadoEm, mensagem.id),
+  );
+  if (linhas.length === 0) return [];
+  const anexos = await comTenant(a.tenant.id, (tx) =>
+    tx
+      .select({ mensagemId: mensagemAnexo.mensagemId, nome: mensagemAnexo.nomeArquivo })
+      .from(mensagemAnexo)
+      .where(
+        inArray(
+          mensagemAnexo.mensagemId,
+          linhas.map((m) => m.id),
+        ),
+      ),
+  );
+  // Ordem das conversas: a geral, as etapas (na ordem do negócio) e as demais.
+  const ordemDasEtapas = new Map(ordenarEtapas(ctx.etapas.etapas).map((e, i) => [e.id, i]));
+  const peso = (alvo: Alvo) =>
+    alvo.tipo === "deal" ? -1 : alvo.tipo === "etapa" ? (ordemDasEtapas.get(alvo.id ?? "") ?? 9_999) : 10_000;
+  const ordemDoCanal = new Map(ctx.canais.map((x, i) => [x.id, i]));
+  const grupos = new Map<string, ConversaExportada>();
+  const itens = new Map<string, { rotulo: string } | null>();
+  for (const m of linhas) {
+    const alvo: Alvo = { tipo: m.alvoTipo, id: m.alvoTipo === "deal" ? null : m.alvoId };
+    const chaveDoItem = `${alvo.tipo}:${alvo.id ?? "-"}`;
+    if (!itens.has(chaveDoItem)) itens.set(chaveDoItem, await ctx.item(alvo));
+    const it = itens.get(chaveDoItem);
+    if (!it) continue;
+    const chave = chaveDaConversa(alvo, m.canal);
+    let g = grupos.get(chave);
+    if (!g) {
+      g = { alvo, rotulo: it.rotulo, canal: ctx.canais.find((x) => x.id === m.canal)!, mensagens: [] };
+      grupos.set(chave, g);
+    }
+    g.mensagens.push({
+      autor: m.autor,
+      em: m.criadoEm.toISOString(),
+      texto: m.texto,
+      anexos: anexos.filter((x) => x.mensagemId === m.id).map((x) => x.nome),
+    });
+  }
+  return [...grupos.values()].sort(
+    (x, y) =>
+      peso(x.alvo) - peso(y.alvo) ||
+      x.rotulo.localeCompare(y.rotulo) ||
+      (ordemDoCanal.get(x.canal.id) ?? 0) - (ordemDoCanal.get(y.canal.id) ?? 0),
+  );
+}
+
 /** Mensagens recentes que a pessoa vê (também usado pelos resumos automáticos). */
 export async function recentesDe(a: AcessoTenant, desde?: Date) {
   const limite = desde ?? new Date(Date.now() - DIAS_RECENTES * 86_400_000);
