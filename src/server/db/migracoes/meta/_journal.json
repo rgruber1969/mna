@@ -512,6 +512,13 @@
       "when": 1796044846171,
       "tag": "0072_ebook_word",
       "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1796064957846,
+      "tag": "0073_referencias_de_mercado",
+      "breakpoints": true
     }
   ]
 }

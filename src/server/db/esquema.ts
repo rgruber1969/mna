@@ -13,6 +13,7 @@ import {
   pgTable,
   text,
   timestamp,
+  unique,
   uniqueIndex,
   uuid,
   type AnyPgColumn,
@@ -253,6 +254,37 @@ export const eventoPlataforma = pgTable(
     ocorridoEm: timestamp("ocorrido_em", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("evento_plataforma_ocorrido_idx").on(t.ocorridoEm)],
+);
+
+/**
+ * Referências de mercado para o WACC (backlog, "Decisões tomadas", WACC):
+ * beta desalavancado por setor e prêmios (de mercado, risco país, tamanho/
+ * específico), cada número com data e fonte. Global (sem tenant_id): só o
+ * console da RGRUBER escreve; os tenants só leem, pela camada de serviços
+ * (dados-de-mercado.ts), como sugestão no valuation.
+ */
+export const referenciaDeMercado = pgTable(
+  "referencia_de_mercado",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tipo: text("tipo").$type<"beta" | "premioDeMercado" | "riscoPais" | "premioEspecifico">().notNull(),
+    /** Setor (só no beta); vazio nos prêmios. */
+    setor: text("setor"),
+    /** Beta (número) ou prêmio (% a.a.). */
+    valor: numeric("valor", { precision: 10, scale: 4 }).notNull(),
+    /** Data a que o número se refere. */
+    dataReferencia: date("data_referencia").notNull(),
+    fonte: text("fonte").notNull(),
+    /** Valor de exemplo (ainda não preenchido pela RGRUBER com fonte real). */
+    exemplo: boolean("exemplo").notNull().default(false),
+    atualizadoPor: uuid("atualizado_por").references(() => usuario.id, { onDelete: "set null" }),
+    criadoEm: criadoEm(),
+    atualizadoEm: atualizadoEm(),
+  },
+  (t) => [
+    unique("referencia_de_mercado_item_unico").on(t.tipo, t.setor).nullsNotDistinct(),
+    check("referencia_de_mercado_setor_do_beta", sql`(${t.tipo} = 'beta') = (${t.setor} is not null)`),
+  ],
 );
 
 // ---------------------------------------------------------------------------
