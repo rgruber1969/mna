@@ -18,8 +18,82 @@ Todas as gratuitas, para todos os usuários:
 * E-mail e senha
 * Link mágico (link de uso único enviado por e-mail)
 * Passkey
-* Google (simulado na V1: escopo-v1.md, item 3)
-* Microsoft (simulado na V1: escopo-v1.md, item 3)
+* Google (construído em 2026-11-30; ver "Login com Google e Microsoft")
+* Microsoft (construído em 2026-11-30; ver "Login com Google e Microsoft")
+
+## Login com Google e Microsoft (construído em 2026-11-30)
+
+* **Cadastro continua só por convite:** o login social só abre sessão para
+  conta que já existe e tem vínculo ativo no tenant do endereço. E-mail
+  desconhecido nunca vira conta; e-mail sem acesso ao endereço é recusado.
+  A mensagem é a mesma nos dois casos ("o acesso é só por convite…"), para
+  não revelar se o e-mail tem conta na plataforma (ADR-0019, regra 5).
+* **Convite pendente:** primeiro a pessoa aceita o convite pelo link do
+  e-mail (com senha); depois pode entrar com Google ou Microsoft usando o
+  mesmo e-mail. Aceitar o convite direto pelo provedor: backlog.
+* **Ligação da conta:** no primeiro login social, a conta é ligada ao
+  provedor pelo e-mail, só se o provedor confirmar o e-mail (padrão do
+  Better Auth; a Microsoft só confirma em contas com e-mail verificado).
+* **Sessão e 2FA:** valem as regras de área do ADR-0019 (sessão presa ao
+  endereço, sessão única por endereço). Quem tem aplicativo autenticador
+  digita o código depois do provedor; quem tem 2FA exigido e só passkey
+  precisa entrar com a passkey (o login social sozinho não conta como dois
+  fatores). Cada entrada vai para a auditoria (método google ou microsoft).
+* **Ligado por variável:** cada provedor só existe com as suas variáveis
+  (`GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`; `MICROSOFT_CLIENT_ID`/
+  `MICROSOFT_CLIENT_SECRET`/`MICROSOFT_TENANT_ID`). Sem elas, o botão fica
+  com o aviso de demonstração fora da produção e some em produção
+  (funcionalidades simuladas). Os tokens do provedor ficam criptografados.
+
+### Passo a passo: criar os aplicativos (gratuito)
+
+O endereço de retorno é sempre
+`<protocolo>://<slug>.<domínio>/api/auth/callback/<provedor>`, um por
+tenant (os provedores não aceitam curinga). Exemplos:
+
+* Local: `http://exemplo.localhost:3000/api/auth/callback/google` (e
+  `.../callback/microsoft`).
+* Demonstração: `https://bt.mna.rgruber.com.br/api/auth/callback/google`.
+
+Ao criar um tenant novo, acrescente os endereços dele nos dois provedores.
+
+**Google (Google Cloud Console, console.cloud.google.com):**
+
+1. Crie um projeto (ex.: "Login do sistema") ou use um existente.
+2. Em "APIs e serviços › Tela de consentimento OAuth" (ou "Google Auth
+   Platform › Branding"): tipo **Externo**; nome do aplicativo (o nome do
+   produto), e-mail de suporte, logo opcional, domínio autorizado (o
+   domínio da demonstração ou da produção) e e-mail do desenvolvedor.
+   Escopos: só os básicos (`openid`, `email`, `profile`), que não
+   exigem verificação do Google. Publique o aplicativo ("Em produção"); em
+   "Teste", só os e-mails cadastrados como testadores conseguem entrar.
+3. Em "Credenciais › Criar credenciais › ID do cliente OAuth": tipo
+   **Aplicativo da Web**. Em "URIs de redirecionamento autorizados",
+   acrescente o endereço de retorno de cada tenant (e o local, para
+   testes). "Origens JavaScript autorizadas" ficam vazias.
+4. Copie o **ID do cliente** e a **chave secreta** para
+   `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` (no `.env` local ou nas
+   variáveis do ambiente da Vercel) e reinicie a aplicação.
+
+**Microsoft (Microsoft Entra, entra.microsoft.com ou portal.azure.com):**
+
+1. Entre com uma conta Microsoft (uma conta gratuita do Azure serve) e abra
+   "Microsoft Entra ID › Registros de aplicativo › Novo registro".
+2. Nome (o nome do produto). Em "Tipos de conta com suporte", escolha
+   **Contas em qualquer diretório organizacional e contas pessoais da
+   Microsoft** (vale para qualquer escritório) ou, para restringir a uma
+   empresa, "somente este diretório".
+3. Em "URI de Redirecionamento", plataforma **Web**, coloque o endereço de
+   retorno de um tenant; depois, em "Autenticação", acrescente os demais.
+4. Na página do aplicativo, copie o **ID do aplicativo (cliente)** para
+   `MICROSOFT_CLIENT_ID`. Se restringiu a um diretório, copie o **ID do
+   diretório (locatário)** para `MICROSOFT_TENANT_ID`; senão, deixe vazio.
+5. Em "Certificados e segredos › Novo segredo do cliente", escolha a
+   validade (até 24 meses) e copie o **Valor** (aparece uma vez) para
+   `MICROSOFT_CLIENT_SECRET`. Anote o vencimento: o segredo precisa ser
+   trocado antes dele.
+6. Em "Permissões de API", mantenha só `User.Read` (Microsoft Graph,
+   delegada), que já vem marcada. Reinicie a aplicação.
 
 ## Link mágico (decidido em 2026-11-17)
 

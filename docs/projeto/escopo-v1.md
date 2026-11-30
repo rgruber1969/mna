@@ -15,14 +15,14 @@ responsável.
     componentes das telas reais, para ser aproveitada quando a função real
     for construída.
 
-Resumo: **25 reais e 10 simuladas** (o item 33 ficou real em 2026-11-29); item 35 (busca) real (ADR-0022); item 23 passou para o backlog. A ordem de tornar reais as simuladas
+Resumo: **26 reais e 9 simuladas** (o item 33 ficou real em 2026-11-29; o item 3, em 2026-11-30); item 35 (busca) real (ADR-0022); item 23 passou para o backlog. A ordem de tornar reais as simuladas
 será definida depois da demonstração, conforme a reação do cliente.
 
 | # | Funcionalidade | Valor | Esforço | Depende de | Demonstração |
 |---|---|---|---|---|---|
 | 1 | Console RGRUBER: cadastro de tenants, administradores iniciais, retenção de auditoria | Essencial | M | 2 | Real |
 | 2 | Autenticação: convite com confirmação, e-mail e senha, link mágico, sessão 8 h / 1 h, sessão única | Essencial | M | Envio de e-mail | Real |
-| 3 | Login com Google e Microsoft | Médio | P | 2 | Simulado |
+| 3 | Login com Google e Microsoft | Médio | P | 2 | Real (2026-11-30): cada provedor liga com as suas variáveis; sem elas, simulado fora da produção |
 | 4 | 2FA (passkey ou autenticador) configurável por tenant, códigos de recuperação | Alto | M | 2 | Real |
 | 5 | Permissões configuráveis (perfil ou usuário, menu × ações, cópia, escopo por deal) | Essencial | G | ADR de permissões | Real |
 | 6 | White label (logos, nome, cores, fonte, contraste) | Alto | M | Armazenamento de arquivos | Real |
@@ -62,7 +62,7 @@ Como cada item simulado aparece na demonstração:
 
 | # | Simulação |
 |---|---|
-| 3 | Botões "Entrar com Google" e "Entrar com Microsoft" na tela de entrada, com aviso de demonstração; ao clicar, explicam que a função chega numa próxima versão (decidido em 2026-11-18) |
+| 3 | Real desde 2026-11-30. Provedor sem as variáveis no ambiente: o botão continua com aviso de demonstração fora da produção (decidido em 2026-11-18) e some em produção |
 | 10 | Vista "Diagrama" na aba Etapas de cada negócio, com as etapas reais em colunas, setas de dependência, paralelas e subetapas, navegável e com zoom; arrastar caixas é só demonstração, nada é gravado (a edição em lista é real; construído em 2026-11-23) |
 | 13 | Aba Templates em Configurações › Cadastros auxiliares, com NDA, Term Sheet e Procuração (negócio) e mandato e carta de honorários (contrato); "Gerar DOCX" devolve um Word de exemplo preenchido com os campos do negócio ou do contrato escolhido (construído em 2026-11-23) |
 | 18 | Menu Valuations com um valuation fictício completo (premissas, 5 métodos, ponderação, cenários, sensibilidade, rateio entre vendedoras, tese do setor, painel com faixa mínimo–máximo); a comparação com as ofertas reais de um negócio usa esses números, com aviso (construído em 2026-11-23) |

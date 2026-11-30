@@ -1,7 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
+import { entrarComProvedorAcao, type Estado } from "@/app/acoes/acesso";
+import type { BotaoSocial } from "@/server/services/login-social";
+import { Aviso } from "@/components/ui/basicos";
 import { AvisoDeSimulacao } from "@/components/ui/aviso-de-simulacao";
 
 const LOGOS = {
@@ -34,28 +37,44 @@ const LOGOS = {
   ),
 };
 
+const estiloBotao =
+  "border-border text-text hover:border-primary flex w-full items-center justify-center gap-2 rounded-md border px-4 py-2.5 text-sm font-medium transition-colors disabled:opacity-60";
+
 /**
- * Entrar com Google ou Microsoft (item 3, simulado): os botões aparecem na
- * tela de entrada com aviso de demonstração; ao clicar, explicam que a função
- * chega numa próxima versão (decidido em 2026-11-18). Nada sai da aplicação.
+ * Entrar com Google ou Microsoft (item 3). Provedor configurado: o botão
+ * leva ao Google ou à Microsoft e volta com a sessão (só para quem já tem
+ * acesso a este endereço; cadastro só por convite). Sem configuração, fora
+ * da produção, o botão fica simulado: ao clicar, explica que a função não
+ * está disponível neste ambiente (decisão de 2026-11-18). Nada sai da aplicação.
  */
-export function BotoesDeLoginSocial() {
+export function BotoesDeLoginSocial({ botoes }: { botoes: BotaoSocial[] }) {
   const t = useTranslations("acesso.loginSocial");
   const [clicado, setClicado] = useState<"google" | "microsoft" | null>(null);
+  const [estado, acao, enviando] = useActionState(async (anterior: Estado, dados: FormData) => {
+    const r = await entrarComProvedorAcao(anterior, dados);
+    if (r?.destino) window.location.assign(r.destino);
+    return r;
+  }, undefined);
   return (
     <div className="mt-4 space-y-2">
+      {estado?.erro && <Aviso>{estado.erro}</Aviso>}
       <div className="grid gap-2 sm:grid-cols-2">
-        {(["google", "microsoft"] as const).map((p) => (
-          <button
-            key={p}
-            type="button"
-            onClick={() => setClicado(p)}
-            className="border-border text-text hover:border-primary flex items-center justify-center gap-2 rounded-md border px-4 py-2.5 text-sm font-medium transition-colors"
-          >
-            {LOGOS[p]}
-            {t(p)}
-          </button>
-        ))}
+        {botoes.map(({ id, real }) =>
+          real ? (
+            <form key={id} action={acao}>
+              <input type="hidden" name="provedor" value={id} />
+              <button type="submit" disabled={enviando} className={estiloBotao}>
+                {LOGOS[id]}
+                {t(id)}
+              </button>
+            </form>
+          ) : (
+            <button key={id} type="button" onClick={() => setClicado(id)} className={estiloBotao}>
+              {LOGOS[id]}
+              {t(id)}
+            </button>
+          ),
+        )}
       </div>
       {clicado && <AvisoDeSimulacao compacto texto={t("emBreve", { provedor: t(`nomes.${clicado}`) })} />}
     </div>
