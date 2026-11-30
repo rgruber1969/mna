@@ -3385,3 +3385,55 @@ describe("templates por tipo, PDF ou Word, editor nas telas (2026-11-30)", () =>
     await dono.query("update documento_versao set situacao = 'disponivel' where id = $1", [word.versaoId]);
   });
 });
+
+describe("exportação do negócio com mensagens (2026-11-30)", () => {
+  it("inclui as conversas que quem exporta vê, com autor e texto; auditoria só com contagens", async () => {
+    const { mensagensParaExportacao } = await import("./mensagens");
+    const { exportarNegocio } = await import("./exportacao-do-negocio");
+    const geral = { tipo: "deal" as const, id: null };
+    const equipeA = "equipe:" + compradoraA;
+    const doVendedor = await enviarMensagem(acesso("gestor"), negocioId, geral, "vendedor", {
+      texto: "Texto fictício do lado vendedor para a exportação",
+    });
+    if (!("id" in doVendedor)) throw new Error(doVendedor.erro);
+    const daEquipeA = await enviarMensagem(acesso("adva"), negocioId, geral, equipeA, {
+      texto: "Texto fictício da equipe da Compradora A",
+    });
+    if (!("id" in daEquipeA)) throw new Error(daEquipeA.erro);
+    const textos = (l: Awaited<ReturnType<typeof mensagensParaExportacao>>) =>
+      (l ?? []).flatMap((c) => c.mensagens.map((m) => m.texto));
+    // Administrador vê todos os canais, agrupados por conversa e canal, com autor.
+    const doAdmin = (await mensagensParaExportacao(acesso("admin", true), negocioId))!;
+    expect(textos(doAdmin)).toEqual(
+      expect.arrayContaining([
+        "Texto fictício do lado vendedor para a exportação",
+        "Texto fictício da equipe da Compradora A",
+      ]),
+    );
+    const vendedor = doAdmin.find((c) => c.alvo.tipo === "deal" && c.canal.id === "vendedor")!;
+    expect(vendedor.mensagens.at(-1)?.autor).toBeTruthy();
+    expect(doAdmin[0].alvo.tipo).toBe("deal"); // a conversa geral vem primeiro
+    // Mesmo sigilo da aba Mensagens: a equipe da Compradora A não vê o canal do vendedor.
+    const daA = (await mensagensParaExportacao(acesso("adva"), negocioId))!;
+    expect(textos(daA)).toContain("Texto fictício da equipe da Compradora A");
+    expect(textos(daA)).not.toContain("Texto fictício do lado vendedor para a exportação");
+    expect(daA.some((c) => c.canal.id === "vendedor")).toBe(false);
+    // O PDF traz o texto das mensagens; a auditoria, só as contagens.
+    const r = await exportarNegocio(acesso("admin", true), negocioId);
+    if ("erro" in r) throw new Error(r.erro);
+    const pdf = Buffer.from(r.conteudo, "base64").toString("latin1");
+    expect(pdf).toContain(
+      Buffer.from("Texto fictício da equipe da Compradora A", "latin1").toString("latin1"),
+    );
+    const total = doAdmin.reduce((s, c) => s + c.mensagens.length, 0);
+    const [ev] = (
+      await dono.query(
+        `select detalhes from evento_auditoria where tipo = 'negocio.exportado' and alvo_id = $1
+         order by ocorrido_em desc limit 1`,
+        [negocioId],
+      )
+    ).rows;
+    expect(ev.detalhes).toMatchObject({ simulada: true, conversas: doAdmin.length, mensagens: total });
+    expect(JSON.stringify(ev.detalhes)).not.toContain("Texto fictício");
+  });
+});

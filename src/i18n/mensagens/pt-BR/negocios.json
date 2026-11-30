@@ -486,10 +486,10 @@
     "exportacao": {
       "botao": "Exportar o negócio (PDF)",
       "ajuda": "Exportação completa do negócio, usada no fim da retenção antes da exclusão. Só administradores.",
-      "aviso": "a exportação ainda é simulada: o PDF traz só o resumo do negócio (dados, empresas, pessoas e etapas). Documentos, mensagens e histórico completos entram na versão real.",
+      "aviso": "a exportação ainda é simulada: o PDF traz o resumo do negócio (dados, empresas, pessoas e etapas) e as mensagens que você pode ver. Documentos e histórico completos entram na versão real.",
       "gerando": "Gerando…",
       "pdf": {
-        "demonstracao": "DEMONSTRAÇÃO: exportação simulada (só o resumo do negócio)",
+        "demonstracao": "DEMONSTRAÇÃO: exportação simulada (resumo do negócio e mensagens)",
         "nomeInterno": "Nome interno",
         "tipo": "Tipo de operação",
         "inicio": "Início",
@@ -498,14 +498,19 @@
         "empresas": "Empresas",
         "pessoas": "Pessoas",
         "etapas": "Etapas",
-        "faltam": "Na versão real: documentos com todas as versões, mensagens, tarefas, ofertas, contratos e o histórico completo.",
+        "faltam": "Na versão real: documentos com todas as versões, tarefas, ofertas, contratos e o histórico completo.",
         "geradoEm": "Gerado em {data}",
         "situacoes": {
           "nao_iniciada": "não iniciada",
           "andamento": "em andamento",
           "concluida": "concluída",
           "pulada": "pulada"
-        }
+        },
+        "mensagens": "Mensagens (conversas que quem exportou pode ver)",
+        "semMensagens": "Nenhuma mensagem visível neste negócio.",
+        "totalNaConversa": "{n, plural, one {# mensagem} other {# mensagens}}",
+        "autorRemovido": "(autor removido)",
+        "anexos": "Anexos: {nomes}"
       }
     },
     "funilQuadro": {
