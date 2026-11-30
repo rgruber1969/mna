@@ -9,14 +9,30 @@
  * Dados pessoais: nome, cargo e e-mail de pessoas entram; CPF e RG nunca.
  */
 
-export const ALVOS_DE_TEMPLATE = ["negocio", "contrato", "oferta"] as const;
+/**
+ * Destinos (tipos) de template: onde o template é aplicado (adendo de
+ * 2026-11-30). Lugar único da lista: o catálogo de tags, a tela de
+ * templates, o "Gerar documento" de cada tela e a validação usam esta lista.
+ */
+export const MATERIAIS_DE_TEMPLATE = [
+  "ebook_teaser",
+  "onepager_teaser",
+  "ebook_completo",
+  "onepager_completo",
+] as const;
+export const ALVOS_DE_TEMPLATE = ["negocio", "oferta", "contrato", ...MATERIAIS_DE_TEMPLATE] as const;
 export type AlvoDoTemplate = (typeof ALVOS_DE_TEMPLATE)[number];
+export type MaterialDeTemplate = (typeof MATERIAIS_DE_TEMPLATE)[number];
+export const ehMaterial = (alvo: string): alvo is MaterialDeTemplate =>
+  (MATERIAIS_DE_TEMPLATE as readonly string[]).includes(alvo);
+export const ehTeaser = (alvo: string) => alvo.endsWith("_teaser");
 
 /** Natureza do valor (orienta a revisão no modo genérico: CNPJ, data, valor em R$). */
 export type TipoDaTag = "texto" | "numero" | "data" | "valor" | "cnpj";
 
 /** Assuntos da ajuda, na ordem em que aparecem. */
 export const ASSUNTOS = [
+  "material",
   "oferta",
   "negocio",
   "contrato",
@@ -244,7 +260,12 @@ export const CATALOGO: Record<AlvoDoTemplate, { tags: TagDoCatalogo[]; listas: L
       ]),
     ],
   },
+  // Preenchidos abaixo (dependem do catálogo do negócio).
   oferta: { tags: [], listas: [] },
+  ebook_teaser: { tags: [], listas: [] },
+  onepager_teaser: { tags: [], listas: [] },
+  ebook_completo: { tags: [], listas: [] },
+  onepager_completo: { tags: [], listas: [] },
   contrato: {
     tags: [
       ...grupo("contrato", "contrato", [
@@ -288,6 +309,11 @@ export const CATALOGO: Record<AlvoDoTemplate, { tags: TagDoCatalogo[]; listas: L
     ],
   },
 };
+
+export type CatalogoDoDestino = { tags: TagDoCatalogo[]; listas: ListaDoCatalogo[] };
+/** Catálogo por destino. */
+export const catalogoDe = (alvo: AlvoDoTemplate): CatalogoDoDestino =>
+  (CATALOGO as Record<string, CatalogoDoDestino>)[alvo];
 
 /** Chave das mensagens de uma tag (`negocio.codinome` → `negocio_codinome`; campo de lista → `vendedoras_nome`). */
 export const chaveDaTag = (tag: string, lista?: string) =>
@@ -376,3 +402,41 @@ CATALOGO.oferta = {
   ],
   listas: CATALOGO.negocio.listas,
 };
+
+/**
+ * Tags que revelam a vendedora: fora dos teasers (regra do teaser: o nome
+ * real da vendedora não aparece). Na revisão de um template de teaser elas
+ * são recusadas, e ao gerar ficam vazias.
+ */
+export const TAGS_QUE_REVELAM_A_VENDEDORA = new Set([
+  "negocio.nomeInterno",
+  "negocio.descricao",
+  "negocio.grupo",
+  "negocio.vendedoras",
+  "negocio.vendedorasNomes",
+  "negocio.vendedorasComCnpj",
+  "negocio.destinatarios",
+  "condicoes.apelidoVendedoras",
+]);
+export const LISTAS_QUE_REVELAM_A_VENDEDORA = new Set(["vendedoras", "socios", "signatariosVendedor"]);
+const revelaVendedora = (tag: string) =>
+  tag.startsWith("vendedora.") || TAGS_QUE_REVELAM_A_VENDEDORA.has(tag);
+
+// Materiais de apresentação (e-book e OnePager, teaser e completo): as tags do negócio que o lado
+// vendedor vê e as do material; o teaser sem as que revelam a vendedora.
+for (const material of MATERIAIS_DE_TEMPLATE) {
+  const teaser = ehTeaser(material);
+  CATALOGO[material] = {
+    tags: [
+      ...grupo("material", "material", [
+        ["nome", "texto"],
+        ["versao", "numero"],
+        ["identidade", "texto"],
+        ["codinome", "texto"],
+        ["incluiValuation", "texto"],
+      ]),
+      ...CATALOGO.negocio.tags.filter((t) => !teaser || !revelaVendedora(t.tag)),
+    ],
+    listas: CATALOGO.negocio.listas.filter((l) => !teaser || !LISTAS_QUE_REVELAM_A_VENDEDORA.has(l.lista)),
+  };
+}
