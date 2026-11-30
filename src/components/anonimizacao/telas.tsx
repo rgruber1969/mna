@@ -134,7 +134,7 @@ export function DetalheDaAnonimizacao({ detalhe, aba }: { detalhe: Detalhe; aba?
             </button>
           </form>
         ) : (
-          <Titulo sobre={t("titulo")} ajuda={t("ajuda")}>
+          <Titulo sobre={t("titulo")} ajuda={t("ajuda")} backlog="anonimizacao">
             {detalhe.nome}
           </Titulo>
         )}

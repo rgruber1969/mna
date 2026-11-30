@@ -48,7 +48,9 @@ async function Painel({ consulta }: { consulta: Promise<Record<string, string | 
         <AbasDeAcesso atual="usuarios" administrador={true} />
         <div className="flex w-full max-w-3xl flex-col gap-6">
           <Cartao largura="max-w-3xl">
-            <Titulo sobre={t("sobre")}>{t("titulo")}</Titulo>
+            <Titulo sobre={t("sobre")} backlog="usuarios">
+              {t("titulo")}
+            </Titulo>
             <div className="-mx-2 overflow-x-auto">
               <table className={estiloTabela.tabela}>
                 <thead className={estiloTabela.cabecalho}>

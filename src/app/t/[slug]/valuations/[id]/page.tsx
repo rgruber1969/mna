@@ -96,7 +96,7 @@ async function Painel({ id, aba }: { id: Promise<string>; aba: Promise<string | 
           <Link href="/valuations" className="text-primary text-sm">
             {t("voltar")}
           </Link>
-          <Titulo sobre={t("sobre")} ajuda={t("ajuda")}>
+          <Titulo sobre={t("sobre")} ajuda={t("ajuda")} backlog="valuation">
             {dados.titulo}
           </Titulo>
           <div className="-mt-2 mb-4 flex flex-wrap items-center justify-between gap-2">

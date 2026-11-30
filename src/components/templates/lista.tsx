@@ -16,6 +16,7 @@ import {
   type AlvoDoTemplate,
 } from "@/config/templates";
 import type { TelaDeTemplates } from "@/server/services/templates";
+import { ItemDoBacklog } from "@/components/ui/item-do-backlog";
 import { NovoTemplate } from "./novo-template";
 
 const campo =
@@ -232,6 +233,7 @@ export function PainelDeTemplates({
         <span className="text-muted flex items-center gap-2 text-sm">
           {t("lista.comoFunciona")}
           <Ajuda texto={t("ajudaDaAnalise")} />
+          <ItemDoBacklog tela="templates" />
         </span>
       </div>
       {erro && <Aviso>{erro}</Aviso>}

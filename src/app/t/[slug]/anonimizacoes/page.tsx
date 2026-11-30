@@ -29,7 +29,7 @@ async function Painel() {
       <main className="flex flex-1 items-start justify-start px-4 py-6 sm:px-6">
         <Cartao largura="max-w-5xl">
           <div className="flex flex-wrap items-start justify-between gap-4">
-            <Titulo sobre={t("sobre")} ajuda={t("ajuda")}>
+            <Titulo sobre={t("sobre")} ajuda={t("ajuda")} backlog="anonimizacao">
               {t("titulo")}
             </Titulo>
             {lista.podeCriar && <NovaAnonimizacao />}

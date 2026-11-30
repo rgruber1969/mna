@@ -29,7 +29,9 @@ async function Painel() {
     <EstruturaDoTenant acesso={acesso}>
       <main className="flex flex-1 items-start justify-start px-4 py-6 sm:px-6">
         <Cartao largura="max-w-6xl">
-          <Titulo ajuda={t("ajuda")}>{t("titulo")}</Titulo>
+          <Titulo ajuda={t("ajuda")} backlog="valuation">
+            {t("titulo")}
+          </Titulo>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <Link href="/valuations/demonstracao" className="text-primary text-sm hover:underline">
               {t("exemplo")}

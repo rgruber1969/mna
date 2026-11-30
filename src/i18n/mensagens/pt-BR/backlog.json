@@ -1,0 +1,32 @@
+{
+  "backlog": {
+    "rotulo": "Próximas versões",
+    "titulo": "Previsto para esta tela",
+    "rodape": "Itens do backlog: \"versão cliente\" vem antes; \"versão futura\" depois dos primeiros clientes.",
+    "versoes": {
+      "cliente": "versão cliente",
+      "futura": "versão futura"
+    },
+    "itens": {
+      "provedorDeMercado": "Provedor pago de dados de mercado (curva de juros, betas setoriais da B3, risco Brasil, múltiplos de transações), sugerido no WACC",
+      "integracaoContabil": "Importar os números direto de sistemas contábeis",
+      "zapsignProducao": "Assinaturas com validade jurídica: plano com API na ZapSign e token de produção",
+      "assinaturaAutomatica": "Atualização automática da situação das assinaturas, com frequência configurável em Prazos",
+      "govbr": "Assinatura pelo GOV.BR, quando a API do ITI abrir para empresas privadas",
+      "pdfAssinadoNoDataRoom": "Guardar o PDF assinado como nova versão no data room",
+      "ocr": "Leitura de PDFs escaneados e imagens (OCR), para anonimizar também esses arquivos",
+      "anonimizacaoTitular": "Anonimização a pedido do titular dos dados (LGPD)",
+      "cpfEmContratos": "CPF nos modelos de contrato, só para quem pode ver dados sensíveis (exige decisão)",
+      "origemDeTemplate": "Marcar nas versões e arquivos quais vieram de template",
+      "cartaPelaApi": "Importar a carta de intenções pela API e pelo MCP",
+      "emailDominioProprio": "E-mails enviados pelo domínio do próprio escritório",
+      "dominioProprio": "Endereço próprio do escritório (ex.: mna.escritorio.com.br)",
+      "confirmarComPasskey": "Confirmar operações sensíveis com rosto, digital ou PIN (passkey)",
+      "doisFatoresEntreEscritorios": "Redefinição de 2FA aprovada pelos administradores dos outros escritórios",
+      "modelosDePerfis": "Modelos de perfis mantidos pela RGRUBER, para importar ou atualizar",
+      "mcpPorVoz": "Perguntar ao sistema falando, pelo modo de voz do app do Claude conectado ao MCP",
+      "integracoesExternas": "Sistemas externos consumindo a API (a definir quais)",
+      "iaEtapa2": "IA externa completa (etapa 2) e busca por assunto com IA: exige contrato com retenção zero e revisão jurídica"
+    }
+  }
+}
