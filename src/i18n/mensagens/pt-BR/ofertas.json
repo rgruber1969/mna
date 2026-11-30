@@ -83,7 +83,10 @@
       "rateioInvalido": "Os percentuais do rateio precisam somar 100%.",
       "anteriorInvalida": "A oferta anterior precisa ser da mesma compradora.",
       "dadosInvalidos": "Dados inválidos.",
-      "mesesInvalidos": "Meses após o closing: de 1 a 600."
+      "mesesInvalidos": "Meses após o closing: de 1 a 600.",
+      "numeroInvalido": "Número inválido.",
+      "emailInvalido": "E-mail inválido.",
+      "testemunha": "Informe o nome da testemunha (2 a 150 letras)."
     },
     "criterioRateio": "Critério do rateio",
     "abas": {
@@ -91,7 +94,8 @@
       "condicoes": "Condições",
       "garantias": "Garantias e prazos",
       "rateio": "Rateio",
-      "acesso": "Acesso"
+      "acesso": "Acesso",
+      "termos": "Termos da carta"
     },
     "vencimentoTipo": "Vence em",
     "mesesAposClosing": "Meses após o closing",
@@ -121,6 +125,41 @@
       "salvando": "Salvando…",
       "salvas": "Condições salvas.",
       "somenteConsulta": "Só consulta: ajustar exige editar ofertas, do lado vendedor."
+    },
+    "termos": {
+      "grupos": {
+        "negociacao": "Negociação e validade",
+        "exclusividade": "Exclusividade",
+        "naoConcorrencia": "Não-concorrência",
+        "outros": "Confidencialidade, retenção, earn-out e apelidos",
+        "testemunhas": "Testemunhas"
+      },
+      "negociacaoDias": "Prazo de negociação (dias)",
+      "renovacaoDias": "Renovação automática (dias)",
+      "dataAlvo": "Data-alvo da assinatura e do pagamento à vista",
+      "validadeDias": "Validade da carta (dias)",
+      "prazoClosing": "Prazo estimado até o closing",
+      "exclusividadeDias": "Exclusividade (dias)",
+      "exclusividadeMulta": "Multa da exclusividade",
+      "exclusividadeMultaPercentual": "Multa da exclusividade (% do valuation)",
+      "naoConcorrenciaPrazo": "Prazo da não-concorrência",
+      "naoConcorrenciaLimite": "Limite da não-concorrência (a partir do closing)",
+      "naoConcorrenciaMulta": "Multa da não-concorrência",
+      "naoConcorrenciaMultaPercentual": "Limite da multa (% do valuation recebido)",
+      "confidencialidadeAnos": "Confidencialidade (anos)",
+      "retencaoPrazo": "Prazo da retenção",
+      "retencaoMeses": "Retenção (meses)",
+      "earnoutMeses": "Prazo do earn-out (meses após o closing)",
+      "earnoutApuracao": "Período de apuração do earn-out",
+      "apelidoVendedoras": "Apelido das vendedoras na carta",
+      "apelidoCompradora": "Apelido da compradora na carta",
+      "testemunhaNome": "Nome da testemunha",
+      "testemunhaEmail": "E-mail (opcional)",
+      "adicionarTestemunha": "Adicionar testemunha",
+      "remover": "Remover",
+      "dias": "{n, plural, one {# dia} other {# dias}}",
+      "meses": "{n, plural, one {# mês} other {# meses}}",
+      "anos": "{n, plural, one {# ano} other {# anos}}"
     }
   }
 }

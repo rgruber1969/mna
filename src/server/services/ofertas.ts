@@ -24,6 +24,7 @@ import {
   type CondicoesDaOferta,
   condicoesDoNegocio,
   type RateioDaOferta,
+  type TermosDaOferta,
 } from "@/server/db/esquema";
 import { exigirTenant, type Acesso, type AcessoTenant } from "./acesso";
 import { verificarArquivo } from "./antivirus";
@@ -139,6 +140,8 @@ export type OfertaNaTela = {
   exclusividade: string | null;
   naoConcorrencia: string | null;
   observacoes: string | null;
+  /** Termos da carta (prazos, multas, validade, apelidos, testemunhas). */
+  termos: TermosDaOferta;
   /** Rateio efetivo (o da oferta ou o do negócio); vazio para quem não vê as vendedoras. */
   rateio: { empresaId: string; nome: string; percentual: string }[];
   rateioProprio: boolean;
@@ -266,6 +269,7 @@ export async function ofertasDoNegocio(
       exclusividade: o.exclusividade,
       naoConcorrencia: o.naoConcorrencia,
       observacoes: o.observacoes,
+      termos: o.termos ?? {},
       rateio: ctx.podeVerVendedora
         ? efetivo.map((r) => ({ ...r, nome: nomeVendedora.get(r.empresaId) ?? "—" }))
         : [],
@@ -357,6 +361,73 @@ const decimal = (maximo: number, erro: string) =>
 const valor = () => decimal(1e15, "ofertas.erros.valorInvalido").prefault("");
 const texto = (max = 3000) => z.string().trim().max(max).default("");
 
+/** Número inteiro opcional ("" ou ausente = vazio). */
+const inteiro = (maximo: number) =>
+  z
+    .union([z.number(), z.string(), z.null()])
+    .optional()
+    .transform((v, ctx) => {
+      if (v === undefined || v === null || String(v).trim() === "") return null;
+      const n = Number(String(v).trim());
+      if (!Number.isInteger(n) || n < 0 || n > maximo) {
+        ctx.addIssue({ code: "custom", message: "ofertas.erros.numeroInvalido" });
+        return z.NEVER;
+      }
+      return n;
+    });
+const percentual = () => decimal(100, "ofertas.erros.percentualInvalido").prefault("");
+
+/** Termos da carta além dos valores (2026-11-30). */
+const DadosTermos = z
+  .object({
+    exclusividadeDias: inteiro(3650),
+    exclusividadeMulta: valor(),
+    exclusividadeMultaPercentual: percentual(),
+    naoConcorrenciaPrazo: texto(200),
+    naoConcorrenciaLimite: texto(200),
+    naoConcorrenciaMulta: valor(),
+    naoConcorrenciaMultaPercentual: percentual(),
+    confidencialidadeAnos: inteiro(100),
+    negociacaoDias: inteiro(3650),
+    renovacaoDias: inteiro(3650),
+    dataAlvo: data.prefault(""),
+    validadeDias: inteiro(3650),
+    prazoClosing: texto(200),
+    retencaoPrazo: texto(300),
+    retencaoMeses: inteiro(600),
+    earnoutMeses: inteiro(600),
+    earnoutApuracao: texto(300),
+    apelidoVendedoras: texto(100),
+    apelidoCompradora: texto(100),
+    testemunhas: z
+      .array(
+        z.object({
+          nome: z.string().trim().min(2, "ofertas.erros.testemunha").max(150, "ofertas.erros.testemunha"),
+          email: z
+            .string()
+            .trim()
+            .max(200)
+            .default("")
+            .refine((v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), "ofertas.erros.emailInvalido"),
+        }),
+      )
+      .max(10)
+      .default([]),
+  })
+  .prefault({});
+
+/** Termos validados no formato gravado (texto vazio vira vazio de verdade). */
+export function termosParaGravar(t: z.output<typeof DadosTermos>): TermosDaOferta {
+  const saida: TermosDaOferta = {};
+  for (const [k, v] of Object.entries(t)) {
+    if (k === "testemunhas") continue;
+    if (v !== null && v !== "") (saida as Record<string, unknown>)[k] = v;
+  }
+  if (t.testemunhas.length)
+    saida.testemunhas = t.testemunhas.map((x) => ({ nome: x.nome, email: x.email || null }));
+  return saida;
+}
+
 const DadosOferta = z.object({
   compradoraId: z.string(),
   anteriorId: z.string().default(""),
@@ -400,6 +471,7 @@ const DadosOferta = z.object({
     .max(50)
     .default([]),
   criterioRateio: texto(500),
+  termos: DadosTermos,
   perfis: z.array(z.string()).max(50).default([]),
   usuarios: z.array(z.string()).max(200).default([]),
 });
@@ -486,6 +558,7 @@ const colunas = (d: Validado, rodada: number) => ({
   observacoes: d.observacoes || null,
   rateio: d.rateio as RateioDaOferta[],
   criterioRateio: d.rateio.length ? d.criterioRateio || null : null,
+  termos: termosParaGravar(d.termos),
 });
 
 async function gravarAcesso(
@@ -732,6 +805,7 @@ const paraCondicoes = (t: OfertaNaTela, rateio: RateioDaOferta[]): CondicoesDaOf
   observacoes: t.observacoes,
   rateio,
   criterioRateio: t.criterioRateio,
+  termos: t.termos,
 });
 
 /**
@@ -913,6 +987,7 @@ export async function salvarCondicoesDaOferta(
     observacoes: d.observacoes || null,
     rateio,
     criterioRateio: rateio.length ? d.criterioRateio || null : null,
+    termos: termosParaGravar(d.termos),
   };
   await comTenant(a.tenant.id, (tx) =>
     tx
@@ -923,4 +998,4 @@ export async function salvarCondicoesDaOferta(
   await auditar(a, "negocio.condicoes_editadas", "deal", dealId);
   return { ok: true };
 }
-export type { CondicoesDaOferta } from "@/server/db/esquema";
+export type { CondicoesDaOferta, TermosDaOferta } from "@/server/db/esquema";

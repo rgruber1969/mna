@@ -1,0 +1,3 @@
+ALTER TABLE "oferta" ADD COLUMN "termos" jsonb DEFAULT '{}'::jsonb NOT NULL;--> statement-breakpoint
+ALTER TABLE "oferta_arquivo" ADD COLUMN "documento_versao_id" uuid;--> statement-breakpoint
+ALTER TABLE "oferta_arquivo" ADD CONSTRAINT "oferta_arquivo_documento_versao_id_documento_versao_id_fk" FOREIGN KEY ("documento_versao_id") REFERENCES "public"."documento_versao"("id") ON DELETE cascade ON UPDATE no action;

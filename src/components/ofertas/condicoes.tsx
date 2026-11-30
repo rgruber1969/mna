@@ -17,6 +17,13 @@ import {
   rateioInicial,
   type ParcelaNoFormulario,
 } from "./campos";
+import {
+  EditorDeTermos,
+  linhasDosTermos,
+  termosParaEnvio,
+  termosParaFormulario,
+  type TermosNoFormulario,
+} from "./termos";
 
 const campo = "border-border bg-background text-text w-full rounded-md border px-3 py-2 text-sm";
 const rotulo = "text-text mb-1 block text-sm font-medium";
@@ -44,6 +51,7 @@ type Valores = {
   observacoes: string;
   rateio: { empresaId: string; percentual: string }[];
   criterioRateio: string;
+  termos: TermosNoFormulario;
 };
 
 const valoresDe = (c: CondicoesDaOferta, vendedoras: { id: string; nome: string }[]): Valores => ({
@@ -66,6 +74,7 @@ const valoresDe = (c: CondicoesDaOferta, vendedoras: { id: string; nome: string 
   observacoes: c.observacoes ?? "",
   rateio: rateioInicial(vendedoras, c.rateio),
   criterioRateio: c.criterioRateio ?? "",
+  termos: termosParaFormulario(c.termos),
 });
 
 /**
@@ -128,6 +137,7 @@ export function CondicoesDaOfertaEscolhida({ dealId, dados }: { dealId: string; 
       parcelas: v.parcelas.map(parcelaParaEnvio),
       rateio: comRateio ? v.rateio : [],
       criterioRateio: comRateio ? v.criterioRateio : "",
+      termos: termosParaEnvio(v.termos),
     });
     setSalvando(false);
     if (r.erro) return setAviso({ tipo: "erro", texto: r.erro });
@@ -184,6 +194,7 @@ export function CondicoesDaOfertaEscolhida({ dealId, dados }: { dealId: string; 
           { id: "valores", rotulo: t("abas.valores") },
           { id: "condicoes", rotulo: t("abas.condicoes") },
           { id: "garantias", rotulo: t("abas.garantias") },
+          { id: "termos", rotulo: t("abas.termos") },
           ...(comRateio ? [{ id: "rateio", rotulo: t("abas.rateio") }] : []),
         ]}
       >
@@ -222,6 +233,11 @@ export function CondicoesDaOfertaEscolhida({ dealId, dados }: { dealId: string; 
             {texto("exclusividade")}
             {texto("naoConcorrencia")}
           </div>
+        </PainelDeAba>
+        <PainelDeAba id="termos">
+          <fieldset disabled={leitura}>
+            <EditorDeTermos termos={v.termos} mudar={(x) => mudar("termos", x)} />
+          </fieldset>
         </PainelDeAba>
         {comRateio && (
           <PainelDeAba id="rateio">
@@ -312,6 +328,7 @@ function OfertaOriginal({
         : null,
     ],
   ];
+  linhas.push(...linhasDosTermos(c.termos, (k, p) => t(`termos.${k}` as never, p as never)));
   return (
     <dl className="divide-border divide-y text-sm">
       {linhas
