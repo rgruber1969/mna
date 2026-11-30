@@ -139,7 +139,7 @@
       "somenteLeitura": "Somente leitura: esta versão espera a revisão da anonimização. Depois da revisão, ela pode ser baixada e editada."
     },
     "recolher": "Recolher o detalhamento",
-    "versaoEmRevisao": "Esperando a revisão da anonimização (botão \"Revisar anonimização\" no documento). Até lá, o seu lado pode ver o original (lupa ou \"Ver no editor\"); baixar e editar ficam liberados depois da revisão.",
-    "verNoEditor": "Ver no editor (somente leitura): o original, antes da revisão da anonimização"
+    "versaoEmRevisao": "Esperando a revisão da anonimização (botão \"Revisar anonimização\" no documento). Até lá, o seu lado pode ver o original (lupa ou \"Ver no navegador\"); baixar e editar ficam liberados depois da revisão.",
+    "verNoEditor": "Ver no navegador (somente leitura): o original, antes da revisão da anonimização"
   }
 }
