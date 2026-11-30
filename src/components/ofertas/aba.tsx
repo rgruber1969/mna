@@ -47,6 +47,7 @@ import {
   type TermosNoFormulario,
 } from "./termos";
 import type { OfertaNaTela, OfertasDoNegocio, OpcoesDaOferta } from "@/server/services/ofertas";
+import { ItemDoBacklog } from "@/components/ui/item-do-backlog";
 import type { PreviaDaOfertaImportada } from "@/server/services/ofertas-importacao";
 
 const campo = "border-border bg-background text-text w-full rounded-md border px-3 py-2 text-sm";
@@ -680,6 +681,7 @@ export function AbaDeOfertas({
       <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
         <span className="flex items-center gap-2">
           <Ajuda texto={t("ajuda")} />
+          <ItemDoBacklog tela="ofertas" />
         </span>
         {dados.podeCriar && opcoes && !editando && !importando && (
           <span className="flex gap-2">
