@@ -2,11 +2,12 @@
 
 import { BotaoDeAssinatura } from "@/components/negocios/assinatura";
 import { BotaoDeIcone, EspacoDeIcone, LinkDeIcone } from "@/components/ui/icone-de-acao";
-import { Fragment, useState, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
+import { Fragment, useMemo, useState, type ReactNode } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
   acessoDaUltimaVersaoAcao,
+  acessoDoUltimoEnvioAcao,
   alterarAcessoDaVersaoAcao,
   editarComentarioDaVersaoAcao,
   editarDocumentoAcao,
@@ -73,7 +74,7 @@ type DataRoom = {
   documentos: Documento[];
   destinos: { id: string | null; nome: string }[];
   categorias: Opcao[];
-  etapas: Opcao[];
+  etapas: (Opcao & { paiId?: string | null })[];
   opcoesDeAcesso: { perfis: Opcao[]; usuarios: (Opcao & { lado: string | null })[] };
   meuLado: string[];
   fechado: boolean;
@@ -139,6 +140,72 @@ function enviarArquivo(url: string, arquivo: File, progresso: (p: number) => voi
 }
 
 type Escolha = { todos: boolean; perfis: Set<string>; usuarios: Set<string> };
+type ListaInicial = { todos?: boolean; perfis: string[]; usuarios: string[] };
+/** Lista de acesso da última versão que a pessoa enviou no negócio, com os nomes. */
+type UltimoEnvio = {
+  documentoId: string;
+  titulo: string;
+  numero: number;
+  todos: boolean;
+  perfis: Opcao[];
+  usuarios: Opcao[];
+};
+const paraEscolha = (l: ListaInicial): Escolha => ({
+  todos: l.todos ?? false,
+  perfis: new Set(l.perfis),
+  usuarios: new Set(l.usuarios),
+});
+
+/**
+ * Atalho "Usar as mesmas permissões do último documento que você enviou neste
+ * negócio": mostra a lista (todos, perfis e pessoas, por nome) antes de
+ * aplicar. Na nova versão, o padrão continua sendo a lista da versão anterior.
+ */
+function OrigemDoAcesso({
+  ultimo,
+  novaVersao,
+  origem,
+  mudar,
+}: {
+  ultimo: UltimoEnvio;
+  novaVersao: boolean;
+  origem: "padrao" | "ultimo";
+  mudar: (o: "padrao" | "ultimo") => void;
+}) {
+  const t = useTranslations("documentos.permissoes");
+  const tp = useTranslations("documentos");
+  const partes = ultimo.todos
+    ? [tp("todosParticipantes")]
+    : [
+        ...(ultimo.perfis.length
+          ? [t("perfis", { lista: ultimo.perfis.map((p) => p.nome).join(", ") })]
+          : []),
+        ...(ultimo.usuarios.length
+          ? [t("pessoas", { lista: ultimo.usuarios.map((u) => u.nome).join(", ") })]
+          : []),
+      ];
+  return (
+    <fieldset className="border-border mt-4 rounded-md border p-3">
+      <legend className="text-text px-1 text-sm font-medium">{t("titulo")}</legend>
+      <label className="flex items-center gap-2 text-sm">
+        <input type="radio" checked={origem === "padrao"} onChange={() => mudar("padrao")} />
+        {novaVersao ? t("daVersaoAnterior") : t("escolherAgora")}
+      </label>
+      <label className="mt-1 flex items-start gap-2 text-sm">
+        <input type="radio" className="mt-1" checked={origem === "ultimo"} onChange={() => mudar("ultimo")} />
+        <span>
+          {t("doUltimoEnvio")}
+          <span className="text-muted block text-xs">
+            {t("origem", { titulo: ultimo.titulo, n: ultimo.numero })}
+          </span>
+          <span className="text-text block text-xs">
+            {t("quemVe", { lista: partes.join(" · ") || tp("soQuemEnviou") })}
+          </span>
+        </span>
+      </label>
+    </fieldset>
+  );
+}
 
 /**
  * "Quem pode ver": todos os participantes (os dois lados) ou uma lista de
@@ -381,6 +448,7 @@ function FormEnvio({
   documento,
   etapaInicial,
   inicial,
+  ultimo,
   fechar,
   aoEnviar,
 }: {
@@ -389,7 +457,9 @@ function FormEnvio({
   dr: DataRoom;
   documento?: Documento;
   etapaInicial: string;
-  inicial: { todos?: boolean; perfis: string[]; usuarios: string[] };
+  inicial: ListaInicial;
+  /** Última versão que a pessoa enviou no negócio (atalho de permissões). */
+  ultimo?: UltimoEnvio | null;
   fechar: () => void;
 }) {
   const t = useTranslations("documentos");
@@ -401,11 +471,20 @@ function FormEnvio({
   const [nomes, setNomes] = useState<string[]>([]);
   /** "Gravar também como template" (destino Negócio, 2026-11-30). */
   const [comoTemplate, setComoTemplate] = useState(false);
-  const [escolha, setEscolha] = useState<Escolha>({
-    todos: inicial.todos ?? false,
-    perfis: new Set(inicial.perfis),
-    usuarios: new Set(inicial.usuarios),
-  });
+  const [escolha, setEscolha] = useState<Escolha>(() => paraEscolha(inicial));
+  const [origem, setOrigem] = useState<"padrao" | "ultimo">("padrao");
+  function mudarOrigem(o: "padrao" | "ultimo") {
+    setOrigem(o);
+    setEscolha(
+      o === "ultimo" && ultimo
+        ? paraEscolha({
+            todos: ultimo.todos,
+            perfis: ultimo.perfis.map((p) => p.id),
+            usuarios: ultimo.usuarios.map((u) => u.id),
+          })
+        : paraEscolha(inicial),
+    );
+  }
   async function enviar(f: FormData) {
     const arquivos = f.getAll("arquivo").filter((x): x is File => x instanceof File && x.size > 0);
     if (arquivos.length === 0) return setErro(t("erros.escolhaArquivo"));
@@ -552,6 +631,9 @@ function FormEnvio({
           <input name="comentario" maxLength={2000} className={campo} />
         </label>
       </div>
+      {ultimo && (
+        <OrigemDoAcesso ultimo={ultimo} novaVersao={Boolean(documento)} origem={origem} mudar={mudarOrigem} />
+      )}
       <EscolhaDeAcesso dr={dr} escolha={escolha} mudar={setEscolha} />
       {progresso !== null && (
         <div
@@ -601,25 +683,63 @@ function VersoesPaginadas<T>({ versoes, children }: { versoes: T[]; children: (v
   );
 }
 
+type CampoDeOrdem = "documento" | "categoria" | "etapa" | "ultimaVersao";
+const CAMPOS_DE_ORDEM: CampoDeOrdem[] = ["documento", "categoria", "etapa", "ultimaVersao"];
+
 export function DataRoomDoNegocio({
   dealId,
   dr,
   etapaFiltro,
   aoMudar,
+  noEndereco = false,
 }: {
   dealId: string;
   dr: DataRoom;
   etapaFiltro: string;
   /** Chamado depois de enviar (ex.: o painel do kanban recarrega a lista). */
   aoMudar?: () => void;
+  /** Filtro de etapa e ordem no endereço (tela do negócio; o painel do kanban não usa). */
+  noEndereco?: boolean;
 }) {
   const t = useTranslations("documentos");
   const tb = useTranslations("busca");
+  const tl = useTranslations("comum.lista");
+  const parametros = useSearchParams();
   const [filtro, setFiltro] = useState(etapaFiltro);
+  const [ordem, setOrdem] = useState<{ campo: CampoDeOrdem; asc: boolean }>(() => {
+    const campo = noEndereco ? parametros.get("docOrdem") : null;
+    return {
+      campo: CAMPOS_DE_ORDEM.includes(campo as CampoDeOrdem) ? (campo as CampoDeOrdem) : "documento",
+      asc: !noEndereco || parametros.get("docDirecao") !== "desc",
+    };
+  });
+  /** Filtro e ordem no endereço, sem recarregar a página (voltar mantém a lista como estava). */
+  const gravarNoEndereco = (mudancas: Record<string, string | null>) => {
+    if (!noEndereco) return;
+    const u = new URL(window.location.href);
+    for (const [k, v] of Object.entries(mudancas)) {
+      if (v) u.searchParams.set(k, v);
+      else u.searchParams.delete(k);
+    }
+    window.history.replaceState(null, "", u.toString());
+  };
+  const mudarFiltro = (f: string) => {
+    setFiltro(f);
+    gravarNoEndereco({ etapa: f || null });
+  };
+  const ordenar = (campo: CampoDeOrdem) => {
+    const asc = ordem.campo === campo ? !ordem.asc : true;
+    setOrdem({ campo, asc });
+    gravarNoEndereco({
+      docOrdem: campo === "documento" ? null : campo,
+      docDirecao: asc ? null : "desc",
+    });
+  };
   const [aberto, setAberto] = useState<string | null>(null);
   const [envio, setEnvio] = useState<{
     documento?: Documento;
-    inicial: { todos?: boolean; perfis: string[]; usuarios: string[] };
+    inicial: ListaInicial;
+    ultimo: UltimoEnvio | null;
   } | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
@@ -629,8 +749,55 @@ export function DataRoomDoNegocio({
   const [templateDe, setTemplateDe] = useState<File | null>(null);
   const router = useRouter();
   const etapas = dr.etapas.map((e) => [e.id, e.nome] as const);
-  const lista = dr.documentos.filter((d) =>
-    filtro === "" ? true : filtro === "geral" ? d.etapaId === null : d.etapaId === filtro,
+  // Etapa que a pessoa não vê (endereço antigo ou de outra pessoa) vale como "Todas".
+  const filtroValido = filtro === "geral" || dr.etapas.some((e) => e.id === filtro) ? filtro : "";
+  const lista = useMemo(() => {
+    const paiDe = new Map(dr.etapas.map((e) => [e.id, e.paiId ?? null]));
+    const posicao = new Map(dr.etapas.map((e, i) => [e.id, i + 1]));
+    const texto = (a: string, b: string) =>
+      a.localeCompare(b, "pt-BR", { numeric: true, sensitivity: "base" });
+    const comparar = (x: Documento, y: Documento) => {
+      switch (ordem.campo) {
+        case "categoria":
+          return texto(x.categoria ?? "", y.categoria ?? "");
+        case "etapa":
+          return (
+            (x.etapaId ? (posicao.get(x.etapaId) ?? 0) : 0) - (y.etapaId ? (posicao.get(y.etapaId) ?? 0) : 0)
+          );
+        case "ultimaVersao":
+          return new Date(x.versoes[0].criadoEm).getTime() - new Date(y.versoes[0].criadoEm).getTime();
+        default:
+          return texto(x.titulo, y.titulo);
+      }
+    };
+    return dr.documentos
+      .filter((d) =>
+        filtroValido === ""
+          ? true
+          : filtroValido === "geral"
+            ? d.etapaId === null
+            : // A etapa inclui as suas subetapas.
+              d.etapaId === filtroValido || (d.etapaId !== null && paiDe.get(d.etapaId) === filtroValido),
+      )
+      .sort((x, y) => (ordem.asc ? 1 : -1) * (comparar(x, y) || texto(x.titulo, y.titulo)));
+  }, [dr.documentos, dr.etapas, filtroValido, ordem]);
+  const cabecalho = (campo: CampoDeOrdem, rotulo: string) => (
+    <th
+      className={estiloTabela.th}
+      aria-sort={ordem.campo === campo ? (ordem.asc ? "ascending" : "descending") : "none"}
+    >
+      <button
+        type="button"
+        onClick={() => ordenar(campo)}
+        title={tl("ordenarPor", { coluna: rotulo })}
+        className="hover:text-primary inline-flex items-center gap-1"
+      >
+        {rotulo}
+        <span aria-hidden="true" className={ordem.campo === campo ? "text-primary" : "opacity-30"}>
+          {ordem.campo === campo && !ordem.asc ? "▼" : "▲"}
+        </span>
+      </button>
+    </th>
   );
   const { atual: paginaDeDocs, controles: controlesDeDocs } = usePaginacao(lista);
   const [selecionados, setSelecionados] = useState<Set<string>>(new Set());
@@ -685,7 +852,11 @@ export function DataRoomDoNegocio({
     window.location.assign(r.url);
   }
   async function novaVersao(d: Documento) {
-    setEnvio({ documento: d, inicial: await acessoDaUltimaVersaoAcao(d.id) });
+    const [inicial, ultimo] = await Promise.all([
+      acessoDaUltimaVersaoAcao(d.id),
+      acessoDoUltimoEnvioAcao(dealId),
+    ]);
+    setEnvio({ documento: d, inicial, ultimo });
   }
   return (
     <div>
@@ -693,7 +864,11 @@ export function DataRoomDoNegocio({
         <label className="flex items-center gap-2 text-sm">
           <Ajuda texto={t("ajudaDaTela", { horas: dr.horasExclusao ?? 24 })} />
           <span className="text-muted">{t("filtrarEtapa")}</span>
-          <select value={filtro} onChange={(e) => setFiltro(e.target.value)} className={`${campo} w-auto`}>
+          <select
+            value={filtroValido}
+            onChange={(e) => mudarFiltro(e.target.value)}
+            className={`${campo} w-auto`}
+          >
             <option value="">{t("todas")}</option>
             <option value="geral">{t("geral")}</option>
             {etapas.map(([id, nome]) => (
@@ -734,9 +909,10 @@ export function DataRoomDoNegocio({
         {!dr.fechado && dr.destinos.length > 0 && !envio && (
           <button
             type="button"
-            onClick={() => {
+            onClick={async () => {
               setOk(null);
-              setEnvio({ inicial: { perfis: [], usuarios: dr.meuLado } });
+              const ultimo = await acessoDoUltimoEnvioAcao(dealId);
+              setEnvio({ inicial: { perfis: [], usuarios: dr.meuLado }, ultimo });
             }}
             className="bg-primary text-primary-foreground rounded-md px-3 py-1.5 text-sm font-medium"
           >
@@ -752,9 +928,12 @@ export function DataRoomDoNegocio({
           dr={dr}
           documento={envio.documento}
           etapaInicial={
-            filtro && filtro !== "geral" && dr.destinos.some((d) => d.id === filtro) ? filtro : "geral"
+            filtroValido && filtroValido !== "geral" && dr.destinos.some((d) => d.id === filtroValido)
+              ? filtroValido
+              : "geral"
           }
           inicial={envio.inicial}
+          ultimo={envio.ultimo}
           fechar={() => setEnvio(null)}
           aoEnviar={(gravados, paraRevisar, comoTemplate) => {
             setErro(null);
@@ -815,10 +994,10 @@ export function DataRoomDoNegocio({
                     }
                   />
                 </th>
-                <th className={estiloTabela.th}>{t("documento")}</th>
-                <th className={estiloTabela.th}>{t("categoria")}</th>
-                <th className={estiloTabela.th}>{t("etapa")}</th>
-                <th className={estiloTabela.th}>{t("ultimaVersao")}</th>
+                {cabecalho("documento", t("documento"))}
+                {cabecalho("categoria", t("categoria"))}
+                {cabecalho("etapa", t("etapa"))}
+                {cabecalho("ultimaVersao", t("ultimaVersao"))}
                 <th className={estiloTabela.th}>{t("acoes")}</th>
               </tr>
             </thead>
