@@ -7,6 +7,7 @@ import { Suspense, type ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import { AcessoNegado, obterAcesso } from "@/server/services/acesso";
 import { obterValuation } from "@/server/services/valuations";
+import { referenciasParaOWacc } from "@/server/services/dados-de-mercado";
 import { EstruturaDoTenant } from "@/components/acesso/cabecalho";
 import { portaoDeDoisFatores } from "@/components/acesso/telas";
 import { Abas, PainelDeAba } from "@/components/ui/abas";
@@ -59,6 +60,8 @@ async function Painel({ id, aba }: { id: Promise<string>; aba: Promise<string | 
   const tc = await getTranslations("valuation.compradorReal");
   const to = await getTranslations("valuation.ofertasReal");
   const { dados, resultado, ponte, comprador, wacc } = tela;
+  // Tabela de referência da RGRUBER (beta e prêmios), sugerida no WACC de quem edita.
+  const referencias = tela.podeEditar ? await referenciasParaOWacc(acesso) : undefined;
   const wc = dados.waccComponentes;
   const comparacao = tela.dealId
     ? {
@@ -239,7 +242,7 @@ async function Painel({ id, aba }: { id: Promise<string>; aba: Promise<string | 
             </PainelDeAba>
             {tela.podeEditar && (
               <PainelDeAba id="editar">
-                <EditorDoValuation id={tela.id} inicial={dados} />
+                <EditorDoValuation id={tela.id} inicial={dados} referencias={referencias} />
               </PainelDeAba>
             )}
             <PainelDeAba id="versoes">
