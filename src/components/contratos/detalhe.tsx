@@ -2,6 +2,11 @@
 
 import { BotaoDeIcone, LinkDeIcone } from "@/components/ui/icone-de-acao";
 import { converterEmPdfAcao } from "@/app/acoes/templates";
+import {
+  CaixaGravarComoTemplate,
+  NovoTemplateDaTela,
+  TransformarEmTemplate,
+} from "@/components/templates/novo-template";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -63,6 +68,8 @@ export function ArquivosDoContrato({
   const [enviando, setEnviando] = useState(false);
   const [comentario, setComentario] = useState("");
   const editor = Boolean(useConfiguracaoDeTemplates()?.editorDocx);
+  const [comoTemplate, setComoTemplate] = useState(false);
+  const [templateDe, setTemplateDe] = useState<File | null>(null);
 
   async function enviar(arquivo: File | undefined) {
     if (!arquivo) return;
@@ -90,6 +97,7 @@ export function ArquivosDoContrato({
     if (fim.erro) return setErro(fim.erro);
     setComentario("");
     setOk(t("arquivoGravado"));
+    if (comoTemplate && /\.(docx|pdf)$/i.test(arquivo.name)) setTemplateDe(arquivo);
     router.refresh();
   }
 
@@ -120,7 +128,18 @@ export function ArquivosDoContrato({
             />
           </label>
           {templates && <GerarDoTemplate alvo="contrato" alvoId={contratoId} />}
+          {templates && <CaixaGravarComoTemplate marcado={comoTemplate} mudar={setComoTemplate} />}
         </div>
+      )}
+      {templateDe && (
+        <NovoTemplateDaTela
+          arquivo={templateDe}
+          alvo="contrato"
+          fechar={(m) => {
+            setTemplateDe(null);
+            if (m) setOk(m);
+          }}
+        />
       )}
       {arquivos.length === 0 ? (
         <p className="text-muted text-sm">{t("nenhumArquivo")}</p>
@@ -142,6 +161,10 @@ export function ArquivosDoContrato({
               </span>
               <span className="flex shrink-0 items-center">
                 {/* Word do contrato: editar no navegador (nova versão) e converter em PDF (2026-11-30). */}
+                {x.situacao === "disponivel" &&
+                  (x.tipoDeConteudo === DOCX || x.tipoDeConteudo === "application/pdf") && (
+                    <TransformarEmTemplate origem={{ tipo: "contrato", id: x.id }} />
+                  )}
                 {editor && podeEnviar && x.situacao === "disponivel" && x.tipoDeConteudo === DOCX && (
                   <>
                     <LinkDeIcone

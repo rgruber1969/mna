@@ -21,7 +21,7 @@ import {
   lerArquivo,
 } from "@/server/arquivos/armazenamento";
 import { comTenant } from "@/server/db/cliente";
-import { templateDocumento, usuario } from "@/server/db/esquema";
+import { contratoArquivo, ofertaArquivo, templateDocumento, usuario } from "@/server/db/esquema";
 import {
   aplicarTrocas,
   paragrafosDoModelo,
@@ -36,9 +36,15 @@ import { reconhecer, reconhecerComRegistro, type Achado } from "@/server/templat
 import { AcessoNegado, exigirTenant, type Acesso, type AcessoTenant } from "./acesso";
 import { soDigitos } from "@/config/documentos";
 import { verificarArquivo } from "./antivirus";
-import { concluirArquivoDoContrato, iniciarArquivoDoContrato, listarContratos } from "./contratos";
+import {
+  concluirArquivoDoContrato,
+  iniciarArquivoDoContrato,
+  listarContratos,
+  obterContrato,
+} from "./contratos";
+import { versaoAcessivel } from "./documentos";
 import { converterDocxEmPdf, converterPdfEmDocx, editorDocxLigado, type Conversor } from "./editor-docx";
-import { criarVersaoDoEbook, guardarWordDaVersao, proximaVersaoDoMaterial } from "./ebook";
+import { criarVersaoDoEbook, guardarWordDaVersao, proximaVersaoDoMaterial, versaoVisivel } from "./ebook";
 import { auditar } from "./empresas";
 import { paginaDeNegocios } from "./negocios";
 import { gravarDocumentoNoDataRoom } from "./documentos-gerados";
@@ -647,4 +653,77 @@ export async function configuracaoDeTemplates(
     podeCriar: ligado && (await pode(a, "cadastros", "criar")),
     editorDocx: editorDocxLigado(),
   };
+}
+
+// --- Transformar em template um documento já enviado (2026-11-30) --------------------------------
+
+export type OrigemDoTemplate =
+  | { tipo: "versao"; id: string }
+  | { tipo: "contrato"; id: string }
+  | { tipo: "oferta"; id: string }
+  | { tipo: "material"; id: string };
+
+/**
+ * Arquivo de um documento já enviado numa tela (versão do data room, arquivo
+ * do contrato, arquivo da oferta, versão do material), para abrir o fluxo de
+ * criação de template com ele: quem cadastra templates e pode baixar o
+ * documento. Auditado como download. Devolve o destino sugerido.
+ */
+export async function arquivoParaTemplate(
+  acesso: Acesso | null,
+  origem: OrigemDoTemplate,
+): Promise<{ nome: string; conteudo: string; alvo: AlvoDoTemplate } | ErroDeServico> {
+  if (!estaLigada("templatesDocx")) return desligada;
+  const a = await permitido(acesso, "criar");
+  if ("erro" in a) return a;
+  const naoAchou = { erro: "templates.erros.origemIndisponivel" } as const;
+  if (!z.uuid().safeParse(origem.id).success) return naoAchou;
+  let chave: string | null = null;
+  let nome = "";
+  let alvo: AlvoDoTemplate = "negocio";
+  if (origem.tipo === "versao") {
+    const x = await versaoAcessivel(a, origem.id);
+    if (!x || x.v.situacao !== "disponivel" || !x.ctx.podeDoc(x.etapaId, "baixar")) return naoAchou;
+    ({ chave, nomeArquivo: nome } = x.v);
+    await auditar(a, "documento.baixado", "deal", x.dealId, {
+      documentoId: x.v.documentoId,
+      versao: x.v.numero,
+    });
+  } else if (origem.tipo === "contrato") {
+    const [x] = await comTenant(a.tenant.id, (tx) =>
+      tx.select().from(contratoArquivo).where(eq(contratoArquivo.id, origem.id)),
+    );
+    const c = x ? await obterContrato(a, x.contratoId).catch(() => null) : null;
+    if (!x || !c || !c.podeBaixar || x.situacao !== "disponivel") return naoAchou;
+    ({ chave, nomeArquivo: nome } = x);
+    alvo = "contrato";
+    await auditar(a, "contrato.arquivo_baixado", "contrato", x.contratoId, {
+      arquivoId: x.id,
+      numero: x.numero,
+    });
+  } else if (origem.tipo === "oferta") {
+    const [x] = await comTenant(a.tenant.id, (tx) =>
+      tx.select().from(ofertaArquivo).where(eq(ofertaArquivo.id, origem.id)),
+    );
+    const o = x ? await acessoDaOferta(a, x.ofertaId) : null;
+    if (!x || !o || x.situacao !== "disponivel") return naoAchou;
+    ({ chave, nomeArquivo: nome } = x);
+    alvo = "oferta";
+    await auditar(a, "oferta.arquivo_baixado", "deal", o.dealId, { ofertaId: x.ofertaId, arquivoId: x.id });
+  } else {
+    const r = await versaoVisivel(a, origem.id);
+    if (!r || !r.ctx.vendedor || !r.v.documentoVersaoId) return naoAchou;
+    const x = await versaoAcessivel(a, r.v.documentoVersaoId);
+    if (!x || x.v.situacao !== "disponivel") return naoAchou;
+    ({ chave, nomeArquivo: nome } = x.v);
+    alvo = r.v.material;
+    await auditar(a, "documento.baixado", "deal", x.dealId, {
+      documentoId: x.v.documentoId,
+      versao: x.v.numero,
+    });
+  }
+  const conteudo = chave ? await lerArquivo(chave) : null;
+  if (!conteudo) return naoAchou;
+  if (conteudo.length > TAMANHO_MAXIMO_TEMPLATE) return { erro: "templates.erros.grande" };
+  return { nome, conteudo: Buffer.from(conteudo).toString("base64"), alvo };
 }

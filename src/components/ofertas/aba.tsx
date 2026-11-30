@@ -29,6 +29,11 @@ import {
 import { Ajuda, Aviso, estiloTabela } from "@/components/ui/basicos";
 import { GerarDoTemplate } from "@/components/templates/gerar";
 import {
+  CaixaGravarComoTemplate,
+  NovoTemplateDaTela,
+  TransformarEmTemplate,
+} from "@/components/templates/novo-template";
+import {
   EditorDeTermos,
   linhasDosTermos,
   termosParaEnvio,
@@ -211,6 +216,9 @@ function FormOferta({
   });
   const [erro, setErro] = useState<{ texto: string; campo?: string } | null>(null);
   const [salvando, setSalvando] = useState(false);
+  /** Importação: "Gravar também como template" (destino Oferta, 2026-11-30). */
+  const [comoTemplate, setComoTemplate] = useState(false);
+  const [templateDe, setTemplateDe] = useState<File | null>(null);
   const mudar = <K extends keyof Valores>(k: K, valor: Valores[K]) => setV((x) => ({ ...x, [k]: valor }));
   const anteriores = ofertas.filter((o) => o.compradoraId === v.compradoraId && o.id !== oferta?.id);
   const texto = (k: keyof Valores, longo = false) => (
@@ -264,6 +272,7 @@ function FormOferta({
       const r = await importarOfertaAcao(dealId, f);
       setSalvando(false);
       if (r.erro) return setErro({ texto: r.erro, campo: r.campo });
+      if (comoTemplate) return setTemplateDe(importacao.arquivo);
       return fechar(true, r.aviso);
     }
     const r = await salvarOfertaAcao(dealId, oferta?.id ?? null, dados);
@@ -274,6 +283,8 @@ function FormOferta({
 
   return (
     <form onSubmit={salvar} className="border-border bg-background mb-4 space-y-4 rounded-md border p-4">
+      {importacao && <CaixaGravarComoTemplate marcado={comoTemplate} mudar={setComoTemplate} />}
+      {templateDe && <NovoTemplateDaTela arquivo={templateDe} alvo="oferta" fechar={() => fechar(true)} />}
       {importacao && (
         <p className="bg-warning-soft text-warning border-warning-fill/40 rounded-md border px-3 py-2 text-sm">
           {t("importar.confira", { n: importacao.previa.usados, arquivo: importacao.arquivo.name })}
@@ -579,6 +590,11 @@ function ArquivosDaOferta({ oferta, aoMudar }: { oferta: OfertaNaTela; aoMudar: 
             📎 {x.nomeArquivo}
           </button>
         ))}
+        {oferta.arquivos
+          .filter((x) => x.situacao === "disponivel" && /\.(docx|pdf)$/i.test(x.nomeArquivo))
+          .map((x) => (
+            <TransformarEmTemplate key={`t-${x.id}`} origem={{ tipo: "oferta", id: x.id }} />
+          ))}
         {oferta.podeEditar && (
           <label className="border-primary text-primary cursor-pointer rounded-md border px-2 py-1 text-xs font-medium">
             {enviando ? t("enviando") : t("enviarArquivo")}
