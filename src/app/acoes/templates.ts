@@ -6,6 +6,8 @@ import type { AlvoDoTemplate, CampoLivre } from "@/config/templates";
 import { obterAcesso } from "@/server/services/acesso";
 import { converterArquivoDoContratoEmPdf, converterVersaoEmPdf } from "@/server/services/editor-docx";
 import {
+  arquivoParaTemplate,
+  type OrigemDoTemplate,
   configuracaoDeTemplates,
   criarTemplate,
   editarTemplate,
@@ -142,4 +144,12 @@ export async function converterEmPdfAcao(origem: {
       : await converterArquivoDoContratoEmPdf(await acesso(), origem.id);
   if ("erro" in r) return erro(r);
   return { id: "versaoId" in r ? r.versaoId : r.arquivoId };
+}
+
+/** Arquivo de um documento já enviado, para "Transformar em template" (base64). */
+export async function arquivoParaTemplateAcao(
+  origem: OrigemDoTemplate,
+): Promise<{ erro?: string; nome?: string; conteudo?: string; alvo?: AlvoDoTemplate }> {
+  const r = await arquivoParaTemplate(await acesso(), origem);
+  return "erro" in r ? erro(r) : r;
 }

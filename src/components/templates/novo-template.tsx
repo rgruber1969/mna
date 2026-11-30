@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { criarTemplateAcao, previaDoTemplateAcao } from "@/app/acoes/templates";
+import { arquivoParaTemplateAcao, criarTemplateAcao, previaDoTemplateAcao } from "@/app/acoes/templates";
+import { BotaoDeIcone } from "@/components/ui/icone-de-acao";
+import { useConfiguracaoDeTemplates } from "./gerar";
 import { Ajuda, Aviso, estiloTabela } from "@/components/ui/basicos";
 import { Janela } from "@/components/ui/janela";
 import {
@@ -15,7 +17,7 @@ import {
   type CampoLivre,
   type TipoDeCampoLivre,
 } from "@/config/templates";
-import type { PreviaDoTemplate } from "@/server/services/templates";
+import type { OrigemDoTemplate, PreviaDoTemplate } from "@/server/services/templates";
 
 /**
  * Criação de template (ADR-0027): envio do modelo, análise, revisão das tags
@@ -513,5 +515,91 @@ export function NovoTemplate({
         )}
       </div>
     </Janela>
+  );
+}
+
+/** Diálogo de novo template já com o arquivo e o destino (criado a partir de uma tela). */
+export function NovoTemplateDaTela({
+  arquivo,
+  alvo,
+  fechar,
+}: {
+  arquivo: File;
+  alvo: AlvoDoTemplate;
+  fechar: (mensagem?: string) => void;
+}) {
+  const config = useConfiguracaoDeTemplates();
+  return (
+    <NovoTemplate
+      editorDocx={Boolean(config?.editorDocx)}
+      alvoInicial={alvo}
+      arquivoInicial={arquivo}
+      fechar={() => fechar()}
+      aoSalvar={(m) => fechar(m)}
+    />
+  );
+}
+
+/** "Gravar também como template": caixa no envio (só para quem cadastra templates). */
+export function CaixaGravarComoTemplate({
+  marcado,
+  mudar,
+}: {
+  marcado: boolean;
+  mudar: (v: boolean) => void;
+}) {
+  const t = useTranslations("templates.daTela");
+  const config = useConfiguracaoDeTemplates();
+  if (!config?.podeCriar) return null;
+  return (
+    <label className="text-text flex items-center gap-2 text-sm">
+      <input type="checkbox" checked={marcado} onChange={(e) => mudar(e.target.checked)} />
+      {t("gravarComoTemplate")}
+    </label>
+  );
+}
+
+/** "Transformar em template" num documento já enviado (ícone com dica). */
+export function TransformarEmTemplate({ origem }: { origem: OrigemDoTemplate }) {
+  const t = useTranslations("templates.daTela");
+  const config = useConfiguracaoDeTemplates();
+  const [aberto, setAberto] = useState<{ arquivo: File; alvo: AlvoDoTemplate } | null>(null);
+  const [aviso, setAviso] = useState<{ tipo: "erro" | "ok"; texto: string } | null>(null);
+  if (!config?.podeCriar) return null;
+  return (
+    <>
+      <BotaoDeIcone
+        tipo="template"
+        rotulo={t("transformar")}
+        onClick={async () => {
+          setAviso(null);
+          const r = await arquivoParaTemplateAcao(origem);
+          if (r.erro || !r.conteudo || !r.nome || !r.alvo)
+            return setAviso({ tipo: "erro", texto: r.erro ?? "" });
+          const bytes = Uint8Array.from(atob(r.conteudo), (c) => c.charCodeAt(0));
+          setAberto({ arquivo: new File([bytes], r.nome), alvo: r.alvo });
+        }}
+      />
+      {aviso && (
+        <Janela
+          titulo={t("transformar")}
+          rotuloFechar={t("fechar")}
+          fechar={() => setAviso(null)}
+          largura="max-w-md"
+        >
+          <Aviso tipo={aviso.tipo}>{aviso.texto}</Aviso>
+        </Janela>
+      )}
+      {aberto && (
+        <NovoTemplateDaTela
+          arquivo={aberto.arquivo}
+          alvo={aberto.alvo}
+          fechar={(m) => {
+            setAberto(null);
+            if (m) setAviso({ tipo: "ok", texto: m });
+          }}
+        />
+      )}
+    </>
   );
 }

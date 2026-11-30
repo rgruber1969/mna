@@ -21,6 +21,7 @@ import { Ajuda, Aviso, estiloTabela } from "@/components/ui/basicos";
 import { baixarBase64 } from "@/components/ui/baixar";
 import { BotaoDeIcone, EspacoDeIcone, LinkDeIcone } from "@/components/ui/icone-de-acao";
 import { useConfiguracaoDeTemplates } from "@/components/templates/gerar";
+import { TransformarEmTemplate } from "@/components/templates/novo-template";
 import { Janela } from "@/components/ui/janela";
 import { usePaginacao } from "@/components/ui/paginacao-local";
 import type { EbookDoNegocio, VersaoDoEbook } from "@/server/services/ebook";
@@ -326,6 +327,9 @@ function LinhaDaVersao({
               <EspacoDeIcone />
             )}
             <BotaoDeIcone tipo="baixar" rotulo={t("baixar")} disabled={pendente} onClick={baixar} />
+            {vendedor && v.arquivo === "disponivel" && (
+              <TransformarEmTemplate origem={{ tipo: "material", id: v.id }} />
+            )}
             {v.podeEditar ? (
               <BotaoDeIcone tipo="editar" rotulo={tg("editar")} onClick={() => setEditando("aqui")} />
             ) : (

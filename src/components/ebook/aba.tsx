@@ -1,6 +1,7 @@
 "use client";
 
 import { GerarDoTemplate } from "@/components/templates/gerar";
+import { CaixaGravarComoTemplate, NovoTemplateDaTela } from "@/components/templates/novo-template";
 
 import { BotaoDeIcone, EspacoDeIcone } from "@/components/ui/icone-de-acao";
 import { useState, useTransition } from "react";
@@ -76,6 +77,8 @@ export function NovaVersao({
   const [incluiValuation, setIncluiValuation] = useState(false);
   const [lugarDoValuation, setLugarDoValuation] = useState<HTMLDivElement | null>(null);
   const [conteudo, setConteudo] = useState<ConteudoMontado | null>(null);
+  const [comoTemplate, setComoTemplate] = useState(false);
+  const [templateDe, setTemplateDe] = useState<File | null>(null);
   if (gravado && atualizando) return <Atualizando />;
   const botaoNova = (
     <button
@@ -126,6 +129,7 @@ export function NovaVersao({
                 if (!envio.ok) return setErro(t("erroEnvio"));
                 const c = await concluirVersaoDoEbookAcao(r.id);
                 if (c.erro) return setErro(c.erro);
+                if (comoTemplate) return setTemplateDe(comArquivo);
               }
               setGravado(true);
               iniciarAtualizacao(() => aoCriar());
@@ -210,7 +214,21 @@ export function NovaVersao({
               <span className="text-text mb-1 block font-medium">{t("arquivo")}</span>
               <input type="file" name="arquivo" accept="application/pdf,.pdf" className="text-sm" />
               <span className="text-muted mt-1 block text-xs">{t("arquivoAjuda")}</span>
+              <span className="mt-2 block">
+                <CaixaGravarComoTemplate marcado={comoTemplate} mudar={setComoTemplate} />
+              </span>
             </label>
+          )}
+          {templateDe && (
+            <NovoTemplateDaTela
+              arquivo={templateDe}
+              alvo={material as (typeof MATERIAIS)[number]}
+              fechar={() => {
+                setTemplateDe(null);
+                setGravado(true);
+                iniciarAtualizacao(() => aoCriar());
+              }}
+            />
           )}
           <label className="block text-sm">
             <span className="text-text mb-1 block font-medium">{t("observacoes")}</span>

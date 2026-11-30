@@ -17,6 +17,11 @@ import {
   linkDoOriginalAcao,
 } from "@/app/acoes/documentos";
 import { converterEmPdfAcao } from "@/app/acoes/templates";
+import {
+  CaixaGravarComoTemplate,
+  NovoTemplateDaTela,
+  TransformarEmTemplate,
+} from "@/components/templates/novo-template";
 import { RevisaoDeAnonimizacao } from "@/components/negocios/revisao-de-anonimizacao";
 import { BotaoDeAcao } from "@/components/usuarios/formularios";
 import { temPrevia, Visualizar } from "@/components/cadastros/previa-do-anexo";
@@ -379,7 +384,7 @@ function FormEnvio({
   fechar,
   aoEnviar,
 }: {
-  aoEnviar?: (gravados: number, paraRevisar: string[]) => void;
+  aoEnviar?: (gravados: number, paraRevisar: string[], comoTemplate?: File) => void;
   dealId: string;
   dr: DataRoom;
   documento?: Documento;
@@ -394,6 +399,8 @@ function FormEnvio({
   const [atual, setAtual] = useState<{ n: number; total: number; nome: string } | null>(null);
   const [varios, setVarios] = useState(false);
   const [nomes, setNomes] = useState<string[]>([]);
+  /** "Gravar também como template" (destino Negócio, 2026-11-30). */
+  const [comoTemplate, setComoTemplate] = useState(false);
   const [escolha, setEscolha] = useState<Escolha>({
     todos: inicial.todos ?? false,
     perfis: new Set(inicial.perfis),
@@ -447,7 +454,8 @@ function FormEnvio({
     setProgresso(null);
     setAtual(null);
     router.refresh();
-    aoEnviar?.(gravados, paraRevisar);
+    const modelo = comoTemplate ? lista.find((x) => /\.(docx|pdf)$/i.test(x.name)) : undefined;
+    aoEnviar?.(gravados, paraRevisar, modelo);
     if (falhas.length) return setErro(falhas.join(" · "));
     fechar();
   }
@@ -563,6 +571,9 @@ function FormEnvio({
           </span>
         </div>
       )}
+      <div className="mt-3">
+        <CaixaGravarComoTemplate marcado={comoTemplate} mudar={setComoTemplate} />
+      </div>
       <div className="mt-4 flex gap-4">
         <button
           type="submit"
@@ -615,6 +626,7 @@ export function DataRoomDoNegocio({
   const [editandoAcesso, setEditandoAcesso] = useState<string | null>(null);
   /** Versões que citam clientes de uma anonimização, esperando a decisão de quem enviou. */
   const [revisar, setRevisar] = useState<string[]>([]);
+  const [templateDe, setTemplateDe] = useState<File | null>(null);
   const router = useRouter();
   const etapas = dr.etapas.map((e) => [e.id, e.nome] as const);
   const lista = dr.documentos.filter((d) =>
@@ -744,11 +756,22 @@ export function DataRoomDoNegocio({
           }
           inicial={envio.inicial}
           fechar={() => setEnvio(null)}
-          aoEnviar={(gravados, paraRevisar) => {
+          aoEnviar={(gravados, paraRevisar, comoTemplate) => {
             setErro(null);
             setOk(gravados > 0 ? t("gravados", { n: gravados }) : null);
             setRevisar(paraRevisar);
+            if (comoTemplate) setTemplateDe(comoTemplate);
             aoMudar?.();
+          }}
+        />
+      )}
+      {templateDe && (
+        <NovoTemplateDaTela
+          arquivo={templateDe}
+          alvo="negocio"
+          fechar={(m) => {
+            setTemplateDe(null);
+            if (m) setOk(m);
           }}
         />
       )}
@@ -1020,6 +1043,9 @@ export function DataRoomDoNegocio({
                                     />
                                   ) : (
                                     colunasDasVersoes(d, dr.editorDocx).assinar && <EspacoDeIcone />
+                                  )}
+                                  {v.podeBaixar && (v.tipo === DOCX || v.tipo === "application/pdf") && (
+                                    <TransformarEmTemplate origem={{ tipo: "versao", id: v.id }} />
                                   )}
                                   {v.podeBaixarOriginal ? (
                                     <BotaoDeIcone
