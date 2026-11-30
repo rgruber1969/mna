@@ -189,6 +189,8 @@ export type ArquivoDoContrato = {
   nomeArquivo: string;
   tamanho: number;
   situacao: "enviando" | "disponivel" | "bloqueado";
+  /** Tipo real do arquivo (DOCX abre no editor do navegador e converte em PDF, 2026-11-30). */
+  tipoDeConteudo: string | null;
   comentario: string | null;
   enviadoPor: string | null;
   criadoEm: string;
@@ -400,6 +402,7 @@ export async function obterContrato(acesso: Acesso | null, id: string): Promise<
           nomeArquivo: contratoArquivo.nomeArquivo,
           tamanho: contratoArquivo.tamanho,
           situacao: contratoArquivo.situacao,
+          tipoDeConteudo: contratoArquivo.tipoDeConteudo,
           comentario: contratoArquivo.comentario,
           enviadoPor: usuario.name,
           criadoEm: contratoArquivo.criadoEm,

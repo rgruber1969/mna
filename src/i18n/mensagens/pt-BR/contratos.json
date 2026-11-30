@@ -143,6 +143,9 @@
     "vinculoNegocio": "Ligado a um negócio",
     "escolhaONegocio": "Escolha o negócio…",
     "vinculoAjuda": "Um contrato avulso pode ser ligado a um negócio depois; uma vez ligado, não muda de negócio.",
-    "vinculoFixo": "Ligado ao negócio {negocio} (não muda)."
+    "vinculoFixo": "Ligado ao negócio {negocio} (não muda).",
+    "editarNoNavegador": "Editar no navegador (salvar cria nova versão)",
+    "converterEmPdf": "Converter em PDF (nova versão)",
+    "convertidoEmPdf": "PDF criado como nova versão do arquivo."
   }
 }

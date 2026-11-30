@@ -140,6 +140,8 @@
     },
     "recolher": "Recolher o detalhamento",
     "versaoEmRevisao": "Esperando a revisão da anonimização (botão \"Revisar anonimização\" no documento). Até lá, o seu lado pode ver o original (lupa ou \"Ver no navegador\"); baixar e editar ficam liberados depois da revisão.",
-    "verNoEditor": "Ver no navegador (somente leitura): o original, antes da revisão da anonimização"
+    "verNoEditor": "Ver no navegador (somente leitura): o original, antes da revisão da anonimização",
+    "converterEmPdf": "Converter em PDF (nova versão)",
+    "convertidoEmPdf": "PDF criado como nova versão do documento."
   }
 }

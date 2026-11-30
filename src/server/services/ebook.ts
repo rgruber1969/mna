@@ -136,6 +136,8 @@ export type VersaoDoEbook = {
   dealId: string;
   /** Montada no sistema (tem seções): pode sair em PPTX e em página web. */
   temConteudo: boolean;
+  /** Gerada de template em Word: pode editar no navegador (o PDF é gerado de novo). */
+  temWord: boolean;
   /** Seções da versão montada (lado vendedor), para editar ou partir dela numa nova versão. */
   conteudo: { secoes: { titulo: string; texto: string }[]; valuationId: string | null } | null;
   /** Pode editar a própria versão (montada, em revisão, sem download por outros). */
@@ -263,6 +265,7 @@ export async function ebookDoNegocio(acesso: Acesso | null, dealId: string): Pro
     dealId: v.dealId,
     arquivo: v.documentoVersaoId ? (arquivos.get(v.documentoVersaoId) ?? null) : null,
     temConteudo: Boolean(v.conteudo),
+    temWord: ctx.vendedor && Boolean(v.docxChave),
     conteudo:
       ctx.vendedor && v.conteudo
         ? { secoes: v.conteudo.secoes, valuationId: v.conteudo.valuationId ?? null }
@@ -350,6 +353,8 @@ export async function criarVersaoDoEbook(
   acesso: Acesso | null,
   dealId: string,
   dados: DadosVersaoDoEbook,
+  /** PDF já pronto (gerado de template e convertido pelo servidor de edição, 2026-11-30). */
+  pdfPronto?: { nome: string; conteudo: Uint8Array },
 ): Promise<{ id: string; numero: number; url?: string } | ErroDeServico> {
   const a = exigirTenant(acesso);
   if (!estaLigada("ebook")) return desligada;
@@ -371,11 +376,13 @@ export async function criarVersaoDoEbook(
   const numero = (ultimo ?? 0) + 1;
   const tr = await tradutor();
   const { categoriaId, documentoId } = await documentoDoMaterial(a, dealId, d.material);
-  const exemplo = d.arquivo
-    ? null
-    : d.conteudo
-      ? await montarPdfDoConteudo(a, { ...d, conteudo: d.conteudo, numero, dealId })
-      : await montarPdfDeExemplo(a, { ...d, numero, dealId });
+  const exemplo = pdfPronto
+    ? pdfPronto
+    : d.arquivo
+      ? null
+      : d.conteudo
+        ? await montarPdfDoConteudo(a, { ...d, conteudo: d.conteudo, numero, dealId })
+        : await montarPdfDeExemplo(a, { ...d, numero, dealId });
   const dr = await dataRoomDoNegocio(a, dealId).catch(() => null);
   let envio;
   try {
@@ -923,4 +930,100 @@ async function montarPdfDeExemplo(
   for (let i = 0; i < linhas.length; i += 48) paginas.push(linhas.slice(i, i + 48));
   const nome = `${v.material.replace("_", "-")}-v${v.numero}-${(n?.codinome ?? "projeto").replace(/[^\p{L}\p{N}]+/gu, "-").toLowerCase()}-demonstracao.pdf`;
   return { nome, conteudo: pdfDeTexto(paginas) };
+}
+
+// --- Versões geradas de template (2026-11-30) -------------------------------------------------
+
+/** Número da próxima versão do material no negócio. */
+export async function proximaVersaoDoMaterial(
+  a: AcessoTenant,
+  dealId: string,
+  material: MaterialDoEbook,
+): Promise<number> {
+  const [{ ultimo }] = await comTenant(a.tenant.id, (tx) =>
+    tx
+      .select({ ultimo: max(ebookVersao.numero) })
+      .from(ebookVersao)
+      .where(and(eq(ebookVersao.dealId, dealId), eq(ebookVersao.material, material))),
+  );
+  return (ultimo ?? 0) + 1;
+}
+
+/** Guarda o Word gerado de template ligado à versão (para editar no navegador). */
+export async function guardarWordDaVersao(
+  a: AcessoTenant,
+  versaoId: string,
+  docx: Uint8Array,
+): Promise<void> {
+  const chave = chaveDoArquivo(a.tenant.id, "ebook", versaoId, "modelo.docx");
+  await gravarArquivo(chave, docx, "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+  await comTenant(a.tenant.id, (tx) =>
+    tx.update(ebookVersao).set({ docxChave: chave }).where(eq(ebookVersao.id, versaoId)),
+  );
+}
+
+/**
+ * Word de uma versão gerada de template, para o editor: quem cria versões do
+ * material (lado vendedor), negócio aberto. Devolve a versão e o contexto.
+ */
+export async function versaoComWord(a: AcessoTenant, versaoId: string) {
+  if (!estaLigada("ebook")) return null;
+  const r = await versaoVisivel(a, versaoId);
+  if (!r || !r.v.docxChave || r.ctx.fechado || !r.ctx.pode("criar")) return null;
+  return r;
+}
+
+/**
+ * Troca o PDF de uma versão "Em revisão" (Word editado no navegador e
+ * convertido de novo): nova versão do arquivo no data room, a versão do
+ * material aponta para ela e a anterior sai quando ninguém mais a baixou.
+ */
+export async function substituirPdfDaVersaoDoEbook(
+  acesso: Acesso | null,
+  versaoId: string,
+  pdf: { nome: string; conteudo: Uint8Array },
+): Promise<Resultado> {
+  const a = exigirTenant(acesso);
+  const r = await exigirVersao(a, versaoId, "criar", "em_revisao");
+  if ("erro" in r) return r;
+  const { v } = r;
+  const tr = await tradutor();
+  const anterior = v.documentoVersaoId;
+  const [doc] = anterior
+    ? await comTenant(a.tenant.id, (tx) =>
+        tx
+          .select({ documentoId: documentoVersao.documentoId })
+          .from(documentoVersao)
+          .where(eq(documentoVersao.id, anterior)),
+      )
+    : [];
+  const dr = await dataRoomDoNegocio(a, v.dealId).catch(() => null);
+  let envio;
+  try {
+    envio = await iniciarEnvio(a, v.dealId, {
+      documentoId: doc?.documentoId,
+      titulo: tr(`ebook.materiais.${v.material}`),
+      nomeArquivo: pdf.nome,
+      tamanho: pdf.conteudo.length,
+      comentario: tr("ebook.versaoEditada", { numero: v.numero }),
+      usuarios: dr?.meuLado ?? [],
+    });
+  } catch (e) {
+    if (e instanceof AcessoNegado) return { erro: "ebook.erros.semPermissaoDocumentos" };
+    throw e;
+  }
+  if ("erro" in envio) return envio;
+  await gravarArquivo(
+    chaveDoArquivo(a.tenant.id, "documentos", v.dealId, envio.versaoId),
+    pdf.conteudo,
+    "application/pdf",
+  );
+  const fim = await concluirEnvio(a, envio.versaoId);
+  if ("erro" in fim) return fim;
+  await comTenant(a.tenant.id, (tx) =>
+    tx.update(ebookVersao).set({ documentoVersaoId: envio.versaoId }).where(eq(ebookVersao.id, versaoId)),
+  );
+  if (anterior) await excluirVersao(a, anterior).catch(() => null);
+  await auditar(a, "ebook.versao_editada", "deal", v.dealId, { material: v.material, numero: v.numero });
+  return { ok: true };
 }
