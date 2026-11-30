@@ -94,7 +94,7 @@ export async function linkDoTemplateAcao(id: string): Promise<{ erro?: string; u
 }
 
 export async function templatesParaGerarAcao(
-  alvo: "negocio" | "contrato",
+  alvo: "negocio" | "contrato" | "oferta",
 ): Promise<{ erro?: string; templates?: { id: string; nome: string; camposLivres: CampoLivre[] }[] }> {
   const r = await templatesParaGerar(await acesso(), alvo);
   return "erro" in r ? erro(r) : { templates: r };

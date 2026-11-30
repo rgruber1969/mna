@@ -25,6 +25,7 @@ import {
   type ParcelaNoFormulario,
 } from "./campos";
 import { Ajuda, Aviso, estiloTabela } from "@/components/ui/basicos";
+import { GerarDoTemplate } from "@/components/templates/gerar";
 import {
   EditorDeTermos,
   linhasDosTermos,
@@ -788,6 +789,12 @@ export function AbaDeOfertas({
                           })}
                         </p>
                         <ArquivosDaOferta oferta={o} aoMudar={atualizar} />
+                        {/* Gerar documento a partir da oferta (destino "oferta" dos templates, 2026-11-30). */}
+                        {o.podeEditar && (
+                          <div className="mt-2">
+                            <GerarDoTemplate alvo="oferta" alvoId={o.id} aoGerar={atualizar} />
+                          </div>
+                        )}
                       </td>
                     </tr>
                   )}

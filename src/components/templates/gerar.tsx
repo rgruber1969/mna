@@ -80,7 +80,7 @@ export function GerarDoTemplate({
   async function baixar() {
     if (!gerado) return;
     const r =
-      gerado.alvo === "negocio"
+      gerado.alvo !== "contrato"
         ? await linkDeDownloadAcao(gerado.versaoId)
         : await linkDoArquivoDoContratoAcao(gerado.arquivoId);
     if (r.erro || !r.url) return setErro(r.erro ?? "");
@@ -90,7 +90,7 @@ export function GerarDoTemplate({
   return (
     <>
       <button type="button" onClick={abrir} className={botaoSecundario}>
-        {t("botao")}
+        {t(alvo === "oferta" ? "botaoOferta" : "botao")}
       </button>
       {aberta && (
         <Janela
@@ -105,13 +105,19 @@ export function GerarDoTemplate({
               <>
                 <Aviso tipo="ok">
                   {t("gerado", { nome: gerado.nomeArquivo })}{" "}
-                  {t(gerado.alvo === "negocio" ? "noDataRoom" : "nosArquivos")}
+                  {t(
+                    gerado.alvo === "oferta"
+                      ? "naOferta"
+                      : gerado.alvo === "negocio"
+                        ? "noDataRoom"
+                        : "nosArquivos",
+                  )}
                 </Aviso>
                 <div className="flex flex-wrap gap-2">
                   <button type="button" onClick={baixar} className={botaoPrimario}>
                     {t("baixar")}
                   </button>
-                  {gerado.alvo === "negocio" && editorDocx && (
+                  {gerado.alvo !== "contrato" && editorDocx && (
                     <a
                       href={`/documentos/editar/${gerado.versaoId}`}
                       target="_blank"
@@ -129,7 +135,7 @@ export function GerarDoTemplate({
             ) : templates === null ? (
               !erro && <p className="text-muted">{t("carregando")}</p>
             ) : templates.length === 0 ? (
-              <p className="text-muted">{t("nenhum")}</p>
+              <p className="text-muted">{t(alvo === "oferta" ? "nenhumOferta" : "nenhum")}</p>
             ) : (
               <>
                 <label className="block">
