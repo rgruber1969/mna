@@ -43,7 +43,8 @@
       "chave_api": "Chaves de API",
       "conta": "Conta",
       "fonte_de_documento": "Fontes de documentos",
-      "template": "Templates de documentos"
+      "template": "Templates de documentos",
+      "conexao_mcp": "Assistentes de IA (MCP)"
     },
     "tipos": {
       "negocio_exportado": "Negócio exportado (PDF)",
@@ -95,6 +96,9 @@
       "nota_interna_excluida": "Nota interna excluída",
       "mensagens_busca": "Busca no texto das mensagens",
       "mcp_ferramenta": "Consulta por assistente de IA (MCP)",
+      "mcp_oauth_autorizado": "Assistente de IA conectado (autorização OAuth)",
+      "mcp_oauth_recusado": "Conexão de assistente de IA recusada",
+      "mcp_oauth_revogado": "Conexão de assistente de IA revogada",
       "valuation_criado": "Valuation criado",
       "valuation_editado": "Números do valuation alterados",
       "valuation_versao_gravada": "Versão do valuation gravada",

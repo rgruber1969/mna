@@ -17,6 +17,7 @@ import { ofertasDoNegocio } from "@/server/services/ofertas";
 import { obterPedido, pedidosDoNegocio } from "@/server/services/pedidos";
 import { ORDENS_DE_PESSOAS, obterPessoa, paginaDePessoas } from "@/server/services/pessoas";
 import { tarefasDoNegocio } from "@/server/services/tarefas";
+import { acessoPorTokenOAuth, desafioDoMcp, ehTokenOAuth } from "@/server/services/oauth-mcp";
 
 /**
  * Servidor MCP (Model Context Protocol), só de leitura (V2, item 8 do plano):
@@ -24,9 +25,11 @@ import { tarefasDoNegocio } from "@/server/services/tarefas";
  * Desktop e outros clientes MCP). Transporte HTTP "streamable" simples: cada
  * POST traz uma mensagem JSON-RPC 2.0 e recebe a resposta em JSON.
  *
- * Regras (as mesmas da API v1): autenticação só pela chave de API
- * (Authorization: Bearer chv_...), no endereço do tenant da chave; cada
- * ferramenta chama a camada de serviços com o acesso da chave, então valem
+ * Regras (as mesmas da API v1): autenticação pela chave de API
+ * (Authorization: Bearer chv_...) ou pelo token OAuth (Bearer oat_...,
+ * ADR-0028: claude.ai, ChatGPT, voz), sempre no endereço do tenant da
+ * credencial; o token OAuth age como a pessoa que autorizou. Cada
+ * ferramenta chama a camada de serviços com esse acesso, então valem
  * as mesmas permissões e o mesmo sigilo entre lados e compradoras; toda
  * chamada de ferramenta é auditada (sem os argumentos de texto livre).
  * Nada de escrita nesta rodada.
@@ -192,7 +195,12 @@ const texto = (dados: unknown, isError = false) => ({
 });
 
 /** Executa uma ferramenta com o acesso da chave; erros viram resultado com isError (padrão do MCP). */
-export async function chamarFerramenta(a: AcessoTenant, nome: string, args: unknown) {
+export async function chamarFerramenta(
+  a: AcessoTenant,
+  nome: string,
+  args: unknown,
+  via?: { cliente: string },
+) {
   const f = FERRAMENTAS.find((x) => x.nome === nome);
   if (!f) return null;
   const entrada = f.entrada.safeParse(args ?? {});
@@ -201,7 +209,13 @@ export async function chamarFerramenta(a: AcessoTenant, nome: string, args: unkn
       `Parâmetros inválidos: ${entrada.error.issues.map((i) => i.path.join(".") || i.message).join(", ")}`,
       true,
     );
-  await auditar(a, "mcp.ferramenta", "tenant", a.tenant.id, { ferramenta: nome });
+  await auditar(
+    a,
+    "mcp.ferramenta",
+    "tenant",
+    a.tenant.id,
+    via ? { ferramenta: nome, via: "oauth", cliente: via.cliente } : { ferramenta: nome },
+  );
   try {
     const r = await f.executar(a, entrada.data as Record<string, unknown>);
     if (r === null || r === undefined) return texto("Não encontrado (ou a chave não tem acesso).", true);
@@ -215,7 +229,11 @@ export async function chamarFerramenta(a: AcessoTenant, nome: string, args: unkn
 }
 
 /** Responde a uma mensagem JSON-RPC (null para notificações, que não têm resposta). */
-export async function responder(a: AcessoTenant, m: Mensagem): Promise<Resposta | null> {
+export async function responder(
+  a: AcessoTenant,
+  m: Mensagem,
+  via?: { cliente: string },
+): Promise<Resposta | null> {
   if (m.jsonrpc !== "2.0" || typeof m.method !== "string") return erro(m.id, -32600, "Pedido inválido");
   const notificacao = m.id === undefined;
   switch (m.method) {
@@ -225,7 +243,7 @@ export async function responder(a: AcessoTenant, m: Mensagem): Promise<Resposta 
         protocolVersion: PROTOCOLOS_ACEITOS.includes(pedida) ? pedida : VERSAO_DO_PROTOCOLO,
         capabilities: { tools: { listChanged: false } },
         serverInfo: { name: produto.nome, version: VERSAO.numero },
-        instructions: `Consultas somente de leitura ao ${a.tenant.nomeExibido}, com as permissões do usuário da chave de API. Valores em reais (R$). "Negócio" é o processo de M&A.`,
+        instructions: `Consultas somente de leitura ao ${a.tenant.nomeExibido}, com as permissões ${via ? `de ${a.usuario.nome}, que autorizou esta conexão` : "do usuário da chave de API"}. Valores em reais (R$). "Negócio" é o processo de M&A.`,
       });
     }
     case "ping":
@@ -240,7 +258,7 @@ export async function responder(a: AcessoTenant, m: Mensagem): Promise<Resposta 
         })),
       });
     case "tools/call": {
-      const r = await chamarFerramenta(a, String(m.params?.name ?? ""), m.params?.arguments);
+      const r = await chamarFerramenta(a, String(m.params?.name ?? ""), m.params?.arguments, via);
       return r ? ok(m.id, r) : erro(m.id, -32602, "Ferramenta desconhecida");
     }
     default:
@@ -257,12 +275,29 @@ export async function atenderMcp(pedido: Request): Promise<Response> {
     // Sem fluxo de eventos do servidor nem sessões: só POST.
     return new Response(null, { status: 405, headers: { allow: "POST" } });
   if (pedido.method !== "POST") return new Response(null, { status: 405, headers: { allow: "POST" } });
-  // Só chave de API (nunca o cookie da sessão das telas).
-  if (!pedido.headers.get("authorization")?.startsWith(`Bearer ${PREFIXO_DA_CHAVE}`))
-    return json(erro(null, -32001, "Use uma chave de API: Authorization: Bearer chv_..."), 401);
-  const acesso = await obterAcesso(pedido.headers);
-  if (!acesso || acesso.area !== "tenant")
-    return json(erro(null, -32001, "Chave inválida, revogada ou de outro endereço"), 401);
+  // Chave de API ou token OAuth (nunca o cookie da sessão das telas). Sem
+  // credencial válida: 401 com o endereço dos metadados OAuth (RFC 9728).
+  const host = pedido.headers.get("host") ?? "";
+  const negar = (mensagem: string, tokenInvalido: boolean) =>
+    new Response(JSON.stringify(erro(null, -32001, mensagem)), {
+      status: 401,
+      headers: { "content-type": "application/json", "www-authenticate": desafioDoMcp(host, tokenInvalido) },
+    });
+  const autorizacao = pedido.headers.get("authorization");
+  let acesso: AcessoTenant;
+  let via: { cliente: string } | undefined;
+  if (autorizacao?.startsWith(`Bearer ${PREFIXO_DA_CHAVE}`)) {
+    const a = await obterAcesso(pedido.headers);
+    if (!a || a.area !== "tenant") return negar("Chave inválida, revogada ou de outro endereço", true);
+    acesso = a;
+  } else if (ehTokenOAuth(autorizacao)) {
+    const r = await acessoPorTokenOAuth(pedido.headers);
+    if (!r) return negar("Token inválido, vencido, revogado ou de outro endereço", true);
+    acesso = r.acesso;
+    via = { cliente: r.cliente };
+  } else {
+    return negar("Conecte pelo OAuth ou use uma chave de API: Authorization: Bearer chv_...", false);
+  }
   let corpo: unknown;
   try {
     corpo = await pedido.json();
@@ -270,9 +305,11 @@ export async function atenderMcp(pedido: Request): Promise<Response> {
     return json(erro(null, -32700, "JSON inválido"), 400);
   }
   if (Array.isArray(corpo)) {
-    const respostas = (await Promise.all(corpo.map((m) => responder(acesso, m as Mensagem)))).filter(Boolean);
+    const respostas = (await Promise.all(corpo.map((m) => responder(acesso, m as Mensagem, via)))).filter(
+      Boolean,
+    );
     return respostas.length ? json(respostas) : new Response(null, { status: 202 });
   }
-  const r = await responder(acesso, corpo as Mensagem);
+  const r = await responder(acesso, corpo as Mensagem, via);
   return r ? json(r) : new Response(null, { status: 202 });
 }
