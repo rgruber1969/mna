@@ -396,7 +396,14 @@ principalmente pelo advisor.
   EV/Receita, EV/ARR), transações comparáveis, patrimonial ajustado e
   múltiplo de faturamento recorrente ou "regra de bolso" do setor.
 * **Resultado:** valor de cada método **e** valor final ponderado, com peso
-  configurável por método (soma dos pesos = 100%).
+  configurável por método (soma dos pesos = 100%). **Pesos de um valuation
+  novo** (2026-11-30): fluxo de caixa descontado 40%, múltiplos 30%,
+  transações 30%, patrimonial e regra de bolso 0%. Método com peso 0% fica
+  **fora do comparativo** (tabela de métodos, gráfico, PDF e Excel), também
+  nos valuations já gravados (que mantêm os pesos que têm).
+* **Preenchimento em abas:** dados gerais e DRE; uma aba por método, na
+  ordem dos métodos (começa pelo fluxo de caixa, com o WACC); ponte EV →
+  equity; pesos e cenários; faixa e tese; rateio; visão do comprador.
 * **Cenários** (pessimista, base, otimista) e **tabelas de sensibilidade**.
 * **Tese do setor:** campo para os múltiplos de EBITDA e de faturamento
   usados no segmento da vendedora, com documentos ou links que os comprovem.
@@ -454,7 +461,10 @@ Valuations reais (V2, construído em 2026-11-29):
   conversão em caixa, perpetuidade, WACC digitado **ou por componentes**
   (Ke = taxa livre de risco + beta × prêmio de mercado + risco país + prêmio
   específico; WACC = Ke × (1 − peso da dívida) + Kd × (1 − alíquota) × peso
-  da dívida), múltiplos, transações, patrimonial, regra de bolso, pesos (soma
+  da dívida; o beta do setor e os prêmios são **sugeridos pela tabela de
+  referência da RGRUBER**, mantida no console com data e fonte de cada
+  número, e a taxa livre de risco pelo Banco Central; quem monta pode
+  mudar), múltiplos, transações, patrimonial, regra de bolso, pesos (soma
   100%), cenários, faixa, tese, rateio e **visão do comprador**. Mudar os
   números volta o valuation a rascunho.
 * **Ponte EV → equity:** valor da firma pelo fluxo de caixa − dívida líquida
