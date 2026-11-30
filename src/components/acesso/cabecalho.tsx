@@ -35,10 +35,11 @@ export async function Cabecalho({
 }: {
   area: string;
   usuario: { nome: string; foto?: string | null };
-  /** Console da plataforma: mostra os links para a equipe da RGRUBER e para "Sobre". */
+  /** Console da plataforma: links para as referências de mercado, a equipe da RGRUBER e "Sobre". */
   console?: boolean;
 }) {
   const t = await getTranslations("cabecalho");
+  const tr = await getTranslations("referenciasDeMercado");
   return (
     <header className="border-border bg-background flex items-center justify-between border-b px-6 py-4">
       <Link href="/" className="text-primary font-semibold">
@@ -47,6 +48,9 @@ export async function Cabecalho({
       <div className="flex items-center gap-4 text-sm">
         {noConsole && (
           <>
+            <Link href="/referencias-de-mercado" className="text-primary font-medium">
+              {tr("link")}
+            </Link>
             <Link href="/equipe" className="text-primary font-medium">
               {t("equipe")}
             </Link>

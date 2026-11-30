@@ -234,7 +234,7 @@
         "aliquota": "Alíquota IR/CSLL (%)",
         "pesoDaDivida": "Peso da dívida no capital (%)"
       },
-      "waccAjuda": "WACC = Ke × (1 − peso da dívida) + Kd × (1 − alíquota) × peso da dívida, com Ke = taxa livre de risco + beta × prêmio de mercado + risco país + prêmio específico.\n\nOs dados de mercado são digitados (busca automática: a decidir).",
+      "waccAjuda": "WACC = Ke × (1 − peso da dívida) + Kd × (1 − alíquota) × peso da dívida, com Ke = taxa livre de risco + beta × prêmio de mercado + risco país + prêmio específico.\n\nA taxa livre de risco pode vir do Banco Central; o beta do setor e os prêmios, da tabela de referência da RGRUBER. Todos os números podem ser mudados.",
       "ponte": "Ponte do valor da firma ao das ações",
       "dividaLiquida": "Dívida líquida",
       "contingencias": "Contingências",
@@ -325,7 +325,63 @@
       "baixarModelo": "Baixar planilha-modelo (com os números atuais)",
       "importarPlanilha": "Importar planilha",
       "planilhaAjuda": "Abas DRE, Projeção e Premissas. Os números entram aqui para você conferir; nada é gravado antes de \"Salvar números\".",
-      "planilhaImportada": "Planilha lida. Confira os números e clique em \"Salvar números\"."
+      "planilhaImportada": "Planilha lida. Confira os números e clique em \"Salvar números\".",
+      "referencias": {
+        "titulo": "Referências da RGRUBER",
+        "setor": "Setor do beta",
+        "usarTodas": "Usar todas as sugestões",
+        "usar": "Usar",
+        "fonteEData": "Fonte: {fonte} · data: {data}",
+        "exemplo": "Exemplo",
+        "ajuda": "Beta desalavancado por setor e prêmios mantidos pela RGRUBER, com fonte e data. São sugestões: confira e ajuste ao caso. Os marcados como exemplo ainda não têm fonte real."
+      }
+    }
+  },
+  "referenciasDeMercado": {
+    "link": "Referências de mercado",
+    "titulo": "Referências de mercado (WACC)",
+    "sobre": "Beta desalavancado por setor e prêmios (de mercado, risco país e tamanho/específico) usados como sugestão no WACC por componentes dos valuations de todos os tenants. Cada número tem data e fonte. Só o console altera; os tenants só leem.",
+    "avisoExemplo": "Há números de exemplo (sem fonte real). Substitua pelos valores e fontes da RGRUBER e desmarque \"exemplo\".",
+    "betas": "Beta desalavancado por setor",
+    "premios": "Prêmios",
+    "nenhum": "Nenhum número cadastrado.",
+    "novo": "Novo número",
+    "novoSobre": "Cadastre um beta (por setor) ou um prêmio, com a data a que se refere e a fonte.",
+    "tipos": {
+      "beta": "Beta desalavancado (por setor)",
+      "premioDeMercado": "Prêmio de risco de mercado",
+      "riscoPais": "Risco país",
+      "premioEspecifico": "Prêmio de tamanho/específico"
+    },
+    "campos": {
+      "tipo": "Tipo",
+      "setor": "Setor",
+      "valorBeta": "Beta (ex.: 0,95)",
+      "valorPremio": "Valor (% ao ano)",
+      "data": "Data de referência",
+      "fonte": "Fonte",
+      "exemplo": "Valor de exemplo (ainda sem fonte real)"
+    },
+    "salvando": "Salvando…",
+    "salvar": "Salvar alterações",
+    "cadastrar": "Cadastrar",
+    "exemplo": "Exemplo",
+    "fonteEData": "Fonte: {fonte} · data: {data}",
+    "alterar": "Alterar",
+    "fechar": "Fechar",
+    "excluir": "Excluir",
+    "confirmarExcluir": "Excluir este número? Os valuations deixam de recebê-lo como sugestão (os já preenchidos não mudam).",
+    "salva": "Referência salva.",
+    "excluida": "Referência excluída.",
+    "erros": {
+      "tipo": "Escolha o tipo do número.",
+      "setor": "Informe o setor do beta.",
+      "valor": "Valor inválido: beta entre 0 e 5; prêmios entre 0% e 50% ao ano.",
+      "data": "Informe a data de referência.",
+      "fonte": "Informe a fonte do número.",
+      "dados": "Dados inválidos.",
+      "jaExiste": "Já existe um número desse tipo (e setor). Altere o existente.",
+      "naoEncontrada": "Referência não encontrada."
     }
   }
 }
