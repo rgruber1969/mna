@@ -18,7 +18,16 @@ import {
 import { enviarEmail } from "@/server/email/enviar";
 import { montarEmail } from "@/server/email/modelo";
 import { urlDaArea } from "@/server/enderecos";
-import { exigirAdministrador, exigirTenant, tenantPorSlug, type Acesso, type AcessoTenant } from "./acesso";
+import { agendarAvisoDeMensagemPorEmail } from "@/server/tarefas/eventos";
+import {
+  AcessoNegado,
+  exigirAdministrador,
+  exigirTenant,
+  tenantPorSlug,
+  type Acesso,
+  type AcessoTenant,
+  type TenantDoAcesso,
+} from "./acesso";
 import { dataRoomDoNegocio } from "./documentos";
 import { auditar } from "./empresas";
 import { contextoDeEtapas } from "./etapas";
@@ -34,6 +43,7 @@ import {
 } from "./negocios";
 import { notificar } from "./notificacoes";
 import { concede } from "./permissoes/catalogo";
+import { exigirPermissao, pode } from "./permissoes/verificador";
 import { rotuloDoItemDoPedido } from "./pedidos";
 import { criarTarefa, ordenarEtapas, tarefasDoNegocio } from "./tarefas";
 
@@ -49,6 +59,9 @@ import { criarTarefa, ordenarEtapas, tarefasDoNegocio } from "./tarefas";
  *   reúne o lado vendedor e aquela compradora, depois do NDA dela. Ninguém do
  *   lado comprador vê canal de outra compradora. Administradores veem todos.
  * - Imutáveis (o banco só deixa incluir); sem conversa privada; sem tempo real.
+ * - "Enviar também por e-mail" (2026-11-30): aviso aos participantes da
+ *   conversa, só com autor, negócio, conversa e link (sem o texto); exige a
+ *   permissão "Mensagens × enviar por e-mail", somada às regras de escrever.
  * - Menções avisam no sino e por e-mail, sem o texto da mensagem; resumo
  *   de mensagens novas por e-mail no intervalo do tenant (padrão 1 hora),
  *   que cada pessoa pode desligar.
@@ -88,6 +101,8 @@ export type Conversa = {
   pessoas: { id: string; nome: string }[];
   podeEscrever: boolean;
   podeVirarTarefa: boolean;
+  /** Mostra "Enviar também por e-mail" (permissão própria, somada a podeEscrever). */
+  podeEnviarPorEmail: boolean;
 };
 
 export type ResumoDeConversa = {
@@ -313,6 +328,7 @@ export async function obterConversa(
     pessoas: [],
     podeEscrever: false,
     podeVirarTarefa: false,
+    podeEnviarPorEmail: false,
   };
   if (ctx.canais.length === 0) return vazia;
   const linhas = await comTenant(a.tenant.id, (tx) =>
@@ -386,9 +402,10 @@ export async function obterConversa(
         ).map((u) => [u.id, u.nome])
       : [],
   );
-  const [pessoas, fechado] = await Promise.all([
+  const [pessoas, fechado, porEmail] = await Promise.all([
     pessoasDoCanal(a, dealId, ctx.empresas, canal),
     negocioFechado(a, dealId),
+    pode(a, "mensagens", "enviarEmail", { dealId }),
   ]);
   await marcarLida(a, dealId, chaveDaConversa(alvo, canal));
   return {
@@ -411,6 +428,7 @@ export async function obterConversa(
     pessoas: pessoas.filter((p) => p.id !== a.usuario.id),
     podeEscrever: !fechado,
     podeVirarTarefa: !fechado && concede(ctx.etapas.matrizNa(it.etapaId), "tarefas", "criar"),
+    podeEnviarPorEmail: !fechado && porEmail,
   };
 }
 
@@ -423,6 +441,8 @@ const DadosMensagem = z.object({
   mencoes: z.array(z.string()).max(50).default([]),
   /** Anexos já enviados (e liberados pelo antivírus) pela própria pessoa. */
   anexos: z.array(z.string()).max(10).default([]),
+  /** "Enviar também por e-mail": aviso aos participantes da conversa, sem o texto. */
+  porEmail: z.boolean().default(false),
 });
 
 /** Envia uma mensagem (imutável) e avisa as pessoas mencionadas. */
@@ -442,6 +462,14 @@ export async function enviarMensagem(
     return { erro: "mensagens.erros.naoEncontrada" };
   const fechado = await negocioFechado(a, dealId);
   if (fechado) return fechado;
+  if (d.data.porEmail)
+    try {
+      // Registra a negação na auditoria e recusa a mensagem inteira (nada é gravado).
+      await exigirPermissao(a, "mensagens", "enviarEmail", { dealId });
+    } catch (e) {
+      if (e instanceof AcessoNegado) return { erro: "mensagens.erros.semPermissaoEmail" };
+      throw e;
+    }
   const pessoas = await pessoasDoCanal(a, dealId, ctx.empresas, canal);
   const mencoes = [...new Set(d.data.mencoes)].filter(
     (id) => id !== a.usuario.id && pessoas.some((p) => p.id === id),
@@ -484,11 +512,141 @@ export async function enviarMensagem(
       await notificar(tx, a.tenant.id, u, "mensagem_mencao", { autor: a.usuario.nome, negocio }, link);
     return m.id;
   });
-  await auditar(a, "mensagem.enviada", "deal", dealId, { alvo: alvo.tipo, canal, mencoes: mencoes.length });
+  await auditar(a, "mensagem.enviada", "deal", dealId, {
+    alvo: alvo.tipo,
+    canal,
+    mencoes: mencoes.length,
+    porEmail: d.data.porEmail,
+  });
   await marcarLida(a, dealId, chaveDaConversa(alvo, canal));
   if (mencoes.length)
     await avisarPorEmail(a, mencoes, "mencao", negocio, dealId, { autor: a.usuario.nome }, link);
+  const usuarioIds = pessoas.map((p) => p.id).filter((u) => u !== a.usuario.id);
+  if (d.data.porEmail && usuarioIds.length)
+    // Em lote, em segundo plano: o evento leva só identificadores (ADR-0015).
+    await agendarAvisoDeMensagemPorEmail({ tenantId: a.tenant.id, mensagemId: id, usuarioIds }, (x) =>
+      enviarAvisoDeMensagemPorEmail(x.tenantId, x.mensagemId, x.usuarioIds),
+    );
   return { id };
+}
+
+/** Acesso de outra pessoa do tenant, para tarefas em segundo plano conferirem o que ela vê. */
+function acessoDe(
+  t: TenantDoAcesso,
+  u: { usuarioId: string; nome: string; email: string; administrador: boolean },
+): AcessoTenant {
+  return {
+    area: "tenant",
+    tenant: t,
+    usuario: {
+      id: u.usuarioId,
+      nome: u.nome,
+      email: u.email,
+      temAutenticador: false,
+      temPasskey: false,
+      doisFatoresAtivo: false,
+    },
+    administrador: u.administrador,
+    exigeDoisFatores: false,
+    sessaoId: "",
+    segundoFatorNaSessao: false,
+  };
+}
+
+/**
+ * Tarefa do "Enviar também por e-mail": para cada candidato, confere de novo
+ * (com o acesso dele) que vê o item e o canal da conversa, que o vínculo está
+ * ativo e que não desligou os e-mails de mensagens; manda só o aviso (quem
+ * escreveu, negócio por número + codinome, conversa e link), nunca o texto.
+ * Falha num envio não interrompe os outros.
+ */
+export async function enviarAvisoDeMensagemPorEmail(
+  tenantId: string,
+  mensagemId: string,
+  usuarioIds: string[],
+): Promise<number> {
+  if (!uuidValido(mensagemId) || usuarioIds.length === 0) return 0;
+  const [t] = await banco().select({ slug: tenant.slug }).from(tenant).where(eq(tenant.id, tenantId));
+  const dadosDoTenant = t ? await tenantPorSlug(t.slug) : null;
+  if (!dadosDoTenant) return 0;
+  const ids = [...new Set(usuarioIds)].filter((u) => uuidValido(u));
+  const pessoasDoTenant = (filtro: string[]) =>
+    comTenant(tenantId, (tx) =>
+      tx
+        .select({
+          usuarioId: vinculoTenant.usuarioId,
+          administrador: vinculoTenant.administrador,
+          resumo: vinculoTenant.resumoMensagens,
+          ativo: sql<boolean>`${vinculoTenant.situacao} = 'ativo'`,
+          nome: usuario.name,
+          email: usuario.email,
+        })
+        .from(vinculoTenant)
+        .innerJoin(usuario, eq(usuario.id, vinculoTenant.usuarioId))
+        .where(and(eq(vinculoTenant.tenantId, tenantId), inArray(vinculoTenant.usuarioId, filtro))),
+    );
+  const [m] = await comTenant(tenantId, (tx) =>
+    tx
+      .select({
+        dealId: mensagem.dealId,
+        alvoTipo: mensagem.alvoTipo,
+        alvoId: mensagem.alvoId,
+        canal: mensagem.canal,
+        autorId: mensagem.autorId,
+        autor: usuario.name,
+        numero: deal.numero,
+        codinome: deal.codinome,
+      })
+      .from(mensagem)
+      .innerJoin(deal, eq(deal.id, mensagem.dealId))
+      .leftJoin(usuario, eq(usuario.id, mensagem.autorId))
+      .where(eq(mensagem.id, mensagemId)),
+  );
+  if (!m || ids.length === 0) return 0;
+  // Vínculo ativo e e-mails de mensagens ligados (quem desligou na página Mensagens não recebe).
+  const pessoas = (await pessoasDoTenant(ids)).filter((p) => p.ativo && p.resumo);
+  const alvo: Alvo = { tipo: m.alvoTipo, id: m.alvoId };
+  const negocio = nomeVisivel(m.numero, m.codinome);
+  const url = urlDaArea(
+    { tipo: "tenant", slug: dadosDoTenant.slug },
+    linkDaConversa(m.dealId, alvo, m.canal),
+  );
+  const [tr, marca] = await Promise.all([tradutor(), marcaParaEmail(tenantId)]);
+  let enviados = 0;
+  for (const p of pessoas) {
+    if (p.usuarioId === m.autorId) continue;
+    const ctx = await contextoSemErro(acessoDe(dadosDoTenant, p), m.dealId);
+    const it = ctx?.canalVisivel(m.canal) ? await ctx.item(alvo) : null;
+    if (!it) continue;
+    const conversa =
+      alvo.tipo === "deal" ? tr("mensagens.geral") : `${tr(`mensagens.tipos.${alvo.tipo}`)}: ${it.rotulo}`;
+    const parametros = { autor: m.autor ?? "—", negocio, conversa };
+    try {
+      await enviarEmail(
+        montarEmail({
+          para: p.email,
+          assunto: tr("emails.mensagens.aviso.assunto", parametros),
+          saudacao: tr("emails.saudacao", { nome: p.nome }),
+          paragrafos: [tr("emails.mensagens.aviso.paragrafo", parametros)],
+          link: { texto: tr("emails.mensagens.aviso.botao"), url },
+          linkAlternativo: tr("emails.linkAlternativo"),
+          marca,
+        }),
+      );
+      enviados++;
+    } catch {
+      // Sem log do destinatário nem do conteúdo (ADR-0007).
+    }
+  }
+  const [autor] = m.autorId ? await pessoasDoTenant([m.autorId]) : [];
+  // Auditoria sem o texto nem os destinatários: só quantos receberam.
+  if (autor)
+    await auditar(acessoDe(dadosDoTenant, autor), "mensagem.aviso_por_email", "deal", m.dealId, {
+      alvo: alvo.tipo,
+      canal: m.canal,
+      destinatarios: enviados,
+    });
+  return enviados;
 }
 
 /** "Marcar como tarefa": cria uma tarefa (sem responsável) com o texto da mensagem. */
@@ -942,22 +1100,7 @@ export async function enviarResumosDeMensagens(agora = new Date()): Promise<numb
     if (!dadosDoTenant) continue;
     const [tr, marca] = await Promise.all([tradutor(), marcaParaEmail(t.id)]);
     for (const u of devidos) {
-      const a: AcessoTenant = {
-        area: "tenant",
-        tenant: dadosDoTenant,
-        usuario: {
-          id: u.usuarioId,
-          nome: u.nome,
-          email: u.email,
-          temAutenticador: false,
-          temPasskey: false,
-          doisFatoresAtivo: false,
-        },
-        administrador: u.administrador,
-        exigeDoisFatores: false,
-        sessaoId: "",
-        segundoFatorNaSessao: false,
-      };
+      const a = acessoDe(dadosDoTenant, u);
       const desde = u.ultimo ?? new Date(agora.getTime() - t.horas * 3_600_000);
       const novas = (await recentesDe(a, desde)).filter((m) => m.naoLida);
       await comTenant(t.id, (tx) =>

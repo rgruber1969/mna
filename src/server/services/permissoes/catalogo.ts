@@ -19,6 +19,11 @@ export const ACOES = [
   "liberar",
   /** Etapas: o lado comprador só altera com esta permissão (desmarcada por padrão). */
   "alterarComprador",
+  /**
+   * Mensagens: "Enviar também por e-mail" (decidido em 2026-11-30). Soma-se às
+   * regras de quem escreve na conversa; desmarcada por padrão, salvo no Coordenador.
+   */
+  "enviarEmail",
 ] as const;
 export type Acao = (typeof ACOES)[number];
 
@@ -65,7 +70,7 @@ export const RECURSOS = {
   tarefas: { camada: "deal", acoes: VCEX },
   /** Pedidos de documentos (listas de diligência); "baixar" = exportar a planilha. */
   pedidos: { camada: "deal", acoes: VCEXB, nota: true },
-  mensagens: { camada: "deal", acoes: ["ver", "criar"], nota: true },
+  mensagens: { camada: "deal", acoes: ["ver", "criar", "enviarEmail"], nota: true },
   contratos: { camada: "deal", acoes: VCEXB },
   ebook: {
     camada: "deal",

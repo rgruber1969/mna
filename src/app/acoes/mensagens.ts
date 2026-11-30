@@ -43,7 +43,7 @@ export async function enviarMensagemAcao(
   dealId: string,
   alvo: string,
   canal: string,
-  dados: { texto: string; mencoes: string[]; anexos?: string[] },
+  dados: { texto: string; mencoes: string[]; anexos?: string[]; porEmail?: boolean },
 ): Promise<{ erro?: string }> {
   const a = lerAlvo(alvo);
   if (!a) return { erro: await traduzirErro({ erro: "mensagens.erros.naoEncontrada" }) };

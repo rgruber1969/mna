@@ -70,7 +70,12 @@
       "assunto": "{quantidade, plural, one {# mensagem nova} other {# mensagens novas}} em {negocios, plural, one {# negócio} other {# negócios}}",
       "paragrafo": "Você tem {quantidade, plural, one {# mensagem nova} other {# mensagens novas}} em {negocios, plural, one {# negócio} other {# negócios}} desde o último resumo.",
       "comoDesligar": "Para deixar de receber este resumo, desmarque a opção na página Mensagens.",
-      "botao": "Ver mensagens"
+      "botao": "Ver mensagens",
+      "aviso": {
+        "assunto": "{autor} escreveu em {negocio}",
+        "paragrafo": "{autor} escreveu uma mensagem na conversa \"{conversa}\" do negócio {negocio}. Abra a conversa para ler: o texto fica no sistema.",
+        "botao": "Abrir a conversa"
+      }
     },
     "contratos": {
       "assunto": "Dados para nota fiscal e cobrança: {titulo}",

@@ -1048,6 +1048,16 @@ Ajustes de 2026-11-24:
   texto, no máximo uma vez a cada intervalo do tenant (Configurações ›
   Geral, padrão 1 hora); cada pessoa liga ou desliga o seu na página
   Mensagens. Verificação a cada 15 minutos (Inngest).
+* **Enviar também por e-mail (construído em 2026-11-30):** opção ao
+  escrever que manda aos participantes daquela conversa e canal (os que a
+  veem, com o mesmo sigilo entre lados e compradoras) um e-mail **só com o
+  aviso**: quem escreveu, o negócio (número + codinome), a conversa e o
+  link direto; o texto fica no sistema. Exige a permissão própria
+  "Mensagens × enviar por e-mail", somada às regras de quem escreve. Não vai
+  para quem desligou os e-mails de mensagens (página Mensagens) nem para
+  vínculos revogados. Envio em lote em segundo plano (Inngest, só
+  identificadores; se o Inngest estiver fora do ar, sai na hora). Auditado
+  sem o texto, só com o número de destinatários.
 * **Imutáveis no banco:** a aplicação só tem permissão de incluir mensagens
   e de ligá-las a uma tarefa (nada de editar ou apagar).
 * **Exclusão do negócio:** só sem documentos, tarefas e mensagens (passou a

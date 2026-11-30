@@ -162,6 +162,8 @@ export function ConversaDoItem({
   const [erro, setErro] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
+  /** "Enviar também por e-mail" (só aparece com a permissão própria). */
+  const [porEmail, setPorEmail] = useState(false);
   const [pendentes, setPendentes] = useState<{ chave: string; nome: string; id?: string; erro?: string }[]>(
     [],
   );
@@ -227,9 +229,12 @@ export function ConversaDoItem({
       texto,
       mencoes: validas.map((p) => p.id),
       anexos: pendentes.filter((x) => x.id && !x.erro).map((x) => x.id!),
+      porEmail: Boolean(conversa?.podeEnviarPorEmail && porEmail),
     });
     setEnviando(false);
     if (r.erro) return setErro(r.erro);
+    setAviso(conversa?.podeEnviarPorEmail && porEmail ? t("enviadaPorEmail") : null);
+    setPorEmail(false);
     setTexto("");
     setMencoes(new Set());
     setPendentes([]);
@@ -413,6 +418,19 @@ ${t("regras")}`}
               />
               <div className="mt-2 flex items-center justify-between gap-4">
                 <span className="text-muted text-xs">{t("imutavel")}</span>
+                {conversa.podeEnviarPorEmail && (
+                  <span className="flex shrink-0 items-center gap-1">
+                    <label className="text-text flex cursor-pointer items-center gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        checked={porEmail}
+                        onChange={(e) => setPorEmail(e.target.checked)}
+                      />
+                      {t("porEmail")}
+                    </label>
+                    <Ajuda texto={t("porEmailAjuda")} />
+                  </span>
+                )}
                 <button
                   type="submit"
                   disabled={enviando || enviandoAnexo || !texto.trim()}

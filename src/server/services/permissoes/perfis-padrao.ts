@@ -77,7 +77,8 @@ export const PERFIS_PADRAO: PerfilPadrao[] = [
       documentos: VCEXB,
       pedidos: VCEXB,
       tarefas: VCEX,
-      mensagens: VC,
+      // "Enviar também por e-mail" só para quem conduz o negócio (2026-11-30).
+      mensagens: [...VC, "enviarEmail"],
       contratos: VCEXB,
       ebook: [...VCEXB, "liberar"],
       ofertas: VCEX,

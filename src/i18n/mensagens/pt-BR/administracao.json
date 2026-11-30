@@ -233,7 +233,8 @@
         "comentar": "Comentar",
         "aprovar": "Aprovar",
         "liberar": "Liberar ao comprador",
-        "alterarComprador": "Alterar (lado comprador)"
+        "alterarComprador": "Alterar (lado comprador)",
+        "enviarEmail": "Enviar por e-mail"
       },
       "recursos": {
         "painel": "Painel",
@@ -259,7 +260,7 @@
         "anonimizacoes": "Cada anonimização só aparece para quem a criou, para quem recebeu acesso nela e para os administradores.",
         "cadastros": "Etapas padrão, catálogo de documentos, templates e papéis de empresa.",
         "documentos": "Só nas versões a que a pessoa recebeu acesso de quem as enviou.",
-        "mensagens": "Mensagens são imutáveis.",
+        "mensagens": "Mensagens são imutáveis. \"Enviar por e-mail\" manda aos participantes da conversa só um aviso com o link (sem o texto) e vale junto com as regras de quem escreve na conversa.",
         "pedidos": "Do lado comprador, só os pedidos da própria compradora. \"Baixar\" exporta a planilha respondida.",
         "funil": "Só para quem está do lado vendedor do negócio.",
         "etapas": "Do lado comprador, criar, editar, mover ou excluir etapas exige também \"Alterar (lado comprador)\"."

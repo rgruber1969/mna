@@ -1,7 +1,8 @@
 import { inngest } from "./cliente";
 import { obterStatusDoSistema } from "@/server/services/sistema";
 import { enviarAvisosDePrazoDeTodos } from "@/server/services/negocios-andamento";
-import { enviarResumosDeMensagens } from "@/server/services/mensagens";
+import { enviarAvisoDeMensagemPorEmail, enviarResumosDeMensagens } from "@/server/services/mensagens";
+import { EVENTO_AVISO_DE_MENSAGEM, type AvisoDeMensagemPorEmail } from "./eventos";
 
 /**
  * Tarefa de verificação: confirma que o ciclo evento → Inngest → aplicação
@@ -39,5 +40,22 @@ export const resumoDeMensagens = inngest.createFunction(
   },
 );
 
+/**
+ * "Enviar também por e-mail" nas mensagens: aviso em lote aos participantes
+ * da conversa. O evento traz só identificadores; a função confere de novo
+ * quem vê a conversa e não leva o texto da mensagem.
+ */
+export const avisoDeMensagemPorEmail = inngest.createFunction(
+  { id: "mensagens-aviso-por-email", retries: 0, triggers: [{ event: EVENTO_AVISO_DE_MENSAGEM }] },
+  async ({ event, step }) => {
+    const d = event.data as AvisoDeMensagemPorEmail;
+    // Sem novas tentativas: um erro no meio não reenvia a quem já recebeu.
+    const enviados = await step.run("enviar", () =>
+      enviarAvisoDeMensagemPorEmail(d.tenantId, d.mensagemId, d.usuarioIds),
+    );
+    return { enviados };
+  },
+);
+
 /** Todas as tarefas registradas na aplicação. */
-export const funcoes = [verificarSistema, avisosDePrazo, resumoDeMensagens];
+export const funcoes = [verificarSistema, avisosDePrazo, resumoDeMensagens, avisoDeMensagemPorEmail];

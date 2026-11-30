@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import pg from "pg";
 import { auth } from "@/server/auth/auth";
 import { perguntarComIa } from "./assistente-ia";
@@ -103,6 +103,20 @@ import { anexoParaDocumento, concluirAnexo, iniciarAnexo, linkDoAnexo } from "./
 import { criarChave, listarChaves, revogarChave } from "./chaves-api";
 import { api } from "@/server/api/app";
 import { unzipSync } from "fflate";
+
+/** E-mails presos aqui (nada vai ao Mailpit); a tarefa em segundo plano roda na hora. */
+const emails = vi.hoisted(() => [] as { para: string; assunto: string; texto: string; html?: string }[]);
+vi.mock("@/server/email/enviar", () => ({
+  enviarEmail: async (m: { para: string; assunto: string; texto: string; html?: string }) => {
+    emails.push(m);
+  },
+}));
+vi.mock("@/server/tarefas/eventos", () => ({
+  EVENTO_AVISO_DE_MENSAGEM: "mensagens/aviso-por-email",
+  agendarAvisoDeMensagemPorEmail: async (d: unknown, naHora: (d: unknown) => Promise<unknown>) => {
+    await naHora(d);
+  },
+}));
 
 /** Negócios (item 8): criação, visibilidade por participação, lados e sigilo do lado comprador. */
 const dono = new pg.Pool({ connectionString: process.env.DATABASE_URL_MIGRACAO_TESTE });
@@ -1432,6 +1446,69 @@ describe("mensageria", () => {
     expect(await excluirNegocio(acesso("admin", true), negocioId)).toMatchObject({
       erro: "negocios.erros.temConteudo",
     });
+  });
+
+  it("enviar também por e-mail: permissão própria, sigilo entre compradoras e aviso sem o texto", async () => {
+    const g = acesso("gestor"); // Coordenador: tem "Mensagens × enviar por e-mail" por padrão
+    const canalB = "entre:" + compradoraB;
+    const total = async () =>
+      Number((await dono.query(`select count(*) n from mensagem where deal_id = $1`, [negocioId])).rows[0].n);
+    // Sem a permissão nova (Representante): a opção some e o serviço recusa sem gravar nada.
+    expect((await obterConversa(acesso("compb2"), negocioId, geral, canalB))?.podeEnviarPorEmail).toBe(false);
+    expect((await obterConversa(g, negocioId, geral, canalB))?.podeEnviarPorEmail).toBe(true);
+    const antes = await total();
+    expect(
+      await enviarMensagem(acesso("compb2"), negocioId, geral, canalB, { texto: "Sigilosa", porEmail: true }),
+    ).toMatchObject({ erro: "mensagens.erros.semPermissaoEmail" });
+    expect(await total()).toBe(antes);
+    const negada = await dono.query(
+      `select 1 from evento_auditoria where tipo = 'acesso.negado' and ator_id = $1
+         and detalhes->>'acao' = 'enviarEmail'`,
+      [contas.compb2],
+    );
+    expect(negada.rowCount).toBe(1);
+    // Sem pedir e-mail, nada sai (fora menções).
+    emails.length = 0;
+    const sem = await enviarMensagem(g, negocioId, geral, canalB, { texto: "Só no sistema" });
+    if (!("id" in sem)) throw new Error(sem.erro);
+    expect(emails).toHaveLength(0);
+    // Com e-mail: só quem vê o canal da Compradora B; quem desligou os e-mails não recebe.
+    const doCanal = (await obterConversa(g, negocioId, geral, canalB))!.pessoas.map((p) => p.id);
+    expect(doCanal).toContain(contas.compb2);
+    expect(doCanal).not.toContain(contas.adva);
+    const desligado = doCanal.find((id) => id !== contas.compb2);
+    if (desligado)
+      await dono.query(`update vinculo_tenant set resumo_mensagens = false where usuario_id = $1`, [
+        desligado,
+      ]);
+    const r = await enviarMensagem(g, negocioId, geral, canalB, {
+      texto: "Texto confidencial da proposta 123",
+      porEmail: true,
+    });
+    if (!("id" in r)) throw new Error(r.erro);
+    const emailDe = async (id: string) =>
+      (await dono.query<{ email: string }>(`select email from usuario where id = $1`, [id])).rows[0].email;
+    const esperados = await Promise.all(doCanal.filter((id) => id !== desligado).map(emailDe));
+    expect(emails.map((e) => e.para).sort()).toEqual(esperados.sort());
+    expect(emails.map((e) => e.para)).not.toContain(await emailDe(contas.adva));
+    for (const e of emails) {
+      expect(`${e.assunto} ${e.texto} ${e.html ?? ""}`).not.toContain("confidencial");
+      expect(e.assunto).toContain("gestor");
+      expect(e.texto).toContain(`/negocios/${negocioId}?aba=mensagens`);
+      expect(e.texto).toContain("Geral do negócio");
+    }
+    const [aud] = (
+      await dono.query(
+        `select detalhes from evento_auditoria where tipo = 'mensagem.aviso_por_email' and alvo_id = $1`,
+        [negocioId],
+      )
+    ).rows;
+    expect(aud.detalhes).toMatchObject({ destinatarios: esperados.length, canal: canalB });
+    expect(JSON.stringify(aud.detalhes)).not.toContain("confidencial");
+    if (desligado)
+      await dono.query(`update vinculo_tenant set resumo_mensagens = true where usuario_id = $1`, [
+        desligado,
+      ]);
   });
 });
 
