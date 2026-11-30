@@ -95,17 +95,31 @@ export function BotaoDeAcao({
 export function FormConvidarUsuario({
   perfis,
   inicial,
+  aoEnviar,
 }: {
   perfis: { id: string; nome: string; descricao: string }[];
   /** Convite a partir do cadastro de uma pessoa: nome e e-mail já preenchidos. */
   inicial?: { nome?: string; email?: string };
+  /**
+   * Convite numa janela: em vez de recarregar a página na hora (o que fecharia
+   * a janela junto com a mensagem), avisa quem abriu, que recarrega ao fechar.
+   */
+  aoEnviar?: (mensagem: string) => void;
 }) {
-  const [estado, acao, enviando] = useAcaoComAtualizacao(convidarUsuarioAcao);
+  const router = useRouter();
+  const [estado, acao, enviando] = useActionState(async (anterior: Estado, dados: FormData) => {
+    const r = await convidarUsuarioAcao(anterior, dados);
+    if (r?.ok) {
+      if (aoEnviar) aoEnviar(r.ok);
+      else router.refresh();
+    }
+    return r;
+  }, undefined);
   const t = useTranslations("administracao.usuarios.formulario");
+  // O resultado fica logo acima do botão: no topo do formulário ele ficava fora
+  // da tela depois de rolar até "Enviar convite" (parecia que nada acontecia).
   return (
     <form action={acao}>
-      {estado?.erro && <Aviso>{estado.erro}</Aviso>}
-      {estado?.ok && <Aviso tipo="ok">{estado.ok}</Aviso>}
       <Campo rotulo={t("nome")} name="nome" required defaultValue={inicial?.nome} />
       <Campo rotulo={t("email")} name="email" type="email" required defaultValue={inicial?.email} />
       {perfis.length > 0 && <OpcoesDePerfil perfis={perfis} />}
@@ -115,6 +129,8 @@ export function FormConvidarUsuario({
       <label className="text-text mb-4 flex items-center gap-2 text-sm">
         <input type="checkbox" name="administrador" /> {t("administrador")}
       </label>
+      {estado?.erro && <Aviso>{estado.erro}</Aviso>}
+      {estado?.ok && <Aviso tipo="ok">{estado.ok}</Aviso>}
       <Botao disabled={enviando}>{enviando ? t("enviando") : t("enviarConvite")}</Botao>
     </form>
   );

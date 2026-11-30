@@ -3,7 +3,7 @@
 import { headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import { traduzirErro, type ErroDeServico } from "@/i18n/servidor";
-import { obterAcesso } from "@/server/services/acesso";
+import { AcessoNegado, obterAcesso } from "@/server/services/acesso";
 import {
   cancelarConviteDaEquipe,
   convidarParaEquipe,
@@ -50,14 +50,20 @@ const estadoConsole = (r: { ok: true } | ErroDeServico, mensagem: string) =>
   estado(r, mensagem, undefined, "console");
 
 export async function convidarUsuarioAcao(_: Estado, f: FormData): Promise<Estado> {
-  const r = await convidarUsuario(await acesso(), {
-    nome: texto(f, "nome"),
-    email: texto(f, "email"),
-    administrador: f.get("administrador") === "on",
-    perfis: f.getAll("perfil").map(String),
-    exigeDoisFatores: f.get("exige2fa") === "on",
-  });
-  return estado(r, "acoes.conviteEnviado");
+  try {
+    const r = await convidarUsuario(await acesso(), {
+      nome: texto(f, "nome"),
+      email: texto(f, "email"),
+      administrador: f.get("administrador") === "on",
+      perfis: f.getAll("perfil").map(String),
+      exigeDoisFatores: f.get("exige2fa") === "on",
+    });
+    return estado(r, "acoes.conviteEnviado");
+  } catch (e) {
+    // Sem permissão (ou sessão sem dois fatores): mensagem na tela, não erro solto.
+    if (e instanceof AcessoNegado) return { erro: await traduzirErro({ erro: e.message }) };
+    throw e;
+  }
 }
 
 export async function reenviarConviteAcao(_: Estado, f: FormData): Promise<Estado> {

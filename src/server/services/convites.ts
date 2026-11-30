@@ -128,14 +128,20 @@ export async function emitirConviteDoTenant(
       detalhes: { administrador: dados.administrador },
     });
   });
-  const marca = await marcaParaEmail(t.id);
-  await enviarConvite(
-    p.email,
-    p.nome,
-    urlDaArea({ tipo: "tenant", slug: t.slug }, `/convite/${token}`),
-    marca?.nome ?? t.nome,
-    marca,
-  );
+  // O convite já está gravado: se o e-mail falhar, a tela avisa e o administrador
+  // usa "Reenviar" em vez de a ação estourar sem mensagem.
+  try {
+    const marca = await marcaParaEmail(t.id);
+    await enviarConvite(
+      p.email,
+      p.nome,
+      urlDaArea({ tipo: "tenant", slug: t.slug }, `/convite/${token}`),
+      marca?.nome ?? t.nome,
+      marca,
+    );
+  } catch {
+    return { erro: "administracao.erros.conviteSemEmail" };
+  }
   return { ok: true };
 }
 

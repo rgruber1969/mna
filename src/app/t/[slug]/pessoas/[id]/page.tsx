@@ -9,6 +9,7 @@ import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { excluirPessoaAcao, inativarPessoaAcao, removerVinculoAcao } from "@/app/acoes/cadastros";
 import { obterAcesso } from "@/server/services/acesso";
+import { listarPerfis } from "@/server/services/perfis";
 import { listarTiposDeVinculo } from "@/server/services/cadastros";
 import { listarEmpresas } from "@/server/services/empresas";
 import { obterPessoa } from "@/server/services/pessoas";
@@ -58,6 +59,10 @@ async function Painel({
   const temSensiveis = Object.values(p.mascarados).some(Boolean);
   const tAbas = await getTranslations("cadastros.abas");
   const abaInicial = (await consulta).aba;
+  // Perfis do tenant oferecidos no convite (só administradores convidam).
+  const perfisDoConvite = acesso.administrador
+    ? (await listarPerfis(acesso)).perfis.filter((x) => x.camada === "tenant")
+    : [];
 
   return (
     <EstruturaDoTenant acesso={acesso}>
@@ -197,6 +202,7 @@ async function Painel({
                   nome={p.nome}
                   email={p.email}
                   podeConvidar={acesso.administrador}
+                  perfis={perfisDoConvite}
                 />
                 {p.usuarioId && acesso.administrador && (
                   <Link href={`/usuarios/${p.usuarioId}`} className="text-primary text-xs font-medium">

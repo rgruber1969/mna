@@ -1,21 +1,25 @@
-import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { estiloTabela } from "@/components/ui/basicos";
+import { ConvidarPessoa } from "./convidar-pessoa";
 
 /**
  * Situação de acesso de uma pessoa ao sistema, com o atalho para convidar
- * (abre o convite em Usuários já com nome e e-mail; só administradores).
+ * (abre o convite numa janela, já com nome e e-mail; só administradores).
  */
 export function AcessoDaPessoa({
   acesso,
   nome,
   email,
   podeConvidar,
+  perfis = [],
   soIcone = false,
 }: {
   acesso: "usuario" | "convidado" | "sem-acesso";
   nome: string;
   email: string | null;
   podeConvidar: boolean;
+  /** Perfis do tenant oferecidos no convite. */
+  perfis?: { id: string; nome: string; descricao: string }[];
   /** Na tabela (o título da coluna dá o contexto): usuário aparece só com o sinal de "check". */
   soIcone?: boolean;
 }) {
@@ -44,12 +48,13 @@ export function AcessoDaPessoa({
     return <span className="text-muted shrink-0 text-xs">{t("conviteEnviado")}</span>;
   if (!podeConvidar) return <span className="text-muted shrink-0 text-xs">{t("semAcesso")}</span>;
   if (!email) return <span className="text-muted shrink-0 text-xs">{t("semEmail")}</span>;
+  // Na tabela, fica acima do link que cobre a linha (senão o clique abria a pessoa).
   return (
-    <Link
-      href={`/usuarios?${new URLSearchParams({ nome, email })}`}
-      className="text-primary shrink-0 text-xs font-medium"
-    >
-      {t("convidar")}
-    </Link>
+    <ConvidarPessoa
+      nome={nome}
+      email={email}
+      perfis={perfis}
+      className={soIcone ? estiloTabela.acimaDaLinha : ""}
+    />
   );
 }

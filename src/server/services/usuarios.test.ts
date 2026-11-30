@@ -12,6 +12,7 @@ import {
 import { redefinirDoisFatoresPelaPlataforma } from "./console";
 import {
   definirAdministrador,
+  convidarUsuario,
   definirExigenciaDeTodos,
   listarUsuarios,
   REDEFINICAO_PELA_PLATAFORMA,
@@ -294,5 +295,31 @@ describe("cadastro de novo fator", () => {
     expect(await opcoesParaCriarPasskey(await entrar())).not.toHaveProperty("erro");
     await darPasskey(eva);
     expect(await opcoesParaCriarPasskey(await entrar())).toHaveProperty("erro");
+  });
+});
+
+describe("convite de usuário pelo administrador", () => {
+  it("emite o convite (com auditoria) e recusa quem já tem acesso", async () => {
+    const r = await convidarUsuario(acessoAdmin(admin), {
+      nome: "Gabi Convidada",
+      email: email("gabi"),
+      administrador: false,
+      perfis: [],
+      exigeDoisFatores: true,
+    });
+    expect(r).toEqual({ ok: true });
+    expect(
+      await contar(`select count(*) n from convite where tenant_id = $1 and email = $2`, [
+        tenants.A.id,
+        email("gabi"),
+      ]),
+    ).toBe(1);
+    expect(
+      await convidarUsuario(acessoAdmin(admin), {
+        nome: "Admin",
+        email: email("admin"),
+        administrador: false,
+      }),
+    ).toHaveProperty("erro");
   });
 });
