@@ -148,3 +148,29 @@ validade da carta, multas, prazos da não-concorrência). Regras acrescentadas:
 5. **CPF nunca vira tag** (recusado também na confirmação) e o registro da
    plataforma de assinatura eletrônica (hash, IP, "assinou em") chega
    marcado como ignorado.
+
+### Adendo de 2026-11-30: destino Oferta e importação da carta
+
+A carta de intenções (LOI) é a forma típica de uma oferta. Regras:
+
+1. **Termos da carta na oferta:** prazos de negociação, renovação,
+   exclusividade, confidencialidade e validade (em números), data-alvo,
+   prazo até o closing, não-concorrência (prazo, limite, multa e limite da
+   multa), multa da exclusividade, prazos da retenção e do earn-out,
+   apelidos das partes e testemunhas. Copiados para as condições quando a
+   oferta é escolhida e disponíveis na API. Viram tags das condições (prazos
+   também por extenso e no texto da carta, "90 (noventa) dias"); a análise
+   sugere essas tags no lugar de campos livres.
+2. **Destino "oferta" nos templates:** reaproveita o catálogo do negócio,
+   mas com as condições, a compradora e as parcelas da oferta escolhida ao
+   gerar, mais a identificação da oferta (`oferta.*`). Escolhido por ser o
+   mais simples e coerente: um modelo de carta usa as mesmas tags da
+   análise, e o mesmo modelo serve a qualquer oferta. "Gerar documento" na
+   oferta grava no data room com a lista de acesso da oferta (sigilo entre
+   compradoras) e liga o documento à oferta como arquivo dela.
+3. **Importar oferta da carta:** DOCX (parágrafos) ou PDF (texto pelo
+   leitor existente, sem conversão para Word). A análise preenche a oferta
+   (compradora reconhecida por CNPJ ou razão social entre as do negócio;
+   senão, a pessoa escolhe) e a pessoa confere no formulário. Ao salvar, a
+   oferta é criada pelo serviço de sempre e a carta vai ao data room com o
+   acesso da oferta, ligada a ela. Nada é gravado sem a confirmação.

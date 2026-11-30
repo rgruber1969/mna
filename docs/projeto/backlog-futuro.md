@@ -149,6 +149,8 @@ econômico na anonimização; templates de documentos com tags (ADR-0027). Detal
       com dados não pessoais e apelidos, ADR-0023; texto completo exige a
       etapa 2).
 - [ ] [Contratos] Editar no navegador os arquivos DOCX do contrato (o editor da ADR-0026 atende o data room e os templates; o documento gerado de template no contrato hoje só é baixado).
+- [ ] [Ofertas] Importar a carta pela API v1 e pelo MCP (hoje só pela tela); PDF escaneado (sem texto) exige OCR.
+- [ ] [Ofertas] "Editar no navegador" direto no aviso de documento gerado a partir da oferta (hoje: baixar; a edição fica no data room).
 - [ ] [Documentos] Templates ligados aos documentos padrão das etapas e endereços das partes no catálogo de tags.
 
 ### Esforço G
