@@ -1,0 +1,1 @@
+ALTER TABLE "template_documento" ADD COLUMN "campos_livres" jsonb DEFAULT '[]'::jsonb NOT NULL;

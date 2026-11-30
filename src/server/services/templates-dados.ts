@@ -1,6 +1,7 @@
 import { and, eq, inArray } from "drizzle-orm";
 import { tradutor } from "@/i18n/servidor";
 import { formatarCep, formatarCnpj } from "@/config/documentos";
+import { nomeDoEstado } from "@/config/estados";
 import {
   formatarPercentual,
   formatarReais,
@@ -9,7 +10,13 @@ import {
   reaisPorExtenso,
   unirComE,
 } from "@/config/extenso";
-import { CATALOGO, codigoDaTag, codigoDoCampo, type AlvoDoTemplate } from "@/config/templates";
+import {
+  CATALOGO,
+  codigoDaTag,
+  codigoDoCampo,
+  type AlvoDoTemplate,
+  type CampoLivre,
+} from "@/config/templates";
 import { comTenant } from "@/server/db/cliente";
 import {
   dealEmpresa,
@@ -86,6 +93,7 @@ function endereco(e: DadosDaEmpresa | undefined, ver: boolean): Linha {
       bairro: "",
       cidade: "",
       uf: "",
+      estado: "",
       cep: "",
       cidadeUf: "",
       endereco: "",
@@ -99,6 +107,7 @@ function endereco(e: DadosDaEmpresa | undefined, ver: boolean): Linha {
     bairro: e.bairro ?? "",
     cidade: e.cidade ?? "",
     uf: e.uf ?? "",
+    estado: nomeDoEstado(e.uf),
     cep,
     cidadeUf,
     endereco: [e.logradouro, e.numero, e.complemento, e.bairro, cidadeUf, cep ? `CEP ${cep}` : ""]
@@ -309,6 +318,9 @@ export async function dadosDoNegocio(a: AcessoTenant, id: string): Promise<Regis
       }
     : {};
 
+  const listaDeSocios = socios
+    .filter((x) => x.padrao === null || VINCULOS_DE_SOCIOS.has(x.padrao))
+    .map((x) => ({ nome: x.nome, email: x.email ?? "", cargo: x.cargo || x.tipo, empresa: x.empresa }));
   const v = valuations[0];
   const exc = andamento?.exclusividade;
   const dias = exc ? Math.round((Date.parse(exc.fim) - Date.parse(exc.inicio)) / 86_400_000) : null;
@@ -343,6 +355,7 @@ export async function dadosDoNegocio(a: AcessoTenant, id: string): Promise<Regis
           "; ",
         ),
         compradoras: compradoras.map((x) => x.nome).join("; "),
+        destinatarios: unirComE(listaDeSocios.map((x) => (x.email ? `${x.nome} (${x.email})` : x.nome))),
       },
       compradora: comoEmpresa(escolhida),
       vendedora: comoEmpresa(vendedorasDoNegocio[0]),
@@ -372,9 +385,7 @@ export async function dadosDoNegocio(a: AcessoTenant, id: string): Promise<Regis
       data: datasDeHoje(esc.cidade),
       vendedoras,
       compradoras,
-      socios: socios
-        .filter((s) => s.padrao === null || VINCULOS_DE_SOCIOS.has(s.padrao))
-        .map((s) => ({ nome: s.nome, email: s.email ?? "", cargo: s.cargo || s.tipo, empresa: s.empresa })),
+      socios: listaDeSocios,
       parcelas,
       signatariosVendedor: signatarios("vendedor"),
       signatariosComprador: signatarios("comprador"),
@@ -494,4 +505,27 @@ export function valoresDoRegistro(alvo: AlvoDoTemplate, dados: DadosDoTemplate):
           for (const v of variantes(item[f.tag], f.tipo))
             valores.push({ valor: v, tag: codigoDoCampo(l.lista, f.tag), tipo: f.tipo });
   return valores;
+}
+
+// --- Campos livres (adendo de 2026-11-29 ao ADR-0027) ------------------------------------------
+
+/**
+ * Valores dos campos livres ao gerar: o informado por quem gera ou, sem ele,
+ * o exemplo achado no modelo. Valor em reais e percentual ganham também a
+ * versão por extenso (`{{livre.nomeExtenso}}`).
+ */
+export function valoresLivres(campos: CampoLivre[], informados: Record<string, string> = {}): Linha {
+  const saida: Linha = {};
+  for (const c of campos) {
+    const bruto = (informados[c.nome] ?? c.exemplo ?? "").trim();
+    if (c.tipo === "valor") {
+      saida[c.nome] = formatarReais(bruto) || bruto;
+      saida[`${c.nome}Extenso`] = reaisPorExtenso(bruto);
+    } else if (c.tipo === "percentual") {
+      const n = Number(bruto.replace(/[%\s]/g, "").replace(/\./g, "").replace(",", "."));
+      saida[c.nome] = !bruto || bruto.includes("%") ? bruto : `${bruto}%`;
+      saida[`${c.nome}Extenso`] = bruto && Number.isFinite(n) ? percentualPorExtenso(n) : "";
+    } else saida[c.nome] = bruto;
+  }
+  return saida;
 }

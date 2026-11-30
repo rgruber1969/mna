@@ -3,7 +3,14 @@ import { asc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { tradutor, type ErroDeServico } from "@/i18n/servidor";
 import { estaLigada } from "@/config/funcionalidades";
-import { ALVOS_DE_TEMPLATE, opcoesDeTag, type AlvoDoTemplate } from "@/config/templates";
+import {
+  ALVOS_DE_TEMPLATE,
+  TIPOS_DE_CAMPO_LIVRE,
+  codigoValido,
+  nomeLivreValido,
+  type AlvoDoTemplate,
+  type CampoLivre,
+} from "@/config/templates";
 import {
   apagarArquivo,
   chaveDoArquivo,
@@ -14,26 +21,25 @@ import {
 import { comTenant } from "@/server/db/cliente";
 import { templateDocumento, usuario } from "@/server/db/esquema";
 import {
-  acharPadroes,
-  acharValores,
-  aplicarTags,
+  aplicarTrocas,
   paragrafosDoModelo,
   preencherModelo,
   tagsDoModelo,
   tagsForaDoCatalogo,
   TIPO_DOCX,
   type ErroDoModelo,
-  type OcorrenciaProposta,
   type ValorConhecido,
 } from "@/server/templates/motor";
+import { reconhecer, reconhecerComRegistro, type Achado } from "@/server/templates/reconhecer";
 import { AcessoNegado, exigirTenant, type Acesso, type AcessoTenant } from "./acesso";
+import { soDigitos } from "@/config/documentos";
 import { verificarArquivo } from "./antivirus";
 import { concluirArquivoDoContrato, iniciarArquivoDoContrato, listarContratos } from "./contratos";
 import { concluirEnvio, dataRoomDoNegocio, iniciarEnvio } from "./documentos";
 import { converterPdfEmDocx, editorDocxLigado } from "./editor-docx";
 import { auditar } from "./empresas";
 import { paginaDeNegocios } from "./negocios";
-import { dadosDoContrato, dadosDoNegocio, valoresDoRegistro } from "./templates-dados";
+import { dadosDoContrato, dadosDoNegocio, valoresDoRegistro, valoresLivres } from "./templates-dados";
 import type { Acao } from "./permissoes/catalogo";
 import { exigirPermissao } from "./permissoes/verificador";
 
@@ -78,6 +84,7 @@ export type TemplateNaLista = {
   nomeArquivo: string;
   tamanho: number;
   origem: "docx" | "pdf";
+  camposLivres: CampoLivre[];
   criadoPor: string | null;
   atualizadoEm: string;
 };
@@ -106,6 +113,7 @@ async function listar(a: AcessoTenant, alvo?: AlvoDoTemplate): Promise<TemplateN
     nomeArquivo: t.nomeArquivo,
     tamanho: t.tamanho,
     origem: t.origem,
+    camposLivres: t.camposLivres,
     criadoPor,
     atualizadoEm: t.atualizadoEm.toISOString(),
   }));
@@ -138,11 +146,16 @@ export async function telaDeTemplates(acesso: Acesso | null): Promise<TelaDeTemp
 export async function templatesParaGerar(
   acesso: Acesso | null,
   alvo: string,
-): Promise<{ id: string; nome: string; alvo: AlvoDoTemplate }[] | ErroDeServico> {
+): Promise<{ id: string; nome: string; alvo: AlvoDoTemplate; camposLivres: CampoLivre[] }[] | ErroDeServico> {
   const a = exigirTenant(acesso);
   if (!estaLigada("templatesDocx")) return desligada;
   if (!(ALVOS_DE_TEMPLATE as readonly string[]).includes(alvo)) return { erro: "templates.erros.alvo" };
-  return (await listar(a, alvo as AlvoDoTemplate)).map((t) => ({ id: t.id, nome: t.nome, alvo: t.alvo }));
+  return (await listar(a, alvo as AlvoDoTemplate)).map((t) => ({
+    id: t.id,
+    nome: t.nome,
+    alvo: t.alvo,
+    camposLivres: t.camposLivres,
+  }));
 }
 
 // --- Envio do modelo (prévia e confirmação) ----------------------------------------------------
@@ -163,7 +176,8 @@ const DadosDaPrevia = z.object({
 });
 
 export type PreviaDoTemplate = {
-  ocorrencias: OcorrenciaProposta[];
+  /** Trechos achados no texto, cada um com a tag (ou campo livre) sugerida e o contexto. */
+  achados: Achado[];
   /** Tags que o arquivo já tem. */
   tagsExistentes: string[];
   /** Tags do arquivo fora do catálogo do destino (ficam vazias ao gerar). */
@@ -195,7 +209,11 @@ async function modeloEnviado(
 
 /**
  * Etapa 1 do envio (nada é gravado): converte o PDF, lê o texto e propõe as
- * tags, pelo registro de base escolhido ou pelos padrões (modo genérico).
+ * tags. Modo genérico: reconhecimento por padrões e contexto (valores e
+ * extenso, percentuais, prazos, datas, CNPJ, CEP, e-mails, empresas,
+ * endereço, apelidos, destinatários, assinaturas), com campos livres para o
+ * que não existe no banco. Registro de base: os valores do registro primeiro
+ * e o reconhecimento genérico no que sobrar (cada achado diz de onde veio).
  */
 export async function previaDoTemplate(
   acesso: Acesso | null,
@@ -226,16 +244,27 @@ export async function previaDoTemplate(
   if ("erro" in tags) return erroDoModelo(tags);
   const paragrafos = paragrafosDoModelo(enviado.docx);
   return {
-    ocorrencias: modo === "registro" ? acharValores(paragrafos, valores) : acharPadroes(paragrafos),
+    achados:
+      modo === "registro" ? reconhecerComRegistro(paragrafos, alvo, valores) : reconhecer(paragrafos, alvo),
     tagsExistentes: [
       ...tags.simples.map((t) => `{{${t}}}`),
       ...Object.entries(tags.listas).map(([l, fs]) => `{{#${l}}} ${fs.join(", ")} {{/${l}}}`),
     ],
-    foraDoCatalogo: tagsForaDoCatalogo(alvo, tags),
+    // Campos livres que o arquivo já tem ({{livre.x}}) contam como declarados na prévia.
+    foraDoCatalogo: tagsForaDoCatalogo(alvo, tags, livresDoArquivo(tags)),
     origem: enviado.origem,
     nomeArquivo: nomeDocx(nomeArquivo),
     convertido: enviado.origem === "pdf" ? Buffer.from(enviado.docx).toString("base64") : null,
   };
+}
+
+/** Campos livres já escritos no arquivo (`{{livre.x}}`), como texto. */
+function livresDoArquivo(tags: { simples: string[]; listas: Record<string, string[]> }): CampoLivre[] {
+  return [...tags.simples, ...Object.values(tags.listas).flat()]
+    .filter((t) => t.startsWith("livre."))
+    .map((t) => t.slice(6).replace(/Extenso$/, ""))
+    .filter((n, i, xs) => nomeLivreValido(n) && xs.indexOf(n) === i)
+    .map((nome) => ({ nome, rotulo: nome.replace(/_/g, " "), exemplo: "", tipo: "texto" as const }));
 }
 
 const DadosDoTemplate = z.object({
@@ -244,10 +273,32 @@ const DadosDoTemplate = z.object({
   /** "pdf" quando o arquivo é o DOCX convertido devolvido pela prévia. */
   origem: z.enum(["docx", "pdf"]).default("docx"),
   trocas: z
-    .array(z.object({ valor: z.string().min(1).max(500), tag: z.string().min(1).max(200) }))
-    .max(500)
+    .array(
+      z.object({
+        paragrafo: z.number().int().min(0),
+        inicio: z.number().int().min(0),
+        fim: z.number().int().min(1),
+        valor: z.string().min(1).max(500),
+        tag: z.string().min(1).max(200),
+      }),
+    )
+    .max(1000)
+    .default([]),
+  livres: z
+    .array(
+      z.object({
+        nome: z.string().refine(nomeLivreValido, "templates.erros.nomeDoCampoLivre"),
+        rotulo: z.string().trim().max(80).default(""),
+        exemplo: z.string().max(300).default(""),
+        tipo: z.enum(TIPOS_DE_CAMPO_LIVRE),
+      }),
+    )
+    .max(100)
     .default([]),
 });
+
+/** CPF nunca vira tag (ADR-0007): trecho com cara de CPF é recusado na troca. */
+const PARECE_CPF = /(?<!\d)\d{3}\.?\d{3}\.?\d{3}-?\d{2}(?!\d)/;
 
 /**
  * Etapa 2 do envio: troca só os valores confirmados pelas tags, confere a
@@ -271,17 +322,25 @@ export async function criarTemplate(
         : "templates.erros.dadosInvalidos",
     };
   const d = p.data;
-  const permitidas = new Set(opcoesDeTag(d.alvo).map((o) => o.codigo));
-  const fora = d.trocas.find((t) => !permitidas.has(t.tag));
+  const nomes = d.livres.map((x) => x.nome);
+  if (new Set(nomes).size !== nomes.length) return { erro: "templates.erros.nomeDoCampoLivre" };
+  const fora = d.trocas.find((t) => !codigoValido(d.alvo, t.tag, d.livres));
   if (fora) return { erro: "templates.erros.tagInvalida", parametros: { tag: fora.tag } };
+  if (d.trocas.some((t) => PARECE_CPF.test(t.valor) && soDigitos(t.valor).length === 11))
+    return { erro: "templates.erros.cpf" };
   // O DOCX convertido volta da prévia; um PDF aqui seria converter de novo sem revisão.
   if (ehPdf(conteudo)) return { erro: "templates.erros.formato" };
   const enviado = await modeloEnviado(a, conteudo, nomeArquivo);
   if ("erro" in enviado) return enviado;
-  const trocado = aplicarTags(enviado.docx, d.trocas);
+  const trocado = aplicarTrocas(enviado.docx, d.trocas);
   if ("erro" in trocado) return erroDoModelo(trocado);
   const tags = tagsDoModelo(trocado.conteudo);
   if ("erro" in tags) return erroDoModelo(tags);
+  // Guarda só os campos livres que ficaram no modelo.
+  const usadas = new Set([...tags.simples, ...Object.values(tags.listas).flat()]);
+  const camposLivres: CampoLivre[] = d.livres
+    .filter((x) => usadas.has(`livre.${x.nome}`) || usadas.has(`livre.${x.nome}Extenso`))
+    .map((x) => ({ ...x, rotulo: x.rotulo || x.nome.replace(/_/g, " ") }));
   const id = randomUUID();
   const chave = chaveDoArquivo(a.tenant.id, "templates", id);
   await gravarArquivo(chave, trocado.conteudo, TIPO_DOCX);
@@ -295,6 +354,7 @@ export async function criarTemplate(
       nomeArquivo: nomeDocx(nomeArquivo),
       tamanho: trocado.conteudo.length,
       origem: d.origem,
+      camposLivres,
       criadoPor: a.usuario.id,
     }),
   );
@@ -302,8 +362,9 @@ export async function criarTemplate(
     alvo: d.alvo,
     origem: d.origem,
     trocadas: trocado.trocadas,
+    livres: camposLivres.length,
   });
-  return { id, trocadas: trocado.trocadas, foraDoCatalogo: tagsForaDoCatalogo(d.alvo, tags) };
+  return { id, trocadas: trocado.trocadas, foraDoCatalogo: tagsForaDoCatalogo(d.alvo, tags, camposLivres) };
 }
 
 async function linha(a: AcessoTenant, id: string) {
@@ -395,7 +456,7 @@ export async function gerarDoTemplate(
   acesso: Acesso | null,
   templateId: string,
   alvoId: string,
-  opcoes: { etapaId?: string | null } = {},
+  opcoes: { etapaId?: string | null; campos?: Record<string, string> } = {},
 ): Promise<DocumentoGerado | ErroDeServico> {
   const a = exigirTenant(acesso);
   if (!estaLigada("templatesDocx")) return desligada;
@@ -407,7 +468,12 @@ export async function gerarDoTemplate(
   if ("podeEditar" in registro && !registro.podeEditar) return semPermissao;
   const modelo = await lerArquivo(t.chave);
   if (!modelo) return { erro: "templates.erros.arquivoIndisponivel" };
-  const gerado = preencherModelo(modelo, registro.dados);
+  const campos = Object.fromEntries(
+    Object.entries(opcoes.campos ?? {})
+      .filter(([k, v]) => nomeLivreValido(k) && typeof v === "string")
+      .map(([k, v]) => [k, v.slice(0, 1000)]),
+  );
+  const gerado = preencherModelo(modelo, { ...registro.dados, livre: valoresLivres(t.camposLivres, campos) });
   if ("erro" in gerado) return erroDoModelo(gerado);
   const nomeArquivo = `${paraNome(t.nome) || "documento"}-${paraNome(registro.titulo) || "gerado"}.docx`;
   const tr = await tradutor();

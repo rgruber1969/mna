@@ -2066,6 +2066,18 @@ export const templateDocumento = pgTable(
     nomeArquivo: text("nome_arquivo").notNull(),
     tamanho: bigint("tamanho", { mode: "number" }).notNull(),
     origem: text("origem").$type<"docx" | "pdf">().notNull().default("docx"),
+    /** Campos livres do modelo (`{{livre.nome}}`), pedidos ao gerar (adendo de 2026-11-29 ao ADR-0027). */
+    camposLivres: jsonb("campos_livres")
+      .$type<
+        {
+          nome: string;
+          rotulo: string;
+          exemplo: string;
+          tipo: "texto" | "valor" | "percentual" | "data" | "prazo";
+        }[]
+      >()
+      .notNull()
+      .default([]),
     criadoPor: uuid("criado_por").references(() => usuario.id, { onDelete: "set null" }),
     criadoEm: criadoEm(),
     atualizadoEm: atualizadoEm(),

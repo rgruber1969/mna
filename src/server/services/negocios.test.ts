@@ -2196,13 +2196,13 @@ describe("templates de documentos (ADR-0027)", () => {
     expect(
       await tp.previaDoTemplate(acesso("curioso"), { alvo: "negocio", modo: "generico" }, docx, "nda.docx"),
     ).toEqual({ erro: "erros.acessoNegado" });
-    // Genérico: CNPJ, valor e data, sem tag escolhida.
+    // Genérico: CNPJ, valor e data, com a sugestão pelo contexto (o que não está no cadastro vira campo livre).
     const gen = await tp.previaDoTemplate(g, { alvo: "negocio", modo: "generico" }, docx, "nda.docx");
     if ("erro" in gen) throw new Error(gen.erro);
-    expect(gen.ocorrencias.map((o) => [o.tipo, o.valor, o.tag])).toEqual([
-      ["cnpj", "11.222.333/0001-81", ""],
-      ["valor", "R$ 1.500.000,00", ""],
-      ["data", "10/12/2026", ""],
+    expect(gen.achados.map((o) => [o.tipo, o.valor, o.sugestao])).toEqual([
+      ["cnpj", "11.222.333/0001-81", "{{vendedora.cnpj}}"],
+      ["valor", "R$ 1.500.000,00", "{{livre.valor_geral}}"],
+      ["data", "10/12/2026", "{{livre.data_geral}}"],
     ]);
     // Registro de base: o codinome do negócio vira tag proposta.
     const reg = await tp.previaDoTemplate(
@@ -2212,9 +2212,17 @@ describe("templates de documentos (ADR-0027)", () => {
       "nda.docx",
     );
     if ("erro" in reg) throw new Error(reg.erro);
-    expect(reg.ocorrencias).toContainEqual(
-      expect.objectContaining({ valor: n!.codinome, tag: "{{negocio.codinome}}", vezes: 1 }),
-    );
+    const doCodinome = reg.achados.find((a) => a.valor === n!.codinome);
+    expect(doCodinome).toMatchObject({ sugestao: "{{negocio.codinome}}", origem: "registro", paragrafo: 0 });
+    const doValor = gen.achados.find((a) => a.tipo === "valor")!;
+    const daData = gen.achados.find((a) => a.tipo === "data")!;
+    const pos = (a: { paragrafo: number; inicio: number; fim: number; valor: string }, tag: string) => ({
+      paragrafo: a.paragrafo,
+      inicio: a.inicio,
+      fim: a.fim,
+      valor: a.valor,
+      tag,
+    });
     // Registro que a pessoa não vê não serve de base.
     expect(
       await tp.previaDoTemplate(
@@ -2228,26 +2236,43 @@ describe("templates de documentos (ADR-0027)", () => {
     expect(
       await tp.criarTemplate(
         g,
-        { nome: "NDA", alvo: "negocio", trocas: [{ valor: "10/12/2026", tag: "{{negocio.inventada}}" }] },
+        { nome: "NDA", alvo: "negocio", trocas: [pos(daData, "{{negocio.inventada}}")] },
         docx,
         "nda.docx",
       ),
     ).toMatchObject({ erro: "templates.erros.tagInvalida" });
+    // CPF nunca vira tag, mesmo que a tela mande.
+    expect(
+      await tp.criarTemplate(
+        g,
+        {
+          nome: "NDA",
+          alvo: "negocio",
+          trocas: [{ paragrafo: 1, inicio: 0, fim: 14, valor: "123.456.789-09", tag: "{{data.hoje}}" }],
+        },
+        docx,
+        "nda.docx",
+      ),
+    ).toEqual({ erro: "templates.erros.cpf" });
     const criado = await tp.criarTemplate(
       g,
       {
         nome: "NDA padrão",
         alvo: "negocio",
         trocas: [
-          { valor: n!.codinome, tag: "{{negocio.codinome}}" },
-          { valor: "10/12/2026", tag: "{{data.hoje}}" },
+          pos(doCodinome!, "{{negocio.codinome}}"),
+          pos(daData, "{{data.hoje}}"),
+          pos(doValor, "{{livre.valor_geral}}"),
+        ],
+        livres: [
+          { nome: "valor_geral", rotulo: "Valor da multa", exemplo: "R$ 1.500.000,00", tipo: "valor" },
         ],
       },
       docx,
       "nda.docx",
     );
     if ("erro" in criado) throw new Error(criado.erro);
-    expect(criado).toMatchObject({ trocadas: 2, foraDoCatalogo: [] });
+    expect(criado).toMatchObject({ trocadas: 3, foraDoCatalogo: [] });
     const tela = await tp.telaDeTemplates(g);
     if ("erro" in tela) throw new Error(tela.erro);
     expect(tela.templates).toContainEqual(
@@ -2256,6 +2281,9 @@ describe("templates de documentos (ADR-0027)", () => {
         nome: "NDA padrão",
         alvo: "negocio",
         nomeArquivo: "nda.docx",
+        camposLivres: [
+          { nome: "valor_geral", rotulo: "Valor da multa", exemplo: "R$ 1.500.000,00", tipo: "valor" },
+        ],
       }),
     );
     const [ev] = (
@@ -2264,13 +2292,19 @@ describe("templates de documentos (ADR-0027)", () => {
         [tenantId, criado.id],
       )
     ).rows;
-    expect(ev).toMatchObject({ alvo_tipo: "template", detalhes: { alvo: "negocio", trocadas: 2 } });
+    expect(ev).toMatchObject({
+      alvo_tipo: "template",
+      detalhes: { alvo: "negocio", trocadas: 3, livres: 1 },
+    });
 
     // Gerar: vai para o data room com os dados do negócio.
     expect(await tp.gerarDoTemplate(acesso("curioso"), criado.id, negocioId)).toEqual({
       erro: "templates.erros.negocioObrigatorio",
     });
-    const gerado = await tp.gerarDoTemplate(g, criado.id, negocioId);
+    // Campo livre informado ao gerar (valor em reais com extenso automático).
+    const gerado = await tp.gerarDoTemplate(g, criado.id, negocioId, {
+      campos: { valor_geral: "2.000.000,00" },
+    });
     if ("erro" in gerado) throw new Error(gerado.erro);
     if (gerado.alvo !== "negocio") throw new Error("destino");
     const [versao] = (
@@ -2282,6 +2316,7 @@ describe("templates de documentos (ADR-0027)", () => {
     expect(texto).toContain(`Acordo de confidencialidade do ${n!.codinome}`);
     expect(texto).toContain(new Date().toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" }));
     expect(texto).not.toContain("{{");
+    expect(texto).toContain("valor R$ 2.000.000,00, em");
 
     // Renomear, baixar e excluir: só com a permissão de cadastros.
     expect(await tp.editarTemplate(acesso("curioso"), criado.id, { nome: "X", alvo: "negocio" })).toEqual({

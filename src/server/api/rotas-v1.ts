@@ -755,7 +755,12 @@ function registrarRotasDasSimuladas(api: OpenAPIHono) {
         body: {
           content: {
             "application/json": {
-              schema: z.object({ alvoId: z.uuid(), etapaId: z.uuid().nullable().optional() }),
+              schema: z.object({
+                alvoId: z.uuid(),
+                etapaId: z.uuid().nullable().optional(),
+                /** Campos livres do template (nome → valor); sem eles, vale o exemplo gravado no modelo. */
+                campos: z.record(z.string().max(50), z.string().max(1000)).optional(),
+              }),
             },
           },
         },
@@ -766,6 +771,7 @@ function registrarRotasDasSimuladas(api: OpenAPIHono) {
       comAcesso(c, (a) =>
         gerarDoTemplate(a, c.req.valid("param").id, c.req.valid("json").alvoId, {
           etapaId: c.req.valid("json").etapaId ?? null,
+          campos: c.req.valid("json").campos,
         }),
       ) as never,
   );
