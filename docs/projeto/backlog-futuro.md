@@ -39,7 +39,11 @@ versão em revisão); "Ver no navegador" a versão que espera a revisão da
 anonimização; arquivos do contrato no editor do navegador; escolha de
 signatários entre as pessoas do negócio; item "Documentos" e prazo de
 exclusão de versão configurável nas Configurações; logomarca no PDF e no
-PPTX dos materiais. Detalhes em `dominio.md`.
+PPTX dos materiais; tela "Sobre" com termos de uso e política de
+privacidade (rascunho para o jurídico) e componentes de código aberto
+(lista gerada no build), também no console; mensagens na exportação do
+negócio (mesmo sigilo da aba Mensagens); logo em SVG higienizado, com PNG
+para os e-mails. Detalhes em `dominio.md`.
 
 ## Decisões tomadas (a implementar)
 
@@ -94,13 +98,8 @@ PPTX dos materiais. Detalhes em `dominio.md`.
 - [ ] [Acesso] Login com Google e Microsoft (item 3 da V1, simulado na
       demonstração): contas OAuth nos consoles do Google e da Microsoft,
       só para e-mails já convidados (cadastro continua só por convite).
-- [ ] [Sobre] Outras abas da tela "Sobre": Termos de uso e Política de
-      privacidade, Componentes de código aberto e licenças; versão também
-      no console.
-- [ ] [Mensagens] Mensagens na exportação do negócio.
 - [ ] [Mensagens] Opção "Enviar também por e-mail" na tela da mensagem
       (a decidir: o texto vai no e-mail ou só o link).
-- [ ] [White label] Logo em SVG (higienizado); hoje só PNG, JPG ou WebP.
 
 - [ ] [MCP] **MCP por voz:** perguntar ao sistema falando, pelo modo de voz do app do Claude (celular ou desktop) conectado ao servidor MCP; depende do OAuth no MCP (item abaixo); sem código próprio de voz.
 
