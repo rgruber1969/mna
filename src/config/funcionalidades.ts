@@ -12,8 +12,8 @@
  */
 
 export const FUNCIONALIDADES = {
-  /** Item 3: entrar com Google e Microsoft. */
-  loginSocial: { item: 3, real: false },
+  /** Item 3: entrar com Google e Microsoft (cada provedor só com as suas variáveis; login-social.ts). */
+  loginSocial: { item: 3, real: true },
   /** Item 10: diagrama navegável das etapas. */
   diagramaDeEtapas: { item: 10, real: false },
   /** Item 13: templates de documentos com tags (ADR-0027). */

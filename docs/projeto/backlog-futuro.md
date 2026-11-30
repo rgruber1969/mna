@@ -24,7 +24,7 @@ em valor presente, versões, quem vê, PDF e Excel), com taxa livre de risco
 do Banco Central e planilha-modelo para baixar e importar; e-book e
 OnePager montados no sistema, também em PPTX e em página web com link
 privado; notas internas do negócio (áreas restritas); busca no texto das
-mensagens; servidor MCP só de leitura, com OAuth para claude.ai, ChatGPT
+mensagens; login com Google e Microsoft (item 3); servidor MCP só de leitura, com OAuth para claude.ai, ChatGPT
 e modo de voz do Claude (ADR-0028); Ctrl K em negócios, empresas e
 pessoas, com "Perguntar ao sistema"; IA externa no "Pergunte ao sistema",
 etapa 1 (ADR-0023); aba "APIs e IA" (APIs; IA e MCP); assinatura
@@ -90,8 +90,9 @@ de referência de beta e prêmios no console. Detalhes em `dominio.md`.
 - [ ] [Assinatura] Plano com API na ZapSign para o ambiente de produção e
       token de produção em Configurações → Assinatura Eletrônica de cada
       escritório (ADR-0024); cadastrar o endereço do aviso automático.
-- [ ] [Acesso] Contas de desenvolvedor no Google e na Microsoft para o
-      login social (item abaixo).
+- [ ] [Acesso] Criar os aplicativos no Google Cloud e no Microsoft Entra
+      para o login social (já construído; passo a passo em
+      autenticacao-e-sessao.md) e pôr as variáveis no ambiente.
 - [ ] [Documentos] Servidor do editor de DOCX (OnlyOffice) em produção:
       servidor dedicado na mesma região dos dados, `EDITOR_DOCX_*` no
       ambiente e licença paga se passar do limite de edições simultâneas
@@ -99,9 +100,9 @@ de referência de beta e prêmios no console. Detalhes em `dominio.md`.
 
 ### Esforço P
 
-- [ ] [Acesso] Login com Google e Microsoft (item 3 da V1, simulado na
-      demonstração): contas OAuth nos consoles do Google e da Microsoft,
-      só para e-mails já convidados (cadastro continua só por convite).
+- [ ] [Acesso] Aceitar o convite entrando com Google ou Microsoft (hoje o
+      convite é aceito pelo link do e-mail, com senha; depois, o login
+      social funciona).
 - [ ] [Mensagens] Opção "Enviar também por e-mail" na tela da mensagem
       (a decidir: o texto vai no e-mail ou só o link).
 

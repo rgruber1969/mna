@@ -18,7 +18,11 @@
       "suspensaTitulo": "Acesso suspenso",
       "suspensaTexto": "O acesso a este endereço está suspenso no momento. Fale com o responsável pelo contrato.",
       "oauth": "Entre para autorizar a conexão do assistente de IA. Depois do login, você volta para a tela de autorização.",
-      "oauth2fa": "Para autorizar um assistente de IA, entre com dois fatores (passkey, ou senha e o código do aplicativo autenticador)."
+      "oauth2fa": "Para autorizar um assistente de IA, entre com dois fatores (passkey, ou senha e o código do aplicativo autenticador).",
+      "social": {
+        "semConvite": "Não foi possível entrar com esta conta neste endereço. O acesso é só por convite: use o e-mail em que recebeu o convite (e aceite o convite pelo link do e-mail antes) ou peça um convite ao administrador.",
+        "cancelado": "Entrada cancelada no provedor. Tente de novo ou use outra forma de entrar."
+      }
     },
     "desenvolvimento": {
       "aviso": "Modo desenvolvimento: entrar só com e-mail",
@@ -163,7 +167,8 @@
         "google": "Google",
         "microsoft": "Microsoft"
       },
-      "emBreve": "a entrada com {provedor} chega numa próxima versão. Por enquanto, use e-mail e senha, passkey ou o link por e-mail."
+      "emBreve": "a entrada com {provedor} não está configurada neste ambiente (demonstração). Use e-mail e senha, passkey ou o link por e-mail.",
+      "indisponivel": "Entrada com este provedor indisponível no momento. Use e-mail e senha, passkey ou o link por e-mail."
     },
     "senha": {
       "esqueci": "Esqueci minha senha",

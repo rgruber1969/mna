@@ -14,6 +14,7 @@ import { Cabecalho, EstruturaDoTenant } from "./cabecalho";
 import { FormFoto } from "@/components/conta/formulario-foto";
 import { TabelaDeConexoes } from "@/components/conta/conexoes-mcp";
 import { minhasConexoes } from "@/server/services/oauth-mcp";
+import type { BotaoSocial } from "@/server/services/login-social";
 import { AvisoDaEntrada } from "./aviso-da-entrada";
 import { FormAutenticador, FormSair } from "./formularios";
 import { BotoesDeLoginSocial } from "./login-social";
@@ -54,7 +55,7 @@ export function TelaEntrar({
   linhas = false,
   soComEmail = false,
   logoDoTenant,
-  loginSocial = false,
+  loginSocial = [],
 }: {
   titulo: string;
   marca?: ReactNode;
@@ -64,8 +65,8 @@ export function TelaEntrar({
   linhas?: boolean;
   /** Entrada de desenvolvimento (só e-mail) disponível neste endereço. */
   soComEmail?: boolean;
-  /** Botões de Google e Microsoft (item 3; simulados enquanto não forem reais). */
-  loginSocial?: boolean;
+  /** Botões de Google e Microsoft (item 3): reais se configurados; senão, simulados fora da produção. */
+  loginSocial?: BotaoSocial[];
 }) {
   const t = useTranslations("acesso.entrada");
   const tSenha = useTranslations("acesso.senha");
@@ -93,7 +94,7 @@ export function TelaEntrar({
         </details>
         <div className="border-border my-6 border-t" />
         <BotaoEntrarComPasskey />
-        {loginSocial && <BotoesDeLoginSocial />}
+        {loginSocial.length > 0 && <BotoesDeLoginSocial botoes={loginSocial} />}
         <details className="mt-4">
           <summary className="text-primary cursor-pointer text-sm font-medium">{t("receberLink")}</summary>
           <div className="mt-4">

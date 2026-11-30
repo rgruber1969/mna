@@ -5,7 +5,7 @@ import { magicLink } from "better-auth/plugins/magic-link";
 import { twoFactor } from "better-auth/plugins/two-factor";
 import { passkey } from "@better-auth/passkey";
 import { oauthProvider } from "@better-auth/oauth-provider";
-import { APIError } from "better-auth/api";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import type { BetterAuthPlugin } from "better-auth";
 import { and, eq } from "drizzle-orm";
 import { produto } from "@/config/produto";
@@ -15,6 +15,7 @@ import {
   conta,
   chaveDeAcesso,
   doisFatores,
+  eventoAuditoria,
   limiteTentativas,
   oauthAssercaoCliente,
   oauthCliente,
@@ -160,6 +161,73 @@ const servidorOAuth = oauthProvider({
   },
 });
 
+/**
+ * Login com Google e Microsoft (item 3; autenticacao-e-sessao.md): cada
+ * provedor só existe com as suas variáveis no .env. Nunca cria conta
+ * (disableSignUp): só entra quem já tem conta com vínculo ativo no tenant do
+ * endereço (databaseHooks abaixo); a conta é ligada ao provedor pelo e-mail
+ * só quando o provedor confirma o e-mail (padrão do Better Auth).
+ */
+const google =
+  process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
+    ? {
+        clientId: process.env.GOOGLE_CLIENT_ID,
+        clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+        disableSignUp: true,
+        prompt: "select_account" as const,
+      }
+    : undefined;
+const microsoft =
+  process.env.MICROSOFT_CLIENT_ID && process.env.MICROSOFT_CLIENT_SECRET
+    ? {
+        clientId: process.env.MICROSOFT_CLIENT_ID,
+        clientSecret: process.env.MICROSOFT_CLIENT_SECRET,
+        tenantId: process.env.MICROSOFT_TENANT_ID || "common",
+        disableSignUp: true,
+        disableProfilePhoto: true,
+        prompt: "select_account" as const,
+      }
+    : undefined;
+
+export type ProvedorSocial = "google" | "microsoft";
+/** Provedores com variáveis configuradas (os demais ficam simulados fora da produção ou somem). */
+export const PROVEDORES_SOCIAIS_CONFIGURADOS: ProvedorSocial[] = [
+  ...(google ? (["google"] as const) : []),
+  ...(microsoft ? (["microsoft"] as const) : []),
+];
+
+/**
+ * Depois do login social: quem tem aplicativo autenticador segue para o
+ * código (como no login com senha; o 2FA exigido continua exigido) e a
+ * entrada vai para a auditoria do tenant.
+ */
+const aposLoginSocial = {
+  id: "apos-login-social",
+  hooks: {
+    after: [
+      {
+        matcher: (c: { path?: string }) => c.path === "/callback/:id",
+        handler: createAuthMiddleware(async (ctx) => {
+          const nova = ctx.context.newSession;
+          if (!nova) return;
+          await doisFatoresPlugin.hooks.after[0].handler(ctx);
+          if (!ctx.context.newSession) throw ctx.redirect("/dois-fatores");
+          const tenantId = tenantDaArea((nova.session as { area?: unknown }).area);
+          if (tenantId)
+            await comTenant(tenantId, (tx) =>
+              tx.insert(eventoAuditoria).values({
+                tenantId,
+                tipo: "sessao.entrada",
+                atorId: nova.user.id,
+                detalhes: { metodo: String(ctx.params?.id ?? "social") },
+              }),
+            );
+        }),
+      },
+    ],
+  },
+} satisfies BetterAuthPlugin;
+
 /** Passkeys: no localhost, presas ao subdomínio; fora dele, valem em todo o domínio (ADR-0011). */
 const hostBase = dominio().split(":")[0];
 const rpID = hostBase === "localhost" ? undefined : hostBase;
@@ -192,6 +260,8 @@ export const auth = betterAuth({
       oauthClientAssertion: oauthAssercaoCliente,
     },
   }),
+  socialProviders: { ...(google ? { google } : {}), ...(microsoft ? { microsoft } : {}) },
+  account: { encryptOAuthTokens: true },
   emailAndPassword: {
     enabled: true,
     disableSignUp: true, // cadastro só por convite
@@ -266,6 +336,7 @@ export const auth = betterAuth({
       },
     }),
     doisFatoresNoLinkMagico,
+    aposLoginSocial,
     entradaDeDesenvolvimento,
     passkey({
       rpID,

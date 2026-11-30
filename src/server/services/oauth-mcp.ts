@@ -87,15 +87,18 @@ export function desafioDoMcp(host: string, tokenInvalido = false): string {
 // --- Rotas HTTP do Better Auth (/api/auth/*) -----------------------------------
 
 /**
- * Só estes caminhos do Better Auth respondem por HTTP; o resto da
- * autenticação é chamado pelas ações das telas (sem rota pública).
+ * Só estes caminhos do Better Auth respondem por HTTP: o servidor OAuth do
+ * MCP e o retorno do login com Google e Microsoft. O resto da autenticação
+ * é chamado pelas ações das telas (sem rota pública).
  */
-const ROTAS_LIBERADAS: Record<string, "GET" | "POST"> = {
-  "/oauth2/authorize": "GET",
-  "/oauth2/token": "POST",
-  "/oauth2/register": "POST",
-  "/oauth2/revoke": "POST",
-  "/error": "GET",
+const ROTAS_LIBERADAS: Record<string, ("GET" | "POST")[]> = {
+  "/oauth2/authorize": ["GET"],
+  "/oauth2/token": ["POST"],
+  "/oauth2/register": ["POST"],
+  "/oauth2/revoke": ["POST"],
+  "/error": ["GET"],
+  "/callback/google": ["GET", "POST"],
+  "/callback/microsoft": ["GET", "POST"],
 };
 
 const recursosGarantidos = new Set<string>();
@@ -149,13 +152,14 @@ function retornoDoPedido(url: URL): string {
   return `${CAMINHO_AUTORIZAR}?${q.toString()}`;
 }
 
-/** Atende /api/auth/* : confere endereço, recurso, login e 2FA e repassa ao Better Auth. */
+/** Atende /api/auth/*: confere endereço, recurso, login e 2FA e repassa ao Better Auth. */
 export async function atenderPedidoDeAutenticacao(pedido: Request): Promise<Response> {
   const url = new URL(pedido.url);
   const caminho = url.pathname.replace(/^\/api\/auth/, "") || "/";
-  const metodo = ROTAS_LIBERADAS[caminho];
-  if (!metodo) return new Response(null, { status: 404 });
-  if (pedido.method !== metodo) return new Response(null, { status: 405, headers: { allow: metodo } });
+  const metodos = ROTAS_LIBERADAS[caminho];
+  if (!metodos) return new Response(null, { status: 404 });
+  if (!metodos.includes(pedido.method as "GET"))
+    return new Response(null, { status: 405, headers: { allow: metodos.join(", ") } });
   const host = pedido.headers.get("host");
   const t = await tenantDoHost(host);
   if (!t || !host) return new Response(null, { status: 404 });
