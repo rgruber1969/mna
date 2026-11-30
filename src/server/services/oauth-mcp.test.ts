@@ -101,10 +101,13 @@ const trocar = (host: string, campos: Record<string, string>) =>
   );
 
 /** Faz todo o fluxo (login, autorização, consentimento) e devolve o código e o verificador. */
-async function autorizar(email: string): Promise<{ codigo: string; verificador: string; cookie: string }> {
+async function autorizar(
+  email: string,
+  extra: Record<string, string> = {},
+): Promise<{ codigo: string; verificador: string; cookie: string }> {
   const { verificador, desafio } = pkce();
   const cookie = await login(hostA, email);
-  const r = await navegar(pedidoDeAutorizar(hostA, desafio), hostA, cookie);
+  const r = await navegar(pedidoDeAutorizar(hostA, desafio, extra), hostA, cookie);
   expect(r.status).toBe(302);
   const consentimento = new URL(r.headers.get("location")!, url(hostA, "/"));
   if (consentimento.pathname !== "/autorizar") {
@@ -309,6 +312,23 @@ describe("OAuth do MCP: autorização", () => {
     expect(renovado.status).toBe(200);
     const novo = ((await renovado.json()) as { access_token: string }).access_token;
     expect((await listarEmpresas(hostA, novo)).status).toBe(200);
+  });
+
+  it("aceita o endereço do MCP com barra no fim e sempre devolve a renovação", async () => {
+    const recurso = `${enderecoDoMcp(hostA)}/`;
+    const { codigo, verificador } = await autorizar(emails.ana, { scope: "mcp:leitura", resource: recurso });
+    const r = await trocar(hostA, {
+      grant_type: "authorization_code",
+      code: codigo,
+      redirect_uri: RETORNO,
+      client_id: clienteId,
+      code_verifier: verificador,
+      resource: recurso,
+    });
+    expect(r.status).toBe(200);
+    const tokens = (await r.json()) as { access_token: string; refresh_token?: string };
+    expect(tokens.refresh_token).toBeTruthy();
+    expect((await listarEmpresas(hostA, tokens.access_token)).status).toBe(200);
   });
 
   it("respeita as permissões de quem autorizou", async () => {

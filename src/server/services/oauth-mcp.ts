@@ -81,7 +81,7 @@ export async function metadadosDoServidor(pedido: Request): Promise<Response> {
 /** Cabeçalho WWW-Authenticate da resposta 401 do MCP (especificação de autorização do MCP). */
 export function desafioDoMcp(host: string, tokenInvalido = false): string {
   const erro = tokenInvalido ? ', error="invalid_token"' : "";
-  return `Bearer resource_metadata="${enderecoDosMetadadosDoRecurso(host)}", scope="${ESCOPO_MCP}"${erro}`;
+  return `Bearer resource_metadata="${enderecoDosMetadadosDoRecurso(host)}", scope="${ESCOPO_MCP} offline_access"${erro}`;
 }
 
 // --- Rotas HTTP do Better Auth (/api/auth/*) -----------------------------------
@@ -103,17 +103,24 @@ const ROTAS_LIBERADAS: Record<string, ("GET" | "POST")[]> = {
 
 const recursosGarantidos = new Set<string>();
 
-/** O endereço do MCP do tenant vira um recurso OAuth no primeiro pedido. */
-async function garantirRecurso(host: string, t: TenantDoAcesso): Promise<void> {
-  const identificador = enderecoDoMcp(host);
-  if (recursosGarantidos.has(identificador)) return;
-  const agora = new Date();
-  await banco()
-    .insert(oauthRecurso)
-    .values({ identifier: identificador, name: `MCP ${t.slug}`, createdAt: agora, updatedAt: agora })
-    .onConflictDoNothing();
-  recursosGarantidos.add(identificador);
+/**
+ * O endereço do MCP do tenant vira um recurso OAuth no primeiro pedido (com
+ * a grafia pedida pelo assistente, que pode trazer barra no fim).
+ */
+async function garantirRecurso(host: string, t: TenantDoAcesso, pedidos: string[]): Promise<void> {
+  for (const identificador of new Set([enderecoDoMcp(host), ...pedidos])) {
+    if (recursosGarantidos.has(identificador)) continue;
+    const agora = new Date();
+    await banco()
+      .insert(oauthRecurso)
+      .values({ identifier: identificador, name: `MCP ${t.slug}`, createdAt: agora, updatedAt: agora })
+      .onConflictDoNothing();
+    recursosGarantidos.add(identificador);
+  }
 }
+
+/** É o MCP deste endereço (aceita barra no fim)? */
+const mesmoRecurso = (recurso: string, host: string) => recurso.replace(/\/+$/, "") === enderecoDoMcp(host);
 
 const erroOAuth = (error: string, descricao: string, status = 400) =>
   new Response(JSON.stringify({ error, error_description: descricao }), {
@@ -123,7 +130,7 @@ const erroOAuth = (error: string, descricao: string, status = 400) =>
 
 /** O pedido só pode citar o recurso (MCP) deste tenant: nunca o de outro endereço. */
 function recursosDeOutroTenant(recursos: string[], host: string): boolean {
-  return recursos.some((r) => r !== enderecoDoMcp(host));
+  return recursos.some((r) => !mesmoRecurso(r, host));
 }
 
 function cookieDeRetorno(valor: string, maxAge: number): string {
@@ -153,7 +160,8 @@ function retornoDoPedido(url: URL): string {
 }
 
 /** Atende /api/auth/*: confere endereço, recurso, login e 2FA e repassa ao Better Auth. */
-export async function atenderPedidoDeAutenticacao(pedido: Request): Promise<Response> {
+export async function atenderPedidoDeAutenticacao(original: Request): Promise<Response> {
+  let pedido = original;
   const url = new URL(pedido.url);
   const caminho = url.pathname.replace(/^\/api\/auth/, "") || "/";
   const metodos = ROTAS_LIBERADAS[caminho];
@@ -165,9 +173,16 @@ export async function atenderPedidoDeAutenticacao(pedido: Request): Promise<Resp
   if (!t || !host) return new Response(null, { status: 404 });
 
   if (caminho === "/oauth2/authorize") {
-    if (recursosDeOutroTenant(url.searchParams.getAll("resource"), host))
+    const recursos = url.searchParams.getAll("resource");
+    if (recursosDeOutroTenant(recursos, host))
       return erroOAuth("invalid_target", "resource must be this tenant's MCP endpoint");
-    await garantirRecurso(host, t);
+    await garantirRecurso(host, t, recursos);
+    // Sempre com renovação: o assistente que pede só "mcp:leitura" não perde a conexão a cada hora.
+    const escopo = url.searchParams.get("scope");
+    if (escopo && !escopo.split(" ").includes("offline_access")) {
+      url.searchParams.set("scope", `${escopo} offline_access`);
+      pedido = new Request(url, { headers: pedido.headers, method: "GET" });
+    }
     const acesso = await obterAcesso(pedido.headers);
     const retorno = retornoDoPedido(url);
     if (acesso?.area !== "tenant") return irParaOLogin("/entrar?oauth=1", retorno);
@@ -181,10 +196,10 @@ export async function atenderPedidoDeAutenticacao(pedido: Request): Promise<Resp
   }
 
   if (caminho === "/oauth2/token") {
-    const corpo = new URLSearchParams(await pedido.clone().text());
-    if (recursosDeOutroTenant(corpo.getAll("resource"), host))
+    const recursos = new URLSearchParams(await pedido.clone().text()).getAll("resource");
+    if (recursosDeOutroTenant(recursos, host))
       return erroOAuth("invalid_target", "resource must be this tenant's MCP endpoint");
-    await garantirRecurso(host, t);
+    await garantirRecurso(host, t, recursos);
   }
   return repassarAoBetterAuth(pedido);
 }
@@ -237,7 +252,7 @@ export async function acessoPorTokenOAuth(headers: Headers): Promise<AcessoOAuth
   if (!tk.expiraEm || tk.expiraEm.getTime() <= Date.now()) return null;
   if (tk.tenantId !== t.id) return null; // token de outro tenant
   if (!tk.escopos.includes(ESCOPO_MCP)) return null;
-  if (tk.recursos?.length && !tk.recursos.includes(enderecoDoMcp(host))) return null;
+  if (tk.recursos?.length && !tk.recursos.some((r) => mesmoRecurso(r, host))) return null;
 
   const usuarioId = tk.usuarioId;
   const [u] = await banco()
