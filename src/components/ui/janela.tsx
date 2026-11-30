@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 /**
@@ -21,13 +21,20 @@ export function Janela({
   largura?: string;
   children: ReactNode;
 }) {
+  const raiz = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const tecla = (e: KeyboardEvent) => e.key === "Escape" && fechar();
+    // Janela sobre janela (ex.: "+ Nova empresa" dentro da oferta): Esc fecha só a de cima.
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      const abertas = document.querySelectorAll('[role="dialog"][aria-modal="true"]');
+      if (abertas[abertas.length - 1] === raiz.current) fechar();
+    };
     window.addEventListener("keydown", tecla);
     return () => window.removeEventListener("keydown", tecla);
   }, [fechar]);
   return createPortal(
     <div
+      ref={raiz}
       className="fixed inset-0 z-40 flex items-start justify-center p-4 sm:p-6"
       role="dialog"
       aria-modal="true"
