@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 /**
@@ -23,16 +23,20 @@ export function Gaveta({
   largura?: string;
   children: ReactNode;
 }) {
+  const raiz = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !(e.target as HTMLElement | null)?.closest?.("input, textarea, select"))
-        fechar();
+      if (e.key !== "Escape" || (e.target as HTMLElement | null)?.closest?.("input, textarea, select"))
+        return;
+      // Com uma janela aberta por cima (ex.: "+ Nova empresa" na oferta), Esc fecha só ela.
+      const abertas = document.querySelectorAll('[role="dialog"][aria-modal="true"]');
+      if (abertas[abertas.length - 1] === raiz.current) fechar();
     };
     window.addEventListener("keydown", tecla);
     return () => window.removeEventListener("keydown", tecla);
   }, [fechar]);
   return createPortal(
-    <div className="fixed inset-0 z-40 flex justify-end" role="dialog" aria-modal="true">
+    <div ref={raiz} className="fixed inset-0 z-40 flex justify-end" role="dialog" aria-modal="true">
       <button
         type="button"
         aria-label={rotuloFechar}
