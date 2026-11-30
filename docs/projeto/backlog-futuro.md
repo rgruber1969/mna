@@ -153,6 +153,8 @@ econômico na anonimização; templates de documentos com tags (ADR-0027). Detal
 - [ ] [Ofertas] "Editar no navegador" direto no aviso de documento gerado a partir da oferta (hoje: baixar; a edição fica no data room).
 - [ ] [Documentos] Templates ligados aos documentos padrão das etapas e endereços das partes no catálogo de tags.
 
+- [ ] [Templates/LGPD] **CPF nos modelos de contrato** (exige decisão e mudança do ADR-0007): contratos reais (compra e venda, procuração) pedem a qualificação das partes com CPF. Caminho possível: tag de CPF permitida só em templates de contrato; preenchida só para quem tem a permissão de ver dados sensíveis; registro na auditoria como "dado sensível visto"; documento gerado com acesso restrito (lista de acesso de quem gerou). Até lá, CPF nunca vira tag.
+
 ### Esforço G
 
 - [ ] [Busca] Busca por assunto com IA (perguntas em linguagem natural
