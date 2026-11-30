@@ -603,11 +603,7 @@ async function Painel({
                 {/* Gerar de template (ADR-0027): quem pode enviar documentos ao data room. */}
                 {estaLigada("templatesDocx") && !dataRoom.fechado && dataRoom.destinos.length > 0 && (
                   <div className="mb-4 flex justify-end">
-                    <GerarDoTemplate
-                      alvo="negocio"
-                      alvoId={n.id}
-                      destinos={dataRoom.destinos}
-                    />
+                    <GerarDoTemplate alvo="negocio" alvoId={n.id} destinos={dataRoom.destinos} />
                   </div>
                 )}
                 <DataRoomDoNegocio dealId={n.id} dr={dataRoom} etapaFiltro={(await etapa) ?? ""} />
