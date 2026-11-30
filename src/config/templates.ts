@@ -9,7 +9,7 @@
  * Dados pessoais: nome, cargo e e-mail de pessoas entram; CPF e RG nunca.
  */
 
-export const ALVOS_DE_TEMPLATE = ["negocio", "contrato"] as const;
+export const ALVOS_DE_TEMPLATE = ["negocio", "contrato", "oferta"] as const;
 export type AlvoDoTemplate = (typeof ALVOS_DE_TEMPLATE)[number];
 
 /** Natureza do valor (orienta a revisão no modo genérico: CNPJ, data, valor em R$). */
@@ -17,6 +17,7 @@ export type TipoDaTag = "texto" | "numero" | "data" | "valor" | "cnpj";
 
 /** Assuntos da ajuda, na ordem em que aparecem. */
 export const ASSUNTOS = [
+  "oferta",
   "negocio",
   "contrato",
   "compradora",
@@ -83,6 +84,47 @@ const percentual = (campo: string): [string, TipoDaTag][] => [
   [`${campo}Extenso`, "texto"],
 ];
 
+/** Prazo em número: o número, o extenso ("noventa") e o texto da carta ("90 (noventa) dias"). */
+const prazo = (campo: string): [string, TipoDaTag][] => [
+  [campo, "numero"],
+  [`${campo}Extenso`, "texto"],
+  [`${campo}Texto`, "texto"],
+];
+
+/** Termos da carta (2026-11-30), nas condições da oferta. */
+const TERMOS: TagDoCatalogo[] = [
+  ...grupo("condicoes", "prazos", [
+    ...prazo("negociacaoDias"),
+    ...prazo("renovacaoDias"),
+    ["dataAlvo", "data"],
+    ["dataAlvoExtenso", "texto"],
+    ...prazo("validadeDias"),
+    ["prazoClosing", "texto"],
+    ...prazo("exclusividadeDias"),
+    ...prazo("confidencialidadeAnos"),
+    ["naoConcorrenciaPrazo", "texto"],
+    ["naoConcorrenciaLimite", "texto"],
+    ["retencaoPrazo", "texto"],
+    ...prazo("retencaoMeses"),
+    ...prazo("earnoutMeses"),
+    ["earnoutApuracao", "texto"],
+  ]),
+  ...grupo("condicoes", "preco", [
+    ["exclusividadeMulta", "valor"],
+    ["exclusividadeMultaExtenso", "texto"],
+    ["exclusividadeMultaPercentual", "texto"],
+    ["exclusividadeMultaPercentualExtenso", "texto"],
+    ["naoConcorrenciaMulta", "valor"],
+    ["naoConcorrenciaMultaExtenso", "texto"],
+    ["naoConcorrenciaMultaPercentual", "texto"],
+    ["naoConcorrenciaMultaPercentualExtenso", "texto"],
+  ]),
+  ...grupo("condicoes", "partes", [
+    ["apelidoVendedoras", "texto"],
+    ["apelidoCompradora", "texto"],
+  ]),
+];
+
 const datas: TagDoCatalogo[] = grupo("data", "datas", [
   ["hoje", "data"],
   ["hojeExtenso", "data"],
@@ -140,6 +182,7 @@ export const CATALOGO: Record<AlvoDoTemplate, { tags: TagDoCatalogo[]; listas: L
         ["naoConcorrencia", "texto"],
         ["observacoes", "texto"],
       ]),
+      ...TERMOS,
       ...grupo("valuation", "preco", [
         ["titulo", "texto"],
         ...reais("ponderado"),
@@ -191,12 +234,17 @@ export const CATALOGO: Record<AlvoDoTemplate, { tags: TagDoCatalogo[]; listas: L
         ["tipo", "texto"],
         ["vigencia", "texto"],
       ]),
+      lista("testemunhas", "partes", [
+        ["nome", "texto"],
+        ["email", "texto"],
+      ]),
       lista("coordenadores", "escritorio", [
         ["nome", "texto"],
         ["email", "texto"],
       ]),
     ],
   },
+  oferta: { tags: [], listas: [] },
   contrato: {
     tags: [
       ...grupo("contrato", "contrato", [
@@ -312,3 +360,19 @@ export function codigoValido(alvo: AlvoDoTemplate, codigo: string, livres: Campo
   }
   return false;
 }
+
+// Destino "oferta" (adendo de 2026-11-30): as tags do negócio, com as condições, a compradora e as
+// parcelas daquela oferta, e a identificação da oferta.
+CATALOGO.oferta = {
+  tags: [
+    ...grupo("oferta", "oferta", [
+      ["rodada", "numero"],
+      ["data", "data"],
+      ["dataExtenso", "texto"],
+      ["instrumento", "texto"],
+      ["compradora", "texto"],
+    ]),
+    ...CATALOGO.negocio.tags,
+  ],
+  listas: CATALOGO.negocio.listas,
+};

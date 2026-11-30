@@ -473,7 +473,7 @@ export function reconhecer(
       const coletivo =
         /denominad[ao]s|em conjunto/i.test(m[0]) ||
         (papel?.papel === "vendedora" && vend.length > 1 && /\be\b/.test(antesDoApelido.slice(-120)));
-      const apelidoDe = papel?.papel === "compradora" ? "{{compradora.nomeFantasia}}" : null;
+      const apelidoDe = papel?.papel === "compradora" ? "{{condicoes.apelidoCompradora}}" : null;
       add({
         paragrafo: p,
         inicio,
@@ -760,6 +760,35 @@ export function reconhecer(
   return resolver(paragrafos, alvo, candidatos, ruido);
 }
 
+/**
+ * Campos livres que hoje existem na oferta (termos da carta): a análise
+ * sugere a tag das condições no lugar do campo livre.
+ */
+const LIVRE_PARA_OFERTA: Record<string, string> = {
+  prazo_exclusividade: "{{condicoes.exclusividadeDiasTexto}}",
+  prazo_negociacao: "{{condicoes.negociacaoDiasTexto}}",
+  prazo_renovacao: "{{condicoes.renovacaoDiasTexto}}",
+  prazo_confidencialidade: "{{condicoes.confidencialidadeAnosTexto}}",
+  prazo_validade: "{{condicoes.validadeDiasTexto}}",
+  prazo_closing: "{{condicoes.prazoClosing}}",
+  prazo_nao_concorrencia: "{{condicoes.naoConcorrenciaPrazo}}",
+  limite_nao_concorrencia: "{{condicoes.naoConcorrenciaLimite}}",
+  multa_nao_concorrencia: "{{condicoes.naoConcorrenciaMulta}}",
+  multa_percentual_nao_concorrencia: "{{condicoes.naoConcorrenciaMultaPercentual}}",
+  multa_exclusividade: "{{condicoes.exclusividadeMulta}}",
+  multa_percentual_exclusividade: "{{condicoes.exclusividadeMultaPercentual}}",
+  prazo_retencao: "{{condicoes.retencaoPrazo}}",
+  prazo_earnout: "{{condicoes.earnoutMesesTexto}}",
+  data_assinatura: "{{condicoes.dataAlvoExtenso}}",
+  apelido_vendedoras: "{{condicoes.apelidoVendedoras}}",
+  apelido_compradora: "{{condicoes.apelidoCompradora}}",
+};
+function daOferta(base: string, alvo: AlvoDoTemplate): string | null {
+  const testemunha = /^testemunha_(\d+)$/.exec(base);
+  const codigo = testemunha ? `{{testemunhas.${Number(testemunha[1]) - 1}.nome}}` : LIVRE_PARA_OFERTA[base];
+  return codigo && codigoValido(alvo, codigo) ? codigo : null;
+}
+
 /** Escolhe entre candidatos sobrepostos (maior prioridade, depois o mais longo) e dá nome único aos campos livres. */
 function resolver(
   paragrafos: string[],
@@ -817,7 +846,10 @@ function resolver(
     let livre: CampoLivre | undefined;
     const base = c.extensoDe ?? c;
     const nome = nomes.get(base);
-    if (nome && base.livre) {
+    // Campo da oferta que corresponde ao campo livre (termos da carta, 2026-11-30): a tag do catálogo vence.
+    const doCatalogo = base.livre ? daOferta(base.livre.base, alvo) : null;
+    if (doCatalogo) sugestao = c.extensoDe ? extensoDe(doCatalogo) : doCatalogo;
+    else if (nome && base.livre) {
       const exemplo = paragrafos[base.paragrafo].slice(base.inicio, base.fim);
       livre = { nome, rotulo: rotulo(nome), exemplo, tipo: base.livre.tipo };
       sugestao = `{{livre.${nome}${c.extensoDe ? "Extenso" : ""}}}`;

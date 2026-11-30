@@ -5,7 +5,8 @@
     "minimo": "mín. {valor}",
     "alvos": {
       "negocio": "Negócio",
-      "contrato": "Contrato"
+      "contrato": "Contrato",
+      "oferta": "Oferta"
     },
     "origens": {
       "docx": "Word",
@@ -106,7 +107,8 @@
         "cpf": "CPF",
         "nome": "Nome",
         "endereco": "Endereço"
-      }
+      },
+      "registroIndisponivel": "Para o destino Oferta, use o modo genérico."
     },
     "tipos": {
       "texto": "Texto",
@@ -941,6 +943,186 @@
       "negocio_destinatarios": {
         "descricao": "Sócios e representantes da vendedora com e-mail, unidos como numa carta",
         "exemplo": "Maria Exemplo (maria@exemplo.test) e João Exemplo (joao@exemplo.test)"
+      },
+      "condicoes_negociacaoDias": {
+        "descricao": "Prazo de negociação em dias (número)",
+        "exemplo": "90"
+      },
+      "condicoes_negociacaoDiasExtenso": {
+        "descricao": "Prazo de negociação em dias, por extenso",
+        "exemplo": "noventa"
+      },
+      "condicoes_negociacaoDiasTexto": {
+        "descricao": "Prazo de negociação em dias, como na carta",
+        "exemplo": "90 (noventa) dias"
+      },
+      "condicoes_renovacaoDias": {
+        "descricao": "Renovação automática em dias (número)",
+        "exemplo": "30"
+      },
+      "condicoes_renovacaoDiasExtenso": {
+        "descricao": "Renovação automática em dias, por extenso",
+        "exemplo": "trinta"
+      },
+      "condicoes_renovacaoDiasTexto": {
+        "descricao": "Renovação automática em dias, como na carta",
+        "exemplo": "30 (trinta) dias"
+      },
+      "condicoes_validadeDias": {
+        "descricao": "Validade da carta em dias (número)",
+        "exemplo": "2"
+      },
+      "condicoes_validadeDiasExtenso": {
+        "descricao": "Validade da carta em dias, por extenso",
+        "exemplo": "dois"
+      },
+      "condicoes_validadeDiasTexto": {
+        "descricao": "Validade da carta em dias, como na carta",
+        "exemplo": "2 (dois) dias"
+      },
+      "condicoes_exclusividadeDias": {
+        "descricao": "Exclusividade em dias (número)",
+        "exemplo": "90"
+      },
+      "condicoes_exclusividadeDiasExtenso": {
+        "descricao": "Exclusividade em dias, por extenso",
+        "exemplo": "noventa"
+      },
+      "condicoes_exclusividadeDiasTexto": {
+        "descricao": "Exclusividade em dias, como na carta",
+        "exemplo": "90 (noventa) dias"
+      },
+      "condicoes_confidencialidadeAnos": {
+        "descricao": "Confidencialidade em anos (número)",
+        "exemplo": "3"
+      },
+      "condicoes_confidencialidadeAnosExtenso": {
+        "descricao": "Confidencialidade em anos, por extenso",
+        "exemplo": "três"
+      },
+      "condicoes_confidencialidadeAnosTexto": {
+        "descricao": "Confidencialidade em anos, como na carta",
+        "exemplo": "3 (três) anos"
+      },
+      "condicoes_retencaoMeses": {
+        "descricao": "Retenção em meses (número)",
+        "exemplo": "60"
+      },
+      "condicoes_retencaoMesesExtenso": {
+        "descricao": "Retenção em meses, por extenso",
+        "exemplo": "sessenta"
+      },
+      "condicoes_retencaoMesesTexto": {
+        "descricao": "Retenção em meses, como na carta",
+        "exemplo": "60 (sessenta) meses"
+      },
+      "condicoes_earnoutMeses": {
+        "descricao": "Prazo do earn-out em meses após o closing (número)",
+        "exemplo": "18"
+      },
+      "condicoes_earnoutMesesExtenso": {
+        "descricao": "Prazo do earn-out em meses após o closing, por extenso",
+        "exemplo": "dezoito"
+      },
+      "condicoes_earnoutMesesTexto": {
+        "descricao": "Prazo do earn-out em meses após o closing, como na carta",
+        "exemplo": "18 (dezoito) meses"
+      },
+      "condicoes_dataAlvo": {
+        "descricao": "Data-alvo da assinatura e do pagamento à vista",
+        "exemplo": "31/03/2027"
+      },
+      "condicoes_dataAlvoExtenso": {
+        "descricao": "Data-alvo, por extenso",
+        "exemplo": "31 de março de 2027"
+      },
+      "condicoes_prazoClosing": {
+        "descricao": "Prazo estimado até o closing",
+        "exemplo": "entre 3 e 6 meses"
+      },
+      "condicoes_naoConcorrenciaPrazo": {
+        "descricao": "Prazo da não-concorrência",
+        "exemplo": "2 anos"
+      },
+      "condicoes_naoConcorrenciaLimite": {
+        "descricao": "Limite da não-concorrência a partir do closing",
+        "exemplo": "3 anos"
+      },
+      "condicoes_retencaoPrazo": {
+        "descricao": "Prazo da retenção (texto)",
+        "exemplo": "até o final do 5º ano"
+      },
+      "condicoes_earnoutApuracao": {
+        "descricao": "Período de apuração do earn-out",
+        "exemplo": "exercício de 2027"
+      },
+      "condicoes_exclusividadeMulta": {
+        "descricao": "Multa da exclusividade",
+        "exemplo": "R$ 500.000,00"
+      },
+      "condicoes_exclusividadeMultaExtenso": {
+        "descricao": "Multa da exclusividade, por extenso",
+        "exemplo": "quinhentos mil reais"
+      },
+      "condicoes_exclusividadeMultaPercentual": {
+        "descricao": "Multa da exclusividade em % do valuation",
+        "exemplo": "10,00%"
+      },
+      "condicoes_exclusividadeMultaPercentualExtenso": {
+        "descricao": "Multa da exclusividade em %, por extenso",
+        "exemplo": "dez por cento"
+      },
+      "condicoes_naoConcorrenciaMulta": {
+        "descricao": "Multa da não-concorrência",
+        "exemplo": "R$ 1.000.000,00"
+      },
+      "condicoes_naoConcorrenciaMultaExtenso": {
+        "descricao": "Multa da não-concorrência, por extenso",
+        "exemplo": "um milhão de reais"
+      },
+      "condicoes_naoConcorrenciaMultaPercentual": {
+        "descricao": "Limite da multa da não-concorrência em % do valuation recebido",
+        "exemplo": "50,00%"
+      },
+      "condicoes_naoConcorrenciaMultaPercentualExtenso": {
+        "descricao": "Limite da multa em %, por extenso",
+        "exemplo": "cinquenta por cento"
+      },
+      "condicoes_apelidoVendedoras": {
+        "descricao": "Como a carta chama as vendedoras",
+        "exemplo": "GD"
+      },
+      "condicoes_apelidoCompradora": {
+        "descricao": "Como a carta chama a compradora",
+        "exemplo": "Alfa Soft"
+      },
+      "testemunhas_nome": {
+        "descricao": "Nome de cada testemunha da carta",
+        "exemplo": "Pedro Exemplo"
+      },
+      "testemunhas_email": {
+        "descricao": "E-mail de cada testemunha (se informado)",
+        "exemplo": "pedro@exemplo.test"
+      },
+      "oferta_rodada": {
+        "descricao": "Rodada da oferta (1, 2, 3… nas contrapropostas)",
+        "exemplo": "1"
+      },
+      "oferta_data": {
+        "descricao": "Data da oferta",
+        "exemplo": "30/11/2026"
+      },
+      "oferta_dataExtenso": {
+        "descricao": "Data da oferta, por extenso",
+        "exemplo": "30 de novembro de 2026"
+      },
+      "oferta_instrumento": {
+        "descricao": "Instrumento da oferta",
+        "exemplo": "LOI"
+      },
+      "oferta_compradora": {
+        "descricao": "Compradora que fez a oferta",
+        "exemplo": "Compradora Exemplo S.A."
       }
     },
     "gerar": {
@@ -960,7 +1142,10 @@
       "carregando": "Carregando…",
       "comentario": "Gerado a partir do template \"{nome}\"",
       "camposLivres": "Campos livres",
-      "camposLivresExplica": "Valores que não estão no cadastro. Vêm preenchidos com o exemplo do modelo; ajuste antes de gerar."
+      "camposLivresExplica": "Valores que não estão no cadastro. Vêm preenchidos com o exemplo do modelo; ajuste antes de gerar.",
+      "botaoOferta": "Gerar documento",
+      "naOferta": "Ele está no data room do negócio, com o mesmo acesso da oferta, e ligado a ela.",
+      "nenhumOferta": "Ainda não há template de oferta. Para criar um a partir de uma carta de intenções: em Configurações → Documentos → Templates, clique em Novo template, escolha o destino Oferta e envie a carta (Word ou PDF); confira as tags propostas e salve."
     },
     "editor": {
       "salvarExplica": "Salvar substitui o arquivo do template. Os documentos já gerados não mudam."
@@ -984,7 +1169,8 @@
       "arquivoIndisponivel": "O arquivo do template não está disponível.",
       "semPermissaoNoNegocio": "Você não pode criar documentos no data room deste negócio.",
       "nomeDoCampoLivre": "Nome de campo livre inválido ou repetido (use letras, números e sublinhado).",
-      "cpf": "CPF não pode virar tag."
+      "cpf": "CPF não pode virar tag.",
+      "ofertaObrigatorio": "Escolha uma oferta que você possa ver."
     },
     "assuntos": {
       "negocio": "Negócio",
@@ -995,7 +1181,8 @@
       "prazos": "Prazos",
       "partes": "Partes e signatários",
       "escritorio": "Escritório",
-      "datas": "Datas"
+      "datas": "Datas",
+      "oferta": "Oferta"
     },
     "lados": {
       "vendedor": "Vendedor",
@@ -1003,7 +1190,10 @@
     },
     "dados": {
       "mesesAposClosing": "{n, plural, one {# mês} other {# meses}} após o closing",
-      "comCnpj": "{nome}, inscrita no CNPJ sob o nº {cnpj}"
+      "comCnpj": "{nome}, inscrita no CNPJ sob o nº {cnpj}",
+      "dias": "{n, plural, one {dia} other {dias}}",
+      "meses": "{n, plural, one {mês} other {meses}}",
+      "anos": "{n, plural, one {ano} other {anos}}"
     },
     "ajudaDaAnalise": "• Modo genérico: a análise lê o documento e propõe tags pelo contexto para valores em R$ (com ou sem espaço, como \"R$1.500.000,00\") e o extenso entre parênteses logo depois, percentuais, datas, prazos (\"90 (noventa) dias\"), CNPJ, CEP, e-mails, razões sociais, endereços, apelidos entre aspas, destinatários e blocos de assinatura. O que não existe no cadastro vira campo livre.\n\n• Modo registro de base: primeiro acha os dados que já existem no negócio ou contrato escolhido; depois completa com a análise genérica.\n\n• O mesmo valor não é necessariamente a mesma tag: R$ 500 mil pode ser a última parcela num lugar e o earn-out em outro. A troca é feita na posição de cada trecho; use \"aplicar a todas as ocorrências\" só quando o sentido for o mesmo.\n\n• CPF nunca vira tag (proteção de dados).\n\n• Campos livres são pedidos na hora de gerar o documento, já preenchidos com o exemplo achado no modelo."
   }
