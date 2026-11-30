@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers";
 import { traduzirErro, type ErroDeServico } from "@/i18n/servidor";
-import type { CampoLivre } from "@/config/templates";
+import type { AlvoDoTemplate, CampoLivre } from "@/config/templates";
 import { obterAcesso } from "@/server/services/acesso";
 import {
   criarTemplate,
@@ -94,7 +94,7 @@ export async function linkDoTemplateAcao(id: string): Promise<{ erro?: string; u
 }
 
 export async function templatesParaGerarAcao(
-  alvo: "negocio" | "contrato" | "oferta",
+  alvo: AlvoDoTemplate,
 ): Promise<{ erro?: string; templates?: { id: string; nome: string; camposLivres: CampoLivre[] }[] }> {
   const r = await templatesParaGerar(await acesso(), alvo);
   return "erro" in r ? erro(r) : { templates: r };

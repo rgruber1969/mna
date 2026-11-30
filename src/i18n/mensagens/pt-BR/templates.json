@@ -6,7 +6,11 @@
     "alvos": {
       "negocio": "Negócio",
       "contrato": "Contrato",
-      "oferta": "Oferta"
+      "oferta": "Oferta",
+      "ebook_teaser": "E-book teaser",
+      "onepager_teaser": "OnePager teaser",
+      "ebook_completo": "E-book completo",
+      "onepager_completo": "OnePager completo"
     },
     "origens": {
       "docx": "Word",
@@ -1123,6 +1127,26 @@
       "oferta_compradora": {
         "descricao": "Compradora que fez a oferta",
         "exemplo": "Compradora Exemplo S.A."
+      },
+      "material_nome": {
+        "descricao": "Nome do material",
+        "exemplo": "E-book teaser"
+      },
+      "material_versao": {
+        "descricao": "Número da versão do material",
+        "exemplo": "2"
+      },
+      "material_identidade": {
+        "descricao": "Identidade visual do material",
+        "exemplo": "Do escritório"
+      },
+      "material_codinome": {
+        "descricao": "Codinome do projeto",
+        "exemplo": "Projeto Atlas"
+      },
+      "material_incluiValuation": {
+        "descricao": "Se o material inclui o valuation",
+        "exemplo": "Sim"
       }
     },
     "gerar": {
@@ -1182,7 +1206,8 @@
       "partes": "Partes e signatários",
       "escritorio": "Escritório",
       "datas": "Datas",
-      "oferta": "Oferta"
+      "oferta": "Oferta",
+      "material": "Material"
     },
     "lados": {
       "vendedor": "Vendedor",
@@ -1193,7 +1218,9 @@
       "comCnpj": "{nome}, inscrita no CNPJ sob o nº {cnpj}",
       "dias": "{n, plural, one {dia} other {dias}}",
       "meses": "{n, plural, one {mês} other {meses}}",
-      "anos": "{n, plural, one {ano} other {anos}}"
+      "anos": "{n, plural, one {ano} other {anos}}",
+      "sim": "Sim",
+      "nao": "Não"
     },
     "ajudaDaAnalise": "• Modo genérico: a análise lê o documento e propõe tags pelo contexto para valores em R$ (com ou sem espaço, como \"R$1.500.000,00\") e o extenso entre parênteses logo depois, percentuais, datas, prazos (\"90 (noventa) dias\"), CNPJ, CEP, e-mails, razões sociais, endereços, apelidos entre aspas, destinatários e blocos de assinatura. O que não existe no cadastro vira campo livre.\n\n• Modo registro de base: primeiro acha os dados que já existem no negócio ou contrato escolhido; depois completa com a análise genérica.\n\n• O mesmo valor não é necessariamente a mesma tag: R$ 500 mil pode ser a última parcela num lugar e o earn-out em outro. A troca é feita na posição de cada trecho; use \"aplicar a todas as ocorrências\" só quando o sentido for o mesmo.\n\n• CPF nunca vira tag (proteção de dados).\n\n• Campos livres são pedidos na hora de gerar o documento, já preenchidos com o exemplo achado no modelo.\n\n• Destino Oferta: para cartas de intenções. As tags são as do negócio, com as condições, a compradora e as parcelas da oferta escolhida na hora de gerar (botão Gerar documento na oferta). Prazos, multas, validade, apelidos e testemunhas da carta são campos da oferta, e a análise sugere essas tags no lugar de campos livres."
   }

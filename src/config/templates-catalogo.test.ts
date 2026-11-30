@@ -15,3 +15,17 @@ describe("catálogo de tags dos templates", () => {
     }
   });
 });
+
+describe("catálogo por destino (2026-11-30)", () => {
+  it("materiais: completo tem as tags da vendedora; teaser não (regra do teaser)", async () => {
+    const { codigoValido, catalogoDe, MATERIAIS_DE_TEMPLATE } = await import("./templates");
+    for (const m of MATERIAIS_DE_TEMPLATE)
+      expect(catalogoDe(m).tags.some((t) => t.tag === "material.codinome")).toBe(true);
+    expect(codigoValido("ebook_completo", "{{vendedora.razaoSocial}}")).toBe(true);
+    expect(codigoValido("ebook_teaser", "{{vendedora.razaoSocial}}")).toBe(false);
+    expect(codigoValido("onepager_teaser", "{{negocio.vendedorasNomes}}")).toBe(false);
+    expect(codigoValido("onepager_teaser", "{{#vendedoras}}{{nome}}{{/vendedoras}}")).toBe(false);
+    expect(codigoValido("onepager_teaser", "{{negocio.codinome}}")).toBe(true);
+    expect(codigoValido("contrato", "{{material.codinome}}")).toBe(false);
+  });
+});

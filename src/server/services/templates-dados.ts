@@ -12,10 +12,14 @@ import {
 } from "@/config/extenso";
 import {
   CATALOGO,
+  LISTAS_QUE_REVELAM_A_VENDEDORA,
+  TAGS_QUE_REVELAM_A_VENDEDORA,
   codigoDaTag,
   codigoDoCampo,
+  ehTeaser,
   type AlvoDoTemplate,
   type CampoLivre,
+  type MaterialDeTemplate,
 } from "@/config/templates";
 import { comTenant } from "@/server/db/cliente";
 import {
@@ -609,4 +613,49 @@ export function valoresLivres(campos: CampoLivre[], informados: Record<string, s
     } else saida[c.nome] = bruto;
   }
   return saida;
+}
+
+// --- Materiais de apresentação (adendo de 2026-11-30) ------------------------------------------
+
+export type OpcoesDoMaterial = {
+  material: MaterialDeTemplate;
+  numero?: number | null;
+  identidade?: string;
+  incluiValuation?: boolean;
+};
+
+/**
+ * Dados de um material (e-book ou OnePager): os do negócio que quem gera vê
+ * e os do material. No teaser, nada que revele a vendedora (regra do
+ * teaser); sem "inclui valuation", o valuation fica vazio.
+ */
+export async function dadosDoMaterial(
+  a: AcessoTenant,
+  dealId: string,
+  o: OpcoesDoMaterial,
+): Promise<Registro | null> {
+  const base = await dadosDoNegocio(a, dealId);
+  if (!base) return null;
+  const tr = await tradutor();
+  const dados = { ...base.dados } as Record<string, Linha | Linha[]>;
+  const negocio = { ...(dados.negocio as Linha) };
+  if (ehTeaser(o.material)) {
+    for (const tag of TAGS_QUE_REVELAM_A_VENDEDORA) {
+      const [g, campo] = tag.split(".");
+      if (g === "negocio") negocio[campo] = "";
+      else if (dados[g]) dados[g] = { ...(dados[g] as Linha), [campo]: "" };
+    }
+    dados.vendedora = Object.fromEntries(Object.keys(dados.vendedora as Linha).map((k) => [k, ""]));
+    for (const l of LISTAS_QUE_REVELAM_A_VENDEDORA) dados[l] = [];
+  }
+  dados.negocio = negocio;
+  if (!o.incluiValuation) dados.valuation = {};
+  dados.material = {
+    nome: tr(`ebook.materiais.${o.material}`),
+    versao: o.numero ? String(o.numero) : "",
+    identidade: o.identidade ? tr(`ebook.identidades.${o.identidade}`) : "",
+    codinome: negocio.codinome ?? "",
+    incluiValuation: tr(o.incluiValuation ? "templates.dados.sim" : "templates.dados.nao"),
+  };
+  return { titulo: base.titulo, dados: dados as DadosDoTemplate };
 }

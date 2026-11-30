@@ -2096,7 +2096,17 @@ export const templateDocumento = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     tenantId: doTenant(),
     nome: text("nome").notNull(),
-    alvo: text("alvo").$type<"negocio" | "contrato" | "oferta">().notNull(),
+    alvo: text("alvo")
+      .$type<
+        | "negocio"
+        | "oferta"
+        | "contrato"
+        | "ebook_teaser"
+        | "onepager_teaser"
+        | "ebook_completo"
+        | "onepager_completo"
+      >()
+      .notNull(),
     chave: text("chave").notNull(),
     nomeArquivo: text("nome_arquivo").notNull(),
     tamanho: bigint("tamanho", { mode: "number" }).notNull(),

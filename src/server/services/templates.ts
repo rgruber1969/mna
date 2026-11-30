@@ -7,6 +7,7 @@ import {
   ALVOS_DE_TEMPLATE,
   TIPOS_DE_CAMPO_LIVRE,
   codigoValido,
+  ehMaterial,
   nomeLivreValido,
   type AlvoDoTemplate,
   type CampoLivre,
@@ -40,7 +41,13 @@ import { auditar } from "./empresas";
 import { paginaDeNegocios } from "./negocios";
 import { gravarDocumentoNoDataRoom } from "./documentos-gerados";
 import { acessoDaOferta, ligarDocumentoAOferta } from "./ofertas";
-import { dadosDoContrato, dadosDoNegocio, valoresDoRegistro, valoresLivres } from "./templates-dados";
+import {
+  dadosDoContrato,
+  dadosDoMaterial,
+  dadosDoNegocio,
+  valoresDoRegistro,
+  valoresLivres,
+} from "./templates-dados";
 import type { Acao } from "./permissoes/catalogo";
 import { exigirPermissao } from "./permissoes/verificador";
 
@@ -439,6 +446,8 @@ export type DocumentoGerado =
 async function dadosDoRegistro(a: AcessoTenant, alvo: AlvoDoTemplate, id: string) {
   if (alvo === "negocio") return dadosDoNegocio(a, id);
   if (alvo === "contrato") return dadosDoContrato(a, id);
+  // Materiais: o registro é o negócio (a versão e a identidade vêm da tela do material).
+  if (ehMaterial(alvo)) return dadosDoMaterial(a, id, { material: alvo });
   const o = await acessoDaOferta(a, id);
   return o ? dadosDoNegocio(a, o.dealId, { ofertaId: id }) : null;
 }
