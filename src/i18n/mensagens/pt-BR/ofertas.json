@@ -160,6 +160,20 @@
       "dias": "{n, plural, one {# dia} other {# dias}}",
       "meses": "{n, plural, one {# mês} other {# meses}}",
       "anos": "{n, plural, one {# ano} other {# anos}}"
+    },
+    "importar": {
+      "botao": "Importar de documento",
+      "explica": "Envie a carta de intenções (Word ou PDF). A análise lê o documento e preenche a oferta para você conferir; nada é gravado antes de Salvar. Ao salvar, a carta vai para o data room com o mesmo acesso da oferta e fica ligada a ela.",
+      "escolherArquivo": "Escolher a carta (Word ou PDF)",
+      "lendo": "Lendo o documento…",
+      "confira": "Oferta preenchida a partir de \"{arquivo}\" ({n} trechos usados). Confira todos os campos e as abas antes de salvar.",
+      "escolhaCompradora": "A compradora \"{nome}\" não foi reconhecida entre as do negócio: escolha a compradora.",
+      "feito": "Oferta importada e carta gravada no data room.",
+      "erros": {
+        "arquivo": "Escolha a carta em Word (.docx) ou PDF, até 10 MB.",
+        "formato": "Envie a carta em Word (.docx) ou PDF.",
+        "semTexto": "Não foi possível ler texto no documento (PDF escaneado?). Registre a oferta à mão."
+      }
     }
   }
 }

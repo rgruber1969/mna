@@ -16,6 +16,12 @@ import {
   salvarRateioDoNegocio,
   type DadosOferta,
 } from "@/server/services/ofertas";
+import {
+  importarOfertaDoDocumento,
+  previaDeOfertaDoDocumento,
+  TAMANHO_MAXIMO_CARTA,
+  type PreviaDaOfertaImportada,
+} from "@/server/services/ofertas-importacao";
 
 /** Ofertas recebidas: só repassam para a camada de serviços (ADR-0004). */
 
@@ -73,4 +79,38 @@ export async function aceitarOfertaAcao(id: string): Promise<Resposta & { funil?
 export async function salvarCondicoesAcao(dealId: string, dados: DadosDasCondicoes): Promise<Resposta> {
   const r = await salvarCondicoesDaOferta(await acesso(), dealId, dados);
   return "erro" in r ? { erro: await traduzirErro(r), campo: r.campo } : {};
+}
+
+/** Importar oferta da carta (2026-11-30): prévia sem gravar e confirmação. */
+async function cartaDe(f: FormData): Promise<{ conteudo: Uint8Array; nome: string } | null> {
+  const arquivo = f.get("arquivo");
+  if (!(arquivo instanceof File) || arquivo.size === 0 || arquivo.size > TAMANHO_MAXIMO_CARTA) return null;
+  return { conteudo: new Uint8Array(await arquivo.arrayBuffer()), nome: arquivo.name };
+}
+
+export async function previaDeOfertaAcao(
+  dealId: string,
+  f: FormData,
+): Promise<{ erro?: string; previa?: PreviaDaOfertaImportada }> {
+  const arq = await cartaDe(f);
+  if (!arq) return { erro: await traduzirErro({ erro: "ofertas.importar.erros.arquivo" }) };
+  const r = await previaDeOfertaDoDocumento(await acesso(), dealId, arq.conteudo);
+  return "erro" in r ? { erro: await traduzirErro(r) } : { previa: r };
+}
+
+export async function importarOfertaAcao(
+  dealId: string,
+  f: FormData,
+): Promise<Resposta & { id?: string; aviso?: string }> {
+  const arq = await cartaDe(f);
+  if (!arq) return { erro: await traduzirErro({ erro: "ofertas.importar.erros.arquivo" }) };
+  let dados: DadosOferta;
+  try {
+    dados = JSON.parse(String(f.get("dados") ?? "{}")) as DadosOferta;
+  } catch {
+    return { erro: await traduzirErro({ erro: "ofertas.erros.dadosInvalidos" }) };
+  }
+  const r = await importarOfertaDoDocumento(await acesso(), dealId, dados, arq.conteudo, arq.nome);
+  if ("erro" in r) return { erro: await traduzirErro(r), campo: r.campo };
+  return { id: r.id, aviso: r.avisoDocumento ? await traduzirErro(r.avisoDocumento) : undefined };
 }
