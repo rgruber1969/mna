@@ -54,6 +54,11 @@ import { pode } from "./permissoes/verificador";
  * - Rateio entre vendedoras (O4): percentuais do negócio, ajustáveis numa
  *   oferta (com o critério registrado). Só para quem vê as vendedoras.
  * - Comparação (O3): só para quem vê todas as ofertas do negócio.
+ * - Campos internos do lado vendedor (2026-11-30): a compradora (e quem
+ *   trabalha para ela) vê a própria oferta conforme a matriz e a lista de
+ *   acesso, mas, na oferta registrada pelo lado vendedor, não recebe as
+ *   observações, a lista de acesso nem o rateio entre vendedoras; o rateio
+ *   e o critério do negócio são sempre só do lado vendedor.
  */
 
 type Resultado = { ok: true } | ErroDeServico;
@@ -81,6 +86,12 @@ async function contexto(a: AcessoTenant, dealId: string) {
     fechado: Boolean(fechado),
     vendedor,
     podeVerVendedora: visao.podeVerVendedora,
+    /** Quem registrou é do meu grupo (o lado vendedor, ou a mesma compradora e sua equipe). */
+    doMeuGrupo: (usuarioId: string | null) => {
+      if (usuarioId === a.usuario.id) return true;
+      const deles = usuarioId ? dr.gruposDe.get(usuarioId) : undefined;
+      return Boolean(deles && [...deles].some((g) => dr.meusGrupos.has(g)));
+    },
     /** Lado comprador: só as compradoras que a pessoa representa ou para quem trabalha. */
     compradoraPermitida: (id: string) => vendedor || visao.minhasCompradoras.has(id),
   };
@@ -156,6 +167,11 @@ export type OfertaNaTela = {
   podeExcluir: boolean;
   /** Oferta escolhida pelo lado vendedor (vira as Condições da oferta do negócio). */
   aceita: boolean;
+  /**
+   * Lado comprador vendo oferta registrada pelo lado vendedor: observações,
+   * lista de acesso e rateio vêm vazios (e são preservados ao editar).
+   */
+  internoOculto: boolean;
 };
 
 export type OfertasDoNegocio = {
@@ -170,6 +186,8 @@ export type OfertasDoNegocio = {
   previsaoFechamento: string | null;
   /** Lado vendedor com "Ofertas × editar": pode escolher a oferta. */
   podeAceitar: boolean;
+  /** A pessoa é do lado vendedor (ou administradora): vê os campos internos. */
+  ladoVendedor: boolean;
 };
 
 export async function ofertasDoNegocio(
@@ -245,6 +263,9 @@ export async function ofertasDoNegocio(
     const meus = acessos.filter((x) => x.ofertaId === o.id);
     const efetivo: RateioDaOferta[] = o.rateio.length ? o.rateio : rateioDoNegocio;
     const dono = a.administrador || o.criadoPor === a.usuario.id;
+    // Lado comprador: nada do que o lado vendedor anotou; rateio só o que a própria equipe registrou.
+    const oculto = !ctx.vendedor && !ctx.doMeuGrupo(o.criadoPor);
+    const veRateio = ctx.podeVerVendedora && (ctx.vendedor || (!oculto && o.rateio.length > 0));
     return {
       id: o.id,
       compradoraId: o.compradoraId,
@@ -269,21 +290,15 @@ export async function ofertasDoNegocio(
       condicoesTransicao: o.condicoesTransicao,
       exclusividade: o.exclusividade,
       naoConcorrencia: o.naoConcorrencia,
-      observacoes: o.observacoes,
+      observacoes: oculto ? null : o.observacoes,
       termos: o.termos ?? {},
-      rateio: ctx.podeVerVendedora
-        ? efetivo.map((r) => ({ ...r, nome: nomeVendedora.get(r.empresaId) ?? "—" }))
-        : [],
-      rateioProprio: o.rateio.length > 0,
-      criterioRateio: ctx.podeVerVendedora
-        ? o.rateio.length
-          ? o.criterioRateio
-          : (d?.criterio ?? null)
-        : null,
-      acesso: meus.map((x) => x.perfil ?? x.usuario ?? "—"),
+      rateio: veRateio ? efetivo.map((r) => ({ ...r, nome: nomeVendedora.get(r.empresaId) ?? "—" })) : [],
+      rateioProprio: veRateio && o.rateio.length > 0,
+      criterioRateio: veRateio ? (o.rateio.length ? o.criterioRateio : (d?.criterio ?? null)) : null,
+      acesso: oculto ? [] : meus.map((x) => x.perfil ?? x.usuario ?? "—"),
       acessoIds: {
-        perfis: meus.flatMap((x) => (x.perfilId ? [x.perfilId] : [])),
-        usuarios: meus.flatMap((x) => (x.usuarioId ? [x.usuarioId] : [])),
+        perfis: oculto ? [] : meus.flatMap((x) => (x.perfilId ? [x.perfilId] : [])),
+        usuarios: oculto ? [] : meus.flatMap((x) => (x.usuarioId ? [x.usuarioId] : [])),
       },
       arquivos: arquivos.filter((x) => x.ofertaId === o.id && x.situacao !== "enviando"),
       criadoPor: autor,
@@ -291,6 +306,7 @@ export async function ofertasDoNegocio(
       podeEditar: !ctx.fechado && (dono || ctx.pode("editar")),
       podeExcluir: !ctx.fechado && (dono || ctx.pode("excluir")),
       aceita: o.aceitaEm !== null,
+      internoOculto: oculto,
     };
   });
   return {
@@ -298,12 +314,14 @@ export async function ofertasDoNegocio(
     completa: visiveis.length === linhas.length,
     podeCriar: !ctx.fechado && ctx.pode("criar"),
     podeEditarRateio: !ctx.fechado && ctx.vendedor && ctx.pode("editar"),
-    rateioDoNegocio: ctx.podeVerVendedora
-      ? vendedoras.map((v) => ({ empresaId: v.empresaId, nome: v.nome, percentual: v.percentual }))
-      : null,
-    criterioDoNegocio: ctx.podeVerVendedora ? (d?.criterio ?? null) : null,
+    rateioDoNegocio:
+      ctx.podeVerVendedora && ctx.vendedor
+        ? vendedoras.map((v) => ({ empresaId: v.empresaId, nome: v.nome, percentual: v.percentual }))
+        : null,
+    criterioDoNegocio: ctx.podeVerVendedora && ctx.vendedor ? (d?.criterio ?? null) : null,
     previsaoFechamento: d?.previsao ?? null,
     podeAceitar: !ctx.fechado && ctx.vendedor && ctx.pode("editar"),
+    ladoVendedor: ctx.vendedor,
   };
 }
 
@@ -641,9 +659,24 @@ export async function editarOferta(
   const v = await validar(a, v0.o.dealId, entrada, id);
   if ("erro" in v) return v;
   if (v.d.anteriorId === id) return { erro: "ofertas.erros.anteriorInvalida", campo: "anteriorId" };
+  // Lado comprador editando oferta do lado vendedor: mantém observações, rateio e lista de acesso.
+  const oculto = v0.tela.internoOculto;
+  const novas = colunas(v.d, v.rodada);
   await comTenant(a.tenant.id, async (tx) => {
-    await tx.update(oferta).set(colunas(v.d, v.rodada)).where(eq(oferta.id, id));
-    await gravarAcesso(tx, a.tenant.id, id, v.d);
+    await tx
+      .update(oferta)
+      .set(
+        oculto
+          ? {
+              ...novas,
+              observacoes: v0.o.observacoes,
+              rateio: v0.o.rateio,
+              criterioRateio: v0.o.criterioRateio,
+            }
+          : novas,
+      )
+      .where(eq(oferta.id, id));
+    if (!oculto) await gravarAcesso(tx, a.tenant.id, id, v.d);
   });
   await auditar(a, "oferta.editada", "deal", v0.o.dealId, { ofertaId: id });
   return { ok: true };
@@ -915,11 +948,16 @@ export async function condicoesDaOferta(
   if (!oferta && !a.administrador) return null;
   const opcoes = await opcoesDaOferta(a, dealId);
   const br = (d: string) => d.split("-").reverse().join("/");
+  // Condições são ajustadas pelo lado vendedor: observações e rateio não vão ao lado comprador.
+  const internas = (x: CondicoesDaOferta): CondicoesDaOferta =>
+    lista.ladoVendedor
+      ? { ...x, rateio: lista.rateioDoNegocio ? x.rateio : [] }
+      : { ...x, observacoes: null, rateio: [], criterioRateio: null };
   return {
     ofertaId: c.c.ofertaId,
     origem: `${c.c.original.compradora} · ${oferta ? `R${oferta.rodada} · ` : ""}${br(c.c.original.data)}`,
-    condicoes: { ...c.c.condicoes, rateio: lista.rateioDoNegocio ? c.c.condicoes.rateio : [] },
-    original: { ...c.c.original, rateio: lista.rateioDoNegocio ? c.c.original.rateio : [] },
+    condicoes: internas(c.c.condicoes),
+    original: internas(c.c.original),
     escolhidaEm: c.c.escolhidaEm.toISOString(),
     escolhidaPor: c.quem,
     atualizadoEm: c.c.atualizadoEm.toISOString(),
@@ -1017,11 +1055,18 @@ export async function acessoDaOferta(
   const a = exigirTenant(acesso);
   const v = await linhaVisivel(a, ofertaId);
   if (!v) return null;
+  // Uso interno (o documento herda o sigilo): a lista completa, mesmo quando a pessoa não a vê.
+  const lista = await comTenant(a.tenant.id, (tx) =>
+    tx
+      .select({ perfilId: ofertaAcesso.perfilId, usuarioId: ofertaAcesso.usuarioId })
+      .from(ofertaAcesso)
+      .where(eq(ofertaAcesso.ofertaId, ofertaId)),
+  );
   return {
     dealId: v.o.dealId,
     compradora: v.tela.compradora,
-    perfis: v.tela.acessoIds.perfis,
-    usuarios: v.tela.acessoIds.usuarios,
+    perfis: lista.flatMap((x) => (x.perfilId ? [x.perfilId] : [])),
+    usuarios: lista.flatMap((x) => (x.usuarioId ? [x.usuarioId] : [])),
     podeEditar: v.tela.podeEditar,
   };
 }
