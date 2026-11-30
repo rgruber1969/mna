@@ -772,9 +772,9 @@ function registrarRotasDasSimuladas(api: OpenAPIHono) {
       method: "get",
       path: "/v1/templates",
       tags: ["Templates"],
-      summary: "Templates de documentos de um destino (negocio ou contrato)",
+      summary: "Templates de documentos de um destino (negocio, contrato ou oferta)",
       security: seguranca,
-      request: { query: z.object({ alvo: z.enum(["negocio", "contrato"]) }) },
+      request: { query: z.object({ alvo: z.enum(["negocio", "contrato", "oferta"]) }) },
       responses: respostas("Templates"),
     }),
     (c) => comAcesso(c, (a) => templatesParaGerar(a, c.req.valid("query").alvo)) as never,
@@ -785,7 +785,7 @@ function registrarRotasDasSimuladas(api: OpenAPIHono) {
       path: "/v1/templates/{id}/gerar",
       tags: ["Templates"],
       summary:
-        "Gera o documento do template com os dados do negócio (vai para o data room) ou do contrato (vai para os arquivos do contrato)",
+        "Gera o documento do template com os dados do negócio ou da oferta (vai para o data room; na oferta, com o acesso dela e ligado a ela) ou do contrato (vai para os arquivos do contrato)",
       security: seguranca,
       request: {
         params: z.object({ id: z.uuid().openapi({ param: { name: "id", in: "path" } }) }),
