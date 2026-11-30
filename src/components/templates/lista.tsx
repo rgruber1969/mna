@@ -3,11 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import {
-  editarTemplateAcao,
-  excluirTemplateAcao,
-  linkDoTemplateAcao,
-} from "@/app/acoes/templates";
+import { editarTemplateAcao, excluirTemplateAcao, linkDoTemplateAcao } from "@/app/acoes/templates";
 import { Ajuda, Aviso, estiloTabela } from "@/components/ui/basicos";
 import { BotaoDeIcone, LinkDeIcone } from "@/components/ui/icone-de-acao";
 import { Janela } from "@/components/ui/janela";
