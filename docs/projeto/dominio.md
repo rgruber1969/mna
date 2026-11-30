@@ -781,6 +781,14 @@ Etapas padrão:
     só os confirmados são trocados, e o modelo só é gravado depois.
     Tags fora do catálogo são apontadas; tags mal montadas recusam o
     modelo.
+  * **Análise por contexto e campos livres** (adendo de 2026-11-29): a
+    análise acha valores e extensos, percentuais, prazos, datas, CNPJ, CEP,
+    e-mails, empresas, endereço, apelidos, destinatários e assinaturas, com
+    o trecho em volta e a tag sugerida; a troca é feita na posição de cada
+    trecho. O que não existe no cadastro vira campo livre
+    (`{{livre.nome}}`), pedido ao gerar com o exemplo do modelo; valor e
+    percentual também por extenso. CPF nunca vira tag; o registro da
+    plataforma de assinatura vem ignorado.
   * **Lista:** baixar, editar no navegador (salvar substitui o arquivo do
     modelo), renomear ou trocar o destino e excluir (com confirmação).
     Permissão "Cadastros gerais" (ver, criar, editar, excluir).

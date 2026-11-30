@@ -121,3 +121,30 @@ Regras:
 
 * ADR-0012 (arquivos), ADR-0013 (permissões), ADR-0026 (editor de DOCX).
 * Substitui a funcionalidade simulada de templates (item 13 da V1).
+
+### Adendo de 2026-11-29: análise por contexto e campos livres
+
+Com uma carta de intenções real, a proposta de tags achava poucas
+variáveis: muitas não existem no cadastro (prazo de negociação, renovação,
+validade da carta, multas, prazos da não-concorrência). Regras acrescentadas:
+
+1. **Análise por contexto** (modo genérico e, no modo registro de base, para
+   o que sobrar): valores em R$ e o extenso entre parênteses, percentuais e
+   extenso, datas, prazos, CNPJ, CEP, e-mails, razões sociais, endereço,
+   cidade e estado, apelidos definidos entre aspas, destinatários com
+   e-mail, "Prezado(a)", blocos de assinatura e cláusulas de correção e
+   condição. Cada achado vem com o trecho em volta e uma tag sugerida pelas
+   palavras próximas; a revisão agrupa por assunto e permite usar a mesma
+   tag em todas as ocorrências do mesmo valor.
+2. **Troca por posição:** cada trecho confirmado é trocado onde está (o
+   mesmo valor pode virar tags diferentes em lugares diferentes).
+3. **Campos livres** (`{{livre.nome}}`): o que não existe no cadastro vira
+   campo do template (nome, rótulo, exemplo achado no texto e tipo: texto,
+   valor, percentual, data ou prazo), guardado com o modelo. Ao gerar, a
+   tela pede os campos, pré-preenchidos com o exemplo; valor e percentual
+   ganham também `{{livre.nomeExtenso}}`. A API aceita os campos ao gerar.
+4. **Itens de lista por posição** (`{{signatariosVendedor.0.nome}}`,
+   `{{parcelas.1.valor}}`) para assinaturas e parcelas escritas uma a uma.
+5. **CPF nunca vira tag** (recusado também na confirmação) e o registro da
+   plataforma de assinatura eletrônica (hash, IP, "assinou em") chega
+   marcado como ignorado.
