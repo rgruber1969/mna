@@ -606,7 +606,7 @@ async function Painel({
                     <GerarDoTemplate alvo="negocio" alvoId={n.id} destinos={dataRoom.destinos} />
                   </div>
                 )}
-                <DataRoomDoNegocio dealId={n.id} dr={dataRoom} etapaFiltro={(await etapa) ?? ""} />
+                <DataRoomDoNegocio dealId={n.id} dr={dataRoom} etapaFiltro={(await etapa) ?? ""} noEndereco />
               </PainelDeAba>
             )}
             {notas && (
