@@ -50,6 +50,7 @@ const ENDERECO: [string, TipoDaTag][] = [
   ["bairro", "texto"],
   ["cidade", "texto"],
   ["uf", "texto"],
+  ["estado", "texto"],
   ["cep", "texto"],
   ["cidadeUf", "texto"],
   ["endereco", "texto"],
@@ -111,6 +112,7 @@ export const CATALOGO: Record<AlvoDoTemplate, { tags: TagDoCatalogo[]; listas: L
         ["vendedoras", "texto"],
         ["vendedorasNomes", "texto"],
         ["vendedorasComCnpj", "texto"],
+        ["destinatarios", "texto"],
       ]),
       ...grupo("condicoes", "preco", [
         ["compradora", "texto"],
@@ -269,4 +271,44 @@ export function opcoesDeTag(alvo: AlvoDoTemplate): OpcaoDeTag[] {
       })),
     ),
   ];
+}
+
+// --- Campos livres (adendo de 2026-11-29 ao ADR-0027) ------------------------------------------
+
+/**
+ * Campo livre: valor que não existe no banco (prazo de negociação, multa,
+ * validade da carta...). A tag é `{{livre.nome}}`; quem gera informa o valor
+ * (o exemplo vem pré-preenchido). Tipo "valor" também gera `{{livre.nomeExtenso}}`
+ * e "percentual" também `{{livre.nomeExtenso}}`.
+ */
+export const TIPOS_DE_CAMPO_LIVRE = ["texto", "valor", "percentual", "data", "prazo"] as const;
+export type TipoDeCampoLivre = (typeof TIPOS_DE_CAMPO_LIVRE)[number];
+export type CampoLivre = { nome: string; rotulo: string; exemplo: string; tipo: TipoDeCampoLivre };
+
+export const nomeLivreValido = (nome: string) =>
+  /^[A-Za-z][A-Za-z0-9_]{0,49}$/.test(nome) && !/Extenso$/.test(nome);
+export const codigoLivre = (nome: string, extenso = false) => `{{livre.${nome}${extenso ? "Extenso" : ""}}}`;
+export const comExtenso = (tipo: TipoDeCampoLivre) => tipo === "valor" || tipo === "percentual";
+
+/** Maior índice aceito nas tags de item de lista (`{{signatariosVendedor.0.nome}}`). */
+export const MAXIMO_DE_ITENS = 20;
+
+/**
+ * Código aceito no modelo do destino: tag do catálogo, campo de lista com
+ * repetição, item de lista por posição (`{{parcelas.0.valor}}`) ou campo livre
+ * declarado no template.
+ */
+export function codigoValido(alvo: AlvoDoTemplate, codigo: string, livres: CampoLivre[] = []): boolean {
+  if (opcoesDeTag(alvo).some((o) => o.codigo === codigo)) return true;
+  const item = /^\{\{(\w+)\.(\d{1,2})\.(\w+)\}\}$/.exec(codigo);
+  if (item) {
+    const l = CATALOGO[alvo].listas.find((x) => x.lista === item[1]);
+    return Boolean(l && Number(item[2]) < MAXIMO_DE_ITENS && l.campos.some((c) => c.tag === item[3]));
+  }
+  const livre = /^\{\{livre\.(\w+?)(Extenso)?\}\}$/.exec(codigo);
+  if (livre) {
+    const c = livres.find((x) => x.nome === livre[1]);
+    return Boolean(c && (!livre[2] || comExtenso(c.tipo)));
+  }
+  return false;
 }

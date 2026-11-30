@@ -1,8 +1,15 @@
 import Docxtemplater from "docxtemplater";
-import { strFromU8, unzipSync } from "fflate";
+import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from "fflate";
 import PizZip from "pizzip";
 import { cnpjValido, formatarCnpj, soDigitos } from "@/config/documentos";
-import { CATALOGO, type AlvoDoTemplate, type TipoDaTag } from "@/config/templates";
+import {
+  CATALOGO,
+  MAXIMO_DE_ITENS,
+  comExtenso,
+  type AlvoDoTemplate,
+  type CampoLivre,
+  type TipoDaTag,
+} from "@/config/templates";
 import { anonimizarOoxml, desfazer } from "@/server/anonimizacao/ooxml";
 import { criarBuscador, type Termo } from "@/server/anonimizacao/termos";
 
@@ -116,13 +123,31 @@ export function tagsDoModelo(conteudo: Uint8Array): TagsDoModelo | ErroDoModelo 
   return { simples: [...simples], listas };
 }
 
-/** Tags do modelo que não estão no catálogo do destino (apontadas antes de gravar). */
-export function tagsForaDoCatalogo(alvo: AlvoDoTemplate, tags: TagsDoModelo): string[] {
+/**
+ * Tags do modelo que não estão no catálogo do destino (apontadas antes de
+ * gravar). Valem também os itens de lista por posição
+ * (`{{signatariosVendedor.0.nome}}`) e os campos livres do template.
+ */
+export function tagsForaDoCatalogo(
+  alvo: AlvoDoTemplate,
+  tags: TagsDoModelo,
+  livres: CampoLivre[] = [],
+): string[] {
   const c = CATALOGO[alvo];
   const simples = new Set(c.tags.map((t) => t.tag));
   const listas = new Map(c.listas.map((l) => [l.lista, new Set(l.campos.map((f) => f.tag))]));
+  const livresValidos = new Set(
+    livres.flatMap((x) =>
+      comExtenso(x.tipo) ? [`livre.${x.nome}`, `livre.${x.nome}Extenso`] : [`livre.${x.nome}`],
+    ),
+  );
+  const valida = (t: string) => {
+    if (simples.has(t) || livresValidos.has(t)) return true;
+    const item = /^(\w+)\.(\d{1,2})\.(\w+)$/.exec(t);
+    return Boolean(item && Number(item[2]) < MAXIMO_DE_ITENS && listas.get(item[1])?.has(item[3]));
+  };
   const fora: string[] = [];
-  for (const t of tags.simples) if (!simples.has(t) && !listas.has(t)) fora.push(`{{${t}}}`);
+  for (const t of tags.simples) if (!valida(t) && !listas.has(t)) fora.push(`{{${t}}}`);
   for (const [lista, campos] of Object.entries(tags.listas)) {
     const validos = listas.get(lista);
     if (!validos) {
@@ -130,7 +155,7 @@ export function tagsForaDoCatalogo(alvo: AlvoDoTemplate, tags: TagsDoModelo): st
       continue;
     }
     // Dentro da repetição valem os campos do item e as tags simples (escritório, data...).
-    for (const f of campos) if (!validos.has(f) && !simples.has(f)) fora.push(`{{${lista}: ${f}}}`);
+    for (const f of campos) if (!validos.has(f) && !valida(f)) fora.push(`{{${lista}: ${f}}}`);
   }
   return [...new Set(fora)];
 }
@@ -139,8 +164,24 @@ export function tagsForaDoCatalogo(alvo: AlvoDoTemplate, tags: TagsDoModelo): st
 
 /** Partes do documento cujo texto vira modelo (corpo, cabeçalhos, rodapés e notas). */
 const PARTES_DE_TEXTO = /^word\/(document|header\d*|footer\d*|footnotes|endnotes)\.xml$/;
+const RE_PARAGRAFO = /<w:p(?:\s[^>]*)?>[\s\S]*?<\/w:p>/g;
+const RE_PEDACO = /(<w:t(?:\s[^>]*)?>)([\s\S]*?)(<\/w:t>)/g;
 
-/** Texto de cada parágrafo (pedaços de formatação juntados), na ordem do documento. */
+/** Ordem das partes: o corpo primeiro, depois as outras em ordem de nome. */
+const ordemDasPartes = (nomes: string[]) =>
+  nomes
+    .filter((n) => PARTES_DE_TEXTO.test(n))
+    .sort((a, b) =>
+      a === b ? 0 : a === "word/document.xml" ? -1 : b === "word/document.xml" ? 1 : a.localeCompare(b),
+    );
+
+const textoDoBloco = (bloco: string) => [...bloco.matchAll(RE_PEDACO)].map((m) => desfazer(m[2])).join("");
+
+/**
+ * Texto de cada parágrafo com texto (pedaços de formatação juntados), na
+ * ordem do documento. A posição na lista é o "número do parágrafo" usado na
+ * proposta de tags e na troca (`aplicarTrocas`).
+ */
 export function paragrafosDoModelo(conteudo: Uint8Array): string[] {
   let arquivos: Record<string, Uint8Array>;
   try {
@@ -149,18 +190,106 @@ export function paragrafosDoModelo(conteudo: Uint8Array): string[] {
     return [];
   }
   const saida: string[] = [];
-  for (const nome of Object.keys(arquivos).sort((a, b) =>
-    a === "word/document.xml" ? -1 : a.localeCompare(b),
-  )) {
-    const xml = strFromU8(arquivos[nome]);
-    for (const p of xml.matchAll(/<w:p(?:\s[^>]*)?>[\s\S]*?<\/w:p>/g)) {
-      const texto = [...p[0].matchAll(/<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>/g)]
-        .map((m) => desfazer(m[1]))
-        .join("");
+  for (const nome of ordemDasPartes(Object.keys(arquivos)))
+    for (const p of strFromU8(arquivos[nome]).matchAll(RE_PARAGRAFO)) {
+      const texto = textoDoBloco(p[0]);
       if (texto.trim()) saida.push(texto);
     }
-  }
   return saida;
+}
+
+const escaparXml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/** Troca trechos [inicio, fim) do texto do parágrafo, reescrevendo os pedaços de formatação. */
+function trocarNoParagrafo(bloco: string, trocas: { inicio: number; fim: number; codigo: string }[]): string {
+  const pedacos = [...bloco.matchAll(RE_PEDACO)].map((m) => ({
+    inicio: m.index,
+    fim: m.index + m[0].length,
+    abre: m[1],
+    texto: desfazer(m[2]),
+    fecha: m[3],
+  }));
+  const limites: number[] = [];
+  let acumulado = 0;
+  for (const p of pedacos) {
+    limites.push(acumulado);
+    acumulado += p.texto.length;
+  }
+  const ondeEsta = (pos: number) => {
+    let i = 0;
+    while (i + 1 < limites.length && limites[i + 1] <= pos) i++;
+    return i;
+  };
+  const novos = pedacos.map((p) => p.texto.split(""));
+  // De trás para frente, para não deslocar as posições.
+  for (const o of [...trocas].sort((a, b) => b.inicio - a.inicio)) {
+    const primeiro = ondeEsta(o.inicio);
+    const ultimo = ondeEsta(o.fim - 1);
+    for (let i = primeiro; i <= ultimo; i++) {
+      const de = Math.max(o.inicio, limites[i]) - limites[i];
+      const ate = Math.min(o.fim, limites[i] + pedacos[i].texto.length) - limites[i];
+      novos[i].splice(de, ate - de, ...(i === primeiro ? [o.codigo] : []));
+    }
+  }
+  let saida = "";
+  let pos = 0;
+  pedacos.forEach((p, i) => {
+    const texto = novos[i].join("");
+    const abre =
+      /^\s|\s$/.test(texto) && !/xml:space=/.test(p.abre)
+        ? p.abre.replace(/>$/, ' xml:space="preserve">')
+        : p.abre;
+    saida += bloco.slice(pos, p.inicio) + abre + escaparXml(texto) + p.fecha;
+    pos = p.fim;
+  });
+  return saida + bloco.slice(pos);
+}
+
+/** Troca confirmada: trecho de um parágrafo (posição da proposta) pelo código da tag. */
+export type TrocaPorPosicao = { paragrafo: number; inicio: number; fim: number; valor: string; tag: string };
+
+/**
+ * Troca cada trecho confirmado pela tag, na posição exata (a mesma palavra
+ * pode virar tags diferentes em lugares diferentes). Trecho que não confere
+ * com o texto do parágrafo, ou que se sobrepõe a outro, é ignorado.
+ */
+export function aplicarTrocas(
+  conteudo: Uint8Array,
+  trocas: TrocaPorPosicao[],
+): { conteudo: Uint8Array; trocadas: number } | ErroDoModelo {
+  let arquivos: Record<string, Uint8Array>;
+  try {
+    arquivos = unzipSync(conteudo);
+  } catch {
+    return { erro: "arquivo_invalido" };
+  }
+  const porParagrafo = new Map<number, TrocaPorPosicao[]>();
+  for (const t of trocas) {
+    if (!porParagrafo.has(t.paragrafo)) porParagrafo.set(t.paragrafo, []);
+    porParagrafo.get(t.paragrafo)!.push(t);
+  }
+  let indice = 0;
+  let trocadas = 0;
+  const saida: Zippable = { ...arquivos };
+  for (const nome of ordemDasPartes(Object.keys(arquivos))) {
+    const xml = strFromU8(arquivos[nome]).replace(RE_PARAGRAFO, (bloco) => {
+      const texto = textoDoBloco(bloco);
+      if (!texto.trim()) return bloco;
+      const meu = indice++;
+      const lista = (porParagrafo.get(meu) ?? [])
+        .filter((t) => t.inicio >= 0 && t.fim <= texto.length && texto.slice(t.inicio, t.fim) === t.valor)
+        .sort((a, b) => a.inicio - b.inicio)
+        .filter((t, i, xs) => i === 0 || t.inicio >= xs[i - 1].fim);
+      if (!lista.length) return bloco;
+      trocadas += lista.length;
+      return trocarNoParagrafo(
+        bloco,
+        lista.map((t) => ({ inicio: t.inicio, fim: t.fim, codigo: t.tag })),
+      );
+    });
+    saida[nome] = strToU8(xml);
+  }
+  return { conteudo: zipSync(saida, { level: 6 }), trocadas };
 }
 
 // --- Proposta de tags ---------------------------------------------------------------------------
