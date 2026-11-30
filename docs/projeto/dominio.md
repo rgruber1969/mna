@@ -789,6 +789,16 @@ Etapas padrão:
     (`{{livre.nome}}`), pedido ao gerar com o exemplo do modelo; valor e
     percentual também por extenso. CPF nunca vira tag; o registro da
     plataforma de assinatura vem ignorado.
+  * **Destino Oferta e importação da carta** (adendo de 2026-11-30): a
+    oferta guarda os termos da carta (prazos de negociação, renovação,
+    exclusividade, confidencialidade e validade, data-alvo, prazo até o
+    closing, não-concorrência, multas, prazos da retenção e do earn-out,
+    apelidos e testemunhas), copiados para as condições e disponíveis como
+    tags. "Gerar documento" na oferta usa os templates de destino Oferta
+    (tags do negócio com as condições daquela oferta) e grava no data room
+    com o acesso da oferta, ligado a ela. "Importar de documento" na aba de
+    ofertas lê a carta (Word ou PDF), preenche a oferta para conferência e,
+    ao salvar, cria a oferta e grava a carta no data room com o acesso dela.
   * **Lista:** baixar, editar no navegador (salvar substitui o arquivo do
     modelo), renomear ou trocar o destino e excluir (com confirmação).
     Permissão "Cadastros gerais" (ver, criar, editar, excluir).
