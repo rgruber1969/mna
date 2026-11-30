@@ -1,9 +1,9 @@
-# MNA: backlog da versão cliente (versão 3 do arquivo, 2026-11-29)
+# MNA: backlog da versão cliente e da versão futura (versão 4 do arquivo, 2026-11-30)
 
 Checklist do que ficou fora da versão 1. Todo item declarado "fora da
-versão 1" é anotado aqui. As antigas V2 e V3 viraram uma lista só, a
-**versão cliente** (a que vai para os primeiros clientes pagantes),
-dividida por esforço. As versões anteriores deste arquivo ficam no
+versão 1" é anotado aqui. Duas listas: a **versão cliente** (a que vai
+para os primeiros clientes pagantes), dividida por esforço, e a **versão
+futura** (depois dos primeiros clientes). As versões anteriores deste arquivo ficam no
 histórico do git.
 
 Esforço estimado na escala do `escopo-v1.md`: **P** (pequeno), **M**
@@ -105,6 +105,8 @@ PPTX dos materiais. Detalhes em `dominio.md`.
       (a decidir: o texto vai no e-mail ou só o link).
 - [ ] [White label] Logo em SVG (higienizado); hoje só PNG, JPG ou WebP.
 
+- [ ] [MCP] **MCP por voz:** perguntar ao sistema falando, pelo modo de voz do app do Claude (celular ou desktop) conectado ao servidor MCP; depende do OAuth no MCP (item abaixo); sem código próprio de voz.
+
 ### Esforço M
 
 - [ ] [Valuation] Tabela de referência de beta e prêmios no console da
@@ -137,21 +139,10 @@ PPTX dos materiais. Detalhes em `dominio.md`.
       esforço depende de quais forem).
 - [ ] [Contratos] Lançamento das apurações mensais dos honorários
       variáveis (horas ou base do mês, limite mensal, aviso ao financeiro).
-- [ ] [Acesso] Redefinição de 2FA aprovada pelos administradores dos outros
-      tenants que exigem 2FA da pessoa, sem precisar da RGRUBER.
-- [ ] [Acesso] Modelos de perfis mantidos pela RGRUBER no console, que os
-      tenants existentes podem importar ou atualizar.
-- [ ] [White label] Envio de e-mails pelo domínio do próprio cliente (DNS
-      do lado dele).
-- [ ] [Idiomas] Traduções para inglês e espanhol (base pronta, ADR-0020).
-- [ ] [White label] Domínio próprio do cliente (ex.: `mna.cliente.com.br`).
 - [ ] [LGPD] Anonimização a pedido do titular (escopo-v1.md, item 23):
       apagar ou tornar irreconhecíveis os dados pessoais de quem pede, com
       registro do pedido; até lá, atendimento manual.
 - [ ] [Assinatura] **Atualização automática das assinaturas:** em Configurações → Prazos, campo com a frequência (ex.: a cada 1, 4 ou 24 horas) e o horário permitido para o sistema consultar sozinho a situação dos envios pendentes (o mesmo que o botão "Atualizar situação"), por tarefa em segundo plano (ADR-0015); para de consultar quando o envio termina ou expira.
-- [ ] [Assinatura] **Assinatura pelo GOV.BR:** acompanhar a abertura da API do assinador do ITI para empresas privadas (anunciada, ainda sem regras publicadas); quando houver, entra como outra plataforma do módulo único (ADR-0024).
-- [ ] [Assinatura] Guardar o PDF assinado como nova versão no data room
-      (hoje é baixado da plataforma sob pedido).
 - [ ] [Materiais] **Gerar o OnePager a partir do e-book usando a IA:** a IA
       resume as seções do e-book montado no sistema numa proposta de
       OnePager (seções editáveis, sempre revisadas antes de salvar). Depende
@@ -159,7 +150,6 @@ PPTX dos materiais. Detalhes em `dominio.md`.
       com dados não pessoais e apelidos, ADR-0023; texto completo exige a
       etapa 2).
 - [ ] [Templates] Marcar a origem "gerado de template" nas versões e arquivos (hoje "Converter em PDF" vale para qualquer Word); versão de material "em preparação" só em Word, se pedirem.
-- [ ] [Ofertas] Importar a carta pela API v1 e pelo MCP (hoje só pela tela); PDF escaneado (sem texto) exige OCR.
 - [ ] [Ofertas] "Editar no navegador" direto no aviso de documento gerado a partir da oferta (hoje: baixar; a edição fica no data room).
 - [ ] [Documentos] Templates ligados aos documentos padrão das etapas e endereços das partes no catálogo de tags.
 
@@ -170,6 +160,21 @@ PPTX dos materiais. Detalhes em `dominio.md`.
 - [ ] [Busca] Busca por assunto com IA (perguntas em linguagem natural
       sobre os documentos, além da palavra exata). Depende da etapa 2 da
       IA externa.
+
+## Versão futura
+
+- [ ] [Acesso] Redefinição de 2FA aprovada pelos administradores dos outros
+      tenants que exigem 2FA da pessoa, sem precisar da RGRUBER.
+- [ ] [Acesso] Modelos de perfis mantidos pela RGRUBER no console, que os
+      tenants existentes podem importar ou atualizar.
+- [ ] [White label] Envio de e-mails pelo domínio do próprio cliente (DNS
+      do lado dele).
+- [ ] [Idiomas] Traduções para inglês e espanhol (base pronta, ADR-0020).
+- [ ] [White label] Domínio próprio do cliente (ex.: `mna.cliente.com.br`).
+- [ ] [Assinatura] **Assinatura pelo GOV.BR:** acompanhar a abertura da API do assinador do ITI para empresas privadas (anunciada, ainda sem regras publicadas); quando houver, entra como outra plataforma do módulo único (ADR-0024).
+- [ ] [Assinatura] Guardar o PDF assinado como nova versão no data room
+      (hoje é baixado da plataforma sob pedido).
+- [ ] [Ofertas] Importar a carta pela API v1 e pelo MCP (hoje só pela tela); PDF escaneado (sem texto) exige OCR.
 - [ ] [Valuation] Integração direta com sistemas contábeis para importar
       números.
 - [ ] [Valuation] Provedor pago de dados de mercado (opção B do WACC, com o
