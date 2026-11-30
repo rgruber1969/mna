@@ -32,6 +32,7 @@ novo com dado pessoal é registrado aqui no mesmo commit.
 | Funcionários das empresas-alvo | Nome, cargo, data de admissão | Pessoal | Contrato (a validar) | Circulam sobretudo dentro de arquivos de diligência |
 | Funcionários das empresas-alvo | CPF, salário | **Sensível** | Contrato (a validar) | Idem; salário **não** é cadastrado na V1 (só nos arquivos) |
 | Signatários de documentos | Nome, e-mail | Pessoal | Contrato | Tabela `assinatura` (ADR-0024); enviados à plataforma de assinatura junto com o arquivo, que guarda o documento assinado |
+| Testemunhas de ofertas (cartas de intenções) | Nome, e-mail (opcional) | Pessoal | Contrato | Campo `termos.testemunhas` da tabela `oferta` (e das condições copiadas quando a oferta é escolhida); viram tags nos templates de documentos (2026-11-30) |
 
 "A validar": para terceiros que não são parte do contrato (ex.:
 funcionários da empresa-alvo), confirmar com o jurídico se a base é

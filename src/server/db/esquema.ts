@@ -1571,6 +1571,34 @@ export const contratoArquivo = pgTable(
 export type ParcelaDaOferta = { valor: string; data: string; meses?: number | null };
 /** Percentual de cada vendedora no rateio de uma oferta (O4). */
 export type RateioDaOferta = { empresaId: string; percentual: string };
+/**
+ * Termos da carta de intenções (LOI) além dos valores (2026-11-30): prazos,
+ * multas, confidencialidade, validade, apelidos e testemunhas. Valores em
+ * reais e percentuais em texto decimal ("500000.00", "10.00"). Testemunhas:
+ * nome e e-mail (dados-pessoais.md).
+ */
+export type TermosDaOferta = {
+  exclusividadeDias?: number | null;
+  exclusividadeMulta?: string | null;
+  exclusividadeMultaPercentual?: string | null;
+  naoConcorrenciaPrazo?: string | null;
+  naoConcorrenciaLimite?: string | null;
+  naoConcorrenciaMulta?: string | null;
+  naoConcorrenciaMultaPercentual?: string | null;
+  confidencialidadeAnos?: number | null;
+  negociacaoDias?: number | null;
+  renovacaoDias?: number | null;
+  dataAlvo?: string | null;
+  validadeDias?: number | null;
+  prazoClosing?: string | null;
+  retencaoPrazo?: string | null;
+  retencaoMeses?: number | null;
+  earnoutMeses?: number | null;
+  earnoutApuracao?: string | null;
+  apelidoVendedoras?: string | null;
+  apelidoCompradora?: string | null;
+  testemunhas?: { nome: string; email: string | null }[];
+};
 
 /**
  * Oferta de uma compradora; uma contraproposta é outra oferta ligada à
@@ -1612,6 +1640,8 @@ export const oferta = pgTable(
     /** Rateio próprio desta oferta (vazio: o do negócio), com o critério. */
     rateio: jsonb("rateio").$type<RateioDaOferta[]>().notNull().default([]),
     criterioRateio: text("criterio_rateio"),
+    /** Termos da carta (prazos, multas, validade, apelidos, testemunhas), 2026-11-30. */
+    termos: jsonb("termos").$type<TermosDaOferta>().notNull().default({}),
     /** Oferta escolhida pelo lado vendedor (uma por negócio): vira as Condições da oferta do negócio. */
     aceitaEm: timestamp("aceita_em", { withTimezone: true }),
     aceitaPor: uuid("aceita_por").references(() => usuario.id, { onDelete: "set null" }),
@@ -1656,6 +1686,10 @@ export const ofertaArquivo = pgTable(
     chave: text("chave").notNull(),
     situacao: text("situacao").$type<"enviando" | "disponivel" | "bloqueado">().notNull().default("enviando"),
     enviadoPor: uuid("enviado_por").references(() => usuario.id, { onDelete: "set null" }),
+    /** Documento do data room ligado à oferta (carta importada ou gerada): o arquivo é o da versão. */
+    documentoVersaoId: uuid("documento_versao_id").references(() => documentoVersao.id, {
+      onDelete: "cascade",
+    }),
     criadoEm: criadoEm(),
   },
   (t) => [index("oferta_arquivo_oferta_idx").on(t.tenantId, t.ofertaId), isolamento()],
@@ -1830,6 +1864,7 @@ export type CondicoesDaOferta = {
   observacoes: string | null;
   rateio: RateioDaOferta[];
   criterioRateio: string | null;
+  termos?: TermosDaOferta;
 };
 
 /**

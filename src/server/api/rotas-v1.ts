@@ -573,7 +573,16 @@ export function registrarRotasV1(api: OpenAPIHono) {
                 enterpriseValue: z.string().optional(),
                 equityValue: z.string().optional(),
                 parcelaVista: z.string().optional(),
-                parcelas: z.array(z.object({ valor: z.string(), data: DataApi })).optional(),
+                parcelas: z
+                  .array(
+                    z.object({
+                      valor: z.string(),
+                      data: DataApi.optional(),
+                      /** Meses após o closing (no lugar da data). */
+                      meses: z.number().int().min(1).max(600).optional(),
+                    }),
+                  )
+                  .optional(),
                 earnout: z.string().max(3000).optional(),
                 earnoutValor: z.string().optional(),
                 retencao: z.string().max(3000).optional(),
@@ -587,6 +596,34 @@ export function registrarRotasV1(api: OpenAPIHono) {
                 exclusividade: z.string().max(500).optional(),
                 naoConcorrencia: z.string().max(500).optional(),
                 observacoes: z.string().max(5000).optional(),
+                /** Termos da carta (2026-11-30): prazos em números, valores no formato 1234.56. */
+                termos: z
+                  .object({
+                    exclusividadeDias: z.number().int().optional(),
+                    exclusividadeMulta: z.string().optional(),
+                    exclusividadeMultaPercentual: z.string().optional(),
+                    naoConcorrenciaPrazo: z.string().max(200).optional(),
+                    naoConcorrenciaLimite: z.string().max(200).optional(),
+                    naoConcorrenciaMulta: z.string().optional(),
+                    naoConcorrenciaMultaPercentual: z.string().optional(),
+                    confidencialidadeAnos: z.number().int().optional(),
+                    negociacaoDias: z.number().int().optional(),
+                    renovacaoDias: z.number().int().optional(),
+                    dataAlvo: DataApi.optional(),
+                    validadeDias: z.number().int().optional(),
+                    prazoClosing: z.string().max(200).optional(),
+                    retencaoPrazo: z.string().max(300).optional(),
+                    retencaoMeses: z.number().int().optional(),
+                    earnoutMeses: z.number().int().optional(),
+                    earnoutApuracao: z.string().max(300).optional(),
+                    apelidoVendedoras: z.string().max(100).optional(),
+                    apelidoCompradora: z.string().max(100).optional(),
+                    testemunhas: z
+                      .array(z.object({ nome: z.string().max(150), email: z.string().max(200).optional() }))
+                      .max(10)
+                      .optional(),
+                  })
+                  .optional(),
                 perfis: z.array(z.uuid()).optional(),
                 usuarios: z.array(z.uuid()).optional(),
               }),

@@ -2861,3 +2861,72 @@ describe("templates: dados do negócio para as tags (LOI)", () => {
     ]);
   });
 });
+
+describe("ofertas: termos da carta (2026-11-30)", () => {
+  it("grava, mostra e copia para as condições os prazos, multas, apelidos e testemunhas", async () => {
+    const { aceitarOferta, condicoesDaOferta } = await import("./ofertas");
+    const g = acesso("gestor");
+    const base = {
+      compradoraId: compradoraA,
+      data: "2026-11-30",
+      instrumento: "loi" as const,
+      enterpriseValue: "8.500.000,00",
+      perfis: [await perfilDeDeal("advogado")],
+    };
+    expect(
+      await criarOferta(g, negocioId, {
+        ...base,
+        termos: { testemunhas: [{ nome: "Pedro Teste", email: "x" }] },
+      }),
+    ).toMatchObject({ erro: "ofertas.erros.emailInvalido" });
+    expect(await criarOferta(g, negocioId, { ...base, termos: { exclusividadeDias: "abc" } })).toMatchObject({
+      erro: "ofertas.erros.numeroInvalido",
+    });
+    const r = await criarOferta(g, negocioId, {
+      ...base,
+      termos: {
+        exclusividadeDias: "90",
+        exclusividadeMulta: "500.000,00",
+        exclusividadeMultaPercentual: "10",
+        naoConcorrenciaPrazo: "2 anos",
+        naoConcorrenciaLimite: "3 anos",
+        naoConcorrenciaMulta: "1.000.000,00",
+        naoConcorrenciaMultaPercentual: "50",
+        confidencialidadeAnos: "3",
+        negociacaoDias: "90",
+        renovacaoDias: "30",
+        dataAlvo: "2027-03-31",
+        validadeDias: "2",
+        prazoClosing: "entre 3 e 6 meses",
+        apelidoVendedoras: "GD",
+        apelidoCompradora: "Alfa Soft",
+        testemunhas: [{ nome: "Pedro Ficticio Rocha", email: "pedro@exemplo.test" }],
+      },
+    });
+    if (!("id" in r)) throw new Error(r.erro);
+    const o = (await ofertasDoNegocio(g, negocioId))!.ofertas.find((x) => x.id === r.id)!;
+    expect(o.termos).toEqual({
+      exclusividadeDias: 90,
+      exclusividadeMulta: "500000.00",
+      exclusividadeMultaPercentual: "10",
+      naoConcorrenciaPrazo: "2 anos",
+      naoConcorrenciaLimite: "3 anos",
+      naoConcorrenciaMulta: "1000000.00",
+      naoConcorrenciaMultaPercentual: "50",
+      confidencialidadeAnos: 3,
+      negociacaoDias: 90,
+      renovacaoDias: 30,
+      dataAlvo: "2027-03-31",
+      validadeDias: 2,
+      prazoClosing: "entre 3 e 6 meses",
+      apelidoVendedoras: "GD",
+      apelidoCompradora: "Alfa Soft",
+      testemunhas: [{ nome: "Pedro Ficticio Rocha", email: "pedro@exemplo.test" }],
+    });
+    expect(await aceitarOferta(g, r.id)).toMatchObject({ ok: true });
+    expect((await condicoesDaOferta(g, negocioId))?.condicoes.termos).toMatchObject({
+      exclusividadeDias: 90,
+      apelidoVendedoras: "GD",
+    });
+  });
+});

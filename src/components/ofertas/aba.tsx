@@ -25,6 +25,13 @@ import {
   type ParcelaNoFormulario,
 } from "./campos";
 import { Ajuda, Aviso, estiloTabela } from "@/components/ui/basicos";
+import {
+  EditorDeTermos,
+  linhasDosTermos,
+  termosParaEnvio,
+  termosParaFormulario,
+  type TermosNoFormulario,
+} from "./termos";
 import type { OfertaNaTela, OfertasDoNegocio, OpcoesDaOferta } from "@/server/services/ofertas";
 
 const campo = "border-border bg-background text-text w-full rounded-md border px-3 py-2 text-sm";
@@ -57,6 +64,7 @@ type Valores = {
   observacoes: string;
   rateio: { empresaId: string; percentual: string }[];
   criterioRateio: string;
+  termos: TermosNoFormulario;
   perfis: string[];
   usuarios: string[];
 };
@@ -88,6 +96,7 @@ function valoresDe(o: OfertaNaTela | null, opcoes: OpcoesDaOferta): Valores {
       observacoes: "",
       rateio: rateioInicial(opcoes.vendedoras, []),
       criterioRateio: "",
+      termos: termosParaFormulario({}),
       perfis: [],
       usuarios: opcoes.meuLado,
     };
@@ -115,6 +124,7 @@ function valoresDe(o: OfertaNaTela | null, opcoes: OpcoesDaOferta): Valores {
     observacoes: o.observacoes ?? "",
     rateio: rateioInicial(opcoes.vendedoras, o.rateio),
     criterioRateio: o.criterioRateio ?? "",
+    termos: termosParaFormulario(o.termos),
     perfis: o.acessoIds.perfis,
     usuarios: o.acessoIds.usuarios,
   };
@@ -203,6 +213,7 @@ function FormOferta({
     { id: "valores", rotulo: t("abas.valores") },
     { id: "condicoes", rotulo: t("abas.condicoes") },
     { id: "garantias", rotulo: t("abas.garantias") },
+    { id: "termos", rotulo: t("abas.termos") },
     ...(comRateio ? [{ id: "rateio", rotulo: t("abas.rateio") }] : []),
     ...(comAcesso ? [{ id: "acesso", rotulo: t("abas.acesso") }] : []),
   ];
@@ -216,6 +227,7 @@ function FormOferta({
       parcelas: v.parcelas.map(parcelaParaEnvio),
       rateio: comRateio ? v.rateio : [],
       criterioRateio: comRateio ? v.criterioRateio : "",
+      termos: termosParaEnvio(v.termos),
     });
     setSalvando(false);
     if (r.erro) return setErro({ texto: r.erro, campo: r.campo });
@@ -328,6 +340,9 @@ function FormOferta({
             {texto("naoConcorrencia")}
           </div>
         </PainelDeAba>
+        <PainelDeAba id="termos">
+          <EditorDeTermos termos={v.termos} mudar={(x) => mudar("termos", x)} />
+        </PainelDeAba>
         {comRateio && (
           <PainelDeAba id="rateio">
             <EditorDeRateio
@@ -383,6 +398,7 @@ const ABA_DO_CAMPO: Record<string, string> = {
   parcelas: "valores",
   earnoutValor: "valores",
   retencaoValor: "valores",
+  termos: "termos",
   rateio: "rateio",
 };
 function AbrirAbaDaOferta({ campo }: { campo?: string }) {
@@ -737,6 +753,11 @@ export function AbaDeOfertas({
                           <Detalhe rotuloTexto={t("exclusividade")} valor={o.exclusividade} />
                           <Detalhe rotuloTexto={t("naoConcorrencia")} valor={o.naoConcorrencia} />
                           <Detalhe rotuloTexto={t("observacoes")} valor={o.observacoes} />
+                          {linhasDosTermos(o.termos, (k, p) => t(`termos.${k}` as never, p as never)).map(
+                            ([r, valor]) => (
+                              <Detalhe key={r} rotuloTexto={r} valor={valor} />
+                            ),
+                          )}
                           <Detalhe
                             rotuloTexto={t("rateio")}
                             valor={
