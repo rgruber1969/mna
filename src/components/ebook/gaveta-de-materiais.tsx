@@ -19,7 +19,8 @@ import { Visualizar } from "@/components/cadastros/previa-do-anexo";
 import { Abas, PainelDeAba } from "@/components/ui/abas";
 import { Ajuda, Aviso, estiloTabela } from "@/components/ui/basicos";
 import { baixarBase64 } from "@/components/ui/baixar";
-import { BotaoDeIcone, EspacoDeIcone } from "@/components/ui/icone-de-acao";
+import { BotaoDeIcone, EspacoDeIcone, LinkDeIcone } from "@/components/ui/icone-de-acao";
+import { useConfiguracaoDeTemplates } from "@/components/templates/gerar";
 import { Janela } from "@/components/ui/janela";
 import { usePaginacao } from "@/components/ui/paginacao-local";
 import type { EbookDoNegocio, VersaoDoEbook } from "@/server/services/ebook";
@@ -175,6 +176,7 @@ function LinhaDaVersao({
 }) {
   const t = useTranslations("ebook");
   const tg = useTranslations("ebook.gaveta");
+  const editorDocx = Boolean(useConfiguracaoDeTemplates()?.editorDocx);
   const [erro, setErro] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [pendente, iniciar] = useTransition();
@@ -332,6 +334,16 @@ function LinhaDaVersao({
                 rotulo={v.conteudo ? tg("editarComoNova") : tg("editarPdf")}
                 disabled={!v.conteudo}
                 onClick={() => setEditando("nova")}
+              />
+            )}
+            {/* Gerada de template em Word: editar no navegador gera o PDF de novo (2026-11-30). */}
+            {v.temWord && editorDocx && (
+              <LinkDeIcone
+                tipo="editarDocumento"
+                rotulo={tg("editarWordNoNavegador")}
+                href={`/negocios/materiais/editar/${v.id}`}
+                target="_blank"
+                rel="noopener noreferrer"
               />
             )}
             {vendedor && (
