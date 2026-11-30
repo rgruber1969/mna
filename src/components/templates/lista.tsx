@@ -10,7 +10,7 @@ import {
   linkDoTemplateAcao,
   previaDoTemplateAcao,
 } from "@/app/acoes/templates";
-import { Aviso, estiloTabela } from "@/components/ui/basicos";
+import { Ajuda, Aviso, estiloTabela } from "@/components/ui/basicos";
 import { BotaoDeIcone, LinkDeIcone } from "@/components/ui/icone-de-acao";
 import { Janela } from "@/components/ui/janela";
 import {
@@ -557,7 +557,10 @@ function EnvioDeTemplate({
 
         {previa && (
           <section className="border-border space-y-3 border-t pt-4">
-            <h3 className="text-text font-semibold">{t("envio.revisao")}</h3>
+            <h3 className="text-text flex items-center gap-2 font-semibold">
+              {t("envio.revisao")}
+              <Ajuda texto={t("ajudaDaAnalise")} />
+            </h3>
             <p className="text-muted">{t("envio.revisaoExplica")}</p>
             <p className="text-text">{t("envio.resumo", { n: linhas.length, m: aplicadas })}</p>
             {previa.origem === "pdf" && (
@@ -703,6 +706,10 @@ export function PainelDeTemplates({
         <button type="button" onClick={() => setVendoTags(true)} className={botaoSecundario}>
           {t("lista.verTags")}
         </button>
+        <span className="text-muted flex items-center gap-2 text-sm">
+          {t("lista.comoFunciona")}
+          <Ajuda texto={t("ajudaDaAnalise")} />
+        </span>
       </div>
       {erro && <Aviso>{erro}</Aviso>}
       {ok && <Aviso tipo="ok">{ok}</Aviso>}
