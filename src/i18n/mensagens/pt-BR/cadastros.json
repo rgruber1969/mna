@@ -85,6 +85,8 @@
       "semAcesso": "sem acesso",
       "semEmail": "sem e-mail para convidar",
       "convidar": "Convidar",
+      "tituloJanela": "Convidar {nome}",
+      "fechar": "Fechar",
       "eUsuario": "É usuário"
     },
     "formularios": {

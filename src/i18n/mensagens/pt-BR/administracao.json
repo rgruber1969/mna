@@ -3,6 +3,7 @@
     "erros": {
       "umPerfilSo": "Escolha um único perfil do tenant.",
       "jaTemAcesso": "Esta pessoa já tem acesso a este tenant.",
+      "conviteSemEmail": "O convite foi registrado, mas o e-mail não pôde ser enviado agora. Tente \"Reenviar\" em Convites pendentes, na tela Usuários.",
       "conviteNaoEncontrado": "Convite não encontrado.",
       "usuarioNaoEncontrado": "Usuário não encontrado.",
       "pelomenosUmAdmin": "O tenant precisa de pelo menos um administrador.",

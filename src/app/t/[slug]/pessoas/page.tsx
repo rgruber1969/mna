@@ -6,6 +6,7 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { obterAcesso } from "@/server/services/acesso";
+import { listarPerfis } from "@/server/services/perfis";
 import { ORDENS_DE_PESSOAS, paginaDePessoas } from "@/server/services/pessoas";
 import { lerPedido } from "@/config/paginacao";
 import { Paginacao, TituloOrdenavel } from "@/components/ui/lista";
@@ -31,9 +32,13 @@ async function Painel({ busca }: { busca: Promise<Record<string, string | string
     inativas: typeof parametros.inativas === "string" ? parametros.inativas : "",
   };
   const pedido = lerPedido(parametros, ORDENS_DE_PESSOAS, "nome");
-  const [pagina, podeCriar] = await Promise.all([
+  const [pagina, podeCriar, perfisDoConvite] = await Promise.all([
     paginaDePessoas(acesso, { busca: filtro.busca, inativas: filtro.inativas === "sim" }, pedido),
     pode(acesso, "empresas", "criar"),
+    // Perfis do tenant oferecidos no convite (só administradores convidam).
+    acesso.administrador
+      ? listarPerfis(acesso).then((r) => r.perfis.filter((x) => x.camada === "tenant"))
+      : Promise.resolve([]),
   ]);
 
   return (
@@ -127,6 +132,7 @@ async function Painel({ busca }: { busca: Promise<Record<string, string | string
                           nome={p.nome}
                           email={p.email}
                           podeConvidar={acesso.administrador}
+                          perfis={perfisDoConvite}
                           soIcone
                         />
                       </td>
