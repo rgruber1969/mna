@@ -98,7 +98,8 @@
         "arquivo_invalido": "Não foi possível ler o arquivo para trocar os nomes.",
         "pdf_protegido": "O PDF está protegido por senha; não é possível trocar os nomes.",
         "sobrou_nome": "Não foi possível trocar todos os nomes com segurança (o arquivo usa um recurso que o sistema não sabe alterar). O documento não foi liberado: mantenha o original ou envie outra versão."
-      }
+      },
+      "jaConvertidaEmPdf": "Esta versão em Word já foi convertida: a versão mais recente é o PDF dela."
     },
     "todosParticipantes": "Todos os participantes do negócio (os dois lados)",
     "meuLado": "Meu lado",
@@ -120,7 +121,7 @@
     "salvar": "Salvar",
     "editarComentario": "Editar comentário",
     "incluirComentario": "Incluir comentário",
-    "ajudaDaTela": "• Baixar: o botão da linha baixa a última versão. Abra o documento (▸) para baixar uma versão anterior ou todas as versões num ZIP. Marque vários documentos para baixar as últimas versões num ZIP.\n\n• Excluir uma versão: só nas primeiras {horas} horas depois do envio (Configurações → Prazos) e enquanto ninguém além de quem enviou a tiver baixado. Podem excluir quem enviou, os administradores e quem edita o negócio. Excluir a única versão apaga o documento. Depois do prazo, envie uma nova versão corrigida.\n\n• Editar: título e categoria (quem criou o documento, administradores ou quem edita documentos na etapa) e o comentário da versão (quem a enviou).\n\n• Editar no navegador (arquivos Word): ao salvar, vira uma nova versão do mesmo documento.",
+    "ajudaDaTela": "• Baixar: o botão da linha baixa a última versão. Abra o documento (▸) para baixar uma versão anterior ou todas as versões num ZIP. Marque vários documentos para baixar as últimas versões num ZIP.\n\n• Excluir uma versão: só nas primeiras {horas} horas depois do envio (Configurações → Prazos) e enquanto ninguém além de quem enviou a tiver baixado. Podem excluir quem enviou, os administradores e quem edita o negócio. Excluir a única versão apaga o documento. Depois do prazo, envie uma nova versão corrigida.\n\n• Editar: título e categoria (quem criou o documento, administradores ou quem edita documentos na etapa) e o comentário da versão (quem a enviou).\n\n• Editar no navegador (arquivos Word): ao salvar, vira uma nova versão do mesmo documento.\n\n• Converter em PDF (arquivos Word, com o servidor de edição): cria uma nova versão do mesmo documento em PDF, com a mesma lista de acesso; o Word fica como versão anterior. Só para quem pode enviar nova versão do documento e só em versões disponíveis.\n\n• Gerar de template: escolha um template do tipo Negócio, em PDF (sem edição) ou em Word (para conferir no navegador e converter em PDF depois). \"Gravar também como template\" no envio e o ícone \"Transformar em template\" criam um template a partir do documento.",
     "baixarSelecionados": "Baixar selecionados (ZIP)",
     "selecionar": "Selecionar {titulo}",
     "selecionarTodos": "Selecionar todos desta página",

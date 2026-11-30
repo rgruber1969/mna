@@ -3092,3 +3092,274 @@ describe("ofertas: importar a partir da carta de intenções (2026-11-30)", () =
     expect(ev.detalhes).toMatchObject({ ofertaId: r.id, versaoId: r.versaoId });
   });
 });
+
+describe("templates por tipo, PDF ou Word, editor nas telas (2026-11-30)", () => {
+  const URL_EDITOR = "http://editor.exemplo.test";
+  const SEGREDO = "segredo-de-teste-com-mais-de-32-caracteres";
+  const antes = { url: process.env.EDITOR_DOCX_URL, segredo: process.env.EDITOR_DOCX_SEGREDO };
+  beforeAll(() => {
+    process.env.EDITOR_DOCX_URL = URL_EDITOR;
+    process.env.EDITOR_DOCX_SEGREDO = SEGREDO;
+  });
+  afterAll(() => {
+    if (antes.url === undefined) delete process.env.EDITOR_DOCX_URL;
+    else process.env.EDITOR_DOCX_URL = antes.url;
+    if (antes.segredo === undefined) delete process.env.EDITOR_DOCX_SEGREDO;
+    else process.env.EDITOR_DOCX_SEGREDO = antes.segredo;
+  });
+
+  it("gera por tipo (só os templates do tipo), em PDF ou em Word, converte em PDF e vira template a partir do upload", async () => {
+    const tp = await import("./templates");
+    const ed = await import("./editor-docx");
+    const { docxDeParagrafos } = await import("@/server/arquivos/docx-simples");
+    const { pdfComTexto } = await import("@/testes/pdf-de-teste");
+    const g = acesso("gestor");
+    const pdfFalso = pdfComTexto(["PDF convertido de teste"]);
+    let conversoes = 0;
+    const converter = async () => {
+      conversoes++;
+      return pdfFalso;
+    };
+    // Servidor de edição simulado (ConvertService e download do resultado).
+    const chamar = (async (url: string | URL) => {
+      if (String(url).includes("ConvertService"))
+        return Response.json({ endConvert: true, fileUrl: URL_EDITOR + "/cache/resultado.pdf" });
+      return new Response(Buffer.from(pdfFalso));
+    }) as typeof fetch;
+    const modelo = docxDeParagrafos([{ texto: "Projeto {{negocio.codinome}} – {{vendedora.razaoSocial}}" }]);
+    const doNegocio = await tp.criarTemplate(
+      g,
+      { nome: "Carta do negócio", alvo: "negocio" },
+      modelo,
+      "carta.docx",
+    );
+    const doTeaser = await tp.criarTemplate(
+      g,
+      { nome: "Teaser", alvo: "ebook_teaser" },
+      docxDeParagrafos([{ texto: "{{material.nome}} v{{material.versao}} do {{negocio.codinome}}" }]),
+      "teaser.docx",
+    );
+    if ("erro" in doNegocio || "erro" in doTeaser) throw new Error("template");
+    // Teaser não aceita tag que revela a vendedora.
+    expect(
+      await tp.criarTemplate(g, { nome: "Teaser ruim", alvo: "ebook_teaser" }, modelo, "x.docx"),
+    ).toMatchObject({
+      foraDoCatalogo: ["{{vendedora.razaoSocial}}"],
+    });
+    const lista = await tp.templatesParaGerar(g, "ebook_teaser");
+    if ("erro" in lista) throw new Error(lista.erro);
+    expect(lista.every((x) => x.alvo === "ebook_teaser")).toBe(true);
+    expect(lista.map((x) => x.id)).toContain(doTeaser.id);
+    expect(lista.map((x) => x.id)).not.toContain(doNegocio.id);
+
+    // PDF: grava só o PDF (convertido).
+    const emPdf = await tp.gerarDoTemplate(g, doNegocio.id, negocioId, { formato: "pdf", converter });
+    if ("erro" in emPdf || emPdf.alvo !== "negocio") throw new Error("pdf");
+    expect(emPdf).toMatchObject({ formato: "pdf" });
+    expect(emPdf.nomeArquivo).toMatch(/\.pdf$/);
+    const tipo = async (id: string) =>
+      (await dono.query("select tipo_de_conteudo from documento_versao where id = $1", [id])).rows[0]
+        ?.tipo_de_conteudo;
+    expect(await tipo(emPdf.versaoId)).toBe("application/pdf");
+    // Word: grava o DOCX; "Converter em PDF" cria nova versão do mesmo documento.
+    const emWord = await tp.gerarDoTemplate(g, doNegocio.id, negocioId, { formato: "docx", converter });
+    if ("erro" in emWord || emWord.alvo !== "negocio") throw new Error("docx");
+    expect(await tipo(emWord.versaoId)).toBe(
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    );
+    const convertida = await ed.converterVersaoEmPdf(g, emWord.versaoId, chamar);
+    if ("erro" in convertida) throw new Error(convertida.erro);
+    expect(await tipo(convertida.versaoId)).toBe("application/pdf");
+    const [doc] = (
+      await dono.query(
+        "select count(distinct documento_id)::int as docs from documento_versao where id = any($1)",
+        [[emWord.versaoId, convertida.versaoId]],
+      )
+    ).rows;
+    expect(doc.docs).toBe(1);
+
+    // Transformar em template o documento enviado: o arquivo vem com o destino sugerido.
+    const origem = await tp.arquivoParaTemplate(g, { tipo: "versao", id: emWord.versaoId });
+    if ("erro" in origem) throw new Error(origem.erro);
+    expect(origem.alvo).toBe("negocio");
+    expect(await tp.arquivoParaTemplate(acesso("curioso"), { tipo: "versao", id: emWord.versaoId })).toEqual({
+      erro: "erros.acessoNegado",
+    });
+    const deNovo = await tp.criarTemplate(
+      g,
+      { nome: "A partir do upload", alvo: origem.alvo },
+      new Uint8Array(Buffer.from(origem.conteudo, "base64")),
+      origem.nome,
+    );
+    if ("erro" in deNovo) throw new Error(deNovo.erro);
+
+    // Material a partir de template: PDF convertido como versão; com Word, o Word fica ligado à versão.
+    const material = await tp.gerarDoTemplate(g, doTeaser.id, negocioId, {
+      formato: "docx",
+      material: { identidade: "tenant", incluiValuation: false },
+      converter,
+    });
+    if ("erro" in material || material.alvo !== "material") throw new Error("material");
+    const [v] = (
+      await dono.query("select situacao, docx_chave, documento_versao_id from ebook_versao where id = $1", [
+        material.ebookVersaoId,
+      ])
+    ).rows;
+    expect(v.situacao).toBe("em_revisao");
+    expect(v.docx_chave).toBeTruthy();
+    expect(await tipo(v.documento_versao_id)).toBe("application/pdf");
+    const { lerArquivo } = await import("@/server/arquivos/armazenamento");
+    const { paragrafosDoModelo } = await import("@/server/templates/motor");
+    const n = await obterNegocio(g, negocioId);
+    expect(paragrafosDoModelo((await lerArquivo(v.docx_chave))!)).toEqual([
+      "E-book teaser v" + material.numero + " do " + n!.codinome,
+    ]);
+    // Editar o Word da versão em revisão gera o PDF de novo na mesma versão.
+    const salvo = await ed.salvarMaterial(
+      g,
+      material.ebookVersaoId,
+      docxDeParagrafos([{ texto: "Texto revisado no navegador" }]),
+      chamar,
+    );
+    expect(salvo).toEqual({ ok: true, ebookVersaoId: material.ebookVersaoId });
+    const [depois] = (
+      await dono.query("select documento_versao_id from ebook_versao where id = $1", [material.ebookVersaoId])
+    ).rows;
+    expect(depois.documento_versao_id).not.toBe(v.documento_versao_id);
+    expect(conversoes).toBeGreaterThanOrEqual(2);
+    // Sem servidor de edição: PDF e materiais recusados com explicação.
+    delete process.env.EDITOR_DOCX_URL;
+    expect(await tp.gerarDoTemplate(g, doNegocio.id, negocioId, { formato: "pdf", converter })).toEqual({
+      erro: "templates.erros.pdfSemEditorParaGerar",
+    });
+    expect(await tp.gerarDoTemplate(g, doTeaser.id, negocioId, { converter })).toEqual({
+      erro: "templates.erros.materialSemEditor",
+    });
+    process.env.EDITOR_DOCX_URL = URL_EDITOR;
+    for (const id of [doNegocio.id, doTeaser.id, deNovo.id]) await tp.excluirTemplate(g, id);
+  });
+
+  it("arquivo do contrato no editor: tokens, recusas, salvar cria nova versão e converte em PDF", async () => {
+    const tp = await import("./templates");
+    const ed = await import("./editor-docx");
+    const { docxDeParagrafos } = await import("@/server/arquivos/docx-simples");
+    const { pdfComTexto } = await import("@/testes/pdf-de-teste");
+    const g = acesso("gestor");
+    const tela = await tp.telaDeTemplates(g);
+    if ("erro" in tela) throw new Error(tela.erro);
+    const contrato = tela.contratos.find((c) => c.nome.startsWith("Mandato de venda"))!;
+    const modelo = await tp.criarTemplate(
+      g,
+      { nome: "Aditivo", alvo: "contrato" },
+      docxDeParagrafos([{ texto: "Aditivo de {{contrato.titulo}}" }]),
+      "aditivo.docx",
+    );
+    if ("erro" in modelo) throw new Error(modelo.erro);
+    const gerado = await tp.gerarDoTemplate(g, modelo.id, contrato.id, { formato: "docx" });
+    if ("erro" in gerado || gerado.alvo !== "contrato") throw new Error("gerado");
+    // Quem não edita o contrato não abre o editor.
+    expect(await ed.abrirArquivoDoContratoNoEditor(acesso("curioso"), gerado.arquivoId)).toEqual({
+      erro: "documentos.editor.semPermissao",
+    });
+    const aberto = await ed.abrirArquivoDoContratoNoEditor(g, gerado.arquivoId);
+    if ("erro" in aberto) throw new Error(aberto.erro);
+    const url = String((aberto.config.editorConfig as { callbackUrl: string }).callbackUrl);
+    const tokenDoEndereco = new URL(url).searchParams.get("t");
+    const arquivoUrl = String((aberto.config.document as { url: string }).url);
+    expect(await ed.arquivoParaOEditor(new URL(arquivoUrl).searchParams.get("t"))).toHaveProperty("conteudo");
+    const editado = docxDeParagrafos([{ texto: "Aditivo editado no navegador" }]);
+    const baixar = (async () => new Response(Buffer.from(editado))) as unknown as typeof fetch;
+    const contar = async () =>
+      (
+        await dono.query("select count(*)::int as n from contrato_arquivo where contrato_id = $1", [
+          contrato.id,
+        ])
+      ).rows[0].n as number;
+    const antesDoSalvar = await contar();
+    // Aviso sem o token do editor: recusado.
+    expect(
+      await ed.salvarDoEditor(tokenDoEndereco, { status: 2, url: URL_EDITOR + "/x.docx" }, null, baixar),
+    ).toEqual({ error: 1 });
+    // Origem fora do editor: recusada.
+    const deFora = ed.assinar({ status: 2, url: "http://outro.exemplo.test/x.docx" }, SEGREDO);
+    expect(await ed.salvarDoEditor(tokenDoEndereco, { token: deFora }, null, baixar)).toEqual({ error: 1 });
+    const doEditor = ed.assinar({ status: 2, url: URL_EDITOR + "/x.docx" }, SEGREDO);
+    expect(await ed.salvarDoEditor(tokenDoEndereco, { token: doEditor }, null, baixar)).toEqual({ error: 0 });
+    expect(await contar()).toBe(antesDoSalvar + 1);
+    // Salvar de novo sem mudança não cria outra versão.
+    expect(await ed.salvarDoEditor(tokenDoEndereco, { token: doEditor }, null, baixar)).toEqual({ error: 0 });
+    expect(await contar()).toBe(antesDoSalvar + 1);
+    // Converter em PDF: novo arquivo do contrato.
+    const pdf = pdfComTexto(["PDF do aditivo"]);
+    const chamar = (async (u: string | URL) =>
+      String(u).includes("ConvertService")
+        ? Response.json({ endConvert: true, fileUrl: URL_EDITOR + "/cache/r.pdf" })
+        : new Response(Buffer.from(pdf))) as typeof fetch;
+    const conv = await ed.converterArquivoDoContratoEmPdf(g, gerado.arquivoId, chamar);
+    if ("erro" in conv) throw new Error(conv.erro);
+    const [novo] = (
+      await dono.query("select tipo_de_conteudo, nome_arquivo from contrato_arquivo where id = $1", [
+        conv.arquivoId,
+      ])
+    ).rows;
+    expect(novo).toMatchObject({ tipo_de_conteudo: "application/pdf" });
+    expect(novo.nome_arquivo).toMatch(/\.pdf$/);
+    await tp.excluirTemplate(g, modelo.id);
+  });
+
+  it("Converter em PDF qualquer Word do data room: nova versão, mesma lista, e as recusas", async () => {
+    const ed = await import("./editor-docx");
+    const { docxDeParagrafos } = await import("@/server/arquivos/docx-simples");
+    const { pdfComTexto } = await import("@/testes/pdf-de-teste");
+    const { gravarDocumentoNoDataRoom } = await import("./documentos-gerados");
+    const g = acesso("gestor");
+    const pdf = pdfComTexto(["Convertido"]);
+    const chamar = (async (u: string | URL) =>
+      String(u).includes("ConvertService")
+        ? Response.json({ endConvert: true, fileUrl: URL_EDITOR + "/cache/c.pdf" })
+        : new Response(Buffer.from(pdf))) as typeof fetch;
+    // Um Word qualquer enviado ao data room (não veio de template).
+    const word = await gravarDocumentoNoDataRoom(g, negocioId, {
+      titulo: "Minuta avulsa",
+      nomeArquivo: "minuta.docx",
+      conteudo: docxDeParagrafos([{ texto: "Minuta avulsa" }]),
+      tipo: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    });
+    if ("erro" in word) throw new Error(word.erro);
+    expect(await ed.converterVersaoEmPdf(acesso("curioso"), word.versaoId, chamar)).toMatchObject({
+      erro: expect.any(String),
+    });
+    delete process.env.EDITOR_DOCX_URL;
+    expect(await ed.converterVersaoEmPdf(g, word.versaoId, chamar)).toEqual({
+      erro: "templates.erros.pdfSemEditorParaGerar",
+    });
+    process.env.EDITOR_DOCX_URL = URL_EDITOR;
+    const r = await ed.converterVersaoEmPdf(g, word.versaoId, chamar);
+    if ("erro" in r) throw new Error(r.erro);
+    const acessos = async (id: string) =>
+      (
+        await dono.query(
+          "select perfil_id, usuario_id from versao_acesso where versao_id = $1 order by perfil_id, usuario_id",
+          [id],
+        )
+      ).rows;
+    expect(await acessos(r.versaoId)).toEqual(await acessos(word.versaoId));
+    // Duplicado: a versão mais recente já é o PDF deste Word.
+    expect(await ed.converterVersaoEmPdf(g, word.versaoId, chamar)).toEqual({
+      erro: "documentos.erros.jaConvertidaEmPdf",
+    });
+    const [ev] = (
+      await dono.query(
+        "select detalhes from evento_auditoria where tenant_id = $1 and tipo = 'documento.convertido_pdf' order by ocorrido_em desc limit 1",
+        [tenantId],
+      )
+    ).rows;
+    expect(ev.detalhes).toMatchObject({ versaoId: r.versaoId });
+    // Versão esperando a revisão da anonimização: recusada.
+    await dono.query("update documento_versao set situacao = 'anonimizacao' where id = $1", [word.versaoId]);
+    expect(await ed.converterVersaoEmPdf(g, word.versaoId, chamar)).toEqual({
+      erro: "documentos.editor.soDocx",
+    });
+    await dono.query("update documento_versao set situacao = 'disponivel' where id = $1", [word.versaoId]);
+  });
+});

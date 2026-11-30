@@ -49,7 +49,7 @@
       "negocio_exportado": "Negócio exportado (PDF)",
       "template_gerado": "Documento gerado a partir de template",
       "oferta_importada": "Oferta importada a partir da carta de intenções",
-      "documento_convertido_em_pdf": "Documento em Word convertido em PDF (nova versão)",
+      "documento_convertido_pdf": "Documento em Word convertido em PDF (nova versão)",
       "contrato_editor_aberto": "Arquivo do contrato aberto no editor do navegador",
       "contrato_arquivo_editado_no_navegador": "Arquivo do contrato editado no navegador (nova versão)",
       "contrato_arquivo_convertido_em_pdf": "Arquivo do contrato convertido em PDF (nova versão)",
