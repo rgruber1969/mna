@@ -43,7 +43,9 @@ PPTX dos materiais; tela "Sobre" com termos de uso e política de
 privacidade (rascunho para o jurídico) e componentes de código aberto
 (lista gerada no build), também no console; mensagens na exportação do
 negócio (mesmo sigilo da aba Mensagens); logo em SVG higienizado, com PNG
-para os e-mails. Detalhes em `dominio.md`.
+para os e-mails; pesos padrão do valuation (40/30/30, patrimonial e regra
+de bolso zerados e fora do comparativo), edição em abas por método e tabela
+de referência de beta e prêmios no console. Detalhes em `dominio.md`.
 
 ## Decisões tomadas (a implementar)
 
@@ -51,10 +53,12 @@ para os e-mails. Detalhes em `dominio.md`.
   recomendação):
   * **Feito:** taxa livre de risco buscada na API gratuita do Banco
     Central (SGS).
-  * **A fazer:** **tabela de referência** de beta e prêmios (de mercado,
-    risco país, específico) mantida pela RGRUBER no console, com data e
-    fonte de cada número; o valuation sugere os valores e quem monta pode
-    mudar.
+  * **Feito (2026-11-30):** **tabela de referência** de beta desalavancado
+    por setor e prêmios (de mercado, risco país, tamanho/específico) no
+    console ("Referências de mercado"), com data e fonte de cada número; o
+    WACC por componentes sugere os valores (com fonte e data) e quem monta
+    pode mudar. Os valores iniciais são **exemplos** (fonte "a preencher
+    pela RGRUBER"): **a RGRUBER precisa trocá-los pelos reais** no console.
   * **Quando houver o primeiro cliente pagante — opção B, provedor pago de
     dados de mercado:** contratar um provedor com API de dados brasileiros
     (curva de juros e NTN-B, betas setoriais de empresas listadas na B3,
