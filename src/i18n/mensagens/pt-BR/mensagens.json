@@ -51,8 +51,12 @@
       "textoLongo": "Mensagem longa demais (até 5.000 caracteres).",
       "naoEncontrada": "Conversa não encontrada ou sem acesso.",
       "jaVirouTarefa": "Esta mensagem já virou tarefa.",
-      "horasInvalidas": "Informe de 1 a 72 horas."
+      "horasInvalidas": "Informe de 1 a 72 horas.",
+      "semPermissaoEmail": "Você não tem permissão para enviar mensagens por e-mail neste negócio."
     },
+    "porEmail": "Enviar também por e-mail",
+    "porEmailAjuda": "Os participantes desta conversa e canal recebem um e-mail só com o aviso (quem escreveu, o negócio e o link); o texto fica no sistema. Quem desligou os e-mails de mensagens não recebe.",
+    "enviadaPorEmail": "Mensagem enviada; o aviso por e-mail vai para os participantes da conversa.",
     "dicaMencao": "Escreva a mensagem. Para mencionar alguém, digite @ e o começo do nome.",
     "abaComTotal": "Mensagens ({total})",
     "abaComNovas": "Mensagens ({total} · {novas, plural, one {# nova} other {# novas}})",

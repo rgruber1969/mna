@@ -291,6 +291,8 @@ export function registrarRotasV1(api: OpenAPIHono) {
                 canal: z.string(),
                 texto: z.string().min(1).max(5000),
                 mencoes: z.array(z.uuid()).max(50).optional(),
+                /** "Enviar também por e-mail" (exige "Mensagens × enviar por e-mail"). */
+                porEmail: z.boolean().optional(),
               }),
             },
           },
@@ -306,6 +308,7 @@ export function registrarRotasV1(api: OpenAPIHono) {
           ? enviarMensagem(a, c.req.valid("param").id, alvo, b.canal, {
               texto: b.texto,
               mencoes: b.mencoes ?? [],
+              porEmail: b.porEmail ?? false,
             })
           : null,
       ) as never;

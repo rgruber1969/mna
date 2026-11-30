@@ -144,7 +144,7 @@ cria e exclui à vontade.
 
 **Ações:** V = ver · C = criar · E = editar · X = excluir · B = baixar ·
 Co = comentar (sem editar) · Ap = aprovar uma versão · Li = liberar ao
-comprador · — = sem acesso.
+comprador · Em = enviar por e-mail (Mensagens) · — = sem acesso.
 
 ### Perfis do tenant (fora dos deals)
 
@@ -166,7 +166,7 @@ tipos de vínculo entre pessoa e empresa.
 
 | Perfil | Deal e participantes | Etapas | Documentos² | Tarefas | Mensagens | Contratos | E-book / OnePager | Ofertas |
 |---|---|---|---|---|---|---|---|---|
-| **Coordenador do deal** | V E | V C E X | V C E X B | V C E X | V C | V C E X B | V C E X B Li | V C E X |
+| **Coordenador do deal** | V E | V C E X | V C E X B | V C E X | V C Em | V C E X B | V C E X B Li | V C E X |
 | **Advogado** | V | V E | V C E B | V C E | V C | V C E B | V Co | V C E |
 | **Advisor** | V | V E | V C E B | V C E | V C | V C E B | V C E B Li | V C E |
 | **Contador** | V | V | V C E B | V C E | V C | — | — | — |
@@ -195,6 +195,12 @@ enviar documento ou nova versão.
   Coordenador, Advogado e Advisor e V para Representante da empresa. Só vale
   para quem está do lado vendedor do negócio.
 * Mensagens são imutáveis (sem editar nem excluir).
+* **Mensagens: "Enviar por e-mail"** (2026-11-30): permite marcar "Enviar
+  também por e-mail" ao escrever (aviso sem o texto aos participantes da
+  conversa); vale junto com as regras de quem escreve. Padrão conservador:
+  só o **Coordenador do deal** (e os administradores, que têm tudo); os
+  demais perfis sem. Tenants já existentes não recebem a ação nova nos
+  perfis copiados: o administrador marca em Perfis, se quiser.
 * Em Tarefas, "E" do Representante da empresa serve para atualizar e
   concluir as próprias tarefas.
 * Valuation no deal segue a visibilidade definida pelo criador (fora da
