@@ -5,6 +5,7 @@ import { verificarArquivo } from "./antivirus";
 import { z } from "zod";
 import type { ErroDeServico } from "@/i18n/servidor";
 import { apagarArquivo, chaveDoArquivo, gravarArquivo } from "@/server/arquivos/armazenamento";
+import { higienizarSvg, pareceSvg, SVG_TAMANHO_MAXIMO } from "@/server/arquivos/higienizar-svg";
 import { banco, comTenant } from "@/server/db/cliente";
 import { eventoAuditoria, tenant } from "@/server/db/esquema";
 import {
@@ -17,7 +18,7 @@ import {
 } from "@/config/marca";
 import { exigirAdministrador, type Acesso, type AcessoTenant } from "./acesso";
 import { conferirTema, type ProblemaDoTema } from "@/config/tema-avancado";
-import { colunas, type IdentidadeGravada } from "./marca";
+import { chaveDoPngDoSvg, colunas, type IdentidadeGravada } from "./marca";
 
 /**
  * Identidade visual do tenant (white label, ADR-0010), editada só pelos
@@ -25,10 +26,15 @@ import { colunas, type IdentidadeGravada } from "./marca";
  * ícone da aba, cores e fonte. Campo vazio = padrão RGRUBER.
  *
  * Imagens: o original nunca é guardado. O servidor decodifica a imagem (só
- * JPG, PNG ou WebP de verdade; SVG não é aceito), limita o tamanho e grava
- * uma imagem NOVA em PNG (com transparência e sem metadados). PNG porque
- * também vai embutido nos e-mails, onde WebP nem sempre funciona. As imagens
- * da marca são públicas: aparecem na tela de entrada, antes do login.
+ * JPG, PNG ou WebP de verdade), limita o tamanho e grava uma imagem NOVA em
+ * PNG (com transparência e sem metadados). PNG porque também vai embutido nos
+ * e-mails, onde WebP nem sempre funciona. As imagens da marca são públicas:
+ * aparecem na tela de entrada, antes do login.
+ *
+ * Logos em SVG (2026-11-30; ADR-0010, regra 10): aceitos só HIGIENIZADOS
+ * (src/server/arquivos/higienizar-svg.ts), até 512 KB; guarda-se o SVG limpo
+ * (não convertido) e, ao lado, um PNG gerado dele para os e-mails e materiais
+ * (clientes de e-mail não mostram SVG). O ícone da aba continua só imagem.
  */
 
 export const IMAGEM_TAMANHO_MAXIMO = 2 * 1024 * 1024; // 2 MB
@@ -184,6 +190,50 @@ async function chaveAtual(tenantId: string, tipo: TipoDeImagem): Promise<string 
   return t?.chave ?? null;
 }
 
+/** PNG do SVG já higienizado (e-mails, e-book): cabe na caixa do tipo, sem metadados. */
+export async function pngDoSvg(svg: string, tipo: TipoDeImagem): Promise<Uint8Array | null> {
+  const { largura, altura } = TIPOS_DE_IMAGEM[tipo];
+  try {
+    const entrada = Buffer.from(svg, "utf8");
+    const base = await sharp(entrada, { failOn: "error", limitInputPixels: 40_000_000 }).metadata();
+    if (base.format !== "svg" || !base.width || !base.height) return null;
+    // Desenha o vetor já no tamanho final (sem borrar): densidade proporcional à caixa.
+    const escala = Math.min(largura / base.width, altura / base.height);
+    const densidade = Math.min(Math.max(72 * escala, 1), 10_000);
+    return await sharp(entrada, { density: densidade, failOn: "error", limitInputPixels: 40_000_000 })
+      .resize(largura, altura, { fit: "inside", withoutEnlargement: true })
+      .png({ compressionLevel: 9 })
+      .toBuffer();
+  } catch {
+    return null;
+  }
+}
+
+/** Apaga a imagem e, se for SVG, o PNG gerado dele. */
+async function apagarImagem(chave: string) {
+  await apagarArquivo(chave).catch(() => undefined);
+  const png = chaveDoPngDoSvg(chave);
+  if (png) await apagarArquivo(png).catch(() => undefined);
+}
+
+/** Logo em SVG: higieniza, gera o PNG dos e-mails e grava os dois. */
+async function gravarSvg(
+  a: AcessoTenant,
+  tipo: TipoDeImagem,
+  original: Uint8Array,
+): Promise<string | ErroDeServico> {
+  if (tipo === "icone") return { erro: "administracao.erros.svgSoNosLogos" };
+  if (original.byteLength > SVG_TAMANHO_MAXIMO) return { erro: "administracao.erros.svgGrande" };
+  const svg = higienizarSvg(original);
+  const png = svg ? await pngDoSvg(svg, tipo) : null;
+  if (!svg || !png) return { erro: "administracao.erros.formatoImagem" };
+  const nome = `${TIPOS_DE_IMAGEM[tipo].arquivo}-${randomBytes(8).toString("hex")}.svg`;
+  const chave = chaveDoArquivo(a.tenant.id, "marca", nome);
+  await gravarArquivo(chave, Buffer.from(svg, "utf8"), "image/svg+xml");
+  await gravarArquivo(chaveDoPngDoSvg(chave)!, png, "image/png");
+  return chave;
+}
+
 export async function enviarImagemDaMarca(
   acesso: Acesso | null,
   tipo: string,
@@ -199,19 +249,26 @@ export async function enviarImagemDaMarca(
     await auditar(a, "tenant.identidade.imagem_bloqueada", { tipo });
     return { erro: "administracao.erros.imagemBloqueada" };
   }
-  const png = await processarImagemDaMarca(original, tipo);
-  if (!png) return { erro: "administracao.erros.formatoImagem" };
-
+  const svg = pareceSvg(original);
+  let chave: string;
+  if (svg) {
+    const r = await gravarSvg(a, tipo, original);
+    if (typeof r !== "string") return r;
+    chave = r;
+  } else {
+    const png = await processarImagemDaMarca(original, tipo);
+    if (!png) return { erro: "administracao.erros.formatoImagem" };
+    const nome = `${TIPOS_DE_IMAGEM[tipo].arquivo}-${randomBytes(8).toString("hex")}.png`;
+    chave = chaveDoArquivo(a.tenant.id, "marca", nome);
+    await gravarArquivo(chave, png, "image/png");
+  }
   const anterior = await chaveAtual(a.tenant.id, tipo);
-  const nome = `${TIPOS_DE_IMAGEM[tipo].arquivo}-${randomBytes(8).toString("hex")}.png`;
-  const chave = chaveDoArquivo(a.tenant.id, "marca", nome);
-  await gravarArquivo(chave, png, "image/png");
   await banco()
     .update(tenant)
     .set({ [tipo]: chave })
     .where(eq(tenant.id, a.tenant.id));
-  if (anterior) await apagarArquivo(anterior).catch(() => undefined);
-  await auditar(a, "tenant.identidade.imagem_enviada", { tipo });
+  if (anterior) await apagarImagem(anterior);
+  await auditar(a, "tenant.identidade.imagem_enviada", { tipo, formato: svg ? "svg" : "png" });
   return { ok: true };
 }
 
@@ -224,7 +281,7 @@ export async function removerImagemDaMarca(acesso: Acesso | null, tipo: string):
     .update(tenant)
     .set({ [tipo]: null })
     .where(eq(tenant.id, a.tenant.id));
-  await apagarArquivo(anterior).catch(() => undefined);
+  await apagarImagem(anterior);
   await auditar(a, "tenant.identidade.imagem_removida", { tipo });
   return { ok: true };
 }

@@ -140,16 +140,20 @@ api.get("/documentos/versoes/:id/previa", async (c) => {
 /**
  * Imagens da marca do tenant (white label, ADR-0010). Públicas: aparecem na
  * tela de entrada, antes do login. O nome do arquivo muda a cada envio, por
- * isso o cache pode ser longo. Não aparece no Swagger.
+ * isso o cache pode ser longo. Não aparece no Swagger. Logo em SVG (já
+ * higienizado no envio) sai com CSP que bloqueia scripts e carregamentos.
  */
 api.get("/marca/:tenantId/:arquivo", async (c) => {
   const imagem = await lerImagemDaMarca(c.req.param("tenantId"), c.req.param("arquivo"));
   if (!imagem) return c.body(null, 404);
-  return c.body(imagem as Uint8Array<ArrayBuffer>, 200, {
-    "content-type": "image/png",
+  return c.body(imagem.conteudo as Uint8Array<ArrayBuffer>, 200, {
+    "content-type": imagem.tipo,
     "cache-control": "public, max-age=31536000, immutable",
     "x-content-type-options": "nosniff",
-    "content-security-policy": "default-src 'none'",
+    "content-security-policy":
+      imagem.tipo === "image/svg+xml"
+        ? "default-src 'none'; style-src 'unsafe-inline'"
+        : "default-src 'none'",
   });
 });
 
