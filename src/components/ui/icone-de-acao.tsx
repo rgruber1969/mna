@@ -18,7 +18,9 @@ export type TipoDeAcao =
   | "original"
   | "conversa"
   | "comentar"
-  | "acesso";
+  | "acesso"
+  | "converterPdf"
+  | "template";
 
 const DESENHOS: Record<TipoDeAcao, string> = {
   editar: "M4 20h4l11-11-4-4L4 16zM13 7l4 4",
@@ -32,6 +34,8 @@ const DESENHOS: Record<TipoDeAcao, string> = {
   conversa: "M4 5h16v11H9l-5 4zM8 9h8M8 12h5",
   comentar: "M4 5h16v11H9l-5 4zM12 8v6M9 11h6",
   acesso: "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3 3-5 6-5s6 2 6 5M16 5a3 3 0 0 1 0 6M18 15c2 .5 3 2 3 5",
+  converterPdf: "M14 3H6v18h12V7zM14 3v4h4M8 13h2a1.5 1.5 0 0 1 0 3H8v-5M13 16v-5h1.5a2.5 2.5 0 0 1 0 5z",
+  template: "M4 4h16v16H4zM4 9h16M9 9v11M12 13h5M12 16h3",
 };
 
 export function IconeDeAcao({ tipo }: { tipo: TipoDeAcao }) {

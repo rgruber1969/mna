@@ -4,7 +4,9 @@ import { headers } from "next/headers";
 import { traduzirErro, type ErroDeServico } from "@/i18n/servidor";
 import type { AlvoDoTemplate, CampoLivre } from "@/config/templates";
 import { obterAcesso } from "@/server/services/acesso";
+import { converterArquivoDoContratoEmPdf, converterVersaoEmPdf } from "@/server/services/editor-docx";
 import {
+  configuracaoDeTemplates,
   criarTemplate,
   editarTemplate,
   excluirTemplate,
@@ -103,9 +105,41 @@ export async function templatesParaGerarAcao(
 export async function gerarDoTemplateAcao(
   templateId: string,
   alvoId: string,
-  etapaId?: string | null,
-  campos?: Record<string, string>,
+  opcoes: {
+    etapaId?: string | null;
+    campos?: Record<string, string>;
+    formato?: "docx" | "pdf";
+    material?: { identidade?: string; incluiValuation?: boolean; observacoes?: string };
+  } = {},
 ): Promise<{ erro?: string; gerado?: DocumentoGerado }> {
-  const r = await gerarDoTemplate(await acesso(), templateId, alvoId, { etapaId: etapaId ?? null, campos });
+  const r = await gerarDoTemplate(await acesso(), templateId, alvoId, {
+    etapaId: opcoes.etapaId ?? null,
+    campos: opcoes.campos,
+    formato: opcoes.formato,
+    material: opcoes.material,
+  });
   return "erro" in r ? erro(r) : { gerado: r };
+}
+
+export async function configuracaoDeTemplatesAcao(): Promise<{
+  ligado: boolean;
+  podeCriar: boolean;
+  editorDocx: boolean;
+}> {
+  const a = await acesso();
+  if (a?.area !== "tenant") return { ligado: false, podeCriar: false, editorDocx: false };
+  return configuracaoDeTemplates(a);
+}
+
+/** "Converter em PDF" de um Word do data room ou dos arquivos do contrato (nova versão em PDF). */
+export async function converterEmPdfAcao(origem: {
+  tipo: "versao" | "contrato";
+  id: string;
+}): Promise<{ erro?: string; id?: string }> {
+  const r =
+    origem.tipo === "versao"
+      ? await converterVersaoEmPdf(await acesso(), origem.id)
+      : await converterArquivoDoContratoEmPdf(await acesso(), origem.id);
+  if ("erro" in r) return erro(r);
+  return { id: "versaoId" in r ? r.versaoId : r.arquivoId };
 }

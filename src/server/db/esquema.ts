@@ -1934,6 +1934,8 @@ export const ebookVersao = pgTable(
     documentoVersaoId: uuid("documento_versao_id").references(() => documentoVersao.id, {
       onDelete: "set null",
     }),
+    /** Word gerado de template (2026-11-30), para editar no navegador e gerar o PDF de novo. */
+    docxChave: text("docx_chave"),
   },
   (t) => [uniqueIndex("ebook_versao_numero_uq").on(t.tenantId, t.dealId, t.material, t.numero), isolamento()],
 ).enableRLS();

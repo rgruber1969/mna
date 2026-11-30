@@ -607,7 +607,6 @@ async function Painel({
                       alvo="negocio"
                       alvoId={n.id}
                       destinos={dataRoom.destinos}
-                      editorDocx={dataRoom.editorDocx}
                     />
                   </div>
                 )}

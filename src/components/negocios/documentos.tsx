@@ -16,6 +16,7 @@ import {
   linkDeDownloadAcao,
   linkDoOriginalAcao,
 } from "@/app/acoes/documentos";
+import { converterEmPdfAcao } from "@/app/acoes/templates";
 import { RevisaoDeAnonimizacao } from "@/components/negocios/revisao-de-anonimizacao";
 import { BotaoDeAcao } from "@/components/usuarios/formularios";
 import { temPrevia, Visualizar } from "@/components/cadastros/previa-do-anexo";
@@ -87,7 +88,12 @@ function colunasDasVersoes(d: Documento, editor?: boolean) {
     editor:
       Boolean(editor) &&
       vs.some((v) => v.tipo === DOCX && ((d.podeEditar && v.podeBaixar) || v.podeVerEmRevisao)),
-    assinar: vs.some((v) => v.podeBaixar && v.tipo === "application/pdf"),
+    // Mesma coluna: assinar (PDF) ou converter em PDF (Word, com o editor ligado).
+    assinar: vs.some(
+      (v) =>
+        v.podeBaixar &&
+        (v.tipo === "application/pdf" || (Boolean(editor) && d.podeEditar && v.tipo === DOCX)),
+    ),
     original: vs.some((v) => v.podeBaixarOriginal),
     comentar: vs.some((v) => v.podeEditarComentario),
     acesso: vs.some((v) => v.podeAlterarAcesso),
@@ -997,6 +1003,20 @@ export function DataRoomDoNegocio({
                                     <BotaoDeAssinatura
                                       versaoId={v.id}
                                       documento={`${d.titulo} (v${v.numero})`}
+                                    />
+                                  ) : dr.editorDocx && d.podeEditar && v.podeBaixar && v.tipo === DOCX ? (
+                                    // Word (gerado de template ou enviado): "Converter em PDF" cria nova versão em PDF.
+                                    <BotaoDeIcone
+                                      tipo="converterPdf"
+                                      rotulo={t("converterEmPdf")}
+                                      onClick={async () => {
+                                        setErro(null);
+                                        const r = await converterEmPdfAcao({ tipo: "versao", id: v.id });
+                                        if (r.erro) return setErro(r.erro);
+                                        setOk(t("convertidoEmPdf"));
+                                        router.refresh();
+                                        aoMudar?.();
+                                      }}
                                     />
                                   ) : (
                                     colunasDasVersoes(d, dr.editorDocx).assinar && <EspacoDeIcone />

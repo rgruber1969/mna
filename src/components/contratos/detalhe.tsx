@@ -1,6 +1,7 @@
 "use client";
 
-import { BotaoDeIcone } from "@/components/ui/icone-de-acao";
+import { BotaoDeIcone, LinkDeIcone } from "@/components/ui/icone-de-acao";
+import { converterEmPdfAcao } from "@/app/acoes/templates";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -13,7 +14,9 @@ import {
 } from "@/app/acoes/contratos";
 import { successFeeEstimado } from "@/config/success-fee";
 import { Aviso, estiloTabela } from "@/components/ui/basicos";
-import { GerarDoTemplate } from "@/components/templates/gerar";
+import { GerarDoTemplate, useConfiguracaoDeTemplates } from "@/components/templates/gerar";
+
+const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
 type Arquivo = {
   id: string;
@@ -21,6 +24,7 @@ type Arquivo = {
   nomeArquivo: string;
   tamanho: number;
   situacao: "enviando" | "disponivel" | "bloqueado";
+  tipoDeConteudo: string | null;
   comentario: string | null;
   enviadoPor: string | null;
   criadoEm: string;
@@ -58,6 +62,7 @@ export function ArquivosDoContrato({
   const [ok, setOk] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [comentario, setComentario] = useState("");
+  const editor = Boolean(useConfiguracaoDeTemplates()?.editorDocx);
 
   async function enviar(arquivo: File | undefined) {
     if (!arquivo) return;
@@ -135,17 +140,42 @@ export function ArquivosDoContrato({
                 </span>
                 {x.comentario && <span className="text-muted block text-xs italic">{x.comentario}</span>}
               </span>
-              {podeBaixar && x.situacao === "disponivel" && (
-                <BotaoDeIcone
-                  tipo="baixar"
-                  rotulo={t("baixar")}
-                  onClick={async () => {
-                    const r = await linkDoArquivoDoContratoAcao(x.id);
-                    if (r.erro || !r.url) return setErro(r.erro ?? td("erros.download"));
-                    window.location.assign(r.url);
-                  }}
-                />
-              )}
+              <span className="flex shrink-0 items-center">
+                {/* Word do contrato: editar no navegador (nova versão) e converter em PDF (2026-11-30). */}
+                {editor && podeEnviar && x.situacao === "disponivel" && x.tipoDeConteudo === DOCX && (
+                  <>
+                    <LinkDeIcone
+                      tipo="editarDocumento"
+                      rotulo={t("editarNoNavegador")}
+                      href={`/contratos/arquivos/editar/${x.id}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    />
+                    <BotaoDeIcone
+                      tipo="converterPdf"
+                      rotulo={t("converterEmPdf")}
+                      onClick={async () => {
+                        setErro(null);
+                        const r = await converterEmPdfAcao({ tipo: "contrato", id: x.id });
+                        if (r.erro) return setErro(r.erro);
+                        setOk(t("convertidoEmPdf"));
+                        router.refresh();
+                      }}
+                    />
+                  </>
+                )}
+                {podeBaixar && x.situacao === "disponivel" && (
+                  <BotaoDeIcone
+                    tipo="baixar"
+                    rotulo={t("baixar")}
+                    onClick={async () => {
+                      const r = await linkDoArquivoDoContratoAcao(x.id);
+                      if (r.erro || !r.url) return setErro(r.erro ?? td("erros.download"));
+                      window.location.assign(r.url);
+                    }}
+                  />
+                )}
+              </span>
             </li>
           ))}
         </ul>

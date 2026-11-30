@@ -8,6 +8,7 @@ import {
   TIPOS_DE_CAMPO_LIVRE,
   codigoValido,
   ehMaterial,
+  type MaterialDeTemplate,
   nomeLivreValido,
   type AlvoDoTemplate,
   type CampoLivre,
@@ -36,7 +37,8 @@ import { AcessoNegado, exigirTenant, type Acesso, type AcessoTenant } from "./ac
 import { soDigitos } from "@/config/documentos";
 import { verificarArquivo } from "./antivirus";
 import { concluirArquivoDoContrato, iniciarArquivoDoContrato, listarContratos } from "./contratos";
-import { converterPdfEmDocx, editorDocxLigado } from "./editor-docx";
+import { converterDocxEmPdf, converterPdfEmDocx, editorDocxLigado, type Conversor } from "./editor-docx";
+import { criarVersaoDoEbook, guardarWordDaVersao, proximaVersaoDoMaterial } from "./ebook";
 import { auditar } from "./empresas";
 import { paginaDeNegocios } from "./negocios";
 import { gravarDocumentoNoDataRoom } from "./documentos-gerados";
@@ -47,9 +49,10 @@ import {
   dadosDoNegocio,
   valoresDoRegistro,
   valoresLivres,
+  type OpcoesDoMaterial,
 } from "./templates-dados";
 import type { Acao } from "./permissoes/catalogo";
-import { exigirPermissao } from "./permissoes/verificador";
+import { exigirPermissao, pode } from "./permissoes/verificador";
 
 /**
  * Templates de documentos (ADR-0027): modelos Word (DOCX) do tenant com
@@ -437,17 +440,39 @@ export async function linkDoTemplate(
 
 // --- Gerar o documento -----------------------------------------------------------------------
 
-export type DocumentoGerado =
-  | { alvo: "negocio"; dealId: string; versaoId: string; nomeArquivo: string }
-  | { alvo: "oferta"; dealId: string; ofertaId: string; versaoId: string; nomeArquivo: string }
-  | { alvo: "contrato"; contratoId: string; arquivoId: string; nomeArquivo: string };
+export type FormatoGerado = "docx" | "pdf";
 
-/** Dados do registro do destino (negócio, contrato ou oferta) que a pessoa vê. */
-async function dadosDoRegistro(a: AcessoTenant, alvo: AlvoDoTemplate, id: string) {
+export type DocumentoGerado =
+  | { alvo: "negocio"; dealId: string; versaoId: string; nomeArquivo: string; formato: FormatoGerado }
+  | {
+      alvo: "oferta";
+      dealId: string;
+      ofertaId: string;
+      versaoId: string;
+      nomeArquivo: string;
+      formato: FormatoGerado;
+    }
+  | { alvo: "contrato"; contratoId: string; arquivoId: string; nomeArquivo: string; formato: FormatoGerado }
+  | {
+      alvo: "material";
+      dealId: string;
+      ebookVersaoId: string;
+      numero: number;
+      nomeArquivo: string;
+      formato: FormatoGerado;
+    };
+
+/** Dados do registro do destino (negócio, contrato, oferta ou material) que a pessoa vê. */
+async function dadosDoRegistro(
+  a: AcessoTenant,
+  alvo: AlvoDoTemplate,
+  id: string,
+  material?: Omit<OpcoesDoMaterial, "material">,
+) {
   if (alvo === "negocio") return dadosDoNegocio(a, id);
   if (alvo === "contrato") return dadosDoContrato(a, id);
   // Materiais: o registro é o negócio (a versão e a identidade vêm da tela do material).
-  if (ehMaterial(alvo)) return dadosDoMaterial(a, id, { material: alvo });
+  if (ehMaterial(alvo)) return dadosDoMaterial(a, id, { ...material, material: alvo });
   const o = await acessoDaOferta(a, id);
   return o ? dadosDoNegocio(a, o.dealId, { ofertaId: id }) : null;
 }
@@ -461,24 +486,53 @@ const paraNome = (s: string) =>
     .toLowerCase()
     .slice(0, 60);
 
+export type OpcoesDeGeracao = {
+  etapaId?: string | null;
+  campos?: Record<string, string>;
+  /**
+   * "pdf": gera o Word pelo template, converte em PDF pelo servidor de edição
+   * e grava só o PDF (sem edição); "docx" (padrão): grava o Word, para
+   * conferir e editar no navegador e converter em PDF depois. Materiais
+   * sempre gravam o PDF como versão; com "docx", o Word fica ligado à versão
+   * para editar e gerar o PDF de novo.
+   */
+  formato?: FormatoGerado;
+  /** Material: identidade, valuation e observações da nova versão. */
+  material?: { identidade?: string; incluiValuation?: boolean; observacoes?: string };
+  /** Conversão em PDF (trocada nos testes). */
+  converter?: Conversor;
+};
+
 /**
- * Gera o documento do template com os dados do negócio ou do contrato (só o
- * que quem gera vê) e grava no data room (lista de acesso: o lado de quem
- * gera; etapa opcional) ou nos arquivos do contrato.
+ * Gera o documento do template com os dados do registro (só o que quem gera
+ * vê) e grava: negócio e oferta no data room (oferta com o acesso dela e
+ * ligada a ela), contrato nos arquivos do contrato, material como nova
+ * versão do e-book ou OnePager (PDF no data room).
  */
 export async function gerarDoTemplate(
   acesso: Acesso | null,
   templateId: string,
   alvoId: string,
-  opcoes: { etapaId?: string | null; campos?: Record<string, string> } = {},
+  opcoes: OpcoesDeGeracao = {},
 ): Promise<DocumentoGerado | ErroDeServico> {
   const a = exigirTenant(acesso);
   if (!estaLigada("templatesDocx")) return desligada;
   const t = await linha(a, templateId);
   if (!t) return { erro: "templates.erros.templateInexistente" };
-  if (!z.uuid().safeParse(alvoId).success) return { erro: `templates.erros.${t.alvo}Obrigatorio` };
-  const registro = await dadosDoRegistro(a, t.alvo, alvoId);
-  if (!registro) return { erro: `templates.erros.${t.alvo}Obrigatorio` };
+  const material = ehMaterial(t.alvo);
+  const formato: FormatoGerado = opcoes.formato === "pdf" ? "pdf" : "docx";
+  // Sem servidor de edição não há PDF (nem materiais, que são PDF).
+  if ((formato === "pdf" || material) && !editorDocxLigado())
+    return { erro: material ? "templates.erros.materialSemEditor" : "templates.erros.pdfSemEditorParaGerar" };
+  const chaveDoAlvo = material ? "negocio" : t.alvo;
+  if (!z.uuid().safeParse(alvoId).success) return { erro: `templates.erros.${chaveDoAlvo}Obrigatorio` };
+  const proxima = material ? await proximaVersaoDoMaterial(a, alvoId, t.alvo as MaterialDeTemplate) : null;
+  const registro = await dadosDoRegistro(a, t.alvo, alvoId, {
+    numero: proxima,
+    identidade: opcoes.material?.identidade,
+    incluiValuation: opcoes.material?.incluiValuation,
+  });
+  if (!registro) return { erro: `templates.erros.${chaveDoAlvo}Obrigatorio` };
   if ("podeEditar" in registro && !registro.podeEditar) return semPermissao;
   const modelo = await lerArquivo(t.chave);
   if (!modelo) return { erro: "templates.erros.arquivoIndisponivel" };
@@ -487,23 +541,57 @@ export async function gerarDoTemplate(
       .filter(([k, v]) => nomeLivreValido(k) && typeof v === "string")
       .map(([k, v]) => [k, v.slice(0, 1000)]),
   );
-  const gerado = preencherModelo(modelo, { ...registro.dados, livre: valoresLivres(t.camposLivres, campos) });
-  if ("erro" in gerado) return erroDoModelo(gerado);
-  const nomeArquivo = `${paraNome(t.nome) || "documento"}-${paraNome(registro.titulo) || "gerado"}.docx`;
+  const docx = preencherModelo(modelo, { ...registro.dados, livre: valoresLivres(t.camposLivres, campos) });
+  if ("erro" in docx) return erroDoModelo(docx);
+  const base = `${paraNome(t.nome) || "documento"}-${paraNome(registro.titulo) || "gerado"}`;
+  let conteudo = docx;
+  let pdf: Uint8Array | null = null;
+  if (formato === "pdf" || material) {
+    const r = await (opcoes.converter ?? converterDocxEmPdf)(a.tenant.id, docx, `${base}.docx`);
+    if ("erro" in r) return r;
+    pdf = r;
+    if (formato === "pdf" || material) conteudo = r;
+  }
+  const nomeArquivo = `${base}.${formato === "pdf" || material ? "pdf" : "docx"}`;
+  const tipo = formato === "pdf" || material ? "application/pdf" : TIPO_DOCX;
   const tr = await tradutor();
   const comentario = tr("templates.gerar.comentario", { nome: t.nome });
+  if (material) {
+    const m = t.alvo as MaterialDeTemplate;
+    const r = await criarVersaoDoEbook(
+      a,
+      alvoId,
+      {
+        material: m,
+        identidade: (opcoes.material?.identidade as never) ?? "tenant",
+        incluiValuation: Boolean(opcoes.material?.incluiValuation),
+        observacoes: opcoes.material?.observacoes ?? comentario,
+      },
+      { nome: nomeArquivo, conteudo: pdf! },
+    );
+    if ("erro" in r) return r;
+    // Word: fica ligado à versão, para editar no navegador e gerar o PDF de novo.
+    if (formato === "docx") await guardarWordDaVersao(a, r.id, docx);
+    await auditar(a, "template.gerado", "deal", alvoId, {
+      templateId: t.id,
+      material: m,
+      ebookVersaoId: r.id,
+      formato,
+    });
+    return { alvo: "material", dealId: alvoId, ebookVersaoId: r.id, numero: r.numero, nomeArquivo, formato };
+  }
   if (t.alvo === "negocio") {
     const r = await gravarDocumentoNoDataRoom(a, alvoId, {
       titulo: t.nome,
       etapaId: opcoes.etapaId ?? null,
       nomeArquivo,
-      conteudo: gerado,
-      tipo: TIPO_DOCX,
+      conteudo,
+      tipo,
       comentario,
     });
     if ("erro" in r) return r;
-    await auditar(a, "template.gerado", "deal", alvoId, { templateId: t.id, versaoId: r.versaoId });
-    return { alvo: "negocio", dealId: alvoId, versaoId: r.versaoId, nomeArquivo };
+    await auditar(a, "template.gerado", "deal", alvoId, { templateId: t.id, versaoId: r.versaoId, formato });
+    return { alvo: "negocio", dealId: alvoId, versaoId: r.versaoId, nomeArquivo, formato };
   }
   if (t.alvo === "oferta") {
     // Mesmo sigilo da oferta: a lista de acesso da versão é a da oferta.
@@ -514,8 +602,8 @@ export async function gerarDoTemplate(
       etapaId: opcoes.etapaId ?? null,
       categoria: /oferta|proposta/i,
       nomeArquivo,
-      conteudo: gerado,
-      tipo: TIPO_DOCX,
+      conteudo,
+      tipo,
       comentario,
       perfis: o.perfis,
       usuarios: o.usuarios,
@@ -527,18 +615,36 @@ export async function gerarDoTemplate(
       templateId: t.id,
       versaoId: r.versaoId,
       ofertaId: alvoId,
+      formato,
     });
-    return { alvo: "oferta", dealId: o.dealId, ofertaId: alvoId, versaoId: r.versaoId, nomeArquivo };
+    return { alvo: "oferta", dealId: o.dealId, ofertaId: alvoId, versaoId: r.versaoId, nomeArquivo, formato };
   }
   const inicio = await iniciarArquivoDoContrato(a, alvoId, {
     nomeArquivo,
-    tamanho: gerado.length,
+    tamanho: conteudo.length,
     comentario,
   });
   if ("erro" in inicio) return inicio;
-  await gravarArquivo(chaveDoArquivo(a.tenant.id, "contratos", alvoId, inicio.arquivoId), gerado, TIPO_DOCX);
+  await gravarArquivo(chaveDoArquivo(a.tenant.id, "contratos", alvoId, inicio.arquivoId), conteudo, tipo);
   const fim = await concluirArquivoDoContrato(a, inicio.arquivoId);
   if ("erro" in fim) return fim;
-  await auditar(a, "template.gerado", "contrato", alvoId, { templateId: t.id, arquivoId: inicio.arquivoId });
-  return { alvo: "contrato", contratoId: alvoId, arquivoId: inicio.arquivoId, nomeArquivo };
+  await auditar(a, "template.gerado", "contrato", alvoId, {
+    templateId: t.id,
+    arquivoId: inicio.arquivoId,
+    formato,
+  });
+  return { alvo: "contrato", contratoId: alvoId, arquivoId: inicio.arquivoId, nomeArquivo, formato };
+}
+
+/** O que a pessoa pode fazer com templates nas telas (criar a partir de documentos; editor de Word ligado). */
+export async function configuracaoDeTemplates(
+  acesso: Acesso | null,
+): Promise<{ ligado: boolean; podeCriar: boolean; editorDocx: boolean }> {
+  const a = exigirTenant(acesso);
+  const ligado = estaLigada("templatesDocx");
+  return {
+    ligado,
+    podeCriar: ligado && (await pode(a, "cadastros", "criar")),
+    editorDocx: editorDocxLigado(),
+  };
 }

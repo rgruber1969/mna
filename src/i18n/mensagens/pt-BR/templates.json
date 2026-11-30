@@ -1169,10 +1169,35 @@
       "camposLivresExplica": "Valores que não estão no cadastro. Vêm preenchidos com o exemplo do modelo; ajuste antes de gerar.",
       "botaoOferta": "Gerar documento",
       "naOferta": "Ele está no data room do negócio, com o mesmo acesso da oferta, e ligado a ela.",
-      "nenhumOferta": "Ainda não há template de oferta. Para criar um a partir de uma carta de intenções: em Configurações → Documentos → Templates, clique em Novo template, escolha o destino Oferta e envie a carta (Word ou PDF); confira as tags propostas e salve."
+      "nenhumOferta": "Ainda não há template de oferta. Para criar um a partir de uma carta de intenções: em Configurações → Documentos → Templates, clique em Novo template, escolha o destino Oferta e envie a carta (Word ou PDF); confira as tags propostas e salve.",
+      "nenhumDoTipo": "Ainda não há template do tipo {tipo}. Crie em Configurações → Documentos → Templates (destino {tipo}) ou use \"Transformar em template\" num documento já enviado nesta tela.",
+      "materialSemEditor": "Gerar e-book ou OnePager a partir de template precisa do servidor de edição (o material é sempre PDF, convertido a partir do Word). Peça ao administrador para configurá-lo.",
+      "formato": "Formato",
+      "emPdf": "Gerar em PDF",
+      "emWord": "Gerar em Word (a conferir no navegador)",
+      "emPdfExplica": "Gera o Word pelo template, converte em PDF e grava só o PDF. Não permite edição.",
+      "emWordExplica": "Grava o Word para conferir e editar no navegador; depois, \"Converter em PDF\" cria uma nova versão em PDF a partir do Word atual.",
+      "emWordSemEditor": "Grava o Word (sem o servidor de edição, a conferência é baixando o arquivo).",
+      "pdfSemEditor": "Indisponível: a conversão em PDF precisa do servidor de edição.",
+      "emPdfMaterialExplica": "A versão do material é o PDF, sem o Word para editar.",
+      "emWordMaterialExplica": "A versão do material é o PDF, e o Word fica ligado a ela: editar no navegador gera o PDF de novo (na mesma versão se estiver em revisão; numa nova se já aprovada).",
+      "identidade": "Identidade visual",
+      "identidades": {
+        "tenant": "Do escritório",
+        "vendedora": "Da vendedora",
+        "advisor": "Do advisor",
+        "combinada": "Combinada"
+      },
+      "incluiValuation": "Inclui o valuation",
+      "noMaterial": "É a versão {n} do material, em revisão.",
+      "converterEmPdf": "Converter em PDF",
+      "convertendo": "Convertendo…",
+      "convertido": "PDF criado como nova versão a partir do Word atual."
     },
     "editor": {
-      "salvarExplica": "Salvar substitui o arquivo do template. Os documentos já gerados não mudam."
+      "salvarExplica": "Salvar substitui o arquivo do template. Os documentos já gerados não mudam.",
+      "salvarExplicaContrato": "Salvar cria uma nova versão do arquivo do contrato (a anterior continua na lista).",
+      "salvarExplicaMaterial": "Salvar gera o PDF de novo: na mesma versão se ela ainda está em revisão; numa nova versão do material se já foi aprovada."
     },
     "erros": {
       "funcionalidadeDesligada": "Os templates não estão disponíveis neste ambiente.",
@@ -1194,7 +1219,10 @@
       "semPermissaoNoNegocio": "Você não pode criar documentos no data room deste negócio.",
       "nomeDoCampoLivre": "Nome de campo livre inválido ou repetido (use letras, números e sublinhado).",
       "cpf": "CPF não pode virar tag.",
-      "ofertaObrigatorio": "Escolha uma oferta que você possa ver."
+      "ofertaObrigatorio": "Escolha uma oferta que você possa ver.",
+      "pdfSemEditorParaGerar": "A conversão em PDF precisa do servidor de edição, que não está configurado.",
+      "conversaoEmPdf": "Não foi possível converter o Word em PDF. Tente de novo.",
+      "materialSemEditor": "Gerar e-book ou OnePager a partir de template precisa do servidor de edição."
     },
     "assuntos": {
       "negocio": "Negócio",

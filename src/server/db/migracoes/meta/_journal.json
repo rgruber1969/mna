@@ -505,6 +505,13 @@
       "when": 1796041141930,
       "tag": "0071_oferta_termos",
       "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1796044846171,
+      "tag": "0072_ebook_word",
+      "breakpoints": true
     }
   ]
 }
