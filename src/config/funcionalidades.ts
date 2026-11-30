@@ -21,11 +21,11 @@ export const FUNCIONALIDADES = {
   /** Item 18: valuation. */
   valuation: { item: 18, real: true },
   /** Item 19: e-book e OnePager. */
-  ebook: { item: 19, real: false },
+  ebook: { item: 19, real: true },
   /** Item 21: limpeza da auditoria com exportação. */
   limpezaDeAuditoria: { item: 21, real: false },
-  /** Item 22: exportação completa do negócio em PDF. */
-  exportacaoDoNegocio: { item: 22, real: false },
+  /** Item 22: exportação completa do negócio em PDF — fica para a versão futura (desligada). */
+  exportacaoDoNegocio: { item: 22, real: false, futura: true },
   /** Itens 28 e 29: tarefas automáticas e gatilhos configuráveis. */
   gatilhosDeTarefas: { item: 28, real: false },
   /** "Pergunte ao sistema": motor local (palavras-chave) e IA externa por tenant (ADR-0023). */
@@ -52,6 +52,8 @@ export function modoDa(
   id: Funcionalidade,
   ambiente: { FUNCIONALIDADES?: string; NODE_ENV?: string } = process.env,
 ): ModoDaFuncionalidade {
+  // Versão futura: desligada em todos os ambientes, até ser feita por completo.
+  if ("futura" in FUNCIONALIDADES[id]) return "desligada";
   const escolhido = lerConfiguracao(ambiente.FUNCIONALIDADES)[id];
   // "real" só vale para o que já foi construído de verdade.
   if (escolhido === "real" && !FUNCIONALIDADES[id].real) return "simulada";

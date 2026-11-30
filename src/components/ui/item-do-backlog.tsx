@@ -50,7 +50,6 @@ export function ItemDoBacklog({ tela }: { tela: TelaDoBacklog }) {
             </li>
           ))}
         </ul>
-        <p className="text-muted mt-3 text-xs">{t("rodape")}</p>
       </div>
     </>
   );

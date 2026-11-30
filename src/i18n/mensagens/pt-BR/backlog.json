@@ -2,7 +2,6 @@
   "backlog": {
     "rotulo": "Próximas versões",
     "titulo": "Previsto para esta tela",
-    "rodape": "Itens do backlog: \"versão cliente\" vem antes; \"versão futura\" depois dos primeiros clientes.",
     "versoes": {
       "cliente": "versão cliente",
       "futura": "versão futura"
