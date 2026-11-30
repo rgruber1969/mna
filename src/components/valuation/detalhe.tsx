@@ -1,7 +1,6 @@
 import { useTranslations } from "next-intl";
 import {
   CENARIOS,
-  METODOS,
   projecaoDoValuation,
   type DadosDoValuation,
   type ResultadoDoValuation,
@@ -70,6 +69,7 @@ export function PainelDoValuation({
       </div>
       <GraficoDoValuation
         valores={resultado.valores}
+        metodos={resultado.metodosNoComparativo}
         ponderado={resultado.ponderado}
         faixa={dados.faixa}
         ofertas={(comparacao?.ofertas ?? []).map((o) => ({
@@ -219,7 +219,7 @@ export function MetodosDoValuation({
           </>
         }
       >
-        {METODOS.map((m) => (
+        {resultado.metodosNoComparativo.map((m) => (
           <tr key={m} className={estiloTabela.linha}>
             <td className={`${td} font-medium`}>{t(`metodos.${m}`)}</td>
             <td className={`${td} text-muted text-xs`}>{t(`basesDeCalculo.${m}`, bases[m])}</td>

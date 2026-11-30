@@ -18,7 +18,14 @@ import { Janela } from "@/components/ui/janela";
 import { Aviso } from "@/components/ui/basicos";
 import { CampoDeValor } from "@/components/ui/campo-de-valor";
 import { lerNumero } from "@/config/ofertas";
-import { METODOS, type DadosDoValuation } from "@/config/valuation";
+import { Abas, PainelDeAba } from "@/components/ui/abas";
+import {
+  ABAS_DE_PREENCHIMENTO,
+  METODOS,
+  type AbaDePreenchimento,
+  type DadosDoValuation,
+  type Metodo,
+} from "@/config/valuation";
 
 const campo =
   "border-border bg-background text-text focus:border-primary w-full rounded-md border px-3 py-2 text-sm outline-none";
@@ -84,6 +91,7 @@ function Reais({ valor, mudar, rotulo }: { valor: number; mudar: (n: number) => 
 export function EditorDoValuation({ id, inicial }: { id: string; inicial: DadosDoValuation }) {
   const t = useTranslations("valuation.edicao");
   const tm = useTranslations("valuation.metodos");
+  const ta = useTranslations("valuation.edicao.abas");
   const router = useRouter();
   const [d, setD] = useState<DadosDoValuation>(inicial);
   const [pendente, iniciar] = useTransition();
@@ -113,49 +121,10 @@ export function EditorDoValuation({ id, inicial }: { id: string; inicial: DadosD
     URL.revokeObjectURL(url);
   }
 
-  return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        iniciar(async () => {
-          const r = await salvarValuationAcao(id, d);
-          if (r.erro) return setMsg({ tipo: "erro", texto: r.erro });
-          setMsg({ tipo: "ok", texto: t("salvo") });
-          router.refresh();
-        });
-      }}
-    >
-      {msg && <Aviso tipo={msg.tipo === "ok" ? "ok" : undefined}>{msg.texto}</Aviso>}
-      <div className="border-border mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-dashed p-4 text-sm">
-        <span className="text-text font-medium">{t("planilha")}</span>
-        <button type="button" onClick={baixarModelo} className="text-primary font-medium">
-          {t("baixarModelo")}
-        </button>
-        <label className="text-primary cursor-pointer font-medium">
-          {t("importarPlanilha")}
-          <input
-            type="file"
-            accept=".xlsx"
-            className="sr-only"
-            onChange={(e) => {
-              const arquivo = e.target.files?.[0];
-              e.target.value = "";
-              if (!arquivo) return;
-              const fd = new FormData();
-              fd.set("arquivo", arquivo);
-              iniciar(async () => {
-                const r = await importarPlanilhaDoValuationAcao(id, fd);
-                if (r.erro || !r.dados) return setMsg({ tipo: "erro", texto: r.erro ?? "" });
-                setD(r.dados);
-                setVersaoDosCampos((n) => n + 1);
-                setMsg({ tipo: "ok", texto: t("planilhaImportada") });
-              });
-            }}
-          />
-        </label>
-        <span className="text-muted text-xs">{t("planilhaAjuda")}</span>
-      </div>
-      <div key={versaoDosCampos}>
+  // Uma aba por parte do preenchimento; os métodos na ordem de METODOS (começa pelo fluxo de caixa).
+  const paineis: Record<AbaDePreenchimento, ReactNode> = {
+    dados: (
+      <>
         <Secao titulo={t("gerais")}>
           <div className="grid gap-4 sm:grid-cols-2">
             <Rotulo texto={t("titulo")}>
@@ -185,7 +154,6 @@ export function EditorDoValuation({ id, inicial }: { id: string; inicial: DadosD
             </Rotulo>
           </div>
         </Secao>
-
         <Secao titulo={t("dre")}>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -234,7 +202,10 @@ export function EditorDoValuation({ id, inicial }: { id: string; inicial: DadosD
             </table>
           </div>
         </Secao>
-
+      </>
+    ),
+    dcf: (
+      <>
         <Secao titulo={t("projecao")}>
           <div className="grid gap-4 sm:grid-cols-5">
             {d.projecao.map((p, i) => (
@@ -281,7 +252,6 @@ export function EditorDoValuation({ id, inicial }: { id: string; inicial: DadosD
             </Rotulo>
           </div>
         </Secao>
-
         <Secao titulo={t("wacc")}>
           <label className="text-text mb-3 flex items-center gap-2 text-sm">
             <input
@@ -341,35 +311,11 @@ export function EditorDoValuation({ id, inicial }: { id: string; inicial: DadosD
           </div>
           <p className="text-muted mt-3 text-xs">{t("waccAjuda")}</p>
         </Secao>
-
-        <Secao titulo={t("ponte")}>
-          <div className="grid gap-4 sm:grid-cols-3">
-            <Rotulo texto={t("dividaLiquida")}>
-              <Reais
-                valor={d.dividaLiquida}
-                mudar={(dividaLiquida) => muda({ dividaLiquida })}
-                rotulo={t("dividaLiquida")}
-              />
-            </Rotulo>
-            <Rotulo texto={t("contingencias")}>
-              <Reais
-                valor={d.contingencias}
-                mudar={(contingencias) => muda({ contingencias })}
-                rotulo={t("contingencias")}
-              />
-            </Rotulo>
-            <Rotulo texto={t("capitalDeGiro")}>
-              <Numero
-                valor={d.ajusteCapitalDeGiro ?? 0}
-                mudar={(ajusteCapitalDeGiro) => muda({ ajusteCapitalDeGiro })}
-                rotulo={t("capitalDeGiro")}
-              />
-            </Rotulo>
-          </div>
-          <p className="text-muted mt-3 text-xs">{t("ponteAjuda")}</p>
-        </Secao>
-
-        <Secao titulo={t("outrosMetodos")}>
+      </>
+    ),
+    multiplos: (
+      <>
+        <Secao titulo={t("metodoMultiplos")}>
           <div className="grid gap-4 sm:grid-cols-3">
             <Rotulo texto={t("evEbitda")}>
               <Numero
@@ -399,22 +345,13 @@ export function EditorDoValuation({ id, inicial }: { id: string; inicial: DadosD
                 rotulo={t("arr")}
               />
             </Rotulo>
-            <Rotulo texto={t("regraDeBolso")}>
-              <Numero
-                valor={d.regraDeBolso}
-                mudar={(regraDeBolso) => muda({ regraDeBolso })}
-                rotulo={t("regraDeBolso")}
-              />
-            </Rotulo>
-            <Rotulo texto={t("patrimonial")}>
-              <Reais
-                valor={d.patrimonioLiquidoAjustado}
-                mudar={(patrimonioLiquidoAjustado) => muda({ patrimonioLiquidoAjustado })}
-                rotulo={t("patrimonial")}
-              />
-            </Rotulo>
           </div>
-          <p className="text-text mt-4 mb-2 text-sm font-medium">{t("transacoes")}</p>
+        </Secao>
+      </>
+    ),
+    transacoes: (
+      <>
+        <Secao titulo={t("metodoTransacoes")}>
           {d.transacoes.map((x, i) => (
             <div key={i} className="mb-2 grid grid-cols-[1fr_96px_96px_auto] items-center gap-2">
               <input
@@ -462,8 +399,74 @@ export function EditorDoValuation({ id, inicial }: { id: string; inicial: DadosD
           >
             + {t("adicionarTransacao")}
           </button>
+          <p className="text-muted mt-3 text-xs">{t("transacoesAjuda")}</p>
         </Secao>
-
+      </>
+    ),
+    patrimonial: (
+      <>
+        <Secao titulo={t("metodoPatrimonial")}>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Rotulo texto={t("patrimonial")}>
+              <Reais
+                valor={d.patrimonioLiquidoAjustado}
+                mudar={(patrimonioLiquidoAjustado) => muda({ patrimonioLiquidoAjustado })}
+                rotulo={t("patrimonial")}
+              />
+            </Rotulo>
+          </div>
+          <p className="text-muted mt-3 text-xs">{t("patrimonialAjuda")}</p>
+        </Secao>
+      </>
+    ),
+    regraDeBolso: (
+      <>
+        <Secao titulo={t("metodoRegraDeBolso")}>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Rotulo texto={t("regraDeBolso")}>
+              <Numero
+                valor={d.regraDeBolso}
+                mudar={(regraDeBolso) => muda({ regraDeBolso })}
+                rotulo={t("regraDeBolso")}
+              />
+            </Rotulo>
+          </div>
+          <p className="text-muted mt-3 text-xs">{t("regraDeBolsoAjuda")}</p>
+        </Secao>
+      </>
+    ),
+    ajustes: (
+      <>
+        <Secao titulo={t("ponte")}>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Rotulo texto={t("dividaLiquida")}>
+              <Reais
+                valor={d.dividaLiquida}
+                mudar={(dividaLiquida) => muda({ dividaLiquida })}
+                rotulo={t("dividaLiquida")}
+              />
+            </Rotulo>
+            <Rotulo texto={t("contingencias")}>
+              <Reais
+                valor={d.contingencias}
+                mudar={(contingencias) => muda({ contingencias })}
+                rotulo={t("contingencias")}
+              />
+            </Rotulo>
+            <Rotulo texto={t("capitalDeGiro")}>
+              <Numero
+                valor={d.ajusteCapitalDeGiro ?? 0}
+                mudar={(ajusteCapitalDeGiro) => muda({ ajusteCapitalDeGiro })}
+                rotulo={t("capitalDeGiro")}
+              />
+            </Rotulo>
+          </div>
+          <p className="text-muted mt-3 text-xs">{t("ponteAjuda")}</p>
+        </Secao>
+      </>
+    ),
+    pesos: (
+      <>
         <Secao titulo={t("pesosECenarios")}>
           <div className="grid gap-4 sm:grid-cols-5">
             {METODOS.map((m) => (
@@ -506,7 +509,10 @@ export function EditorDoValuation({ id, inicial }: { id: string; inicial: DadosD
             ))}
           </div>
         </Secao>
-
+      </>
+    ),
+    faixa: (
+      <>
         <Secao titulo={t("faixaETese")}>
           <div className="grid gap-4 sm:grid-cols-2">
             <Rotulo texto={t("minimo")}>
@@ -564,7 +570,10 @@ export function EditorDoValuation({ id, inicial }: { id: string; inicial: DadosD
             </Rotulo>
           </div>
         </Secao>
-
+      </>
+    ),
+    vendedoras: (
+      <>
         <Secao titulo={t("rateio")}>
           {d.vendedoras.map((x, i) => (
             <div key={i} className="mb-2 grid grid-cols-[1fr_96px_auto] items-center gap-2">
@@ -610,7 +619,10 @@ export function EditorDoValuation({ id, inicial }: { id: string; inicial: DadosD
             />
           </Rotulo>
         </Secao>
-
+      </>
+    ),
+    visaoDoComprador: (
+      <>
         <Secao titulo={t("comprador")}>
           <label className="text-text mb-3 flex items-center gap-2 text-sm">
             <input
@@ -654,6 +666,74 @@ export function EditorDoValuation({ id, inicial }: { id: string; inicial: DadosD
             ))}
           </div>
         </Secao>
+      </>
+    ),
+  };
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        iniciar(async () => {
+          const r = await salvarValuationAcao(id, d);
+          if (r.erro) return setMsg({ tipo: "erro", texto: r.erro });
+          setMsg({ tipo: "ok", texto: t("salvo") });
+          router.refresh();
+        });
+      }}
+    >
+      {msg && <Aviso tipo={msg.tipo === "ok" ? "ok" : undefined}>{msg.texto}</Aviso>}
+      <div className="border-border mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-dashed p-4 text-sm">
+        <span className="text-text font-medium">{t("planilha")}</span>
+        <button type="button" onClick={baixarModelo} className="text-primary font-medium">
+          {t("baixarModelo")}
+        </button>
+        <label className="text-primary cursor-pointer font-medium">
+          {t("importarPlanilha")}
+          <input
+            type="file"
+            accept=".xlsx"
+            className="sr-only"
+            onChange={(e) => {
+              const arquivo = e.target.files?.[0];
+              e.target.value = "";
+              if (!arquivo) return;
+              const fd = new FormData();
+              fd.set("arquivo", arquivo);
+              iniciar(async () => {
+                const r = await importarPlanilhaDoValuationAcao(id, fd);
+                if (r.erro || !r.dados) return setMsg({ tipo: "erro", texto: r.erro ?? "" });
+                setD(r.dados);
+                setVersaoDosCampos((n) => n + 1);
+                setMsg({ tipo: "ok", texto: t("planilhaImportada") });
+              });
+            }}
+          />
+        </label>
+        <span className="text-muted text-xs">{t("planilhaAjuda")}</span>
+      </div>
+      <div key={versaoDosCampos}>
+        <Abas
+          parametro="secao"
+          vertical
+          abas={ABAS_DE_PREENCHIMENTO.map((id) => ({
+            id,
+            rotulo: (METODOS as readonly string[]).includes(id)
+              ? `${tm(id as Metodo)} (${d.pesos[id as Metodo]}%)`
+              : ta(id as Exclude<AbaDePreenchimento, Metodo>),
+            grupo: (METODOS as readonly string[]).includes(id)
+              ? ta("grupoMetodos")
+              : id === "dados"
+                ? ta("grupoBase")
+                : ta("grupoResultado"),
+          }))}
+        >
+          {ABAS_DE_PREENCHIMENTO.map((id) => (
+            <PainelDeAba key={id} id={id}>
+              {paineis[id]}
+            </PainelDeAba>
+          ))}
+        </Abas>
       </div>
       <div className="flex justify-end">
         <button type="submit" disabled={pendente} className={botao}>

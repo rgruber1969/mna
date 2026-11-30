@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  ABAS_DE_PREENCHIMENTO,
   METODOS,
+  PESOS_PADRAO,
+  metodosNoComparativo,
   VALUATION_DE_EXEMPLO,
   evPorFluxoDeCaixa,
   ponderar,
@@ -98,5 +101,37 @@ describe("valuation: WACC por componentes, ponte e visão do comprador (V2)", ()
     expect(v.dre.map((x) => x.ano)).toEqual([2024, 2025, 2026]);
     expect(v.projecao).toHaveLength(5);
     expect(Object.values(v.pesos).reduce((a, b) => a + b, 0)).toBe(100);
+  });
+});
+
+describe("pesos padrão e comparativo (decisão de 2026-11-30)", () => {
+  it("métodos na ordem: fluxo de caixa, múltiplos, transações, patrimonial, regra de bolso", () => {
+    expect(METODOS).toEqual(["dcf", "multiplos", "transacoes", "patrimonial", "regraDeBolso"]);
+  });
+
+  it("valuation novo: 40% fluxo de caixa, 30% múltiplos, 30% transações; os 2 últimos zerados", () => {
+    expect(PESOS_PADRAO).toEqual({ dcf: 40, multiplos: 30, transacoes: 30, patrimonial: 0, regraDeBolso: 0 });
+    expect(valuationEmBranco("T", "E", 2026).pesos).toEqual(PESOS_PADRAO);
+    // Cópia: mudar o valuation não muda o padrão.
+    valuationEmBranco("T", "E", 2026).pesos.dcf = 1;
+    expect(PESOS_PADRAO.dcf).toBe(40);
+  });
+
+  it("métodos com peso 0 ficam fora do comparativo, também nos valuations já gravados", () => {
+    const novo = { ...VALUATION_DE_EXEMPLO, pesos: { ...PESOS_PADRAO } };
+    expect(resultadoDoValuation(novo).metodosNoComparativo).toEqual(["dcf", "multiplos", "transacoes"]);
+    // Valuation gravado com os pesos antigos mantém os seus (todos com peso aparecem).
+    expect(resultadoDoValuation(VALUATION_DE_EXEMPLO).metodosNoComparativo).toEqual([...METODOS]);
+    expect(
+      metodosNoComparativo({ dcf: 50, multiplos: 0, transacoes: 0, patrimonial: 0, regraDeBolso: 50 }),
+    ).toEqual(["dcf", "regraDeBolso"]);
+  });
+
+  it("abas de preenchimento: dados gerais e depois os métodos na ordem, começando pelo fluxo de caixa", () => {
+    const i = ABAS_DE_PREENCHIMENTO.indexOf("dcf");
+    expect(ABAS_DE_PREENCHIMENTO[0]).toBe("dados");
+    expect(ABAS_DE_PREENCHIMENTO.slice(i, i + METODOS.length)).toEqual([...METODOS]);
+    expect(i).toBe(1);
+    expect(new Set(ABAS_DE_PREENCHIMENTO).size).toBe(ABAS_DE_PREENCHIMENTO.length);
   });
 });

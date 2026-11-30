@@ -122,6 +122,19 @@ describe("valuations reais", () => {
     // Saídas.
     const pdf = await exportarValuation(acesso("ana"), r.id, "pdf");
     expect(Buffer.from(pdf!.conteudo.subarray(0, 4)).toString()).toBe("%PDF");
+    // Valuation novo: pesos padrão (40/30/30); patrimonial e regra de bolso (peso 0) ficam fora do PDF.
+    expect(tela.dados.pesos).toEqual({
+      dcf: 40,
+      multiplos: 30,
+      transacoes: 30,
+      patrimonial: 0,
+      regraDeBolso: 0,
+    });
+    expect(tela.resultado.metodosNoComparativo).toEqual(["dcf", "multiplos", "transacoes"]);
+    const textoDoPdf = Buffer.from(pdf!.conteudo).toString("latin1");
+    expect(textoDoPdf).toContain("  dcf:");
+    expect(textoDoPdf).not.toContain("patrimonial:");
+    expect(textoDoPdf).not.toContain("regraDeBolso:");
     const xlsx = await exportarValuation(acesso("ana"), r.id, "xlsx");
     expect(xlsx!.nome.endsWith(".xlsx")).toBe(true);
     // Exclusão: só quem criou ou administrador.

@@ -517,7 +517,12 @@ export async function exportarValuation(
   if (!t) return null;
   const { dados: d, resultado: r, ponte } = t;
   const nomeBase = d.titulo.replace(/[^\p{L}\p{N} _-]/gu, "").trim() || "valuation";
-  const metodos: [string, number, number][] = METODOS.map((m) => [m, r.valores[m], d.pesos[m]]);
+  // Só os métodos com peso entram no comparativo (os zerados ficam fora do PDF e do Excel).
+  const metodos: [string, number, number][] = r.metodosNoComparativo.map((m) => [
+    m,
+    r.valores[m],
+    d.pesos[m],
+  ]);
   await auditar(a, "valuation.exportado", "valuation", id, { formato });
   if (formato === "xlsx") {
     const conteudo = planilhaComAbas([
