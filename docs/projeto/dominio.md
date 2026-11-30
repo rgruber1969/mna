@@ -1193,12 +1193,16 @@ Aba **Pedidos** no negócio, sem recortes da proposta acima:
 * **Servidor MCP** só de leitura em `/api/mcp` de cada escritório (JSON-RPC
   sobre HTTP): 13 consultas sobre os mesmos serviços da API v1 (negócios,
   etapas, tarefas, documentos e busca, pedidos, ofertas, empresas, pessoas).
-  Entra só com chave de API (nunca o login das telas); valem as permissões
-  do perfil da chave e o sigilo entre lados e compradoras; cada consulta é
-  auditada ("Consulta por assistente de IA (MCP)").
-* **Conectar:** Claude Code e Claude Desktop pela chave (guia em
-  Configurações › APIs e IA); claude.ai e ChatGPT dependem de OAuth (a
-  decidir).
+  Entra com chave de API ou com o login da própria pessoa por OAuth
+  (ADR-0028; nunca o cookie das telas); valem as permissões do perfil da
+  chave ou da pessoa que autorizou e o sigilo entre lados e compradoras;
+  cada consulta é auditada ("Consulta por assistente de IA (MCP)").
+* **Conectar (construído em 2026-11-30):** claude.ai, ChatGPT e o modo de
+  voz do app do Claude pelo login da pessoa (OAuth), com tela "Autorizar
+  conexão"; Claude Code e Claude Desktop pela chave (ou OAuth no Claude
+  Code). Guia em Configurações › APIs e IA › IA e MCP. Conexões
+  autorizadas: a pessoa vê e revoga em Minha conta; o administrador, as do
+  tenant em IA e MCP. Regras em autenticacao-e-sessao.md.
 * **Ctrl K:** além de páginas e ações, acha até 5 negócios, 5 empresas e 5
   pessoas pelo termo, só entre o que a pessoa vê nas listas.
 

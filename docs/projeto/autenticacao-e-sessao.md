@@ -164,3 +164,35 @@ Só para agilizar testes locais: entrar informando apenas o e-mail.
   link de download auditado, busca), tarefas (lista e criação), mensagens
   (conversas, leitura e envio) e cadastros (empresas e pessoas, dados
   sensíveis mascarados).
+
+## OAuth do MCP (ADR-0028; construído em 2026-11-30)
+
+Para o claude.ai, o ChatGPT e o modo de voz do app do Claude, que conectam
+servidores MCP pelo login da própria pessoa.
+
+* **Servidor OAuth do Better Auth** (`@better-auth/oauth-provider`), em cada
+  endereço de tenant: registro dinâmico de clientes (aberto, como o MCP
+  pede), código de autorização com PKCE (S256) e tokens opacos guardados só
+  como hash. Metadados em `/.well-known/oauth-protected-resource/api/mcp`
+  (recurso) e `/.well-known/oauth-authorization-server/api/auth`
+  (servidor). Das rotas do Better Auth, só as do OAuth respondem por HTTP.
+* **Token preso ao tenant:** vale só no endereço em que foi autorizado e só
+  para o MCP desse endereço; em outro tenant, 401. Escopo único
+  `mcp:leitura` (mais `offline_access`, para renovar sem novo login).
+* **Antes de autorizar:** login no tenant, vínculo ativo e, quando exigido,
+  sessão com dois fatores (ou configurar o 2FA). Sem login, a pessoa vai à
+  tela de entrada e, depois de entrar, volta ao pedido.
+* **Tela "Autorizar conexão":** nome do aplicativo (informado por ele),
+  endereço de retorno, em nome de quem, escritório, só leitura. Autorizar
+  ou recusar ficam na auditoria.
+* **O token age como a pessoa:** mesmas permissões e sigilo; vínculo
+  revogado ou 2FA passado a obrigatório sem fator cadastrado cortam o
+  acesso na hora. Validade: 1 hora (acesso) e 30 dias (renovação). A
+  conexão não depende da sessão das telas (sair não desconecta o
+  assistente).
+* **Revogação:** a pessoa vê e revoga as conexões em Minha conta; o
+  administrador vê e revoga as do tenant em Configurações › APIs e IA ›
+  IA e MCP. Revogar apaga o consentimento e invalida os tokens na hora
+  (auditado).
+* A chave de API continua valendo para integrações, Claude Code e Claude
+  Desktop.

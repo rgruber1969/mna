@@ -24,7 +24,8 @@ em valor presente, versões, quem vê, PDF e Excel), com taxa livre de risco
 do Banco Central e planilha-modelo para baixar e importar; e-book e
 OnePager montados no sistema, também em PPTX e em página web com link
 privado; notas internas do negócio (áreas restritas); busca no texto das
-mensagens; servidor MCP só de leitura; Ctrl K em negócios, empresas e
+mensagens; servidor MCP só de leitura, com OAuth para claude.ai, ChatGPT
+e modo de voz do Claude (ADR-0028); Ctrl K em negócios, empresas e
 pessoas, com "Perguntar ao sistema"; IA externa no "Pergunte ao sistema",
 etapa 1 (ADR-0023); aba "APIs e IA" (APIs; IA e MCP); assinatura
 eletrônica pela ZapSign (ADR-0024); editor completo de tema (ADR-0025);
@@ -71,7 +72,6 @@ de referência de beta e prêmios no console. Detalhes em `dominio.md`.
     possíveis (tabela da RGRUBER ou provedor pago), escolhido por
     configuração, sem mudar as telas; cache diário no servidor; cada
     número mostra a fonte e a data. Exige ADR na hora da contratação.
-* **MCP — conectores do claude.ai e do ChatGPT:** OAuth pelo próprio Better Auth decidido em 2026-11-30 (ADR-0028), em implementação.
 
 ## Dúvidas pendentes
 
@@ -105,8 +105,6 @@ de referência de beta e prêmios no console. Detalhes em `dominio.md`.
 - [ ] [Mensagens] Opção "Enviar também por e-mail" na tela da mensagem
       (a decidir: o texto vai no e-mail ou só o link).
 
-- [ ] [MCP] **MCP por voz:** perguntar ao sistema falando, pelo modo de voz do app do Claude (celular ou desktop) conectado ao servidor MCP; depende do OAuth no MCP (item abaixo); sem código próprio de voz.
-
 ### Esforço M
 
 - [ ] [Valuation] Tabela de referência de beta e prêmios no console da
@@ -133,8 +131,6 @@ de referência de beta e prêmios no console. Detalhes em `dominio.md`.
       vez e aproveitada por três funções: cadastro por documento
       (ADR-0021), busca por conteúdo dos escaneados (ADR-0022) e
       anonimização de imagens e escaneados.
-- [ ] [MCP] OAuth no servidor MCP para conectar o claude.ai (web) e o
-      ChatGPT (decisão acima: quando houver demanda).
 - [ ] [Integrações] Sistemas externos consumindo a API (a identificar; o
       esforço depende de quais forem).
 - [ ] [Contratos] Lançamento das apurações mensais dos honorários
@@ -163,6 +159,7 @@ de referência de beta e prêmios no console. Detalhes em `dominio.md`.
 
 ## Versão futura
 
+- [ ] [Negócios] **Exportação completa do negócio em PDF** (item 22 da V1): dados, etapas, documentos, ofertas, tarefas e mensagens com o sigilo de quem exporta; retirada da tela em 2026-11-30 até ser feita por completo (o código das mensagens na exportação já existe).
 - [ ] [Acesso] Redefinição de 2FA aprovada pelos administradores dos outros
       tenants que exigem 2FA da pessoa, sem precisar da RGRUBER.
 - [ ] [Acesso] Modelos de perfis mantidos pela RGRUBER no console, que os
