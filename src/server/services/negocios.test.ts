@@ -72,6 +72,7 @@ import {
 } from "./etapas";
 import { moverNegocioParaEtapa, quadroDeNegocios } from "./negocios-kanban";
 import {
+  acessoDoUltimoEnvio,
   alterarAcessoDaVersao,
   concluirEnvio,
   dataRoomDoNegocio,
@@ -985,6 +986,34 @@ describe("data room", () => {
       erro: "documentos.erros.naoExcluivel",
     });
     expect(await excluirVersao(acesso("gestor"), v1.versaoId)).toEqual({ ok: true });
+  });
+
+  it("mesmas permissões do último documento enviado no negócio, com os nomes", async () => {
+    const pdf = pdfComTexto(["PERMISSOES DO ULTIMO ENVIO"]);
+    const advogado = await perfilDeDeal("advogado");
+    const v = await enviar("ultimo.pdf", pdf, "gestor", {
+      titulo: "Último enviado (fictício)",
+      perfis: [advogado],
+      usuarios: [contas.advv],
+    });
+    if (!("versaoId" in v)) throw new Error(v.erro);
+    // Envio começado e não concluído não conta.
+    await iniciarEnvio(acesso("gestor"), negocioId, {
+      titulo: "Envio interrompido",
+      etapaId: null,
+      nomeArquivo: "x.pdf",
+      tamanho: 10,
+      perfis: [],
+      usuarios: [],
+      todos: true,
+    });
+    const u = await acessoDoUltimoEnvio(acesso("gestor"), negocioId);
+    expect(u).toMatchObject({ titulo: "Último enviado (fictício)", numero: 1, todos: false });
+    expect(u!.perfis.map((p) => p.id)).toEqual([advogado]);
+    expect(u!.perfis[0].nome).toBeTruthy();
+    expect(u!.usuarios.map((x) => x.id)).toEqual([contas.advv]);
+    expect(u!.usuarios[0].nome).toBeTruthy();
+    expect(await acessoDoUltimoEnvio(acesso("gestor"), "nao-e-uuid")).toBeNull();
   });
 
   it("assinatura eletrônica (ADR-0024): token criptografado, envio, aviso automático e PDF assinado", async () => {

@@ -344,8 +344,8 @@ export type DataRoom = {
   /** Etapas e subetapas em que a pessoa pode enviar (null = geral). */
   destinos: { id: string | null; nome: string }[];
   categorias: { id: string; nome: string }[];
-  /** Todas as etapas do negócio (para o filtro). */
-  etapas: { id: string; nome: string }[];
+  /** Todas as etapas do negócio (para o filtro; a etapa inclui as subetapas). */
+  etapas: { id: string; nome: string; paiId: string | null }[];
   opcoesDeAcesso: {
     perfis: { id: string; nome: string }[];
     usuarios: { id: string; nome: string; lado: string | null }[];
@@ -547,7 +547,11 @@ async function dataRoomDoNegocioSemCache(acesso: Acesso | null, dealId: string):
     documentos,
     destinos,
     categorias,
-    etapas: ordenarEtapas(ctx.etapas).map((e) => ({ id: e.id, nome: nomeEtapa.get(e.id) ?? e.nome })),
+    etapas: ordenarEtapas(ctx.etapas).map((e) => ({
+      id: e.id,
+      nome: nomeEtapa.get(e.id) ?? e.nome,
+      paiId: e.paiId ?? null,
+    })),
     opcoesDeAcesso: {
       perfis: [
         ...new Map(participantes.map((p) => [p.perfilId!, { id: p.perfilId!, nome: p.perfil }])).values(),
@@ -1049,6 +1053,71 @@ export async function acessoDaUltimaVersao(acesso: Acesso | null, documentoId: s
     todos: visivel.v.todos,
     perfis: linhas.flatMap((l) => (l.perfilId ? [l.perfilId] : [])),
     usuarios: linhas.flatMap((l) => (l.usuarioId ? [l.usuarioId] : [])),
+  };
+}
+
+export type AcessoDoUltimoEnvio = {
+  documentoId: string;
+  titulo: string;
+  numero: number;
+  todos: boolean;
+  perfis: { id: string; nome: string }[];
+  usuarios: { id: string; nome: string }[];
+};
+
+/**
+ * Lista de acesso da última versão que a pessoa enviou neste negócio (atalho
+ * "Usar as mesmas permissões do último documento que você enviou"), já com
+ * os nomes para mostrar antes de aplicar. Só perfis e pessoas que ela pode
+ * escolher hoje (os mesmos de "Quem pode ver"); null se ainda não enviou nada.
+ */
+export async function acessoDoUltimoEnvio(
+  acesso: Acesso | null,
+  dealId: string,
+): Promise<AcessoDoUltimoEnvio | null> {
+  const a = exigirTenant(acesso);
+  if (!uuidValido(dealId)) return null;
+  const [ultima] = await comTenant(a.tenant.id, (tx) =>
+    tx
+      .select({
+        id: documentoVersao.id,
+        numero: documentoVersao.numero,
+        todos: documentoVersao.todos,
+        documentoId: documento.id,
+        titulo: documento.titulo,
+      })
+      .from(documentoVersao)
+      .innerJoin(documento, eq(documento.id, documentoVersao.documentoId))
+      .where(
+        and(
+          eq(documento.dealId, dealId),
+          eq(documentoVersao.enviadoPor, a.usuario.id),
+          sql`${documentoVersao.situacao} <> 'enviando'`,
+        ),
+      )
+      .orderBy(desc(documentoVersao.criadoEm))
+      .limit(1),
+  );
+  if (!ultima) return null;
+  const dr = await dataRoomDoNegocioSemCache(a, dealId);
+  if (!dr) return null;
+  const linhas = await comTenant(a.tenant.id, (tx) =>
+    tx
+      .select({ perfilId: versaoAcesso.perfilId, usuarioId: versaoAcesso.usuarioId })
+      .from(versaoAcesso)
+      .where(eq(versaoAcesso.versaoId, ultima.id)),
+  );
+  const perfis = new Set(linhas.flatMap((l) => (l.perfilId ? [l.perfilId] : [])));
+  const usuarios = new Set(linhas.flatMap((l) => (l.usuarioId ? [l.usuarioId] : [])));
+  return {
+    documentoId: ultima.documentoId,
+    titulo: ultima.titulo,
+    numero: ultima.numero,
+    todos: ultima.todos,
+    perfis: dr.opcoesDeAcesso.perfis.filter((p) => perfis.has(p.id)),
+    usuarios: dr.opcoesDeAcesso.usuarios
+      .filter((u) => usuarios.has(u.id))
+      .map((u) => ({ id: u.id, nome: u.nome })),
   };
 }
 
