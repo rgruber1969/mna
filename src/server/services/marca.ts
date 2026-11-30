@@ -91,25 +91,41 @@ export async function marcaDoTenant(tenantId: string): Promise<Marca | null> {
   return t ? montarMarca(t) : null;
 }
 
-/** Bytes do logo para fundo claro, para embutir nos e-mails. */
+/**
+ * Logo em SVG: chave do PNG gerado dele (e-mails e materiais, onde SVG não
+ * aparece), guardado ao lado com o mesmo nome. Para outras imagens: null.
+ */
+export function chaveDoPngDoSvg(chave: string): string | null {
+  return chave.endsWith(".svg") ? chave.replace(/\.svg$/, ".email.png") : null;
+}
+
+/** Bytes (PNG) do logo para fundo claro, para embutir nos e-mails; de logo SVG, o PNG gerado dele. */
 export async function logoParaEmail(tenantId: string): Promise<Uint8Array | null> {
   const [t] = await banco().select({ logo: tenant.logoClaro }).from(tenant).where(eq(tenant.id, tenantId));
-  return t?.logo ? lerArquivo(t.logo) : null;
+  if (!t?.logo) return null;
+  return lerArquivo(chaveDoPngDoSvg(t.logo) ?? t.logo);
 }
 
 /**
  * Bytes de uma imagem da marca, para o endereço público. Só serve o arquivo
  * ATUAL de um tenant ativo (imagens antigas ou de tenant suspenso: nada).
  */
-export async function lerImagemDaMarca(tenantId: string, arquivo: string): Promise<Uint8Array | null> {
-  if (!z.uuid().safeParse(tenantId).success || !/^[a-z-]+-[0-9a-f]{16}\.png$/.test(arquivo)) return null;
+export async function lerImagemDaMarca(
+  tenantId: string,
+  arquivo: string,
+): Promise<{ conteudo: Uint8Array; tipo: "image/png" | "image/svg+xml" } | null> {
+  if (!z.uuid().safeParse(tenantId).success || !/^[a-z-]+-[0-9a-f]{16}\.(png|svg)$/.test(arquivo))
+    return null;
   const [t] = await banco()
     .select(colunas)
     .from(tenant)
     .where(and(eq(tenant.id, tenantId), isNull(tenant.suspensoEm)));
   if (!t) return null;
   const chave = [t.logoClaro, t.logoEscuro, t.icone].find((c) => c?.endsWith(`/${arquivo}`));
-  return chave ? lerArquivo(chave) : null;
+  if (!chave) return null;
+  const conteudo = await lerArquivo(chave);
+  if (!conteudo) return null;
+  return { conteudo, tipo: chave.endsWith(".svg") ? "image/svg+xml" : "image/png" };
 }
 
 /** Marca do tenant para os e-mails: nome de exibição, cor primária e logo (fundo claro). */

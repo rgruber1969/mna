@@ -32,7 +32,9 @@
       "escolhaImagem": "Escolha uma imagem.",
       "imagemGrande": "A imagem deve ter até 2 MB.",
       "imagemBloqueada": "A imagem foi bloqueada pelo antivírus e não foi guardada.",
-      "formatoImagem": "Envie uma imagem JPG, PNG ou WebP.",
+      "formatoImagem": "Envie uma imagem JPG, PNG, WebP ou SVG (SVG só nos logos).",
+      "svgSoNosLogos": "O ícone da aba precisa ser JPG, PNG ou WebP; SVG é aceito só nos logos.",
+      "svgGrande": "O logo em SVG deve ter até 512 KB.",
       "entreDeNovoFoto": "Entre de novo para alterar a foto.",
       "contrastePrimaria": "A cor primária é usada em textos e links sobre fundo branco e ficou com contraste {razao}:1 (mínimo {minimo}:1). Escolha um tom mais escuro.",
       "contrasteSemTexto": "Nenhuma cor de texto fica legível sobre a cor primária. Escolha outro tom.",
@@ -272,7 +274,7 @@
       "titulo": "Identidade visual",
       "texto": "Nome, cores e fonte das telas e dos e-mails do tenant. As cores precisam ser legíveis: combinações com pouco contraste são recusadas.",
       "logosTitulo": "Logos e ícone",
-      "logosTexto": "JPG, PNG ou WebP, até 2 MB. Prefira fundo transparente. O sistema reduz e regrava a imagem.",
+      "logosTexto": "Logos: JPG, PNG, WebP ou SVG; ícone: JPG, PNG ou WebP. Até 2 MB (SVG até 512 KB). Prefira fundo transparente. O sistema reduz e regrava as imagens; o SVG é higienizado (sem scripts nem referências externas) e ganha uma cópia em PNG para os e-mails.",
       "logoClaro": {
         "titulo": "Logo para fundo claro",
         "explicacao": "Topo das telas e e-mails."

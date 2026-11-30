@@ -324,7 +324,11 @@ export function FormImagemDaMarca({
           name="imagem"
           required
           aria-label={t("arquivo", { titulo })}
-          accept="image/png,image/jpeg,image/webp"
+          accept={
+            tipo === "icone"
+              ? "image/png,image/jpeg,image/webp"
+              : "image/png,image/jpeg,image/webp,image/svg+xml"
+          }
           className="text-muted file:border-border file:bg-background file:text-primary text-xs file:mr-4 file:rounded-md file:border file:px-3 file:py-1.5 file:text-sm file:font-medium"
         />
         <button

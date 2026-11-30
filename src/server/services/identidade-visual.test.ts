@@ -189,3 +189,64 @@ describe("imagens da marca", () => {
     expect(await enviarImagemDaMarca(acesso(true), "icone", grande)).toHaveProperty("erro");
   });
 });
+
+describe("logo em SVG (higienizado)", () => {
+  const svgMalicioso = new File(
+    [
+      `<?xml version="1.0"?><!DOCTYPE svg [<!ENTITY x SYSTEM "file:///etc/passwd">]>` +
+        `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 200 50" onload="alert(1)">` +
+        `<script>alert(2)</script><foreignObject><div xmlns="http://www.w3.org/1999/xhtml">x</div></foreignObject>` +
+        `<a href="javascript:alert(3)"><rect width="200" height="50" fill="#7a1238"/></a>` +
+        `<use xlink:href="https://exemplo.invalid/externo.svg#a"/><text x="10" y="30">&x;Logo Fictício</text></svg>`,
+    ],
+    "logo.svg",
+    { type: "image/svg+xml" },
+  );
+
+  it("guarda o SVG limpo (servido como SVG), gera o PNG do e-mail e apaga os dois ao remover", async () => {
+    expect(await enviarImagemDaMarca(acesso(true), "logoClaro", svgMalicioso)).toEqual({ ok: true });
+    const endereco = (await marcaPorSlug(slug))!.logoClaro!;
+    expect(endereco).toMatch(new RegExp(`^/api/marca/${tenantId}/logo-claro-[0-9a-f]{16}\.svg$`));
+    const arquivo = endereco.split("/").pop()!;
+    const servido = (await lerImagemDaMarca(tenantId, arquivo))!;
+    expect(servido.tipo).toBe("image/svg+xml");
+    const texto = Buffer.from(servido.conteudo).toString("utf8");
+    expect(texto.startsWith("<svg")).toBe(true);
+    expect(texto).not.toMatch(
+      /script|onload|foreignObject|javascript|exemplo\.invalid|DOCTYPE|ENTITY|passwd/i,
+    );
+    expect(texto).toContain("Logo Fictício");
+    // O PNG gerado não é servido pelo endereço público.
+    expect(await lerImagemDaMarca(tenantId, arquivo.replace(".svg", ".email.png"))).toBeNull();
+    // E-mail: PNG gerado do SVG.
+    const marca = (await marcaParaEmail(tenantId))!;
+    expect(await sharp(marca.logo!).metadata()).toMatchObject({ format: "png", width: 800, height: 200 });
+    const ev = await dono.query(
+      `select detalhes from evento_auditoria where tenant_id = $1 and tipo = 'tenant.identidade.imagem_enviada'
+       order by ocorrido_em desc limit 1`,
+      [tenantId],
+    );
+    expect(ev.rows[0].detalhes).toMatchObject({ tipo: "logoClaro", formato: "svg" });
+
+    expect(await removerImagemDaMarca(acesso(true), "logoClaro")).toEqual({ ok: true });
+    expect(await lerImagemDaMarca(tenantId, arquivo)).toBeNull();
+    expect((await marcaParaEmail(tenantId))!.logo).toBeNull();
+  });
+
+  it("recusa SVG no ícone, SVG grande demais e SVG inválido", async () => {
+    expect(await enviarImagemDaMarca(acesso(true), "icone", svgMalicioso)).toEqual({
+      erro: "administracao.erros.svgSoNosLogos",
+    });
+    const grande = new File(
+      [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1">${" ".repeat(512 * 1024)}</svg>`],
+      "g.svg",
+    );
+    expect(await enviarImagemDaMarca(acesso(true), "logoClaro", grande)).toEqual({
+      erro: "administracao.erros.svgGrande",
+    });
+    const quebrado = new File([`<svg xmlns="http://www.w3.org/2000/svg"><rect`], "q.svg");
+    expect(await enviarImagemDaMarca(acesso(true), "logoEscuro", quebrado)).toEqual({
+      erro: "administracao.erros.formatoImagem",
+    });
+  });
+});
