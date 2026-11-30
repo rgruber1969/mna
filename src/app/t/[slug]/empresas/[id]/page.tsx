@@ -19,6 +19,8 @@ import { listarPessoas } from "@/server/services/pessoas";
 import { pode } from "@/server/services/permissoes/verificador";
 import { formatarCep, formatarCnpj } from "@/config/documentos";
 import { AcessoDaPessoa } from "@/components/cadastros/acesso-da-pessoa";
+import { NovaPessoaNaEmpresa } from "@/components/cadastros/nova-pessoa-na-empresa";
+import { listarPerfis } from "@/server/services/perfis";
 import { EstruturaDoTenant } from "@/components/acesso/cabecalho";
 import { portaoDeDoisFatores } from "@/components/acesso/telas";
 import {
@@ -54,6 +56,10 @@ async function Painel({ id, aba }: { id: Promise<string>; aba: Promise<string | 
     ? await Promise.all([listarTiposDeVinculo(acesso), listarPessoas(acesso), listarEmpresas(acesso)])
     : [[], [], []];
   const participacoes = await listarParticipacoes(acesso, e.id);
+  // Perfis do tenant oferecidos no convite (só administradores convidam).
+  const perfisDoConvite = acesso.administrador
+    ? (await listarPerfis(acesso)).perfis.filter((x) => x.camada === "tenant")
+    : [];
   const tPart = await getTranslations("cadastros.participacoes");
   const inicial = Object.fromEntries(
     Object.entries(e).map(([k, v]) => [k, typeof v === "string" ? v : ""]),
@@ -144,6 +150,7 @@ async function Painel({ id, aba }: { id: Promise<string>; aba: Promise<string | 
                           nome={v.pessoa}
                           email={v.email}
                           podeConvidar={acesso.administrador}
+                          perfis={perfisDoConvite}
                         />
                         {podeEditar && (
                           <BotaoDeAcao
@@ -166,6 +173,9 @@ async function Painel({ id, aba }: { id: Promise<string>; aba: Promise<string | 
                     pessoas={pessoas.filter((p) => !p.inativa).map((p) => ({ id: p.id, nome: p.nome }))}
                     tipos={tipos}
                   />
+                  {podeCriar && (
+                    <NovaPessoaNaEmpresa empresaId={e.id} empresa={e.razaoSocial} tipos={tipos} />
+                  )}
                 </div>
               )}
             </PainelDeAba>

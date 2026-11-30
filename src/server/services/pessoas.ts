@@ -549,6 +549,62 @@ export async function adicionarVinculo(
   return { ok: true };
 }
 
+/**
+ * Nova pessoa direto da tela de uma empresa: cria (mesmas regras de
+ * `criarPessoa`) e já liga à empresa (`adicionarVinculo`). Exige criar e
+ * editar em Empresas. Confere empresa e tipo antes de criar, para não deixar
+ * pessoa solta. Com `existenteId` (e-mail já cadastrado, a pessoa escolheu
+ * vincular a existente), só cria o vínculo.
+ */
+export async function criarPessoaNaEmpresa(
+  acesso: Acesso | null,
+  dados: {
+    empresaId: string;
+    tipoId: string;
+    cargo?: string;
+    percentual?: string;
+    nome: string;
+    email: string;
+    telefone?: string;
+  },
+  existenteId?: string,
+): Promise<ResultadoComId> {
+  const a = await exigirPermissao(acesso, "empresas", "editar");
+  await exigirPermissao(a, "empresas", "criar");
+  const vinculo = (pessoaId: string) =>
+    adicionarVinculo(a, {
+      pessoaId,
+      empresaId: dados.empresaId,
+      tipoId: dados.tipoId,
+      cargo: dados.cargo ?? "",
+      percentual: dados.percentual ?? "",
+    });
+  if (existenteId) {
+    const r = await vinculo(existenteId);
+    return "erro" in r ? r : { id: existenteId };
+  }
+  if (!uuidValido(dados.empresaId)) return { erro: "cadastros.erros.vinculoEscolhaEmpresa" };
+  if (!uuidValido(dados.tipoId)) return { erro: "cadastros.erros.vinculoEscolhaTipo", campo: "tipoId" };
+  const referencias = await comTenant(a.tenant.id, async (tx) => {
+    const [t] = await tx
+      .select({ id: tipoVinculo.id })
+      .from(tipoVinculo)
+      .where(eq(tipoVinculo.id, dados.tipoId));
+    const [e] = await tx.select({ id: empresa.id }).from(empresa).where(eq(empresa.id, dados.empresaId));
+    return Boolean(t && e);
+  });
+  if (!referencias) return { erro: "cadastros.erros.vinculoReferenciaNaoEncontrada" };
+  const criada = await criarPessoa(a, {
+    ...pessoaVazia,
+    nome: dados.nome,
+    email: dados.email,
+    telefone: dados.telefone ?? "",
+  });
+  if ("erro" in criada) return criada;
+  const r = await vinculo(criada.id);
+  return "erro" in r ? r : { id: criada.id };
+}
+
 export async function removerVinculo(acesso: Acesso | null, vinculoId: string): Promise<Resultado> {
   const a = await exigirPermissao(acesso, "empresas", "editar");
   if (!uuidValido(vinculoId)) return { erro: "cadastros.erros.vinculoNaoEncontrado" };

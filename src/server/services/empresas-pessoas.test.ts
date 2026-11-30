@@ -11,6 +11,7 @@ import {
   adicionarVinculo,
   cadastrarSocioSugerido,
   criarPessoa,
+  criarPessoaNaEmpresa,
   editarPessoa,
   ligarContaAPessoa,
   listarPessoas,
@@ -314,6 +315,48 @@ describe("pessoas e dados sensíveis", () => {
     const novo = await salvarTipoDeVinculo(a, { nome: "Conselheiro", comPercentual: false });
     expect(novo).toHaveProperty("id");
     expect(await excluirTipoDeVinculo(a, (novo as { id: string }).id)).toEqual({ ok: true });
+  });
+});
+
+describe("nova pessoa pela tela da empresa", () => {
+  it("cria já vinculada; e-mail repetido devolve a existente para vincular; sem permissão, nada", async () => {
+    const a = acesso(adminId, true);
+    const e = await criarEmpresa(a, { ...empresaVazia, razaoSocial: "Gama Ltda" });
+    if (!("id" in e)) throw new Error("cadastro");
+    const contato = (await listarTiposDeVinculo(a)).find((t) => t.nome === "Contato")!;
+    const base = {
+      empresaId: e.id,
+      tipoId: contato.id,
+      cargo: "Diretora",
+      nome: "Lia Gama",
+      email: email("lia"),
+    };
+    const criada = await criarPessoaNaEmpresa(a, base);
+    if (!("id" in criada)) throw new Error(criada.erro);
+    const repetida = await criarPessoaNaEmpresa(a, { ...base, nome: "Lia G." });
+    expect(repetida).toMatchObject({ erro: "cadastros.erros.pessoaEmailJaExiste", existenteId: criada.id });
+    const outra = await criarEmpresa(a, { ...empresaVazia, razaoSocial: "Delta Ltda" });
+    if (!("id" in outra)) throw new Error("cadastro");
+    expect(await criarPessoaNaEmpresa(a, { ...base, empresaId: outra.id }, criada.id)).toEqual({
+      id: criada.id,
+    });
+    // Tipo inválido: recusa antes de criar a pessoa (nada fica solto).
+    expect(
+      await criarPessoaNaEmpresa(a, { ...base, tipoId: "00000000-0000-0000-0000-000000000000", email: "" }),
+    ).toHaveProperty("erro");
+    expect((await listarPessoas(a)).filter((p) => p.nome.startsWith("Lia"))).toHaveLength(1);
+    const detalhe = await obterPessoa(a, criada.id);
+    expect(detalhe?.vinculos.map((v) => [v.empresa, v.cargo]).sort()).toEqual([
+      ["Delta Ltda", "Diretora"],
+      ["Gama Ltda", "Diretora"],
+    ]);
+    const ev = await dono.query(`select tipo from evento_auditoria where alvo_id = $1 order by tipo`, [
+      criada.id,
+    ]);
+    expect(ev.rows.map((r) => r.tipo)).toEqual(
+      expect.arrayContaining(["pessoa.criada", "pessoa.vinculo.adicionado"]),
+    );
+    await expect(criarPessoaNaEmpresa(acesso(semPerfilId, false), base)).rejects.toBeInstanceOf(AcessoNegado);
   });
 });
 

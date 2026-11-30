@@ -79,6 +79,30 @@
       "usoDoTipo": "{n, plural, =0 {sem uso} one {# vínculo} other {# vínculos}}",
       "confirmarExcluirTipo": "Excluir o tipo {nome}?"
     },
+    "novaPessoaNaEmpresa": {
+      "botao": "Nova pessoa",
+      "titulo": "Nova pessoa em {empresa}",
+      "explicacao": "Cadastro rápido: a pessoa já fica vinculada a esta empresa. Os demais dados (documentos, endereço) ficam na tela da pessoa.",
+      "nome": "Nome completo",
+      "telefone": "Telefone (opcional)",
+      "emailOpcional": "E-mail (opcional)",
+      "cadastrarEVincular": "Cadastrar e vincular",
+      "vincularExistente": "Vincular a pessoa já cadastrada",
+      "abrirPessoa": "Abrir a pessoa",
+      "fechar": "Fechar",
+      "salvando": "Salvando..."
+    },
+    "novaEmpresaRapida": {
+      "opcao": "+ Nova empresa",
+      "titulo": "Nova empresa",
+      "explicacao": "Cadastro rápido: CNPJ (com consulta à base pública), razão social e nome fantasia. Os demais dados ficam na tela da empresa.",
+      "buscar": "Consultar CNPJ",
+      "cadastrar": "Cadastrar e selecionar",
+      "usarExistente": "Usar a empresa já cadastrada",
+      "criarOutra": "Não, cadastrar outra empresa",
+      "fechar": "Fechar",
+      "salvando": "Salvando..."
+    },
     "acessoDaPessoa": {
       "usuario": "usuário",
       "conviteEnviado": "convite enviado",
@@ -212,6 +236,8 @@
       "pessoaInativada": "Pessoa inativada.",
       "pessoaReativada": "Pessoa reativada.",
       "vinculoAdicionado": "Vínculo adicionado.",
+      "pessoaCriadaEVinculada": "Pessoa cadastrada e vinculada a esta empresa.",
+      "pessoaExistenteVinculada": "Pessoa já cadastrada vinculada a esta empresa.",
       "vinculoRemovido": "Vínculo removido.",
       "papelSalvo": "Papel salvo.",
       "papelExcluido": "Papel excluído.",
