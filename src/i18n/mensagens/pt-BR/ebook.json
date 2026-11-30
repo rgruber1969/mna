@@ -122,7 +122,8 @@
     "origens": {
       "montar": "Montar no sistema",
       "arquivo": "Enviar PDF pronto",
-      "exemplo": "PDF de exemplo (demonstração)"
+      "exemplo": "PDF de exemplo (demonstração)",
+      "template": "A partir de template"
     },
     "escolhaArquivo": "Escolha o arquivo PDF.",
     "montar": {
@@ -196,7 +197,9 @@
       "comoEditar": "Como editar as versões",
       "ajuda": "• Versão em revisão: \"Editar\" muda a própria versão; o PDF é gerado de novo e os comentários continuam.\n\n• Depois de aprovada ou liberada: \"Editar como nova versão\", porque quem aprovou aprovou aquele conteúdo e o comprador recebeu aquele arquivo.\n\n• Versão que veio de um PDF: o lápis fica desabilitado; para mudar, envie um novo arquivo em \"Nova versão\".",
       "expandir": "Expandir: comentários e detalhes",
-      "recolher": "Recolher"
-    }
+      "recolher": "Recolher",
+      "editarWordNoNavegador": "Editar o Word no navegador (gera o PDF de novo)"
+    },
+    "origemTemplateExplica": "Usa um template do tipo deste material (Configurações → Documentos → Templates): gera o Word com os dados do negócio, converte em PDF pelo servidor de edição e grava como nova versão, em revisão."
   }
 }

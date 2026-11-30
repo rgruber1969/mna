@@ -1,5 +1,7 @@
 "use client";
 
+import { GerarDoTemplate } from "@/components/templates/gerar";
+
 import { BotaoDeIcone, EspacoDeIcone } from "@/components/ui/icone-de-acao";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -69,7 +71,7 @@ export function NovaVersao({
   const [gravado, setGravado] = useState(false);
   const [atualizando, iniciarAtualizacao] = useTransition();
   // Origem do conteúdo: PDF pronto, montado no sistema (item 7 da V2) ou PDF de exemplo.
-  const [origem, setOrigem] = useState<"montar" | "arquivo" | "exemplo">("montar");
+  const [origem, setOrigem] = useState<"montar" | "arquivo" | "exemplo" | "template">("montar");
   const [material, setMaterial] = useState<string>(materiais[0]);
   const [incluiValuation, setIncluiValuation] = useState(false);
   const [lugarDoValuation, setLugarDoValuation] = useState<HTMLDivElement | null>(null);
@@ -171,7 +173,7 @@ export function NovaVersao({
           <fieldset className="text-sm">
             <legend className="text-text mb-1 font-medium">{t("origem")}</legend>
             <div className="flex flex-wrap gap-4">
-              {(["montar", "arquivo", "exemplo"] as const).map((o) => (
+              {(["montar", "arquivo", "template", "exemplo"] as const).map((o) => (
                 <label key={o} className="text-text flex items-center gap-2">
                   <input type="radio" name="origem" checked={origem === o} onChange={() => setOrigem(o)} />
                   {t(`origens.${o}`)}
@@ -189,6 +191,20 @@ export function NovaVersao({
               inicial={partirDe}
             />
           )}
+          {origem === "template" && (
+            // A partir de template do tipo do material (2026-11-30): gera o Word, converte em PDF e grava a versão.
+            <div className="space-y-2 text-sm">
+              <p className="text-muted">{t("origemTemplateExplica")}</p>
+              <GerarDoTemplate
+                alvo={material as (typeof MATERIAIS)[number]}
+                alvoId={dealId}
+                aoGerar={() => {
+                  setGravado(true);
+                  iniciarAtualizacao(() => aoCriar());
+                }}
+              />
+            </div>
+          )}
           {origem === "arquivo" && (
             <label className="block text-sm">
               <span className="text-text mb-1 block font-medium">{t("arquivo")}</span>
@@ -204,7 +220,7 @@ export function NovaVersao({
           <div className="flex gap-2">
             <button
               type="submit"
-              disabled={pendente}
+              disabled={pendente || origem === "template"}
               className="bg-primary text-primary-foreground rounded-md px-3 py-1.5 text-sm font-medium disabled:opacity-60"
             >
               {pendente ? t("criando") : t("criarVersao")}
