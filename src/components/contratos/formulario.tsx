@@ -7,6 +7,7 @@ import { contasDasEmpresasAcao, salvarContratoAcao } from "@/app/acoes/contratos
 import { Aviso } from "@/components/ui/basicos";
 import { CampoDeValor } from "@/components/ui/campo-de-valor";
 import { Abas, PainelDeAba, useAbas } from "@/components/ui/abas";
+import { BotaoNovaEmpresa, type EmpresaCriada } from "@/components/cadastros/nova-empresa-rapida";
 
 /** Aba de cada campo que o servidor pode recusar (abre sozinha a aba do erro). */
 const ABA_DO_CAMPO: Record<string, string> = {
@@ -52,12 +53,15 @@ function EscolhaDeEmpresas({
   escolhidas,
   mudar,
   erro,
+  aoCriarEmpresa,
 }: {
   titulo: string;
   opcoes: Opcao[];
   escolhidas: string[];
   mudar: (ids: string[]) => void;
   erro?: boolean;
+  /** "+ Nova empresa" (só no contrato avulso): cadastra e já marca nesta lista. */
+  aoCriarEmpresa?: (e: EmpresaCriada) => void;
 }) {
   const t = useTranslations("contratos");
   const [filtro, setFiltro] = useState("");
@@ -91,6 +95,14 @@ function EscolhaDeEmpresas({
           </label>
         ))}
       </div>
+      {aoCriarEmpresa && (
+        <BotaoNovaEmpresa
+          aoCriar={(e) => {
+            aoCriarEmpresa(e);
+            mudar(escolhidas.includes(e.id) ? escolhidas : [...escolhidas, e.id]);
+          }}
+        />
+      )}
     </fieldset>
   );
 }
@@ -170,7 +182,15 @@ export function FormContrato({
       clearTimeout(carregar);
     };
   }, [chaveContratadas, inicial.dealId]);
-  const nomeDaEmpresa = useMemo(() => new Map(opcoes.empresas.map((e) => [e.id, e.nome])), [opcoes.empresas]);
+  // Empresas cadastradas aqui mesmo ("+ Nova empresa"), antes das que vieram do servidor.
+  const [novas, setNovas] = useState<Opcao[]>([]);
+  const empresas = useMemo(
+    () => [...novas.filter((n) => !opcoes.empresas.some((e) => e.id === n.id)), ...opcoes.empresas],
+    [novas, opcoes.empresas],
+  );
+  const nomeDaEmpresa = useMemo(() => new Map(empresas.map((e) => [e.id, e.nome])), [empresas]);
+  // Num negócio, as partes são as empresas do negócio: a nova empresa só no contrato avulso.
+  const aoCriarEmpresa = v.dealId ? undefined : (e: EmpresaCriada) => setNovas((n) => [e, ...n]);
   const contasDoMeio = v.meioRecebimento === "pix" ? contas.filter((c) => c.pix) : contas;
   // Ao ligar a um negócio, as opções de perfis e pessoas passam a ser as do negócio (depois de salvar).
   const ligando = !inicial.dealId && v.dealId;
@@ -280,14 +300,16 @@ export function FormContrato({
             <div className="grid gap-4 sm:grid-cols-2">
               <EscolhaDeEmpresas
                 titulo={t("contratantes")}
-                opcoes={opcoes.empresas}
+                opcoes={empresas}
+                aoCriarEmpresa={aoCriarEmpresa}
                 escolhidas={v.contratantes}
                 mudar={(ids) => mudar("contratantes", ids)}
                 erro={erro?.campo === "contratantes"}
               />
               <EscolhaDeEmpresas
                 titulo={t("contratadas")}
-                opcoes={opcoes.empresas}
+                opcoes={empresas}
+                aoCriarEmpresa={aoCriarEmpresa}
                 escolhidas={v.contratadas}
                 mudar={(ids) => mudar("contratadas", ids)}
                 erro={erro?.campo === "contratadas"}
