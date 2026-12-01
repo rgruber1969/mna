@@ -11,6 +11,7 @@ import {
   numeric,
   pgPolicy,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   unique,
@@ -229,6 +230,36 @@ export const limiteTentativas = pgTable("limite_tentativas", {
   count: integer("contagem").notNull(),
   lastRequest: bigint("ultima_requisicao", { mode: "number" }).notNull(),
 });
+
+/**
+ * Limite de uso próprio (revisão de segurança 2026-12, A1 e M4): tentativas de
+ * entrar, pedidos de link e de senha, e requisições da API v1 e do MCP, com
+ * janela deslizante (contador da janela atual + anterior, ponderado). Fica no
+ * Postgres para valer entre as várias instâncias da Vercel. A chave é um hash
+ * (SHA-256) de tipo + tenant + IP/e-mail/credencial: nenhum dado pessoal em
+ * claro. `tenant_id` nulo = chave global (ex.: a conta, que é única entre
+ * tenants, ADR-0019) ou do console; o RLS só mostra as linhas do tenant da
+ * transação, ou as globais quando a transação não tem tenant.
+ */
+export const limiteDeUso = pgTable(
+  "limite_de_uso",
+  {
+    tenantId: uuid("tenant_id").references(() => tenant.id, { onDelete: "cascade" }),
+    chave: text("chave").notNull(),
+    inicio: timestamp("inicio", { withTimezone: true }).notNull(),
+    contagem: integer("contagem").notNull().default(0),
+  },
+  (t) => [
+    primaryKey({ columns: [t.chave, t.inicio] }),
+    index("limite_de_uso_inicio_idx").on(t.inicio),
+    pgPolicy("isolamento_tenant", {
+      for: "all",
+      to: "mna_app",
+      using: sql`tenant_id is not distinct from nullif(current_setting('app.tenant_id', true), '')::uuid`,
+      withCheck: sql`tenant_id is not distinct from nullif(current_setting('app.tenant_id', true), '')::uuid`,
+    }),
+  ],
+).enableRLS();
 
 // Servidor OAuth do MCP (ADR-0028; plugin @better-auth/oauth-provider). Tabelas
 // globais como as demais do Better Auth: clientes registrados pelo próprio
