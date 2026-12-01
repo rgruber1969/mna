@@ -49,12 +49,17 @@
       "desligado": "O assistente não está disponível.",
       "curta": "Escreva a pergunta com pelo menos 3 letras."
     },
-    "avisoIa": "Respostas por inteligência artificial com os dados que você vê. Nomes de pessoas, empresas e documentos não saem do sistema: a IA recebe apelidos. Não digite dados pessoais na pergunta.",
+    "avisoIa": "A resposta vem primeiro sem inteligência artificial, por palavras-chave, com os seus dados reais. Se quiser, use \"Melhorar resposta com IA\": só então a pergunta vai à IA, que recebe apelidos no lugar de nomes de pessoas, empresas e documentos. Não digite dados pessoais na pergunta.",
     "avisoLocal": "Respostas montadas por palavras-chave, sem inteligência artificial, com os seus dados reais.",
     "geradaPorIa": "Resposta gerada por IA: confira os dados nos links.",
+    "melhorar": "Melhorar resposta com IA",
+    "melhorando": "Perguntando à IA…",
+    "restamHoje": "{n, plural, =0 {nenhum uso da IA resta hoje} one {resta # uso da IA hoje} other {restam # usos da IA hoje}}",
     "semIa": {
-      "limite": "O limite diário de perguntas à IA foi atingido; respondido sem IA.",
-      "falha": "A IA não respondeu agora; respondido sem IA."
+      "limite": "O limite diário de usos da IA foi atingido; mantida a resposta sem IA.",
+      "falha": "A IA não respondeu agora; mantida a resposta sem IA.",
+      "desligada": "A IA foi desligada neste escritório; mantida a resposta sem IA.",
+      "semChave": "A IA não está configurada no servidor; mantida a resposta sem IA."
     }
   }
 }
