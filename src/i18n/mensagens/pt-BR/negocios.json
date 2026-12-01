@@ -257,6 +257,7 @@
       "reabrir": "Reabrir",
       "confirmarReabrir": "Reabrir o negócio? Ele volta a \"Em andamento\".",
       "encerrarExternos": "Encerrar acessos externos",
+      "encerrarExternosAjuda": "Corta, de uma vez, o acesso a este negócio de todos os participantes que não estão ligados a uma empresa do contratante: pessoas da vendedora, das compradoras, assessores de fora e também quem foi incluído sem empresa (confira antes se alguém da sua equipe está nessa situação). Para eles, o prazo de acesso passa a ser ontem e o negócio deixa de aparecer na hora. Quem participa por uma empresa do contratante não é afetado. As contas continuam existindo, ninguém é avisado por e-mail e nada do que fizeram é apagado: documentos, comentários e histórico ficam. Não há botão para desfazer: para devolver o acesso a alguém, remova a pessoa dos participantes e inclua de novo. A ação fica registrada na auditoria e só administradores podem usá-la.",
       "confirmarEncerrarExternos": "Encerrar agora o acesso de todos que não representam o contratante? O histórico continua.",
       "exclusividadeExplicacao": "Período de exclusividade com a compradora escolhida. O lado vendedor recebe avisos no início, no fim e com a antecedência definida nas configurações gerais.",
       "inicio": "Início",
