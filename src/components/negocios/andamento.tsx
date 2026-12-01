@@ -13,7 +13,7 @@ import {
   salvarDiasDeAvisoAcao,
 } from "@/app/acoes/negocios";
 import { BotaoDeAcao, useAcaoComAtualizacao } from "@/components/usuarios/formularios";
-import { Aviso } from "@/components/ui/basicos";
+import { Ajuda, Aviso } from "@/components/ui/basicos";
 
 /** Andamento do negócio: funil das compradoras, situação, exclusividade e configurações. */
 
@@ -362,7 +362,7 @@ export function PainelSituacao({
         </form>
       )}
       {podeEncerrarExternos && (
-        <div className="mt-4">
+        <div className="mt-4 flex items-center gap-1.5">
           <BotaoDeAcao
             acao={encerrarAcessosExternosAcao}
             campos={{ dealId }}
@@ -370,6 +370,7 @@ export function PainelSituacao({
             confirmar={t("confirmarEncerrarExternos")}
             perigo
           />
+          <Ajuda texto={t("encerrarExternosAjuda")} />
         </div>
       )}
     </div>
