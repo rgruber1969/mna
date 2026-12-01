@@ -9,7 +9,7 @@ histórico do git.
 Esforço estimado na escala do `escopo-v1.md`: **P** (pequeno), **M**
 (médio) e **G** (grande). Entre colchetes, o assunto.
 
-## Concluído depois da V1 (até 2026-11-30)
+## Concluído depois da V1 (até 2026-12-01)
 
 Esqueci minha senha; tela "Sobre"; foto no topo; título da aba com o nome
 do tenant; "Concluir" no Próximo passo; bordas dos campos 3:1 no escuro;
@@ -46,7 +46,9 @@ privacidade (rascunho para o jurídico) e componentes de código aberto
 negócio (mesmo sigilo da aba Mensagens); logo em SVG higienizado, com PNG
 para os e-mails; pesos padrão do valuation (40/30/30, patrimonial e regra
 de bolso zerados e fora do comparativo), edição em abas por método e tabela
-de referência de beta e prêmios no console. Detalhes em `dominio.md`.
+de referência de beta e prêmios no console; aceitar o convite entrando com
+Google ou Microsoft (só com o mesmo e-mail do convite; ver
+`autenticacao-e-sessao.md`). Detalhes em `dominio.md`.
 
 ## Decisões tomadas (a implementar)
 
@@ -113,9 +115,6 @@ de referência de beta e prêmios no console. Detalhes em `dominio.md`.
       exige Docker e chave de IA paga. Resultado conferido com o checklist
       ASVS. A skill segue a regra: proposta primeiro, criada só após
       aprovação.
-- [ ] [Acesso] Aceitar o convite entrando com Google ou Microsoft (hoje o
-      convite é aceito pelo link do e-mail, com senha; depois, o login
-      social funciona).
 
 ### Esforço M
 
