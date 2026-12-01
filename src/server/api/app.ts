@@ -21,6 +21,7 @@ import { protocolo, resolverArea } from "@/server/enderecos";
 import { HTTPException } from "hono/http-exception";
 import { randomUUID } from "node:crypto";
 import { resumoDoErro } from "@/server/log-seguro";
+import { origemRecusada } from "./origem";
 
 /** Origem (protocolo + host) do pedido, só se o host for um endereço válido da aplicação. */
 const origemDoPedido = (host: string | undefined) =>
@@ -41,6 +42,12 @@ api.onError((err, c) => {
   const id = randomUUID();
   console.error("[api] erro inesperado", JSON.stringify({ id, rota: c.req.routePath, ...resumoDoErro(err) }));
   return c.json({ erro: "erro_interno", id }, 500);
+});
+
+/** CSRF (B3): pedido que muda dados com cookie de sessão só do próprio endereço (origem.ts). */
+api.use("*", async (c, next) => {
+  if (origemRecusada(c.req.method, c.req.raw.headers)) return c.json({ erro: "origem_recusada" }, 403);
+  await next();
 });
 
 const StatusSchema = z
