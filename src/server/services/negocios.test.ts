@@ -2643,6 +2643,17 @@ describe("e-book e OnePager (item 19, simulado: fluxo real)", () => {
     expect(doVendedor!.materiais[0].versoes.find((v) => v.numero === 1)!.comentarios[0].texto).toBe(
       "Ajustar os números do sumário",
     );
+    // Prévia na tela: versão com arquivo usa a do data room; sem arquivo (demonstração), o PDF de exemplo.
+    expect(vistoA!.materiais[0].versoes[0].podeBaixar).toBe(true);
+    expect(await eb.pdfDaVersaoParaVisualizar(acesso("externo"), v1.id)).toBeNull();
+    expect(await eb.pdfDaVersaoParaVisualizar(acesso("externo"), v2.id)).toBeNull();
+    const demo = await eb.criarVersaoDoEbook(g, dealId, { material: "onepager_teaser" });
+    if ("erro" in demo) throw new Error(demo.erro);
+    await dono.query(`update ebook_versao set documento_versao_id = null where id = $1`, [demo.id]);
+    const previa = await eb.pdfDaVersaoParaVisualizar(g, demo.id);
+    expect(Buffer.from(previa!.conteudo).subarray(0, 5).toString()).toBe("%PDF-");
+    expect(await eb.pdfDaVersaoParaVisualizar(acesso("externo"), demo.id)).toBeNull();
+    expect(await eb.pdfDaVersaoParaVisualizar(acesso("curioso"), demo.id)).toBeNull();
     expect(await eb.excluirVersaoDoEbook(g, v1.id)).toMatchObject({ erro: "ebook.erros.situacaoNaoPermite" });
     expect(await eb.excluirVersaoDoEbook(g, v2.id)).toEqual({ ok: true });
     const tiposAuditados = (

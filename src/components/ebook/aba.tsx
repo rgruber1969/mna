@@ -25,6 +25,7 @@ import { Ajuda, Aviso } from "@/components/ui/basicos";
 import { Janela } from "@/components/ui/janela";
 import { MontadorDoMaterial, type ConteudoMontado } from "@/components/ebook/montador";
 import { Visualizar } from "@/components/cadastros/previa-do-anexo";
+import { enderecoDaPrevia } from "@/components/ebook/previa";
 import { Atualizando } from "@/components/ui/atualizando";
 import { baixarBase64 } from "@/components/ui/baixar";
 import type { EbookDoNegocio, VersaoDoEbook } from "@/server/services/ebook";
@@ -308,6 +309,7 @@ export function Versao({
   const [comentario, setComentario] = useState("");
   const [pendente, iniciar] = useTransition();
   const material = t(`materiais.${v.material}`);
+  const previa = enderecoDaPrevia(v, vendedor);
   const executar = (fn: () => Promise<{ erro?: string; avisados?: number }>, confirmar?: string) => {
     if (confirmar && !window.confirm(confirmar)) return;
     iniciar(async () => {
@@ -404,13 +406,8 @@ export function Versao({
         </p>
       )}
       <div className="mt-2 flex flex-wrap gap-2">
-        {v.documentoVersaoId ? (
-          <Visualizar
-            id={v.documentoVersaoId}
-            tipo="application/pdf"
-            nome={`${material} v${v.numero}`}
-            endereco={`/api/documentos/versoes/${v.documentoVersaoId}/previa`}
-          />
+        {previa ? (
+          <Visualizar id={v.id} tipo="application/pdf" nome={`${material} v${v.numero}`} endereco={previa} />
         ) : (
           <EspacoDeIcone />
         )}
