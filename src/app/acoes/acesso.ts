@@ -22,7 +22,7 @@ import {
   type ResultadoLogin,
 } from "@/server/services/acesso";
 import { aceitarConvite } from "@/server/services/convites";
-import { iniciarLoginSocial } from "@/server/services/login-social";
+import { iniciarAceiteDeConviteSocial, iniciarLoginSocial } from "@/server/services/login-social";
 import { convidarAdministradorDoTenant, criarTenant } from "@/server/services/console";
 
 /**
@@ -65,6 +65,13 @@ export async function segundoFatorAcao(_: Estado, f: FormData): Promise<Estado> 
 /** Login com Google ou Microsoft: o navegador segue para o provedor. */
 export async function entrarComProvedorAcao(_: Estado, f: FormData): Promise<Estado> {
   const r = await iniciarLoginSocial(texto(f, "provedor"), await cabecalhos());
+  if ("erro" in r) return { erro: await traduzirErro(r) };
+  return irPara(r.url);
+}
+
+/** Aceitar o convite com Google ou Microsoft: o navegador segue para o provedor. */
+export async function aceitarConviteComProvedorAcao(_: Estado, f: FormData): Promise<Estado> {
+  const r = await iniciarAceiteDeConviteSocial(texto(f, "token"), texto(f, "provedor"), await cabecalhos());
   if ("erro" in r) return { erro: await traduzirErro(r) };
   return irPara(r.url);
 }

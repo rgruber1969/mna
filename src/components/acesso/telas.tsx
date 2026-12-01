@@ -14,8 +14,8 @@ import { Cabecalho, EstruturaDoTenant } from "./cabecalho";
 import { FormFoto } from "@/components/conta/formulario-foto";
 import { TabelaDeConexoes } from "@/components/conta/conexoes-mcp";
 import { minhasConexoes } from "@/server/services/oauth-mcp";
-import type { BotaoSocial } from "@/server/services/login-social";
-import { AvisoDaEntrada } from "./aviso-da-entrada";
+import { botoesDeLoginSocial, type BotaoSocial } from "@/server/services/login-social";
+import { AvisoDaEntrada, AvisoDoConvite } from "./aviso-da-entrada";
 import { FormAutenticador, FormSair } from "./formularios";
 import { BotoesDeLoginSocial } from "./login-social";
 import {
@@ -125,9 +125,14 @@ async function ConteudoConvite({ token }: { token: Promise<string> }) {
   const tokenDoConvite = await token;
   const c = await obterConvite((await headers()).get("host"), tokenDoConvite);
   if (!c) notFound();
+  // Aceitar com Google ou Microsoft: só convites de tenant (o console não tem login social).
+  const botoes = c.onde !== null ? botoesDeLoginSocial() : [];
   return (
     <>
       <Titulo sobre={t("sobre")}>{t("ola", { nome: c.nome })}</Titulo>
+      <Suspense>
+        <AvisoDoConvite />
+      </Suspense>
       <p className="text-muted mb-6 text-sm">
         {t.rich("intro", {
           onde: c.onde ?? t("ondeConsole"),
@@ -137,6 +142,13 @@ async function ConteudoConvite({ token }: { token: Promise<string> }) {
         {c.contaExiste ? t("contaExiste") : t("contaNova")}
       </p>
       <FormConvite token={tokenDoConvite} contaExiste={c.contaExiste} nome={c.nome} />
+      {botoes.length > 0 && (
+        <>
+          <div className="border-border my-6 border-t" />
+          <p className="text-muted text-sm">{t("social.texto")}</p>
+          <BotoesDeLoginSocial botoes={botoes} convite={tokenDoConvite} />
+        </>
+      )}
     </>
   );
 }

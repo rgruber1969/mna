@@ -20,3 +20,17 @@ export function AvisoDaEntrada() {
   }
   return null;
 }
+
+/**
+ * Volta do Google ou da Microsoft sem aceitar o convite: diz o motivo sem
+ * mostrar dados (nem o e-mail usado no provedor).
+ */
+export function AvisoDoConvite() {
+  const t = useTranslations("acesso.convite.social");
+  const params = useSearchParams();
+  if (params.get("erro") !== "social") return null;
+  const motivo = params.get("error");
+  if (motivo === "access_denied") return <Aviso>{t("cancelado")}</Aviso>;
+  if (motivo === "email_diferente_do_convite") return <Aviso>{t("emailDiferente")}</Aviso>;
+  return <Aviso>{t("naoAceito")}</Aviso>;
+}
