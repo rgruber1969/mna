@@ -2174,6 +2174,14 @@ export const ebookVersao = pgTable(
     aprovadoEm: timestamp("aprovado_em", { withTimezone: true }),
     liberadoPor: uuid("liberado_por").references(() => usuario.id, { onDelete: "set null" }),
     liberadoEm: timestamp("liberado_em", { withTimezone: true }),
+    /**
+     * Compradoras a quem a versão foi liberada (2026-12-01): o lado comprador só vê a versão se a
+     * sua compradora está aqui; compradora que entra depois não vê até ser liberada.
+     */
+    compradoras: uuid("compradoras")
+      .array()
+      .notNull()
+      .default(sql`'{}'::uuid[]`),
     /** Arquivo da versão no data room (categoria do material); vazio = versões antigas de demonstração. */
     documentoVersaoId: uuid("documento_versao_id").references(() => documentoVersao.id, {
       onDelete: "set null",

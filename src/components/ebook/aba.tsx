@@ -13,7 +13,6 @@ import {
   concluirVersaoDoEbookAcao,
   criarVersaoDoEbookAcao,
   excluirVersaoDoEbookAcao,
-  liberarVersaoDoEbookAcao,
   pdfDaVersaoDoEbookAcao,
   pptxDaVersaoAcao,
   propostaDoOnePagerAcao,
@@ -31,6 +30,7 @@ import { enderecoDaPrevia } from "@/components/ebook/previa";
 import { Atualizando } from "@/components/ui/atualizando";
 import { baixarBase64 } from "@/components/ui/baixar";
 import type { EbookDoNegocio, VersaoDoEbook } from "@/server/services/ebook";
+import { LiberadaPara, LiberarParaCompradoras } from "@/components/ebook/liberar";
 
 /** Aba "E-book" do negócio (item 19): versões dos quatro materiais, revisão e liberação. */
 
@@ -425,6 +425,7 @@ export function Versao({
           .filter(Boolean)
           .join(" · ")}
       </p>
+      {vendedor && <LiberadaPara versao={v} />}
       {v.observacoes && <p className="text-text mt-1 text-xs whitespace-pre-line">{v.observacoes}</p>}
       {vendedor && v.arquivo === "anonimizacao" && (
         <p className="bg-warning-soft text-warning mt-2 rounded-md px-3 py-2 text-xs font-medium">
@@ -499,19 +500,13 @@ export function Versao({
           </button>
         )}
         {v.podeLiberar && (
-          <button
-            type="button"
-            disabled={pendente}
+          <LiberarParaCompradoras
+            versao={v}
+            material={material}
+            pendente={pendente}
             className="bg-primary text-primary-foreground rounded-md px-2.5 py-1 text-xs font-medium disabled:opacity-60"
-            onClick={() =>
-              executar(
-                () => liberarVersaoDoEbookAcao(v.id),
-                t("confirmarLiberar", { numero: v.numero, material }),
-              )
-            }
-          >
-            {t("liberar")}
-          </button>
+            executar={(fn) => executar(fn)}
+          />
         )}
         {v.podeExcluir && (
           <BotaoDeIcone

@@ -63,8 +63,11 @@ export async function aprovarVersaoDoEbookAcao(versaoId: string): Promise<Respos
   return "erro" in r ? { erro: await traduzirErro(r) } : {};
 }
 
-export async function liberarVersaoDoEbookAcao(versaoId: string): Promise<Resposta & { avisados?: number }> {
-  const r = await liberarVersaoDoEbook(await acesso(), versaoId);
+export async function liberarVersaoDoEbookAcao(
+  versaoId: string,
+  compradoras?: string[],
+): Promise<Resposta & { avisados?: number }> {
+  const r = await liberarVersaoDoEbook(await acesso(), versaoId, compradoras);
   return "erro" in r ? { erro: await traduzirErro(r) } : { avisados: r.avisados };
 }
 

@@ -920,12 +920,24 @@ function registrarRotasDasSimuladas(api: OpenAPIHono) {
       method: "post",
       path: "/v1/ebook/{id}/liberar",
       tags: tag,
-      summary: "Libera a versão aprovada ao lado comprador (aviso no sino)",
+      summary:
+        "Libera a versão às compradoras escolhidas (sem corpo ou sem lista: todas as que podem receber; aviso no sino)",
       security: seguranca,
-      request: { params: Id },
+      request: {
+        params: Id,
+        body: {
+          required: false,
+          content: {
+            "application/json": { schema: z.object({ compradoras: z.array(z.uuid()).max(100).optional() }) },
+          },
+        },
+      },
       responses: respostas("Versão liberada"),
     }),
-    (c) => comAcesso(c, (a) => liberarVersaoDoEbook(a, c.req.valid("param").id)) as never,
+    (c) => {
+      const b = c.req.valid("json") as { compradoras?: string[] } | undefined;
+      return comAcesso(c, (a) => liberarVersaoDoEbook(a, c.req.valid("param").id, b?.compradoras)) as never;
+    },
   );
   api.openapi(
     createRoute({

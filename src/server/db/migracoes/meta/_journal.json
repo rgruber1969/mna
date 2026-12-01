@@ -540,6 +540,13 @@
       "when": 1796161971992,
       "tag": "0076_limite_de_uso",
       "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "7",
+      "when": 1796162370735,
+      "tag": "0077_sigilo_comprador",
+      "breakpoints": true
     }
   ]
 }
