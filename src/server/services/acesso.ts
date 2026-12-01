@@ -17,6 +17,7 @@ import { exigidosPorPerfil } from "./exigencia-2fa";
 import { enderecoDaFoto } from "./foto-da-conta";
 import { enderecoDaImagem } from "@/config/marca";
 import { entradaDeDesenvolvimentoLigada, hostLocal } from "@/server/auth/entrada-de-desenvolvimento";
+import { consumirLimite, devolverNoLimite, ipDoPedido, type RegraDeLimite } from "./limite-de-uso";
 
 /**
  * Acesso e sessão (ADR-0011, ADR-0019; docs/projeto/autenticacao-e-sessao.md).
@@ -379,15 +380,123 @@ export async function registrarEventoDeAcesso(
   }
 }
 
+// --- Limite de tentativas (revisão de segurança 2026-12, A1) -----------------
+
+/** Mensagem única de bloqueio: não diz se a conta existe (o limite conta igual nos dois casos). */
+export const MUITAS_TENTATIVAS = "acesso.erros.muitasTentativas";
+
+export type MotivoDoLimite = "senha" | "link" | "senha_esquecida" | "link_uso";
+
+/**
+ * Máximo e janela (segundos) de cada regra. Senha: na prática conta só as
+ * falhas (a tentativa certa é devolvida), por IP + conta, pela conta em
+ * qualquer endereço (NIST 800-63B 5.2.2: bem abaixo de 100 falhas) e por IP
+ * (password spraying). Pedidos de link e de senha: contam todos os pedidos
+ * (inundação da caixa e da cota de e-mail).
+ */
+const POLITICAS: Record<
+  MotivoDoLimite,
+  { ipConta?: [number, number]; conta?: [number, number]; ip: [number, number] }
+> = {
+  senha: { ipConta: [10, 15 * 60], conta: [30, 60 * 60], ip: [100, 15 * 60] },
+  link: { ipConta: [3, 15 * 60], conta: [6, 60 * 60], ip: [30, 15 * 60] },
+  senha_esquecida: { ipConta: [3, 15 * 60], conta: [6, 60 * 60], ip: [30, 15 * 60] },
+  link_uso: { ip: [20, 15 * 60] },
+};
+
+async function tenantDoPedido(headers: Headers): Promise<string | null> {
+  const area = resolverArea(headers.get("host"));
+  return area.tipo === "tenant" ? ((await tenantPorSlug(area.slug))?.id ?? null) : null;
+}
+
+async function regrasDeAcesso(
+  motivo: MotivoDoLimite,
+  headers: Headers,
+  email: string | null,
+): Promise<RegraDeLimite[]> {
+  const p = POLITICAS[motivo];
+  const tenantId = await tenantDoPedido(headers);
+  const ip = ipDoPedido(headers);
+  const conta = email?.trim().toLowerCase() || null;
+  const regras: RegraDeLimite[] = [];
+  if (ip) regras.push({ partes: [motivo + ":ip", ip], maximo: p.ip[0], janelaS: p.ip[1], tenantId });
+  if (ip && conta && p.ipConta)
+    regras.push({
+      partes: [motivo + ":ip+conta", ip, conta],
+      maximo: p.ipConta[0],
+      janelaS: p.ipConta[1],
+      tenantId,
+    });
+  // A conta é única entre os endereços (ADR-0019): esta regra é global.
+  if (conta && p.conta)
+    regras.push({
+      partes: [motivo + ":conta", conta],
+      maximo: p.conta[0],
+      janelaS: p.conta[1],
+      tenantId: null,
+    });
+  return regras;
+}
+
+/**
+ * Conta a tentativa e diz se ela está bloqueada. No bloqueio, grava a
+ * auditoria (uma vez por janela e por conta/IP), sem e-mail nem IP em claro:
+ * só o motivo e, se a conta existe, o id dela como alvo.
+ */
+export async function tentativaDeAcesso(
+  motivo: MotivoDoLimite,
+  headers: Headers,
+  email: string | null,
+): Promise<{ bloqueado: boolean; regras: RegraDeLimite[] }> {
+  const regras = await regrasDeAcesso(motivo, headers, email);
+  const r = await consumirLimite(regras);
+  if (r.bloqueado) {
+    const ultima = regras[regras.length - 1]!;
+    const ja = await consumirLimite([{ ...ultima, partes: ["auditado", ...ultima.partes], maximo: 1 }]);
+    if (!ja.bloqueado) await auditarBloqueio(motivo, headers, email).catch(() => undefined);
+  }
+  return { bloqueado: r.bloqueado, regras };
+}
+
+/** A tentativa deu certo: não conta como falha. */
+export const tentativaCerta = (regras: RegraDeLimite[]) => devolverNoLimite(regras).catch(() => undefined);
+
+async function auditarBloqueio(
+  motivo: MotivoDoLimite,
+  headers: Headers,
+  email: string | null,
+): Promise<void> {
+  const [u] = email
+    ? await banco()
+        .select({ id: usuarioTabela.id })
+        .from(usuarioTabela)
+        .where(eq(usuarioTabela.email, email.trim().toLowerCase()))
+    : [];
+  const evento = {
+    tipo: "acesso.bloqueado",
+    alvoTipo: u ? "usuario" : null,
+    alvoId: u?.id ?? null,
+    detalhes: { motivo },
+  };
+  const area = resolverArea(headers.get("host"));
+  if (area.tipo === "console") await banco().insert(eventoPlataforma).values(evento);
+  else if (area.tipo === "tenant") {
+    const tenantId = await tenantDoPedido(headers);
+    if (tenantId)
+      await comTenant(tenantId, (tx) => tx.insert(eventoAuditoria).values({ ...evento, tenantId }));
+  }
+}
+
 export async function entrar(
   dados: { email: string; senha: string },
   headers: Headers,
 ): Promise<ResultadoLogin> {
+  const email = dados.email.trim().toLowerCase();
+  const limite = await tentativaDeAcesso("senha", headers, email);
+  if (limite.bloqueado) return { erro: MUITAS_TENTATIVAS };
   try {
-    const r = await auth.api.signInEmail({
-      body: { email: dados.email.trim().toLowerCase(), password: dados.senha },
-      headers,
-    });
+    const r = await auth.api.signInEmail({ body: { email, password: dados.senha }, headers });
+    await tentativaCerta(limite.regras);
     if ("twoFactorRedirect" in r && r.twoFactorRedirect) return { etapa: "dois-fatores" };
     if ("user" in r && r.user) await registrarEntrada(headers, r.user.id, "senha");
     return { etapa: "concluido" };
@@ -477,6 +586,8 @@ export async function confirmarAutenticador(
 
 /** Pede o link. A resposta é sempre a mesma, exista a conta ou não (ADR-0019, regra 5). */
 export async function pedirLinkMagico(email: string, headers: Headers): Promise<{ ok: true }> {
+  // Bloqueado: a resposta é a mesma, só não envia (A1).
+  if ((await tentativaDeAcesso("link", headers, email)).bloqueado) return { ok: true };
   try {
     await auth.api.signInMagicLink({ body: { email: email.trim().toLowerCase() }, headers });
   } catch {
@@ -487,11 +598,14 @@ export async function pedirLinkMagico(email: string, headers: Headers): Promise<
 
 /** Usa o link. Quem tem autenticador segue para o código (etapa "dois-fatores"). */
 export async function entrarComLinkMagico(token: string, headers: Headers): Promise<ResultadoLogin> {
+  const limite = await tentativaDeAcesso("link_uso", headers, null);
+  if (limite.bloqueado) return { erro: MUITAS_TENTATIVAS };
   try {
     const r = (await auth.api.magicLinkVerify({ query: { token }, headers })) as {
       twoFactorRedirect?: boolean;
       user?: { id: string };
     };
+    await tentativaCerta(limite.regras);
     if (r.twoFactorRedirect) return { etapa: "dois-fatores" };
     if (r.user) await registrarEntrada(headers, r.user.id, "link");
     return { etapa: "concluido" };

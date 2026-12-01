@@ -17,7 +17,16 @@ import { marcaParaEmail } from "./marca";
 import { resolverArea, urlDaArea } from "@/server/enderecos";
 import { produto } from "@/config/produto";
 import { tradutor } from "@/i18n/servidor";
-import { entrar, gerarToken, hashDoToken, tenantPorSlug, type ResultadoLogin } from "./acesso";
+import {
+  entrar,
+  gerarToken,
+  hashDoToken,
+  MUITAS_TENTATIVAS,
+  tenantPorSlug,
+  tentativaCerta,
+  tentativaDeAcesso,
+  type ResultadoLogin,
+} from "./acesso";
 import { atribuirPerfis, filtrarPerfisDoTenant } from "./perfis";
 import { ligarContaAPessoa } from "./pessoas";
 import { notificar } from "./notificacoes";
@@ -263,7 +272,9 @@ export async function aceitarConvite(
   let usuarioId: string;
 
   if (existente) {
-    // Conta já existe: confirma a identidade pela senha atual.
+    // Conta já existe: confirma a identidade pela senha atual, com o mesmo limite do login (A1).
+    const limite = await tentativaDeAcesso("senha", headers, c.email);
+    if (limite.bloqueado) return { erro: MUITAS_TENTATIVAS };
     const [credencial] = await banco()
       .select({ hash: conta.password })
       .from(conta)
@@ -272,6 +283,7 @@ export async function aceitarConvite(
       ? await ctx.password.verify({ hash: credencial.hash, password: dados.senha })
       : false;
     if (!senhaOk) return { erro: "acesso.erros.senhaIncorreta" };
+    await tentativaCerta(limite.regras);
     usuarioId = existente.id;
   } else {
     if (dados.senha.length < SENHA_TAMANHO_MINIMO || dados.senha.length > 128)

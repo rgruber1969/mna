@@ -9,7 +9,7 @@ import { enviarEmail } from "@/server/email/enviar";
 import { montarEmail } from "@/server/email/modelo";
 import { protocolo, resolverArea } from "@/server/enderecos";
 import { marcaParaEmailPorSlug } from "./marca";
-import { registrarEventoDeAcesso } from "./acesso";
+import { registrarEventoDeAcesso, tentativaDeAcesso } from "./acesso";
 import type { ErroDeServico } from "@/i18n/servidor";
 
 /**
@@ -49,6 +49,8 @@ async function enviarLinkDeSenha(host: string, u: { email: string; nome: string 
 /** Pede o link. A resposta é sempre a mesma, exista ou não a conta. */
 export async function pedirRedefinicaoDeSenha(email: string, headers: Headers): Promise<{ ok: true }> {
   const host = headers.get("host");
+  // Limite por IP e por conta (A1): bloqueado, a resposta é a mesma e nada é enviado.
+  if ((await tentativaDeAcesso("senha_esquecida", headers, email)).bloqueado) return { ok: true };
   const [u] = await banco()
     .select({ id: usuario.id, nome: usuario.name, email: usuario.email })
     .from(usuario)
