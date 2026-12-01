@@ -17,6 +17,7 @@ novo com dado pessoal é registrado aqui no mesmo commit.
 | Usuários | Nome, e-mail, telefone | Pessoal | Contrato | E-mail usado no login e nos convites |
 | Usuários | CPF | **Sensível** | Contrato | |
 | Usuários | Endereço IP e navegador da sessão | Pessoal | Legítimo interesse (segurança) | Tabela `sessao`; apagados quando a sessão termina |
+| Quem tenta entrar ou usa a API | Hash (SHA-256) do e-mail, do IP e da credencial, com contagem por janela | Pessoal (pseudonimizado) | Legítimo interesse (segurança: limite de tentativas) | Tabela `limite_de_uso` (2026-12-01); nunca o e-mail, o IP ou a chave em claro; janelas com mais de 2 dias são apagadas aos poucos pela própria aplicação |
 | Usuários | Passkeys: chave pública e nome dado ao aparelho | Pessoal | Contrato | Tabela `chave_de_acesso`; a chave privada nunca sai do aparelho |
 | Usuários | Foto (opcional, enviada pela própria pessoa) | Pessoal | Consentimento (a pessoa envia e remove quando quiser) | Da conta, vale em todos os tenants; guardada no armazenamento de arquivos, reduzida a 256 × 256 px, sem metadados (EXIF); apagada ao ser trocada ou removida |
 | Convidados | Nome e e-mail do convite | Pessoal | Contrato | Tabelas `convite` e `convite_plataforma`; token guardado só como hash |

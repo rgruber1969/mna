@@ -154,7 +154,7 @@ Ao criar um tenant novo, acrescente os endereços dele nos dois provedores.
 ## Senha
 
 * Mínimo de **12 caracteres**, máximo de 128, sem regras de composição
-  (NIST 800-63B); limite de tentativas ativo.
+  (NIST 800-63B); limite de tentativas próprio (ver abaixo).
 * Mensagem de erro única no login, sem revelar se o e-mail tem conta.
 
 ### Esqueci minha senha (2026-11-26)
@@ -167,6 +167,38 @@ Ao criar um tenant novo, acrescente os endereços dele nos dois provedores.
 * Trocar a senha encerra todas as sessões abertas, envia um aviso por
   e-mail ("sua senha foi alterada") e registra o evento na auditoria. O
   2FA continua exigido no próximo login.
+
+### Limite de tentativas (2026-12-01, revisão de segurança A1)
+
+Feito na camada de serviços (`limite-de-uso.ts`, tabela `limite_de_uso`
+no Postgres, válido entre as instâncias da Vercel), com janela deslizante.
+As chaves são hashes; nenhum e-mail ou IP em claro.
+
+| Ação | Por IP + conta | Pela conta (em qualquer endereço) | Por IP |
+|---|---|---|---|
+| Senha (login e aceite de convite com conta existente) | 10 falhas / 15 min | 30 falhas / 1 h | 100 falhas / 15 min |
+| Pedir link mágico | 3 / 15 min | 6 / 1 h | 30 / 15 min |
+| Esqueci minha senha | 3 / 15 min | 6 / 1 h | 30 / 15 min |
+| Usar link mágico | — | — | 20 / 15 min |
+
+* Na senha, a tentativa certa não conta (só as falhas). A contagem é feita
+  antes de tentar: pedidos em paralelo não furam o limite.
+* Bloqueado: login e convite mostram "Muitas tentativas seguidas. Aguarde
+  alguns minutos" (a mesma mensagem exista ou não a conta); link e "esqueci
+  a senha" respondem como sempre, sem enviar nada.
+* Auditoria `acesso.bloqueado` (uma por janela), só com o motivo e, se a
+  conta existe, o id dela.
+* **Bloqueio malicioso:** quem souber o e-mail pode esgotar o limite pela
+  conta (30 falhas/h) e impedir a entrada **por senha** por até 1 hora.
+  Passkey e Google/Microsoft não passam por esse limite e continuam
+  funcionando; por isso o limite pela conta é alto e curto.
+* O IP vem de `x-real-ip`/`x-forwarded-for`, definidos pelo proxy da
+  Vercel. Fora dela pode ser forjado; por isso sempre existe a regra pela
+  conta. Sem IP conhecido, valem só as regras pela conta.
+* O código do 2FA tem limite próprio do Better Auth (5 por cookie e
+  bloqueio da conta após 10 erros).
+* API v1 e MCP: 120 requisições/min por credencial e 600/min por IP
+  (429 com `Retry-After`); lote do MCP de no máximo 20 mensagens.
 
 ## Segundo fator (2FA)
 
