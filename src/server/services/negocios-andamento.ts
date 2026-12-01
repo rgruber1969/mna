@@ -686,9 +686,12 @@ export async function enviarAvisosDePrazo(
                 tx,
                 n.id,
                 (p) =>
+                  // Tarefa sem lado (antiga) só lembra quem está nomeado; do lado comprador, só a
+                  // equipe da compradora da tarefa (nunca outra compradora).
                   perfis.includes(p.perfilId) &&
-                  (tf.lado === null || p.lado === tf.lado) &&
-                  (tf.compradoraId === null || p.compradora === tf.compradoraId),
+                  tf.lado !== null &&
+                  p.lado === tf.lado &&
+                  (tf.lado !== "comprador" || (tf.compradoraId !== null && p.compradora === tf.compradoraId)),
               )
             ).map((usuarioId) => ({ usuarioId }))
           : [];
@@ -729,7 +732,13 @@ export async function enviarAvisosDePrazo(
           ),
         );
       if (vencidas.length) {
-        const coordenadores = await usuariosDoNegocio(tx, n.id, (p) => p.padrao === "coordenador-deal");
+        // Só os coordenadores do lado vendedor: o aviso leva o nome da pessoa, que pode ser de
+        // qualquer compradora (uma compradora não fica sabendo de quem é de outra).
+        const coordenadores = await usuariosDoNegocio(
+          tx,
+          n.id,
+          (p) => p.padrao === "coordenador-deal" && p.lado === "vendedor",
+        );
         for (const v of vencidas) {
           for (const u of coordenadores)
             await notificar(

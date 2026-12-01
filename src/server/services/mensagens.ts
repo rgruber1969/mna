@@ -45,7 +45,7 @@ import { notificar } from "./notificacoes";
 import { concede } from "./permissoes/catalogo";
 import { exigirPermissao, pode } from "./permissoes/verificador";
 import { rotuloDoItemDoPedido } from "./pedidos";
-import { criarTarefa, ordenarEtapas, tarefasDoNegocio } from "./tarefas";
+import { criarTarefa, ordenarEtapas, tarefasDoNegocio, type LadoDaTarefa } from "./tarefas";
 
 /**
  * Mensageria (item 16; dominio.md, "Mensageria e avisos"; M1–M3).
@@ -672,15 +672,28 @@ export async function mensagemParaTarefa(
   const t = await tradutor();
   const primeira = m.m.texto.split("\n")[0].trim();
   const titulo = primeira.length >= 2 ? primeira.slice(0, 200) : t("mensagens.tarefaDaMensagem");
-  const r = await criarTarefa(a, m.m.dealId, {
-    titulo,
-    descricao: `${m.m.texto}\n\n${t("mensagens.origemDaTarefa", {
-      autor: m.autor ?? "—",
-      data: m.m.criadoEm.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }),
-    })}`.slice(0, 4000),
-    etapaId: it.etapaId ?? "",
-    prazo: "",
-  });
+  // A tarefa leva o texto: fica com o lado do canal, nunca aberta a quem não via a conversa
+  // (ex.: mensagem da equipe de uma compradora não vira tarefa visível ao vendedor ou a outra).
+  const [tipoCanal, compradoraDoCanal] = m.m.canal.split(":");
+  const soCompradora = !ctx.visao.administrador && !ctx.visao.lados.has("vendedor");
+  const ladoDaOrigem: LadoDaTarefa =
+    tipoCanal === "equipe" || (tipoCanal === "entre" && soCompradora)
+      ? { lado: "comprador", compradoraId: compradoraDoCanal ?? null }
+      : { lado: "vendedor", compradoraId: null };
+  const r = await criarTarefa(
+    a,
+    m.m.dealId,
+    {
+      titulo,
+      descricao: `${m.m.texto}\n\n${t("mensagens.origemDaTarefa", {
+        autor: m.autor ?? "—",
+        data: m.m.criadoEm.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }),
+      })}`.slice(0, 4000),
+      etapaId: it.etapaId ?? "",
+      prazo: "",
+    },
+    ladoDaOrigem,
+  );
   if ("erro" in r) return r;
   await comTenant(a.tenant.id, (tx) =>
     tx.update(mensagem).set({ tarefaId: r.id }).where(eq(mensagem.id, mensagemId)),

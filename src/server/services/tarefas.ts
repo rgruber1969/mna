@@ -16,7 +16,7 @@ import {
   usuario,
 } from "@/server/db/esquema";
 import { AcessoNegado, exigirTenant, type Acesso, type AcessoTenant } from "./acesso";
-import { dataRoomDoNegocio } from "./documentos";
+import { dataRoomDoNegocio, grupoDoContratanteNoNegocio } from "./documentos";
 import { auditar } from "./empresas";
 import { contextoDeEtapas } from "./etapas";
 import {
@@ -80,7 +80,7 @@ async function negar(a: AcessoTenant, acao: Acao, dealId: string): Promise<never
 /** O que a pessoa pode no negócio: matriz por etapa, lados e perfis. */
 async function contexto(a: AcessoTenant, dealId: string) {
   const ctx = await contextoDeEtapas(a, dealId);
-  const [visao, meusPerfis] = await Promise.all([
+  const [visao, meusPerfis, grupoDoContratante] = await Promise.all([
     visaoDoNegocio(a, dealId)
       .then((r) => r.visao)
       .catch(() => null),
@@ -98,15 +98,36 @@ async function contexto(a: AcessoTenant, dealId: string) {
           ),
         ),
     ).then((l) => new Set(l.map((x) => x.perfilId!))),
+    grupoDoContratanteNoNegocio(a, dealId),
   ]);
   const pode = (etapaId: string | null, acao: Acao) => concede(ctx.matrizNa(etapaId), "tarefas", acao);
   const lados = (visao?.lados ?? new Set<string>()) as Set<string>;
   const minhasCompradoras = visao?.minhasCompradoras ?? new Set<string>();
   const podeVerVendedora = visao?.podeVerVendedora ?? false;
-  /** Lado comprador: só a equipe da mesma compradora (tarefas antigas, sem compradora, valem para o lado). */
+  /**
+   * Lado comprador: só a equipe da mesma compradora. Sem compradora não vale para ninguém do lado
+   * comprador (antes valia para o lado todo, o que abria a tarefa a todas as compradoras).
+   */
   const mesmaCompradora = (compradoraId: string | null) =>
-    a.administrador || lados.has("vendedor") || compradoraId === null || minhasCompradoras.has(compradoraId);
-  return { ...ctx, lados, meusPerfis, pode, minhasCompradoras, podeVerVendedora, mesmaCompradora };
+    a.administrador ||
+    lados.has("vendedor") ||
+    (compradoraId !== null && minhasCompradoras.has(compradoraId));
+  /** Lado de quem não tem lado no negócio (administrador que não participa): o do contratante. */
+  const compradoraDoContratante = grupoDoContratante.startsWith("c:") ? grupoDoContratante.slice(2) : "-";
+  const ladoPadrao: { lado: "vendedor" | "comprador"; compradoraId: string | null } =
+    grupoDoContratante === "vendedor"
+      ? { lado: "vendedor", compradoraId: null }
+      : { lado: "comprador", compradoraId: compradoraDoContratante === "-" ? null : compradoraDoContratante };
+  return {
+    ...ctx,
+    lados,
+    meusPerfis,
+    pode,
+    minhasCompradoras,
+    podeVerVendedora,
+    mesmaCompradora,
+    ladoPadrao,
+  };
 }
 
 type Ctx = Awaited<ReturnType<typeof contexto>>;
@@ -121,27 +142,32 @@ function souResponsavel(
   a: AcessoTenant,
   ctx: Ctx,
   resp: Responsavel[],
-  t: { lado: string | null; compradoraId: string | null },
+  t0: { lado: string | null; compradoraId: string | null },
 ) {
-  const mesmoLado =
-    t.lado === null ||
-    (ctx.lados.has(t.lado) && (t.lado !== "comprador" || ctx.mesmaCompradora(t.compradoraId)));
+  const t = semLadoComoContratante(ctx, t0);
+  const mesmoLado = ctx.lados.has(t.lado) && (t.lado !== "comprador" || ctx.mesmaCompradora(t.compradoraId));
   return resp.some(
     (r) =>
       r.usuarioId === a.usuario.id || (mesmoLado && r.perfilId !== null && ctx.meusPerfis.has(r.perfilId)),
   );
 }
 
+/** Tarefa sem lado (criada por administrador que não participa) é do lado do contratante. */
+function semLadoComoContratante(ctx: Ctx, t: { lado: string | null; compradoraId: string | null }) {
+  return t.lado === null ? ctx.ladoPadrao : { lado: t.lado, compradoraId: t.compradoraId };
+}
+
 function tarefaVisivel(
   a: AcessoTenant,
   ctx: Ctx,
-  t: { criadoPor: string | null; lado: string | null; etapaId: string | null; compradoraId: string | null },
+  t0: { criadoPor: string | null; lado: string | null; etapaId: string | null; compradoraId: string | null },
   resp: Responsavel[],
 ) {
-  if (a.administrador || t.criadoPor === a.usuario.id || souResponsavel(a, ctx, resp, t)) return true;
-  if (!ctx.pode(t.etapaId, "ver")) return false;
+  if (a.administrador || t0.criadoPor === a.usuario.id || souResponsavel(a, ctx, resp, t0)) return true;
+  if (!ctx.pode(t0.etapaId, "ver")) return false;
+  const t = semLadoComoContratante(ctx, t0);
   if (t.lado === "comprador") return ctx.lados.has("comprador") && ctx.mesmaCompradora(t.compradoraId);
-  return t.lado === null || ctx.lados.has(t.lado);
+  return ctx.lados.has(t.lado);
 }
 
 // --- Consulta ------------------------------------------------------------------------------
@@ -265,6 +291,11 @@ async function tarefasDoNegocioSemCache(
     if (ladoDela === "comprador") return ctx.mesmaCompradora(compradoraDaEmpresa(empresas, p.empresaId));
     return false;
   };
+  const usuarioVisivel = (usuarioId: string) =>
+    a.administrador ||
+    ctx.lados.has("vendedor") ||
+    usuarioId === a.usuario.id ||
+    participantes.some((p) => p.usuarioId === usuarioId && pessoaVisivel(p));
   const visiveisDocs = new Map((dataRoom?.documentos ?? []).map((d) => [d.id, d.titulo]));
   const respPor = Map.groupBy(responsaveis, (r) => r.tarefaId);
   const itensPor = Map.groupBy(itens, (i) => i.tarefaId);
@@ -285,13 +316,16 @@ async function tarefasDoNegocioSemCache(
         situacao: t.situacao,
         etapaId: t.etapaId,
         etapa: t.etapaId ? (nomeEtapa.get(t.etapaId) ?? null) : null,
-        responsaveis: resp.map((r) => r.usuario ?? r.perfil ?? "—"),
+        // Do lado comprador, nomes de outras compradoras (e do vendedor antes do NDA) não aparecem.
+        responsaveis: resp
+          .filter((r) => !r.usuarioId || usuarioVisivel(r.usuarioId))
+          .map((r) => r.usuario ?? r.perfil ?? "—"),
         responsavelIds: {
-          usuarios: resp.flatMap((r) => (r.usuarioId ? [r.usuarioId] : [])),
+          usuarios: resp.flatMap((r) => (r.usuarioId && usuarioVisivel(r.usuarioId) ? [r.usuarioId] : [])),
           perfis: resp.flatMap((r) => (r.perfilId ? [r.perfilId] : [])),
         },
         semResponsavel: resp.length === 0,
-        concluidaPor: quemConcluiu,
+        concluidaPor: t.concluidaPor && !usuarioVisivel(t.concluidaPor) ? null : quemConcluiu,
         automatica: t.automatica,
         checklist: (itensPor.get(t.id) ?? []).map((i) => ({ id: i.id, texto: i.texto, feito: i.feito })),
         documentos: (docsPor.get(t.id) ?? []).flatMap((d) =>
@@ -415,10 +449,15 @@ async function gravarRelacoes(
   });
 }
 
+/** Lado e compradora da tarefa, quando vêm da origem (ex.: canal da mensagem) e não de quem cria. */
+export type LadoDaTarefa = { lado: "vendedor" | "comprador"; compradoraId: string | null };
+
 export async function criarTarefa(
   acesso: Acesso | null,
   dealId: string,
   dados: DadosTarefa,
+  /** Uso interno (nunca do cliente): "Marcar como tarefa" grava o lado do canal da mensagem. */
+  ladoDaOrigem?: LadoDaTarefa,
 ): Promise<{ id: string } | ErroDeServico> {
   const a = exigirTenant(acesso);
   if (!uuidValido(dealId)) return { erro: "tarefas.erros.naoEncontrada" };
@@ -437,8 +476,14 @@ export async function criarTarefa(
   if (d.etapaId && !ctx.etapas.some((e) => e.id === d.etapaId))
     return { erro: "tarefas.erros.etapaInvalida" };
   if (!a.administrador && !ctx.pode(d.etapaId, "criar")) await negar(a, "criar", dealId);
-  const lado = ctx.lados.has("vendedor") ? "vendedor" : ctx.lados.has("comprador") ? "comprador" : null;
-  const compradoraId = lado === "comprador" ? ([...ctx.minhasCompradoras][0] ?? null) : null;
+  // Sem lado no negócio (administrador que não participa): a tarefa é do lado do contratante.
+  const { lado, compradoraId } = ladoDaOrigem
+    ? ladoDaOrigem
+    : ctx.lados.has("vendedor")
+      ? { lado: "vendedor" as const, compradoraId: null }
+      : ctx.lados.has("comprador")
+        ? { lado: "comprador" as const, compradoraId: [...ctx.minhasCompradoras][0] ?? null }
+        : ctx.ladoPadrao;
   const [nova] = await comTenant(a.tenant.id, async (tx) => {
     const criada = await tx
       .insert(tarefa)
