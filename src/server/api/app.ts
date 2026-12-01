@@ -22,6 +22,7 @@ import { HTTPException } from "hono/http-exception";
 import { randomUUID } from "node:crypto";
 import { resumoDoErro } from "@/server/log-seguro";
 import { origemRecusada } from "./origem";
+import { limiteDaApi } from "@/server/services/limite-de-uso";
 
 /** Origem (protocolo + host) do pedido, só se o host for um endereço válido da aplicação. */
 const origemDoPedido = (host: string | undefined) =>
@@ -42,6 +43,16 @@ api.onError((err, c) => {
   const id = randomUUID();
   console.error("[api] erro inesperado", JSON.stringify({ id, rota: c.req.routePath, ...resumoDoErro(err) }));
   return c.json({ erro: "erro_interno", id }, 500);
+});
+
+/** Limite de requisições da API v1 por credencial e por IP (M4): 429 com Retry-After. */
+api.use("/v1/*", async (c, next) => {
+  const limite = await limiteDaApi(c.req.raw.headers, "api");
+  if (limite.bloqueado) {
+    c.header("retry-after", String(limite.esperarS));
+    return c.json({ erro: "muitas_requisicoes" }, 429);
+  }
+  await next();
 });
 
 /** CSRF (B3): pedido que muda dados com cookie de sessão só do próprio endereço (origem.ts). */
