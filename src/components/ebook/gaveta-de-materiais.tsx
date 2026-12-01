@@ -85,6 +85,7 @@ export function GavetaDeMateriais({
               versoes={ebook.materiais.find((x) => x.material === m)?.versoes ?? []}
               vendedor={ebook.vendedor}
               podeCriar={ebook.podeCriar}
+              ia={ebook.iaNoOnePager}
               aoMudar={aoMudar}
             />
           </PainelDeAba>
@@ -100,6 +101,7 @@ function TabelaDoMaterial({
   versoes,
   vendedor,
   podeCriar,
+  ia,
   aoMudar,
 }: {
   dealId: string;
@@ -107,6 +109,7 @@ function TabelaDoMaterial({
   versoes: VersaoDoEbook[];
   vendedor: boolean;
   podeCriar: boolean;
+  ia: boolean;
   aoMudar: () => void;
 }) {
   const t = useTranslations("ebook");
@@ -117,7 +120,7 @@ function TabelaDoMaterial({
     <div className="space-y-3">
       {podeCriar && (
         <div className="flex justify-end">
-          <NovaVersao dealId={dealId} aoCriar={aoMudar} materiais={[material]} />
+          <NovaVersao dealId={dealId} aoCriar={aoMudar} materiais={[material]} ia={ia} />
         </div>
       )}
       {versoes.length === 0 ? (

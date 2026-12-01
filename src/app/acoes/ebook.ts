@@ -6,6 +6,7 @@ import { obterAcesso } from "@/server/services/acesso";
 import {
   modeloDoMaterial,
   propostaDoOnePagerPeloEbook,
+  propostaDoOnePagerComIa,
   aprovarVersaoDoEbook,
   comentarVersaoDoEbook,
   concluirVersaoDoEbook,
@@ -38,6 +39,12 @@ export async function modeloDoMaterialAcao(dealId: string, material: string) {
 
 export async function propostaDoOnePagerAcao(dealId: string, material: string) {
   const r = await propostaDoOnePagerPeloEbook(await acesso(), dealId, material);
+  return "erro" in r ? { erro: await traduzirErro(r) } : { proposta: r };
+}
+
+/** "Gerar com IA" (etapa 1,5): só o teaser, com confirmação; sem IA, volta a proposta local com o motivo. */
+export async function propostaDoOnePagerComIaAcao(dealId: string, material: string, confirmado: boolean) {
+  const r = await propostaDoOnePagerComIa(await acesso(), dealId, material, confirmado);
   return "erro" in r ? { erro: await traduzirErro(r) } : { proposta: r };
 }
 

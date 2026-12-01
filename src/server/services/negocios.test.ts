@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import pg from "pg";
 import { auth } from "@/server/auth/auth";
-import { perguntarComIa } from "./assistente-ia";
+import { perguntarComIa, type ChamadaDaIa } from "./assistente-ia";
 import {
   assinaturasDaVersao,
   cancelarAssinatura,
@@ -2826,6 +2826,131 @@ describe("e-book e OnePager montados no sistema (item 7 da V2)", () => {
       erro: "ebook.erros.semPermissao",
     });
   });
+
+  it("OnePager com IA (etapa 1,5): só o teaser, confirmado, sem nomes reais; consumo gravado", async () => {
+    const eb = await import("./ebook");
+    const { consumoDaIa } = await import("./uso-da-ia");
+    const g = acesso("gestor");
+    const { tipos } = await opcoesParaNovoNegocio(g);
+    const novo = await criarNegocio(g, {
+      codinome: "Projeto Sintetico",
+      nomeInterno: "Venda com OnePager pela IA",
+      tipoOperacaoId: tipos.find((t) => t.nome === "Aquisição total")!.id,
+      percentual: "",
+      papelContratanteId: await papel("escritorio-vendedora"),
+      objeto: "empresas",
+      vendedoras: [vendedora],
+      grupoId: "",
+      dataInicio: "2026-12-01",
+    });
+    if (!("id" in novo)) throw new Error(novo.erro);
+    const secoes = [
+      {
+        titulo: "Sumário executivo e grandes números",
+        texto: "A VENDEDORA EXEMPLO fatura R$ 80 mi. Contato: socio@exemplo.test, CPF 123.456.789-09.",
+      },
+      { titulo: "Tese de investimento", texto: "A Vendedora Exemplo Ltda lidera o nicho." },
+    ];
+    const v = await eb.criarVersaoDoEbook(g, novo.id, { material: "ebook_teaser", conteudo: { secoes } });
+    if ("erro" in v) throw new Error(v.erro);
+    let chamou = 0;
+    const enviados: string[] = [];
+    const chamar: ChamadaDaIa = async (p) => {
+      chamou++;
+      enviados.push(JSON.stringify(p.messages));
+      expect(p.output_config?.format?.type).toBe("json_schema");
+      return {
+        stop_reason: "end_turn",
+        model: "claude-opus-5-5",
+        usage: {
+          input_tokens: 1200,
+          output_tokens: 300,
+          cache_read_input_tokens: null,
+          cache_creation_input_tokens: 0,
+        },
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify({
+              sumario: "O Projeto Sintetico fatura R$ 80 mi.",
+              tese: "• Liderança no nicho.",
+              proximos: "• Assinar o NDA.",
+            }),
+            citations: null,
+          },
+        ],
+      } as never;
+    };
+    // O completo nunca vai à IA; sem confirmação, não gera.
+    expect(await eb.propostaDoOnePagerComIa(g, novo.id, "onepager_completo", true, { chamar })).toEqual({
+      erro: "ebook.erros.iaSoNoTeaser",
+    });
+    expect(await eb.propostaDoOnePagerComIa(g, novo.id, "onepager_teaser", false, { chamar })).toEqual({
+      erro: "ebook.erros.iaSemConfirmacao",
+    });
+    // IA desligada no tenant: proposta local, com o motivo, sem chamar a IA.
+    const desligada = await eb.propostaDoOnePagerComIa(g, novo.id, "onepager_teaser", true, { chamar });
+    expect(desligada).toMatchObject({ motor: "local", semIa: "desligada", versaoDoEbook: 1 });
+    expect(chamou).toBe(0);
+
+    await dono.query(`update tenant set ia_externa = true where id = $1`, [tenantId]);
+    try {
+      const r = await eb.propostaDoOnePagerComIa(g, novo.id, "onepager_teaser", true, {
+        chamar,
+        ignorarLimite: true,
+      });
+      if ("erro" in r) throw new Error(r.erro);
+      expect(r.motor).toBe("ia");
+      expect(r.secoes.map((s) => s.titulo)).toEqual([
+        "Sumário executivo e grandes números",
+        "Tese de investimento",
+        "Próximos passos e contatos do advisor",
+      ]);
+      expect(r.secoes[0].texto).toBe("O Projeto Sintetico fatura R$ 80 mi.");
+      // O que saiu: codinome no lugar da vendedora; sem e-mail e CPF.
+      expect(enviados[0].toLowerCase()).not.toContain("vendedora exemplo");
+      expect(enviados[0]).toContain("Projeto Sintetico");
+      expect(enviados[0]).not.toContain("socio@exemplo.test");
+      expect(enviados[0]).not.toContain("123.456.789-09");
+      // IA falhou: volta a proposta local, com aviso.
+      const falha = await eb.propostaDoOnePagerComIa(g, novo.id, "onepager_teaser", true, {
+        ignorarLimite: true,
+        chamar: async () => {
+          throw new Error("fora do ar");
+        },
+      });
+      expect(falha).toMatchObject({ motor: "local", semIa: "falha" });
+    } finally {
+      await dono.query(`update tenant set ia_externa = false where id = $1`, [tenantId]);
+    }
+    // Consumo gravado sem conteúdo; auditoria sem o texto.
+    const { rows: usos } = await dono.query(
+      `select funcionalidade, modelo, tokens_entrada, tokens_saida, ok from uso_da_ia
+        where tenant_id = $1 and funcionalidade = 'onepager' order by criado_em`,
+      [tenantId],
+    );
+    expect(usos).toContainEqual({
+      funcionalidade: "onepager",
+      modelo: "claude-opus-5-5",
+      tokens_entrada: 1200,
+      tokens_saida: 300,
+      ok: true,
+    });
+    const { rows: eventos } = await dono.query(
+      `select detalhes from evento_auditoria where tenant_id = $1 and tipo = 'ebook.onepager_proposto'`,
+      [tenantId],
+    );
+    expect(eventos.length).toBeGreaterThanOrEqual(3);
+    expect(JSON.stringify(eventos)).not.toContain("80 mi");
+    // Ícone de consumo: administrador vê tokens e custo; os demais, só o que resta.
+    const adm = await consumoDaIa(acesso("admin", true));
+    if (!adm.administrador) throw new Error("esperava administrador");
+    expect(adm.hoje.tokens.entrada).toBeGreaterThanOrEqual(1200);
+    expect(adm.mes.usos).toBeGreaterThanOrEqual(adm.hoje.usos);
+    expect(adm.hoje.custo).toBeGreaterThan(0);
+    const comum = await consumoDaIa(g);
+    expect(Object.keys(comum).sort()).toEqual(["administrador", "limiteDiario", "restamHoje"]);
+  });
 });
 
 describe("busca do cabeçalho em registros (item 8 da V2)", () => {
@@ -3516,9 +3641,15 @@ describe("templates por tipo, PDF ou Word, editor nas telas (2026-11-30)", () =>
       await ed.salvarDoEditor(tokenDoEndereco, { status: 2, url: URL_EDITOR + "/x.docx" }, null, baixar),
     ).toEqual({ error: 1 });
     // Origem fora do editor: recusada.
-    const deFora = ed.assinar({ status: 2, url: "http://outro.exemplo.test/x.docx" }, SEGREDO);
+    const deFora = ed.assinar(
+      { status: 2, url: "http://outro.exemplo.test/x.docx", exp: Math.floor(Date.now() / 1000) + 600 },
+      SEGREDO,
+    );
     expect(await ed.salvarDoEditor(tokenDoEndereco, { token: deFora }, null, baixar)).toEqual({ error: 1 });
-    const doEditor = ed.assinar({ status: 2, url: URL_EDITOR + "/x.docx" }, SEGREDO);
+    const doEditor = ed.assinar(
+      { status: 2, url: URL_EDITOR + "/x.docx", exp: Math.floor(Date.now() / 1000) + 600 },
+      SEGREDO,
+    );
     expect(await ed.salvarDoEditor(tokenDoEndereco, { token: doEditor }, null, baixar)).toEqual({ error: 0 });
     expect(await contar()).toBe(antesDoSalvar + 1);
     // Salvar de novo sem mudança não cria outra versão.

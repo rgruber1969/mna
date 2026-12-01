@@ -17,6 +17,9 @@ import {
   ebookComentario,
   ebookVersao,
   participacaoDeal,
+  dealEmpresa,
+  papelEmpresa,
+  vinculoPessoaEmpresa,
   pessoa,
   usuario,
   tipoOperacao,
@@ -38,6 +41,9 @@ import {
 } from "./negocios";
 import { notificar } from "./notificacoes";
 import { propostaDeOnePager } from "./resumos";
+import { termosDoNegocio } from "./anonimizacoes";
+import { iaAtiva, type ChamadaDaIa, type SemIa } from "./assistente-ia";
+import { proporOnePagerComIa, type NomesDoNegocio } from "./onepager-ia";
 import { concluirEnvio, dataRoomDoNegocio, excluirVersao, iniciarEnvio, linkDeDownload } from "./documentos";
 import { AcessoNegado } from "./acesso";
 import type { Acao } from "./permissoes/catalogo";
@@ -154,6 +160,8 @@ export type VersaoDoEbook = {
 export type EbookDoNegocio = {
   vendedor: boolean;
   podeCriar: boolean;
+  /** "Gerar com IA" no OnePager teaser: pode criar, IA ligada no tenant e chave configurada. */
+  iaNoOnePager: boolean;
   materiais: { material: MaterialDoEbook; versoes: VersaoDoEbook[] }[];
 };
 
@@ -283,6 +291,7 @@ export async function ebookDoNegocio(acesso: Acesso | null, dealId: string): Pro
   return {
     vendedor: ctx.vendedor,
     podeCriar: aberto && ctx.pode("criar"),
+    iaNoOnePager: aberto && ctx.pode("criar") && (await iaAtiva(a)),
     materiais: MATERIAIS.map((material) => ({
       material,
       versoes: versoes.filter((v) => v.material === material),
@@ -841,6 +850,114 @@ export async function propostaDoOnePagerPeloEbook(
     substituto: n?.codinome || tr("ebook.montar.aEmpresa"),
   });
   return { secoes, valuationId: ultima.conteudo.valuationId ?? null, versaoDoEbook: ultima.numero };
+}
+
+export type PropostaDoOnePagerComIa = PropostaDeOnePager & {
+  motor: "ia" | "local";
+  /** Por que a IA não respondeu (a proposta é a local, com aviso). */
+  semIa?: SemIa["semIa"];
+};
+
+/** Nomes reais ligados ao negócio, para trocar por apelidos antes de sair (etapa 1,5). */
+async function nomesDoNegocio(a: AcessoTenant, dealId: string, codinome: string): Promise<NomesDoNegocio> {
+  const empresas = await comTenant(a.tenant.id, (tx) =>
+    tx
+      .select({
+        id: empresa.id,
+        razao: empresa.razaoSocial,
+        fantasia: empresa.nomeFantasia,
+        lado: papelEmpresa.lado,
+        compradora: sql<boolean>`${papelEmpresa.padrao} = 'compradora'`,
+      })
+      .from(dealEmpresa)
+      .innerJoin(empresa, eq(empresa.id, dealEmpresa.empresaId))
+      .innerJoin(papelEmpresa, eq(papelEmpresa.id, dealEmpresa.papelId))
+      .where(eq(dealEmpresa.dealId, dealId)),
+  );
+  const nomes = (l: typeof empresas) =>
+    l.flatMap((e) => [e.razao, e.fantasia].filter((x): x is string => Boolean(x)));
+  const ids = empresas.map((e) => e.id);
+  const pessoas = await comTenant(a.tenant.id, async (tx) => [
+    ...(await tx
+      .select({ nome: pessoa.nome })
+      .from(participacaoDeal)
+      .innerJoin(pessoa, eq(pessoa.id, participacaoDeal.pessoaId))
+      .where(eq(participacaoDeal.dealId, dealId))),
+    ...(ids.length
+      ? await tx
+          .select({ nome: pessoa.nome })
+          .from(vinculoPessoaEmpresa)
+          .innerJoin(pessoa, eq(pessoa.id, vinculoPessoaEmpresa.pessoaId))
+          .where(inArray(vinculoPessoaEmpresa.empresaId, ids))
+      : []),
+  ]);
+  return {
+    codinome,
+    vendedoras: nomes(empresas.filter((e) => e.lado === "vendedor")),
+    compradoras: nomes(empresas.filter((e) => e.lado !== "vendedor" && e.compradora)),
+    empresas: nomes(empresas.filter((e) => e.lado !== "vendedor" && !e.compradora)),
+    pessoas: [...new Set(pessoas.map((p) => p.nome))],
+    clientes: await termosDoNegocio(a.tenant.id, dealId),
+  };
+}
+
+/**
+ * "Gerar com IA" (etapa 1,5, adendo de 2026-12-01 ao ADR-0023): só o OnePager
+ * teaser, a partir do e-book teaser, com confirmação explícita de quem gera.
+ * O texto sai com os nomes trocados por apelidos (onepager-ia.ts). Se a IA
+ * não puder ou não conseguir responder, devolve a proposta local, com o
+ * motivo (a tela avisa). Sempre só proposta: a pessoa revisa antes de salvar.
+ * Auditoria sem o texto.
+ */
+export async function propostaDoOnePagerComIa(
+  acesso: Acesso | null,
+  dealId: string,
+  material: string,
+  confirmado: boolean,
+  opcoes: { chamar?: ChamadaDaIa; ignorarLimite?: boolean } = {},
+): Promise<PropostaDoOnePagerComIa | ErroDeServico> {
+  if (material !== "onepager_teaser") return { erro: "ebook.erros.iaSoNoTeaser" };
+  if (!confirmado) return { erro: "ebook.erros.iaSemConfirmacao" };
+  const local = await propostaDoOnePagerPeloEbook(acesso, dealId, material);
+  if ("erro" in local) return local;
+  const a = exigirTenant(acesso);
+  const [ultima] = await comTenant(a.tenant.id, (tx) =>
+    tx
+      .select({ conteudo: ebookVersao.conteudo })
+      .from(ebookVersao)
+      .where(
+        and(
+          eq(ebookVersao.dealId, dealId),
+          eq(ebookVersao.material, "ebook_teaser"),
+          eq(ebookVersao.numero, local.versaoDoEbook),
+        ),
+      ),
+  );
+  const [n] = await comTenant(a.tenant.id, (tx) =>
+    tx.select({ codinome: deal.codinome }).from(deal).where(eq(deal.id, dealId)),
+  );
+  const tr = await tradutor();
+  const r = await proporOnePagerComIa(
+    a,
+    {
+      secoes: ultima?.conteudo?.secoes ?? [],
+      titulosDoOnePager: {
+        sumario: tr("ebook.secoes.sumario"),
+        tese: tr("ebook.secoes.tese"),
+        proximos: tr("ebook.secoes.proximos"),
+      },
+      nomes: await nomesDoNegocio(a, dealId, n?.codinome || tr("ebook.montar.aEmpresa")),
+    },
+    opcoes,
+  );
+  const ia = !("semIa" in r);
+  await auditar(a, "ebook.onepager_proposto", "deal", dealId, {
+    material,
+    versaoDoEbook: local.versaoDoEbook,
+    motor: ia ? "ia" : "local",
+    ...(ia ? { modelo: r.modelo } : { semIa: r.semIa }),
+  });
+  return ia ? { ...local, secoes: r.secoes, motor: "ia" } : { ...local, motor: "local", semIa: r.semIa };
 }
 
 /** PDF do material montado no sistema: cabeçalho, seções e (se marcado) números do valuation real. */
