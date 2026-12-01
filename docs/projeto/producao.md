@@ -12,6 +12,45 @@ necessário para manter os dados seguros. Baseado nos ADRs 0002, 0003, 0006,
   no painel do provedor (ou na calculadora da AWS) antes de contratar.
 * **Este documento não decide nada:** as escolhas em aberto estão na
   seção 6, com recomendação, para o responsável decidir.
+* **Duas fases:** a seção 0 é a **Produção - Piloto** (caminho gratuito
+  recomendado em 2026-12-01). As seções 1, 2, 4 e 5 descrevem a **Produção
+  futura** (planos pagos, para clientes pagantes). Os requisitos de
+  segurança (seção 3) valem para as duas fases.
+
+---
+
+## 0. Produção - Piloto (gratuito, só para o escritório piloto)
+
+Recomendação para a fase do piloto não pagante. **Conferir planos, regiões e
+termos atuais antes de contratar** (mudam com frequência; não verificados na
+recomendação).
+
+| Peça | Escolha no piloto | Região | Custo |
+|---|---|---|---|
+| Aplicação | Google Cloud Run (cota gratuita mensal; exige cartão) | São Paulo | ~US$ 0 |
+| Banco | Neon gratuito (se o plano free oferecer São Paulo; senão Supabase gratuito em São Paulo) | São Paulo | US$ 0 |
+| Arquivos | Cloudflare R2 (cota gratuita) ou S3 São Paulo | conforme ADR-0012 | ~US$ 0 |
+| E-mail | Resend gratuito ou SES | — | ~US$ 0 |
+| Tarefas | Inngest gratuito | — | US$ 0 |
+| Chaves | AWS KMS (exigido pelo ADR-0017 para dados reais) | São Paulo | ~US$ 1–3/mês |
+| Antivírus | AWS GuardDuty Malware Protection for S3 | São Paulo | poucos US$/mês |
+| Login Google e Microsoft | Apps no Google Cloud e no Microsoft Entra (gratuitos) | — | US$ 0 |
+| OnlyOffice e IA | Desligados no início | — | US$ 0 |
+
+* **Login com Google e Microsoft:** feito pela RGRUBER no Console, **uma
+  vez por ambiente** (piloto/produção, demonstração, local usa simulado);
+  a cada escritório novo, cadastrar o endereço de retorno dele nos dois
+  provedores. Passo a passo na página "Login Google e Microsoft" do
+  Console. Não é tarefa do escritório.
+* **Riscos a comunicar por escrito ao escritório piloto (termo do piloto):**
+  serviços gratuitos sem garantia de funcionamento (pausas, lentidão no
+  primeiro acesso, limites); backups mais curtos que os pagos; se algum
+  dado ficar fora do Brasil, é transferência internacional (LGPD), com país
+  e fornecedor citados; a mudança para a Produção futura acontece antes de
+  qualquer uso comercial.
+* **Continua obrigatório no piloto:** tudo da seção 3 (contrato e termos,
+  KMS, antivírus real, 2FA de administradores, backup testado, logs sem
+  dados pessoais) e o que falta programar (seção 5.1).
 
 ---
 

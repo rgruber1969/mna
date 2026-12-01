@@ -112,14 +112,24 @@ telas com IA). Detalhes em `dominio.md`.
       mostrar o nome atual do registro (ou "registro excluído"), resolvido
       na hora de exibir e respeitando o que a pessoa pode ver; o
       identificador continua guardado no evento.
-- [ ] [Segurança] **Skill para simular ataque hacker** com o Strix
-      (https://github.com/usestrix/strix, agentes de IA de código aberto
-      que testam a aplicação como um invasor e mostram as falhas com prova).
-      Rodar só contra o ambiente local ou de teste, com dados fictícios
-      (o código e as respostas vão para o provedor de IA configurado);
-      exige Docker e chave de IA paga. Resultado conferido com o checklist
-      ASVS. A skill segue a regra: proposta primeiro, criada só após
-      aprovação.
+- [ ] [Segurança] **Rodar o Strix** (skill `simular-ataque` criada em
+      2026-12-01): falta a `ANTHROPIC_API_KEY` no `.env` e o pipx/Strix;
+      primeira rodada curta com teto de US$ 5. A Anthropic pode exigir o
+      Cyber Verification Program para testes ofensivos.
+- [ ] [Segurança] Pendências da revisão de 2026-12
+      (`docs/seguranca/revisao-2026-12.md`), a decidir: registro aberto de
+      apps OAuth com nome livre (M2, risco de phishing na tela de
+      autorização); descoberta de conta pelo tempo de resposta (B4); textos
+      livres da outra parte chegando à IA pelo MCP (B5). Restos técnicos:
+      segredo separado do OnlyOffice e validade do aviso de salvar (B1);
+      conferir tenant nos demais ids vindos do cliente (B2); POST
+      pré-assinado com limite de tamanho e limpeza dos `.envio` (A2);
+      extração de texto no Inngest (A3); nonce na CSP e cabeçalhos em
+      `/api/auth` e `/api/mcp` (M1).
+- [ ] [Produção - Piloto] Programar antes de dados reais: AWS KMS para a
+      chave-mestra, antivírus real (GuardDuty), e-mail com autenticação
+      (SES/Resend), envio de anexos acima de ~4,5 MB direto ao
+      armazenamento; ver `producao.md`.
 
 ### Esforço M
 
