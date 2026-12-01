@@ -390,6 +390,77 @@
       "imagemGrande": "A imagem deve ter até 2 MB.",
       "naoAbriu": "Não foi possível abrir esta imagem.",
       "naoPreparou": "Não foi possível preparar a imagem."
+    },
+    "loginSocial": {
+      "sobre": "Administração",
+      "titulo": "Login com Google e Microsoft",
+      "intro": "As pessoas do escritório podem entrar no {produto} com a conta Google ou Microsoft, além de e-mail e senha, passkey ou link por e-mail. É só um jeito mais rápido de entrar: não cria contas nem dá acesso a ninguém.",
+      "comoFuncionaTitulo": "Como funciona",
+      "regras": {
+        "quem": "<forte>Quem consegue entrar:</forte> só quem já tem conta e acesso ativo neste escritório (convite aceito e acesso não removido). O sistema nunca cria conta pelo Google ou pela Microsoft: o cadastro continua só por convite, na aba Usuários.",
+        "email": "<forte>Mesmo e-mail:</forte> a entrada é ligada à conta pelo e-mail. A pessoa precisa escolher no Google ou na Microsoft a conta com o mesmo e-mail em que recebeu o convite, e o provedor precisa confirmar que o e-mail é dela (na Microsoft, só contas com e-mail verificado).",
+        "recusa": "<forte>E-mail desconhecido ou sem acesso:</forte> a mensagem é sempre a mesma (“o acesso é só por convite…”), exista ou não uma conta com aquele e-mail. Assim ninguém descobre, tentando, quem tem conta no sistema.",
+        "doisFatores": "<forte>A verificação em duas etapas continua exigida:</forte> quem usa aplicativo autenticador digita o código depois do Google ou da Microsoft. Quem tem a verificação exigida e só cadastrou passkey precisa entrar com a passkey, porque o login social sozinho não conta como dois fatores.",
+        "convite": "<forte>Convite pendente:</forte> a pessoa primeiro aceita o convite pelo link do e-mail (criando a senha). Só depois pode entrar com Google ou Microsoft, usando o mesmo e-mail.",
+        "auditoria": "<forte>Auditoria:</forte> cada entrada fica registrada, com o método usado (google ou microsoft)."
+      },
+      "orientarTitulo": "O que dizer às pessoas do escritório",
+      "orientar": {
+        "p1": "Aceite o convite pelo link do e-mail antes de usar o Google ou a Microsoft.",
+        "p2": "No Google ou na Microsoft, escolha a conta com o mesmo e-mail do convite.",
+        "p3": "Se aparecer “o acesso é só por convite”, confira o e-mail escolhido ou peça um convite ao administrador."
+      },
+      "orientarNota": "A tela de entrada já mostra essa orientação quando o login com Google ou Microsoft não dá certo.",
+      "quemFazTitulo": "Quem configura o quê",
+      "quemFazTexto": "Os aplicativos no Google e na Microsoft e as credenciais deles ficam no servidor e valem para todos os escritórios que usam o {produto}. Por isso a parte técnica é feita pela RGRUBER: o escritório não cria aplicativos nem guarda segredos.",
+      "escritorioTitulo": "O escritório",
+      "escritorio": {
+        "p1": "Pede à RGRUBER para ligar o login com Google, com Microsoft ou com os dois.",
+        "p2": "Confere, em “Situação neste endereço”, se os provedores estão configurados e quais são os endereços de retorno deste escritório.",
+        "p3": "Se usa Google Workspace ou Microsoft 365 com restrição a aplicativos externos, pede à sua equipe de TI para permitir o aplicativo {produto} (na Microsoft, às vezes é preciso a aprovação de um administrador do 365, uma vez só).",
+        "p4": "Orienta as pessoas (texto acima) e convida, na aba Usuários, quem ainda não tem acesso."
+      },
+      "rgruberTitulo": "A RGRUBER",
+      "rgruber": {
+        "p1": "Cria os aplicativos no Google Cloud e no Microsoft Entra (passo a passo abaixo).",
+        "p2": "Cadastra nos dois os endereços de retorno deste escritório.",
+        "p3": "Coloca as credenciais no servidor e reinicia a aplicação.",
+        "p4": "Troca o segredo da Microsoft antes do vencimento (vale no máximo 24 meses)."
+      },
+      "situacaoSobre": "Configuração",
+      "situacaoTitulo": "Situação neste endereço",
+      "configurado": "Configurado",
+      "naoConfigurado": "Não configurado",
+      "naoConfiguradoTexto": "Sem configuração, o botão aparece com aviso de demonstração fora da produção e não aparece em produção.",
+      "simulada": "O login com Google e Microsoft está em modo de demonstração neste ambiente: os botões aparecem com aviso, sem entrar de verdade.",
+      "desligada": "O login com Google e Microsoft está desligado neste ambiente: os botões não aparecem na tela de entrada.",
+      "semSegredos": "Por segurança, as credenciais não são mostradas aqui.",
+      "retornoTitulo": "Endereços de retorno deste escritório",
+      "retornoTexto": "Cada escritório tem os seus (o Google e a Microsoft não aceitam um endereço genérico), e eles precisam estar cadastrados nos aplicativos.",
+      "provedores": {
+        "google": "Google",
+        "microsoft": "Microsoft"
+      },
+      "passoAPassoTitulo": "Passo a passo técnico (feito pela RGRUBER)",
+      "passoAPassoTexto": "Para referência do escritório e da sua equipe de TI. Criar os aplicativos é gratuito.",
+      "googleTitulo": "Google (Google Cloud Console, console.cloud.google.com)",
+      "google": {
+        "p1": "Criar um projeto (ou usar um existente).",
+        "p2": "Configurar a tela de consentimento OAuth (“APIs e serviços › Tela de consentimento OAuth” ou “Google Auth Platform › Branding”): tipo Externo, nome do aplicativo ({produto}), e-mail de suporte, logo opcional, domínio autorizado e e-mail do desenvolvedor.",
+        "p3": "Usar só os escopos básicos (openid, email e profile), que não exigem verificação do Google, e publicar o aplicativo (“Em produção”). Em “Teste”, só os e-mails cadastrados como testadores conseguem entrar.",
+        "p4": "Em “Credenciais › Criar credenciais › ID do cliente OAuth”, tipo Aplicativo da Web, acrescentar em “URIs de redirecionamento autorizados” o endereço de retorno do Google deste escritório:",
+        "p5": "Guardar o ID do cliente e a chave secreta no servidor e reiniciar a aplicação."
+      },
+      "microsoftTitulo": "Microsoft (Microsoft Entra, entra.microsoft.com)",
+      "microsoft": {
+        "p1": "Abrir “Microsoft Entra ID › Registros de aplicativo › Novo registro”.",
+        "p2": "Nome do aplicativo ({produto}). Em “Tipos de conta com suporte”, escolher “Contas em qualquer diretório organizacional e contas pessoais da Microsoft”, que serve para todos os escritórios.",
+        "p3": "Em “URI de Redirecionamento”, plataforma Web, colocar o endereço de retorno da Microsoft deste escritório (ou acrescentá-lo depois, em “Autenticação”):",
+        "p4": "Copiar o “ID do aplicativo (cliente)” da página do aplicativo.",
+        "p5": "Em “Certificados e segredos › Novo segredo do cliente”, escolher a validade (até 24 meses) e copiar o Valor, que aparece uma vez só. Anotar o vencimento.",
+        "p6": "Em “Permissões de API”, manter só User.Read (Microsoft Graph, delegada), que já vem marcada.",
+        "p7": "Guardar o ID e o segredo no servidor e reiniciar a aplicação."
+      }
     }
   },
   "console": {

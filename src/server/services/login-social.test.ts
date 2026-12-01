@@ -9,7 +9,8 @@ vi.hoisted(() => {
 
 import { auth } from "@/server/auth/auth";
 import { atenderPedidoDeAutenticacao } from "./oauth-mcp";
-import { botoesDeLoginSocial, iniciarLoginSocial } from "./login-social";
+import { botoesDeLoginSocial, iniciarLoginSocial, situacaoDoLoginSocial } from "./login-social";
+import { AcessoNegado, type AcessoTenant } from "./acesso";
 
 /**
  * Login com Google e Microsoft (item 3) contra o banco de testes, com o
@@ -134,6 +135,31 @@ describe("login com Google e Microsoft", () => {
     expect(
       botoesDeLoginSocial({ NODE_ENV: "development", FUNCIONALIDADES: "loginSocial:desligada" }, ["google"]),
     ).toEqual([]);
+  });
+
+  it("mostra ao administrador a situação dos provedores e os endereços de retorno do tenant; nega aos demais", () => {
+    const acesso = (administrador: boolean) =>
+      ({
+        area: "tenant",
+        tenant: { slug: slugA },
+        usuario: { doisFatoresAtivo: true },
+        administrador,
+        exigeDoisFatores: true,
+        segundoFatorNaSessao: true,
+      }) as unknown as AcessoTenant;
+    const s = situacaoDoLoginSocial(acesso(true), { NODE_ENV: "development" }, ["google"]);
+    expect(s.modo).toBe("real");
+    expect(s.provedores.map((p) => [p.id, p.configurado])).toEqual([
+      ["google", true],
+      ["microsoft", false],
+    ]);
+    expect(s.provedores[0]!.retorno).toMatch(new RegExp(`://${hostA}/api/auth/callback/google$`));
+    expect(
+      situacaoDoLoginSocial(acesso(true), { FUNCIONALIDADES: "loginSocial:simulada" }, ["google"])
+        .provedores[0]!.configurado,
+    ).toBe(false);
+    expect(() => situacaoDoLoginSocial(acesso(false))).toThrow(AcessoNegado);
+    expect(() => situacaoDoLoginSocial(null)).toThrow(AcessoNegado);
   });
 
   it("leva ao Google só no endereço de um tenant e só para provedor configurado", async () => {
