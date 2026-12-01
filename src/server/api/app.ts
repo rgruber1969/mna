@@ -22,6 +22,7 @@ import { HTTPException } from "hono/http-exception";
 import { randomUUID } from "node:crypto";
 import { resumoDoErro } from "@/server/log-seguro";
 import { origemRecusada } from "./origem";
+import { cabecalhosComuns } from "@/server/cabecalhos-de-seguranca";
 import { limiteDaApi } from "@/server/services/limite-de-uso";
 
 /** Origem (protocolo + host) do pedido, só se o host for um endereço válido da aplicação. */
@@ -43,6 +44,20 @@ api.onError((err, c) => {
   const id = randomUUID();
   console.error("[api] erro inesperado", JSON.stringify({ id, rota: c.req.routePath, ...resumoDoErro(err) }));
   return c.json({ erro: "erro_interno", id }, 500);
+});
+
+/**
+ * Cabeçalhos de segurança da API (M1): nosniff, X-Frame-Options e HSTS (produção) em toda
+ * resposta; JSON sem CSP própria recebe uma que não carrega nada. Rotas de arquivo mantêm a sua.
+ */
+api.use("*", async (c, next) => {
+  await next();
+  for (const [k, v] of Object.entries(cabecalhosComuns())) if (!c.res.headers.has(k)) c.res.headers.set(k, v);
+  if (
+    (c.res.headers.get("content-type") ?? "").includes("json") &&
+    !c.res.headers.has("content-security-policy")
+  )
+    c.res.headers.set("content-security-policy", "default-src 'none'; frame-ancestors 'none'");
 });
 
 /** Limite de requisições da API v1 por credencial e por IP (M4): 429 com Retry-After. */
