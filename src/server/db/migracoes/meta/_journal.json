@@ -533,6 +533,13 @@
       "when": 1796160712859,
       "tag": "0075_uso_da_ia",
       "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1796161971992,
+      "tag": "0076_limite_de_uso",
+      "breakpoints": true
     }
   ]
 }
