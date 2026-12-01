@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import { comTenant } from "@/server/db/cliente";
-import { unzipSync, strFromU8 } from "fflate";
+import { strFromU8 } from "fflate";
+import { descompactarZip } from "@/server/arquivos/zip-seguro";
 import { lerArquivo } from "@/server/arquivos/armazenamento";
 import { textoDoPdf } from "./leitor-de-documentos";
 
@@ -27,7 +28,7 @@ function textoDoXml(xml: string, quebraEm: RegExp): string {
 }
 
 function arquivosDoZip(conteudo: Uint8Array, filtro: (nome: string) => boolean): string[] {
-  const zip = unzipSync(conteudo, { filter: (f) => filtro(f.name) });
+  const zip = descompactarZip(conteudo, { filter: (f) => filtro(f.name) });
   return Object.keys(zip)
     .sort((x, y) => x.localeCompare(y, undefined, { numeric: true }))
     .map((n) => strFromU8(zip[n]));

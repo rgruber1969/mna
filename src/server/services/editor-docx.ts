@@ -1,6 +1,6 @@
 import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { and, desc, eq } from "drizzle-orm";
-import { unzipSync } from "fflate";
+import { descompactarZip } from "@/server/arquivos/zip-seguro";
 import type { ErroDeServico } from "@/i18n/servidor";
 import { estaLigada } from "@/config/funcionalidades";
 import { apagarArquivo, chaveDoArquivo, gravarArquivo, lerArquivo } from "@/server/arquivos/armazenamento";
@@ -94,7 +94,7 @@ export function impressaoDoDocx(conteudo: Uint8Array): string {
   const h = createHash("sha256");
   let entradas: Record<string, Uint8Array>;
   try {
-    entradas = unzipSync(conteudo, { filter: (e) => !e.name.startsWith("docProps/") });
+    entradas = descompactarZip(conteudo, { filter: (e) => !e.name.startsWith("docProps/") });
   } catch {
     return h.update(conteudo).digest("hex");
   }

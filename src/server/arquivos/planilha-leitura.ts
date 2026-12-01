@@ -1,4 +1,5 @@
-import { strFromU8, unzipSync } from "fflate";
+import { strFromU8 } from "fflate";
+import { descompactarZip } from "./zip-seguro";
 
 /**
  * Leitura de planilha XLSX (todas as abas, só os valores das células como
@@ -35,7 +36,7 @@ function indiceDaColuna(ref: string): number {
 export function lerPlanilha(conteudo: Uint8Array): AbaLida[] {
   let arquivos: Record<string, Uint8Array>;
   try {
-    arquivos = unzipSync(conteudo, {
+    arquivos = descompactarZip(conteudo, {
       filter: (f) => (f.name.startsWith("xl/") && f.name.endsWith(".xml")) || f.name.endsWith(".rels"),
     });
   } catch {

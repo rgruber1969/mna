@@ -47,7 +47,7 @@
     "docxtemplater": "^3.71.1",
     "dompurify": "^3.5.0",
     "drizzle-orm": "^0.45.4",
-    "fflate": "0.8.2",
+    "fflate": "0.8.3",
     "hono": "^4.13.19",
     "inngest": "^4.26.2",
     "jsdom": "^31.0.1",
