@@ -42,6 +42,13 @@
       "patrimonial": "Patrimônio líquido ajustado",
       "regraDeBolso": "{multiplo}x a receita recorrente anual"
     },
+    "semDados": {
+      "dcf": "Sem dados: a conta do fluxo de caixa não fecha (confira o WACC e o crescimento na perpetuidade)",
+      "multiplos": "Sem dados: nenhum múltiplo de mercado preenchido",
+      "transacoes": "Sem transações comparáveis cadastradas",
+      "patrimonial": "Sem dados: patrimônio líquido ajustado não preenchido",
+      "regraDeBolso": "Sem dados: múltiplo da regra de bolso não preenchido"
+    },
     "cenarios": {
       "pessimista": "Pessimista",
       "base": "Base",
@@ -92,7 +99,10 @@
       "peso": "Peso",
       "contribuicao": "Contribuição",
       "total": "Valor ponderado",
-      "explicacao": "Valor do equity = valor da firma menos dívida líquida e contingências (o patrimonial já é o patrimônio ajustado). Os pesos somam 100%."
+      "explicacao": "Valor do equity = valor da firma menos dívida líquida e contingências (o patrimonial já é o patrimônio ajustado). Os pesos somam 100%.",
+      "pesoUsado": "usado: {peso}",
+      "avisoSemDados": "{metodos}: sem dados, fora do valor ponderado. O peso desse método foi redistribuído entre os demais, na proporção dos pesos de cada um (coluna \"usado\"). Preencha os dados em Editar números para ele voltar a contar.",
+      "nenhumComDados": "Nenhum método com peso tem dados para calcular: o valor ponderado fica zerado. Preencha os dados em Editar números."
     },
     "sensibilidade": {
       "titulo": "Sensibilidade do fluxo de caixa descontado",

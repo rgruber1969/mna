@@ -518,11 +518,14 @@ export async function exportarValuation(
   const { dados: d, resultado: r, ponte } = t;
   const nomeBase = d.titulo.replace(/[^\p{L}\p{N} _-]/gu, "").trim() || "valuation";
   // Só os métodos com peso entram no comparativo (os zerados ficam fora do PDF e do Excel).
-  const metodos: [string, number, number][] = r.metodosNoComparativo.map((m) => [
+  // Método sem dados (null) sai como "sem dados" e fica fora do ponderado (peso usado 0).
+  const metodos: [string, number | null, number, number][] = r.metodosNoComparativo.map((m) => [
     m,
     r.valores[m],
     d.pesos[m],
+    Math.round(r.pesosEfetivos[m] * 100) / 100,
   ]);
+  const semDados = "sem dados (fora do ponderado)";
   await auditar(a, "valuation.exportado", "valuation", id, { formato });
   if (formato === "xlsx") {
     const conteudo = planilhaComAbas([
@@ -542,8 +545,13 @@ export async function exportarValuation(
       {
         nome: "Métodos",
         linhas: [
-          ["Método", "Equity", "Peso (%)"],
-          ...metodos.map(([m, v, p]) => [m, String(Math.round(v)), String(p)]),
+          ["Método", "Equity", "Peso (%)", "Peso usado (%)"],
+          ...metodos.map(([m, v, p, u]) => [
+            m,
+            v === null ? semDados : String(Math.round(v)),
+            String(p),
+            String(u),
+          ]),
         ],
       },
       {
@@ -602,7 +610,11 @@ export async function exportarValuation(
     `WACC usado: ${pct(t.wacc)} - crescimento na perpetuidade: ${pct(d.crescimentoPerpetuo)}`,
     "",
     "Métodos (equity e peso):",
-    ...metodos.map(([m, v, p]) => `  ${m}: ${reais(v)} (${pct(p)})`),
+    ...metodos.map(([m, v, p, u]) =>
+      v === null
+        ? `  ${m}: ${semDados} (${pct(p)})`
+        : `  ${m}: ${reais(v)} (${pct(p)}${u !== p ? `; usado ${pct(u)}` : ""})`,
+    ),
     "",
     "Ponte do valor da firma ao valor das ações:",
     `  EV pelo fluxo de caixa: ${reais(ponte.ev)}`,

@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 import {
   CENARIOS,
+  multiploDasTransacoes,
   projecaoDoValuation,
   type DadosDoValuation,
   type ResultadoDoValuation,
@@ -191,10 +192,8 @@ export function MetodosDoValuation({
   resultado: ResultadoDoValuation;
 }) {
   const t = useTranslations("valuation");
-  const multiplos = dados.transacoes.map((x) => x.evEbitda).sort((a, b) => a - b);
-  const meio = multiplos.length / 2;
-  const mediana =
-    multiplos.length % 2 ? multiplos[Math.floor(meio)] : (multiplos[meio - 1] + multiplos[meio]) / 2;
+  const transacoes = multiploDasTransacoes(dados);
+  const redistribuido = resultado.semDados.length > 0;
   const bases = {
     dcf: { wacc: dados.wacc.toLocaleString("pt-BR"), g: dados.crescimentoPerpetuo.toLocaleString("pt-BR") },
     multiplos: {
@@ -202,7 +201,10 @@ export function MetodosDoValuation({
       receita: dados.multiplos.evReceita.toLocaleString("pt-BR"),
       arr: dados.multiplos.evArr.toLocaleString("pt-BR"),
     },
-    transacoes: { n: String(dados.transacoes.length), mediana: mediana.toLocaleString("pt-BR") },
+    transacoes: {
+      n: String(transacoes?.n ?? 0),
+      mediana: (transacoes?.mediana ?? 0).toLocaleString("pt-BR"),
+    },
     patrimonial: {},
     regraDeBolso: { multiplo: dados.regraDeBolso.toLocaleString("pt-BR") },
   };
@@ -219,15 +221,28 @@ export function MetodosDoValuation({
           </>
         }
       >
-        {resultado.metodosNoComparativo.map((m) => (
-          <tr key={m} className={estiloTabela.linha}>
-            <td className={`${td} font-medium`}>{t(`metodos.${m}`)}</td>
-            <td className={`${td} text-muted text-xs`}>{t(`basesDeCalculo.${m}`, bases[m])}</td>
-            <td className={tdNum}>{milhoes(resultado.valores[m])}</td>
-            <td className={tdNum}>{pct(dados.pesos[m], 0)}</td>
-            <td className={tdNum}>{milhoes((resultado.valores[m] * dados.pesos[m]) / 100)}</td>
-          </tr>
-        ))}
+        {resultado.metodosNoComparativo.map((m) => {
+          const valor = resultado.valores[m];
+          const usado = resultado.pesosEfetivos[m];
+          return (
+            <tr key={m} className={estiloTabela.linha}>
+              <td className={`${td} font-medium`}>{t(`metodos.${m}`)}</td>
+              <td className={`${td} text-xs ${valor === null ? "text-warning font-medium" : "text-muted"}`}>
+                {valor === null ? t(`semDados.${m}`) : t(`basesDeCalculo.${m}`, bases[m])}
+              </td>
+              <td className={tdNum}>{valor === null ? "—" : milhoes(valor)}</td>
+              <td className={tdNum}>
+                {pct(dados.pesos[m], 0)}
+                {redistribuido && (
+                  <span className="text-muted block text-xs">
+                    {t("tabela.pesoUsado", { peso: pct(usado) })}
+                  </span>
+                )}
+              </td>
+              <td className={tdNum}>{valor === null ? "—" : milhoes((valor * usado) / 100)}</td>
+            </tr>
+          );
+        })}
         <tr>
           <td className={`${td} font-semibold`} colSpan={3}>
             {t("tabela.total")}
@@ -236,6 +251,15 @@ export function MetodosDoValuation({
           <td className={`${tdNum} font-semibold`}>{milhoes(resultado.ponderado)}</td>
         </tr>
       </Tabela>
+      {redistribuido && (
+        <p className="text-warning mt-3 text-sm" role="status">
+          {resultado.semDados.length === resultado.metodosNoComparativo.length
+            ? t("tabela.nenhumComDados")
+            : t("tabela.avisoSemDados", {
+                metodos: resultado.semDados.map((m) => t(`metodos.${m}`)).join(", "),
+              })}
+        </p>
+      )}
       <p className="text-muted mt-2 text-xs">{t("tabela.explicacao")}</p>
     </div>
   );

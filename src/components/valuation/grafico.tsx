@@ -11,14 +11,15 @@ import { milhoes } from "./formato";
  */
 export function GraficoDoValuation({
   valores,
-  metodos = [...METODOS],
+  metodos: todos = [...METODOS],
   ponderado,
   faixa,
   ofertas,
   semOfertas = false,
 }: {
   semOfertas?: boolean;
-  valores: Record<Metodo, number>;
+  /** Valor por método; null = sem dados (fica fora do gráfico). */
+  valores: Record<Metodo, number | null>;
   /** Métodos desenhados (os com peso maior que zero), na ordem dos métodos. */
   metodos?: Metodo[];
   ponderado: number;
@@ -26,6 +27,9 @@ export function GraficoDoValuation({
   ofertas: { id: string; rotulo: string; total: number }[];
 }) {
   const t = useTranslations("valuation");
+  // Método sem dados (null) não tem barra; o aviso fica na aba Métodos e ponderação.
+  const metodos = todos.filter((m) => valores[m] !== null);
+  const valor = (m: Metodo) => valores[m] ?? 0;
   const L = 720;
   const ESQ = 190;
   const DIR = 24;
@@ -33,12 +37,7 @@ export function GraficoDoValuation({
   const TOPO = 44;
   const linhas = metodos.length + (ofertas.length ? 1 : 0);
   const A = TOPO + linhas * LINHA + 28;
-  const brutoMaior = Math.max(
-    ...metodos.map((m) => valores[m]),
-    faixa.maximo,
-    ponderado,
-    ...ofertas.map((o) => o.total),
-  );
+  const brutoMaior = Math.max(...metodos.map(valor), faixa.maximo, ponderado, ...ofertas.map((o) => o.total));
   const maior = Number.isFinite(brutoMaior) ? Math.max(brutoMaior, 0) : 0;
   // Passo "redondo" (1, 2 ou 5 × 10^n) para ~5 marcas; valuation zerado ainda desenha o eixo.
   const bruto = Math.max(maior, 1_000_000) / 5;
@@ -98,15 +97,15 @@ export function GraficoDoValuation({
               <rect
                 x={ESQ}
                 y={y + 8}
-                width={Math.max(2, x(valores[m]) - ESQ)}
+                width={Math.max(2, x(valor(m)) - ESQ)}
                 height={LINHA - 16}
                 rx={4}
                 className="fill-primary"
               >
-                <title>{`${t(`metodos.${m}`)}: ${milhoes(valores[m])}`}</title>
+                <title>{`${t(`metodos.${m}`)}: ${milhoes(valor(m))}`}</title>
               </rect>
-              <text x={x(valores[m]) + 6} y={y + LINHA / 2 + 4} className="fill-text text-[11px] font-medium">
-                {milhoes(valores[m])}
+              <text x={x(valor(m)) + 6} y={y + LINHA / 2 + 4} className="fill-text text-[11px] font-medium">
+                {milhoes(valor(m))}
               </text>
             </g>
           );
