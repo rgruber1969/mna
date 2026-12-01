@@ -44,10 +44,7 @@ export function ItemDoBacklog({ tela }: { tela: TelaDoBacklog }) {
         <p className="mb-2 font-semibold">{t("titulo")}</p>
         <ul className="space-y-2">
           {itens.map((i) => (
-            <li key={i.chave}>
-              • {t(`itens.${i.chave}`)}{" "}
-              <span className="text-muted text-xs">({t(`versoes.${i.versao}`)})</span>
-            </li>
+            <li key={i.chave}>• {t(`itens.${i.chave}`)}</li>
           ))}
         </ul>
       </div>
