@@ -8,7 +8,6 @@ import {
   criarLinkPrivadoAcao,
   editarVersaoDoEbookAcao,
   excluirVersaoDoEbookAcao,
-  liberarVersaoDoEbookAcao,
   pdfDaVersaoDoEbookAcao,
   pptxDaVersaoAcao,
   revogarLinkPrivadoAcao,
@@ -26,6 +25,7 @@ import { TransformarEmTemplate } from "@/components/templates/novo-template";
 import { Janela } from "@/components/ui/janela";
 import { usePaginacao } from "@/components/ui/paginacao-local";
 import type { EbookDoNegocio, VersaoDoEbook } from "@/server/services/ebook";
+import { LiberadaPara, LiberarParaCompradoras } from "@/components/ebook/liberar";
 
 /**
  * Gaveta de materiais (proposta aprovada em 2026-11-29, modelo 1): uma aba
@@ -302,19 +302,15 @@ function LinhaDaVersao({
               {t("aprovar")}
             </button>
           ) : v.podeLiberar ? (
-            <button
-              type="button"
-              disabled={pendente}
+            <LiberarParaCompradoras
+              versao={v}
+              material={material}
+              pendente={pendente}
               className={passo}
-              onClick={() =>
-                executar(
-                  () => liberarVersaoDoEbookAcao(v.id),
-                  t("confirmarLiberar", { numero: v.numero, material }),
-                )
-              }
-            >
-              {t("liberar")}
-            </button>
+              executar={(fn) => executar(fn)}
+            />
+          ) : v.situacao === "disponivel" ? (
+            <LiberadaPara versao={v} />
           ) : (
             <span className="text-muted">—</span>
           )}

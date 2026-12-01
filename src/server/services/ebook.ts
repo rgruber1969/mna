@@ -103,11 +103,16 @@ async function contexto(a: AcessoTenant, dealId: string) {
   const completos = vendedor || compradorPassouDoNda(empresas, visao.minhasCompradoras);
   return {
     vendedor,
+    empresas,
     fechado: Boolean(fechado),
     /** Ações de quem monta e revisa: só o lado vendedor (e administradores). */
     pode: (acao: Acao) => vendedor && (a.administrador || permitidas.has(acao)),
-    ve: (v: { material: MaterialDoEbook; situacao: SituacaoDoEbook }) =>
-      vendedor || (v.situacao === "disponivel" && (completos || v.material.endsWith("_teaser"))),
+    /** Lado comprador: só as versões liberadas à sua compradora (2026-12-01). */
+    ve: (v: { material: MaterialDoEbook; situacao: SituacaoDoEbook; compradoras: string[] }) =>
+      vendedor ||
+      (v.situacao === "disponivel" &&
+        v.compradoras.some((c) => visao.minhasCompradoras.has(c)) &&
+        (completos || v.material.endsWith("_teaser"))),
   };
 }
 type Ctx = NonNullable<Awaited<ReturnType<typeof contexto>>>;
@@ -128,6 +133,8 @@ export type VersaoDoEbook = {
   aprovadoEm: string | null;
   liberadoPor: string | null;
   liberadoEm: string | null;
+  /** Lado vendedor: compradoras que podem receber a versão e se já a receberam. */
+  compradoras: { id: string; nome: string; liberada: boolean }[];
   comentarios: { id: string; autor: string | null; texto: string; criadoEm: string }[];
   podeComentar: boolean;
   podeAprovar: boolean;
@@ -192,6 +199,33 @@ async function arquivoIndisponivel(
   return { erro: "ebook.erros.arquivoEmVerificacao" };
 }
 
+/** Compradoras do negócio que podem receber o material (o completo, só depois do NDA). */
+function compradorasQuePodemReceber(empresas: EmpresaNoNegocio[], material: MaterialDoEbook) {
+  return empresas
+    .filter(
+      (e) =>
+        e.compradora &&
+        e.situacaoFunil !== "descartada" &&
+        (material.endsWith("_teaser") || DEPOIS_DO_NDA.has(e.situacaoFunil ?? "")),
+    )
+    .map((e) => e.empresaId);
+}
+
+async function nomesDeCompradoras(a: AcessoTenant, empresas: EmpresaNoNegocio[]) {
+  const ids = empresas.filter((e) => e.compradora).map((e) => e.empresaId);
+  if (!ids.length) return new Map<string, string>();
+  const linhas = await comTenant(a.tenant.id, (tx) =>
+    tx
+      .select({
+        id: empresa.id,
+        nome: sql<string>`coalesce(${empresa.nomeFantasia}, ${empresa.razaoSocial})`,
+      })
+      .from(empresa)
+      .where(inArray(empresa.id, ids)),
+  );
+  return new Map(linhas.map((l) => [l.id, l.nome]));
+}
+
 export async function ebookDoNegocio(acesso: Acesso | null, dealId: string): Promise<EbookDoNegocio | null> {
   const a = exigirTenant(acesso);
   const ctx = await contexto(a, dealId);
@@ -240,6 +274,12 @@ export async function ebookDoNegocio(acesso: Acesso | null, dealId: string): Pro
       : [],
   );
   const aberto = !ctx.fechado;
+  // Lado comprador: quem criou, aprovou e liberou (lado vendedor) aparece como "Lado vendedor".
+  const rotulo = ctx.vendedor ? "" : (await tradutor())("documentos.ladoVendedor");
+  const quem = (id: string | null) => (ctx.vendedor ? nomeDe(id, nomes) : id ? rotulo : null);
+  const nomesDasCompradoras = ctx.vendedor
+    ? await nomesDeCompradoras(a, ctx.empresas)
+    : new Map<string, string>();
   const versoes: VersaoDoEbook[] = linhas.map((v) => ({
     id: v.id,
     material: v.material,
@@ -248,12 +288,19 @@ export async function ebookDoNegocio(acesso: Acesso | null, dealId: string): Pro
     identidade: v.identidade,
     incluiValuation: v.incluiValuation,
     observacoes: ctx.vendedor ? v.observacoes : null,
-    criadoPor: nomeDe(v.criadoPor, nomes),
+    criadoPor: quem(v.criadoPor),
     criadoEm: v.criadoEm.toISOString(),
-    aprovadoPor: nomeDe(v.aprovadoPor, nomes),
+    aprovadoPor: quem(v.aprovadoPor),
     aprovadoEm: v.aprovadoEm?.toISOString() ?? null,
-    liberadoPor: nomeDe(v.liberadoPor, nomes),
+    liberadoPor: quem(v.liberadoPor),
     liberadoEm: v.liberadoEm?.toISOString() ?? null,
+    compradoras: ctx.vendedor
+      ? compradorasQuePodemReceber(ctx.empresas, v.material).map((id) => ({
+          id,
+          nome: nomesDasCompradoras.get(id) ?? "—",
+          liberada: v.compradoras.includes(id),
+        }))
+      : [],
     // Comentários são da revisão interna (lado vendedor).
     comentarios: ctx.vendedor
       ? comentarios
@@ -267,9 +314,12 @@ export async function ebookDoNegocio(acesso: Acesso | null, dealId: string): Pro
       : [],
     podeComentar: aberto && v.situacao === "em_revisao" && ctx.pode("comentar"),
     podeAprovar: aberto && v.situacao === "em_revisao" && ctx.pode("aprovar"),
+    // Liberar (de novo) enquanto houver compradora que pode receber e ainda não recebeu.
     podeLiberar:
       aberto &&
-      v.situacao === "aprovada" &&
+      (v.situacao === "aprovada" ||
+        (v.situacao === "disponivel" &&
+          compradorasQuePodemReceber(ctx.empresas, v.material).some((c) => !v.compradoras.includes(c)))) &&
       ctx.pode("liberar") &&
       (!v.documentoVersaoId || arquivos.get(v.documentoVersaoId) === "disponivel"),
     podeExcluir: aberto && v.situacao === "em_revisao" && ctx.pode("excluir"),
@@ -610,11 +660,24 @@ export async function aprovarVersaoDoEbook(acesso: Acesso | null, versaoId: stri
 export async function liberarVersaoDoEbook(
   acesso: Acesso | null,
   versaoId: string,
+  /** Compradoras escolhidas; sem lista = todas as que podem receber (atalho "todas"). */
+  escolhidas?: string[],
 ): Promise<{ ok: true; avisados: number } | ErroDeServico> {
   const a = exigirTenant(acesso);
-  const r = await exigirVersao(a, versaoId, "liberar", "aprovada");
+  const atual = await versaoVisivel(a, versaoId);
+  // Versão já disponível: liberar de novo a outras compradoras (ou a quem entrou na equipe).
+  const r = await exigirVersao(
+    a,
+    versaoId,
+    "liberar",
+    atual?.v.situacao === "disponivel" ? "disponivel" : "aprovada",
+  );
   if ("erro" in r) return r;
   const { v } = r;
+  const podem = compradorasQuePodemReceber(r.ctx.empresas, v.material);
+  const novas = escolhidas === undefined ? podem : podem.filter((c) => escolhidas.includes(c));
+  if (novas.length === 0) return { erro: "ebook.erros.semCompradoras" };
+  const compradoras = [...new Set([...v.compradoras, ...novas])];
   if (v.documentoVersaoId) {
     const indisponivel = await arquivoIndisponivel(a, v.documentoVersaoId);
     if (indisponivel) return indisponivel;
@@ -624,7 +687,7 @@ export async function liberarVersaoDoEbook(
   const avisados = await comTenant(a.tenant.id, async (tx) => {
     await tx
       .update(ebookVersao)
-      .set({ situacao: "disponivel", liberadoPor: a.usuario.id, liberadoEm: new Date() })
+      .set({ situacao: "disponivel", liberadoPor: a.usuario.id, liberadoEm: new Date(), compradoras })
       .where(eq(ebookVersao.id, versaoId));
     const [n] = await tx
       .select({ numero: deal.numero, codinome: deal.codinome })
@@ -645,12 +708,12 @@ export async function liberarVersaoDoEbook(
           sql`(${participacaoDeal.prazo} is null or ${participacaoDeal.prazo} >= current_date)`,
         ),
       );
-    const completo = !v.material.endsWith("_teaser");
+    // Só as pessoas das compradoras escolhidas agora (nunca de outra compradora).
     const usuarios = new Set<string>();
     for (const p of participantes) {
       if (!p.usuarioId || ladoDaParticipacao(empresas, p) !== "comprador") continue;
       const compradora = compradoraDaEmpresa(empresas, p.empresaId);
-      if (completo && !compradorPassouDoNda(empresas, new Set(compradora ? [compradora] : []))) continue;
+      if (!compradora || !novas.includes(compradora)) continue;
       usuarios.add(p.usuarioId);
     }
     // A versão no data room passa a ser vista por essas pessoas do lado comprador.
@@ -685,7 +748,12 @@ export async function liberarVersaoDoEbook(
       );
     return usuarios.size;
   });
-  await auditar(a, "ebook.liberado", "deal", v.dealId, { material: v.material, numero: v.numero, avisados });
+  await auditar(a, "ebook.liberado", "deal", v.dealId, {
+    material: v.material,
+    numero: v.numero,
+    avisados,
+    compradoras: novas.length,
+  });
   return { ok: true, avisados };
 }
 
