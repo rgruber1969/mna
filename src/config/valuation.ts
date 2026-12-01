@@ -186,6 +186,16 @@ const mediana = (xs: number[]) => {
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 };
 
+/**
+ * Mediana dos múltiplos EV/EBITDA das transações comparáveis, só com as de
+ * múltiplo preenchido (maior que zero). Sem nenhuma, null: o método fica "sem
+ * dados" (2026-12-01; antes a mediana de uma lista vazia virava NaN).
+ */
+export function multiploDasTransacoes(v: DadosDoValuation): { n: number; mediana: number } | null {
+  const validos = v.transacoes.map((t) => t.evEbitda).filter((x) => Number.isFinite(x) && x > 0);
+  return validos.length ? { n: validos.length, mediana: mediana(validos) } : null;
+}
+
 /** Custo do capital próprio (CAPM + risco país + prêmio específico), %. */
 export function custoDoCapitalProprio(c: WaccComponentes): number {
   return c.taxaLivreDeRisco + c.beta * c.premioDeMercado + c.riscoPais + c.premioEspecifico;
@@ -225,36 +235,71 @@ export function evPorFluxoDeCaixa(
   return ev + perpetuidade / (1 + w) ** v.projecao.length;
 }
 
-/** Valor do equity por método (EV menos dívida líquida e contingências; patrimonial direto). */
+/** Valor do método: null quando não há dados para calcular (o método fica "sem dados"). */
+export type ValoresPorMetodo = Record<Metodo, number | null>;
+
+const finito = (n: number) => (Number.isFinite(n) ? n : null);
+
+/**
+ * Valor do equity por método (EV menos dívida líquida e contingências;
+ * patrimonial direto). Sem dados (null): transações comparáveis sem nenhuma
+ * transação com múltiplo, múltiplos de mercado com os três múltiplos zerados,
+ * regra de bolso com múltiplo zerado e qualquer conta que não dê um número
+ * (ex.: WACC igual ao crescimento na perpetuidade).
+ */
 export function valoresPorMetodo(
   v: DadosDoValuation,
   ajuste: { crescimento: number; margem: number } = { crescimento: 0, margem: 0 },
-): Record<Metodo, number> {
+): ValoresPorMetodo {
   const ultimo = v.dre[v.dre.length - 1];
   // Os cenários (ajuste de crescimento e margem) só mudam o fluxo de caixa descontado.
   const descontos = descontosDoEquity(v);
+  const { evEbitda, evReceita, evArr } = v.multiplos;
   const evMultiplos =
-    (v.multiplos.evEbitda * ultimo.ebitda +
-      v.multiplos.evReceita * ultimo.receita +
-      v.multiplos.evArr * v.receitaRecorrenteAnual) /
-    3;
+    (evEbitda * ultimo.ebitda + evReceita * ultimo.receita + evArr * v.receitaRecorrenteAnual) / 3;
+  const transacoes = multiploDasTransacoes(v);
   return {
-    dcf: evPorFluxoDeCaixa(v, ajuste) - descontos,
-    multiplos: evMultiplos - descontos,
-    transacoes: mediana(v.transacoes.map((t) => t.evEbitda)) * ultimo.ebitda - descontos,
-    patrimonial: v.patrimonioLiquidoAjustado,
-    regraDeBolso: v.regraDeBolso * v.receitaRecorrenteAnual - descontos,
+    dcf: finito(evPorFluxoDeCaixa(v, ajuste) - descontos),
+    multiplos: evEbitda || evReceita || evArr ? finito(evMultiplos - descontos) : null,
+    transacoes: transacoes ? finito(transacoes.mediana * ultimo.ebitda - descontos) : null,
+    patrimonial: finito(v.patrimonioLiquidoAjustado),
+    regraDeBolso: v.regraDeBolso ? finito(v.regraDeBolso * v.receitaRecorrenteAnual - descontos) : null,
   };
 }
 
-export function ponderar(valores: Record<Metodo, number>, pesos: Record<Metodo, number>): number {
-  return METODOS.reduce((soma, m) => soma + (valores[m] * pesos[m]) / 100, 0);
+/**
+ * Pesos usados no ponderado (regra de 2026-12-01): método com peso e sem
+ * dados fica fora, e o peso dele é redistribuído entre os métodos com dados,
+ * na proporção dos pesos de cada um (ex.: 40/30/30 com transações sem dados
+ * vira 57,1/42,9/0). Com todos os métodos com dados, são os pesos digitados.
+ * Nenhum método com peso e dados: tudo zero (ponderado 0, nunca NaN).
+ */
+export function pesosEfetivos(
+  valores: ValoresPorMetodo,
+  pesos: Record<Metodo, number>,
+): Record<Metodo, number> {
+  const algumSemDados = METODOS.some((m) => pesos[m] > 0 && valores[m] === null);
+  if (!algumSemDados) return { ...pesos };
+  const comDados = METODOS.reduce((s, m) => s + (valores[m] === null ? 0 : pesos[m]), 0);
+  return Object.fromEntries(
+    METODOS.map((m) => [m, valores[m] === null || comDados <= 0 ? 0 : (pesos[m] / comDados) * 100]),
+  ) as Record<Metodo, number>;
+}
+
+/** Valor ponderado pelos pesos efetivos (sem dados fica fora; nunca NaN). */
+export function ponderar(valores: ValoresPorMetodo, pesos: Record<Metodo, number>): number {
+  const efetivos = pesosEfetivos(valores, pesos);
+  return METODOS.reduce((soma, m) => soma + ((valores[m] ?? 0) * efetivos[m]) / 100, 0);
 }
 
 export type ResultadoDoValuation = {
-  valores: Record<Metodo, number>;
+  valores: ValoresPorMetodo;
   /** Métodos com peso maior que zero (os que aparecem no comparativo). */
   metodosNoComparativo: Metodo[];
+  /** Métodos com peso mas sem dados para calcular: ficam fora do ponderado. */
+  semDados: Metodo[];
+  /** Pesos usados no ponderado (os digitados, redistribuídos se algum método está sem dados). */
+  pesosEfetivos: Record<Metodo, number>;
   ponderado: number;
   somaDosPesos: number;
   cenarios: Record<Cenario, number>;
@@ -275,6 +320,8 @@ export function resultadoDoValuation(v: DadosDoValuation): ResultadoDoValuation 
   return {
     valores,
     metodosNoComparativo: metodosNoComparativo(v.pesos),
+    semDados: metodosNoComparativo(v.pesos).filter((m) => valores[m] === null),
+    pesosEfetivos: pesosEfetivos(valores, v.pesos),
     ponderado,
     somaDosPesos: METODOS.reduce((s, m) => s + v.pesos[m], 0),
     cenarios,

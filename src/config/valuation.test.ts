@@ -4,6 +4,8 @@ import {
   METODOS,
   PESOS_PADRAO,
   metodosNoComparativo,
+  multiploDasTransacoes,
+  pesosEfetivos,
   VALUATION_DE_EXEMPLO,
   evPorFluxoDeCaixa,
   ponderar,
@@ -21,7 +23,7 @@ describe("valuation de demonstração (item 18)", () => {
 
   it("pesos somam 100% e o ponderado fica entre o menor e o maior método", () => {
     expect(r.somaDosPesos).toBe(100);
-    const valores = METODOS.map((m) => r.valores[m]);
+    const valores = METODOS.map((m) => r.valores[m] as number);
     expect(r.ponderado).toBeGreaterThan(Math.min(...valores));
     expect(r.ponderado).toBeLessThan(Math.max(...valores));
     expect(
@@ -133,5 +135,55 @@ describe("pesos padrão e comparativo (decisão de 2026-11-30)", () => {
     expect(ABAS_DE_PREENCHIMENTO.slice(i, i + METODOS.length)).toEqual([...METODOS]);
     expect(i).toBe(1);
     expect(new Set(ABAS_DE_PREENCHIMENTO).size).toBe(ABAS_DE_PREENCHIMENTO.length);
+  });
+});
+
+describe("método sem dados não gera NaN (2026-12-01)", () => {
+  const semTransacoes = { ...VALUATION_DE_EXEMPLO, transacoes: [], pesos: { ...PESOS_PADRAO } };
+  const r = resultadoDoValuation(semTransacoes);
+
+  it("transações comparáveis sem transações: valor ausente (null), nunca NaN", () => {
+    expect(multiploDasTransacoes(semTransacoes)).toBeNull();
+    expect(r.valores.transacoes).toBeNull();
+    expect(r.semDados).toEqual(["transacoes"]);
+    // Continua no comparativo (tem peso), marcado como sem dados.
+    expect(r.metodosNoComparativo).toContain("transacoes");
+  });
+
+  it("transação com múltiplo zerado não conta na mediana", () => {
+    const v = { ...semTransacoes, transacoes: [{ alvo: "X", ano: 2025, evEbitda: 0 }] };
+    expect(multiploDasTransacoes(v)).toBeNull();
+    const w = { ...v, transacoes: [...v.transacoes, { alvo: "Y", ano: 2025, evEbitda: 8 }] };
+    expect(multiploDasTransacoes(w)).toEqual({ n: 1, mediana: 8 });
+  });
+
+  it("ponderado e cenários: método sem dados fica fora e o peso vai para os demais, na proporção", () => {
+    expect(Number.isFinite(r.ponderado)).toBe(true);
+    expect(r.pesosEfetivos.transacoes).toBe(0);
+    expect(r.pesosEfetivos.dcf).toBeCloseTo((40 / 70) * 100, 6);
+    expect(r.pesosEfetivos.multiplos).toBeCloseTo((30 / 70) * 100, 6);
+    expect(r.ponderado).toBeCloseTo((r.valores.dcf! * 40) / 70 + (r.valores.multiplos! * 30) / 70, 2);
+    for (const c of Object.values(r.cenarios)) expect(Number.isFinite(c)).toBe(true);
+  });
+
+  it("com todos os métodos com dados, os pesos digitados valem como antes", () => {
+    const completo = resultadoDoValuation(VALUATION_DE_EXEMPLO);
+    expect(completo.semDados).toEqual([]);
+    expect(completo.pesosEfetivos).toEqual(VALUATION_DE_EXEMPLO.pesos);
+  });
+
+  it("valuation em branco (sem múltiplos nem transações): nada vira NaN", () => {
+    const branco = resultadoDoValuation(valuationEmBranco("T", "E", 2026));
+    expect(branco.valores.multiplos).toBeNull();
+    expect(branco.valores.transacoes).toBeNull();
+    expect(branco.semDados).toEqual(["multiplos", "transacoes"]);
+    expect(Number.isFinite(branco.ponderado)).toBe(true);
+  });
+
+  it("nenhum método com dados e peso: pesos efetivos zerados e ponderado 0", () => {
+    const valores = { dcf: null, multiplos: null, transacoes: null, patrimonial: 10, regraDeBolso: null };
+    const pesos = { dcf: 50, multiplos: 50, transacoes: 0, patrimonial: 0, regraDeBolso: 0 };
+    expect(Object.values(pesosEfetivos(valores, pesos)).every((p) => p === 0)).toBe(true);
+    expect(ponderar(valores, pesos)).toBe(0);
   });
 });
