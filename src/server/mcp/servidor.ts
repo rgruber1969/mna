@@ -18,6 +18,7 @@ import { obterPedido, pedidosDoNegocio } from "@/server/services/pedidos";
 import { ORDENS_DE_PESSOAS, obterPessoa, paginaDePessoas } from "@/server/services/pessoas";
 import { tarefasDoNegocio } from "@/server/services/tarefas";
 import { acessoPorTokenOAuth, desafioDoMcp, ehTokenOAuth } from "@/server/services/oauth-mcp";
+import { limiteDaApi } from "@/server/services/limite-de-uso";
 
 /**
  * Servidor MCP (Model Context Protocol), só de leitura (V2, item 8 do plano):
@@ -267,6 +268,11 @@ export async function responder(
   }
 }
 
+/** Lote JSON-RPC: no máximo isto de mensagens, executadas uma a uma (M4). */
+export const MAXIMO_DO_LOTE = 20;
+/** Corpo do pedido: no máximo 1 MB. */
+const MAXIMO_DO_CORPO = 1024 * 1024;
+
 /** Atende o pedido HTTP do endereço /api/mcp. */
 export async function atenderMcp(pedido: Request): Promise<Response> {
   const json = (corpo: unknown, status = 200) =>
@@ -283,6 +289,13 @@ export async function atenderMcp(pedido: Request): Promise<Response> {
       status: 401,
       headers: { "content-type": "application/json", "www-authenticate": desafioDoMcp(host, tokenInvalido) },
     });
+  // Limite de requisições por credencial e por IP (M4), antes de qualquer consulta.
+  const limite = await limiteDaApi(pedido.headers, "mcp");
+  if (limite.bloqueado)
+    return new Response(JSON.stringify(erro(null, -32029, "Muitas requisições: aguarde e tente de novo")), {
+      status: 429,
+      headers: { "content-type": "application/json", "retry-after": String(limite.esperarS) },
+    });
   const autorizacao = pedido.headers.get("authorization");
   let acesso: AcessoTenant;
   let via: { cliente: string } | undefined;
@@ -298,16 +311,25 @@ export async function atenderMcp(pedido: Request): Promise<Response> {
   } else {
     return negar("Conecte pelo OAuth ou use uma chave de API: Authorization: Bearer chv_...", false);
   }
+  if (Number(pedido.headers.get("content-length") ?? 0) > MAXIMO_DO_CORPO)
+    return json(erro(null, -32600, "Pedido grande demais"), 413);
   let corpo: unknown;
   try {
-    corpo = await pedido.json();
+    const texto = await pedido.text();
+    if (texto.length > MAXIMO_DO_CORPO) return json(erro(null, -32600, "Pedido grande demais"), 413);
+    corpo = JSON.parse(texto);
   } catch {
     return json(erro(null, -32700, "JSON inválido"), 400);
   }
   if (Array.isArray(corpo)) {
-    const respostas = (await Promise.all(corpo.map((m) => responder(acesso, m as Mensagem, via)))).filter(
-      Boolean,
-    );
+    if (corpo.length === 0 || corpo.length > MAXIMO_DO_LOTE)
+      return json(erro(null, -32600, `Lote vazio ou com mais de ${MAXIMO_DO_LOTE} mensagens`), 400);
+    // Uma por vez: um lote não dispara consultas em paralelo.
+    const respostas = [];
+    for (const m of corpo) {
+      const r = await responder(acesso, m as Mensagem, via);
+      if (r) respostas.push(r);
+    }
     return respostas.length ? json(respostas) : new Response(null, { status: 202 });
   }
   const r = await responder(acesso, corpo as Mensagem, via);

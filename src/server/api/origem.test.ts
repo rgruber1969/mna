@@ -35,3 +35,29 @@ describe("middleware da API (B3)", () => {
     expect(await r.json()).toEqual({ erro: "origem_recusada" });
   });
 });
+
+describe("limite de requisições da API v1 (M4)", () => {
+  it("passa do limite por credencial: 429 com Retry-After", async () => {
+    const { api } = await import("./app");
+    const { LIMITE_DA_API } = await import("@/server/services/limite-de-uso");
+    const antes = LIMITE_DA_API.porCredencial;
+    LIMITE_DA_API.porCredencial = 2;
+    try {
+      const pedir = () =>
+        api.request("/api/v1/negocios", {
+          headers: { host: "bt.localhost:3000", authorization: `Bearer chv_teste-limite-${Date.now()}-x` },
+        });
+      const chave = `Bearer chv_teste-limite-${Date.now()}`;
+      const comChave = () =>
+        api.request("/api/v1/negocios", { headers: { host: "bt.localhost:3000", authorization: chave } });
+      expect((await comChave()).status).toBe(401);
+      expect((await comChave()).status).toBe(401);
+      const r = await comChave();
+      expect(r.status).toBe(429);
+      expect(r.headers.get("retry-after")).toBeTruthy();
+      expect((await pedir()).status).toBe(401); // outra credencial: contagem própria
+    } finally {
+      LIMITE_DA_API.porCredencial = antes;
+    }
+  });
+});

@@ -131,4 +131,41 @@ describe("servidor MCP", () => {
     expect(chaveFalsa.status).toBe(401);
     expect((await atenderMcp(new Request(`http://${slug}.localhost:3000/api/mcp`))).status).toBe(405);
   });
+
+  it("lote limitado e executado em sequência; limite de requisições por credencial (M4)", async () => {
+    const { criarChave } = await import("./chaves-api");
+    const { LIMITE_DA_API } = await import("./limite-de-uso");
+    const [{ id: perfilId }] = (
+      await dono.query(`select id from perfil where tenant_id = $1 and nome = 'Leitura'`, [tenantId])
+    ).rows as { id: string }[];
+    const adm = { ...acesso("leitor"), administrador: true } as AcessoTenant;
+    const chave = await criarChave(adm, { nome: "MCP lote", perfilId, expiraEm: "" });
+    if (!("segredo" in chave)) throw new Error(chave.erro);
+    const pedir = (corpo: unknown, segredo = chave.segredo) =>
+      atenderMcp(
+        new Request(`http://${slug}.localhost:3000/api/mcp`, {
+          method: "POST",
+          headers: { authorization: `Bearer ${segredo}`, host: `${slug}.localhost:3000` },
+          body: JSON.stringify(corpo),
+        }),
+      );
+    const ping = (id: number) => ({ jsonrpc: "2.0", id, method: "ping" });
+    const ok = await pedir([ping(1), ping(2)]);
+    expect(ok.status).toBe(200);
+    expect(await ok.json()).toHaveLength(2);
+    const grande = await pedir(Array.from({ length: 21 }, (_, i) => ping(i)));
+    expect(grande.status).toBe(400);
+    // Limite por credencial (reduzido no teste): a 4ª requisição no minuto recebe 429 com Retry-After.
+    const antes = LIMITE_DA_API.porCredencial;
+    LIMITE_DA_API.porCredencial = 3;
+    try {
+      const falsa = `chv_limite-${sufixo}`;
+      for (let i = 0; i < 3; i++) expect((await pedir(ping(1), falsa)).status).toBe(401);
+      const bloqueada = await pedir(ping(1), falsa);
+      expect(bloqueada.status).toBe(429);
+      expect(Number(bloqueada.headers.get("retry-after"))).toBeGreaterThan(0);
+    } finally {
+      LIMITE_DA_API.porCredencial = antes;
+    }
+  });
 });

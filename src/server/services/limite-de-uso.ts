@@ -107,3 +107,29 @@ export function ipDoPedido(headers: Headers): string | null {
   if (real) return real;
   return headers.get("x-forwarded-for")?.split(",")[0]?.trim() || null;
 }
+
+/**
+ * Limite de requisições da API v1 e do MCP (revisão de segurança 2026-12, M4):
+ * por credencial (chave de API ou token OAuth, guardada só como hash) e por
+ * IP. Global (sem tenant): a credencial ainda não foi conferida neste ponto.
+ */
+export const LIMITE_DA_API = { porCredencial: 120, porIp: 600, janelaS: 60 };
+
+export async function limiteDaApi(headers: Headers, tipo: "api" | "mcp"): Promise<SituacaoDoLimite> {
+  const credencial = headers
+    .get("authorization")
+    ?.replace(/^Bearer\s+/i, "")
+    .trim();
+  const ip = ipDoPedido(headers);
+  const { porCredencial, porIp, janelaS } = LIMITE_DA_API;
+  const regras: RegraDeLimite[] = [];
+  if (credencial)
+    regras.push({
+      partes: [`${tipo}:credencial`, credencial],
+      maximo: porCredencial,
+      janelaS,
+      tenantId: null,
+    });
+  if (ip) regras.push({ partes: [`${tipo}:ip`, ip], maximo: porIp, janelaS, tenantId: null });
+  return regras.length ? consumirLimite(regras) : { bloqueado: false, esperarS: 0 };
+}
