@@ -2,6 +2,7 @@ import { auth, PROVEDORES_SOCIAIS_CONFIGURADOS, type ProvedorSocial } from "@/se
 import { modoDa } from "@/config/funcionalidades";
 import { resolverArea, urlDaArea } from "@/server/enderecos";
 import { exigirAdministrador, type Acesso } from "@/server/services/acesso";
+import { listarTenants } from "@/server/services/console";
 
 /**
  * Entrar com Google ou Microsoft (item 3; autenticacao-e-sessao.md). O
@@ -62,31 +63,72 @@ export async function iniciarLoginSocial(
   }
 }
 
+type Ambiente = { FUNCIONALIDADES?: string; NODE_ENV?: string };
+
 export type SituacaoDoLoginSocial = {
   /** "real": botões de verdade para os provedores configurados; "simulada"/"desligada": regra das funcionalidades. */
   modo: "real" | "simulada" | "desligada";
-  provedores: { id: ProvedorSocial; configurado: boolean; retorno: string }[];
+  provedores: { id: ProvedorSocial; configurado: boolean }[];
 };
 
-/**
- * Situação do login social para o guia em "Usuários e acesso" (só
- * administradores do tenant): se cada provedor está configurado no servidor
- * (sem revelar as variáveis) e o endereço de retorno deste tenant, que a
- * RGRUBER cadastra no Google e na Microsoft.
- */
-export function situacaoDoLoginSocial(
-  acesso: Acesso | null,
-  ambiente: { FUNCIONALIDADES?: string; NODE_ENV?: string } = process.env,
-  configurados: ProvedorSocial[] = PROVEDORES_SOCIAIS_CONFIGURADOS,
-): SituacaoDoLoginSocial {
-  const a = exigirAdministrador(acesso);
+function situacao(ambiente: Ambiente, configurados: ProvedorSocial[]): SituacaoDoLoginSocial {
   const modo = modoDa("loginSocial", ambiente);
   return {
     modo,
     provedores: PROVEDORES_SOCIAIS.map((id) => ({
       id,
       configurado: modo === "real" && configurados.includes(id),
-      retorno: urlDaArea({ tipo: "tenant", slug: a.tenant.slug }, `/api/auth/callback/${id}`),
+    })),
+  };
+}
+
+/** Endereço de retorno de um tenant num provedor (um por tenant: os provedores não aceitam curinga). */
+export function enderecoDeRetorno(slug: string, provedor: ProvedorSocial): string {
+  return urlDaArea({ tipo: "tenant", slug }, `/api/auth/callback/${provedor}`);
+}
+
+/**
+ * Situação do login social para a aba de "Usuários e acesso" (só
+ * administradores do tenant): se cada provedor está configurado, sem revelar
+ * as variáveis. A parte técnica fica só no console (página do console).
+ */
+export function situacaoDoLoginSocial(
+  acesso: Acesso | null,
+  ambiente: Ambiente = process.env,
+  configurados: ProvedorSocial[] = PROVEDORES_SOCIAIS_CONFIGURADOS,
+): SituacaoDoLoginSocial {
+  exigirAdministrador(acesso);
+  return situacao(ambiente, configurados);
+}
+
+export type SituacaoDoLoginSocialNoConsole = SituacaoDoLoginSocial & {
+  /** Diretório da Microsoft restrito (MICROSOFT_TENANT_ID preenchido) ou qualquer conta ("common"). */
+  microsoftRestrito: boolean;
+  /** Tenants ativos (não suspensos) com os endereços de retorno de cada provedor, para copiar. */
+  tenants: { slug: string; nome: string; retornos: Record<ProvedorSocial, string> }[];
+};
+
+/**
+ * Situação e endereços de retorno de todos os tenants ativos neste ambiente,
+ * para a página "Login Google e Microsoft" do console (só a equipe da
+ * RGRUBER, com 2FA na sessão). Nunca devolve as credenciais.
+ */
+export async function situacaoDoLoginSocialNoConsole(
+  acesso: Acesso | null,
+  ambiente: Ambiente & { MICROSOFT_TENANT_ID?: string } = process.env,
+  configurados: ProvedorSocial[] = PROVEDORES_SOCIAIS_CONFIGURADOS,
+): Promise<SituacaoDoLoginSocialNoConsole> {
+  const tenants = (await listarTenants(acesso)).filter((t) => !t.suspensoEm);
+  return {
+    ...situacao(ambiente, configurados),
+    microsoftRestrito: Boolean(ambiente.MICROSOFT_TENANT_ID && ambiente.MICROSOFT_TENANT_ID !== "common"),
+    tenants: tenants.map((t) => ({
+      slug: t.slug,
+      nome: t.nome,
+      retornos: {
+        google: enderecoDeRetorno(t.slug, "google"),
+        microsoft: enderecoDeRetorno(t.slug, "microsoft"),
+      },
     })),
   };
 }

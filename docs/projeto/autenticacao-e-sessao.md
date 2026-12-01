@@ -45,6 +45,13 @@ Todas as gratuitas, para todos os usuários:
   com o aviso de demonstração fora da produção e some em produção
   (funcionalidades simuladas). Os tokens do provedor ficam criptografados.
 
+* **Onde fica a ajuda nas telas:** no tenant, a aba "Login Google e
+  Microsoft" de "Usuários e acesso" (só administradores) mostra as regras
+  para as pessoas, o que o escritório faz e a situação (configurado ou não).
+  A parte técnica (este passo a passo, variáveis, quando fazer cada tarefa e
+  os endereços de retorno de todos os tenants ativos) fica só no console,
+  na página "Login Google e Microsoft" (equipe da RGRUBER).
+
 ### Passo a passo: criar os aplicativos (gratuito)
 
 O endereço de retorno é sempre

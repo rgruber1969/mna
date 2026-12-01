@@ -9,8 +9,13 @@ vi.hoisted(() => {
 
 import { auth } from "@/server/auth/auth";
 import { atenderPedidoDeAutenticacao } from "./oauth-mcp";
-import { botoesDeLoginSocial, iniciarLoginSocial, situacaoDoLoginSocial } from "./login-social";
-import { AcessoNegado, type AcessoTenant } from "./acesso";
+import {
+  botoesDeLoginSocial,
+  iniciarLoginSocial,
+  situacaoDoLoginSocial,
+  situacaoDoLoginSocialNoConsole,
+} from "./login-social";
+import { AcessoNegado, type Acesso, type AcessoTenant } from "./acesso";
 
 /**
  * Login com Google e Microsoft (item 3) contra o banco de testes, com o
@@ -137,7 +142,7 @@ describe("login com Google e Microsoft", () => {
     ).toEqual([]);
   });
 
-  it("mostra ao administrador a situação dos provedores e os endereços de retorno do tenant; nega aos demais", () => {
+  it("mostra ao administrador do tenant só a situação dos provedores; nega aos demais", () => {
     const acesso = (administrador: boolean) =>
       ({
         area: "tenant",
@@ -153,13 +158,34 @@ describe("login com Google e Microsoft", () => {
       ["google", true],
       ["microsoft", false],
     ]);
-    expect(s.provedores[0]!.retorno).toMatch(new RegExp(`://${hostA}/api/auth/callback/google$`));
+    expect(s.provedores[0]).not.toHaveProperty("retorno");
     expect(
       situacaoDoLoginSocial(acesso(true), { FUNCIONALIDADES: "loginSocial:simulada" }, ["google"])
         .provedores[0]!.configurado,
     ).toBe(false);
     expect(() => situacaoDoLoginSocial(acesso(false))).toThrow(AcessoNegado);
     expect(() => situacaoDoLoginSocial(null)).toThrow(AcessoNegado);
+  });
+
+  it("mostra ao console a situação e os endereços de retorno dos tenants ativos; nega ao tenant", async () => {
+    const consoleComDoisFatores = { area: "console", segundoFatorNaSessao: true } as unknown as Acesso;
+    const s = await situacaoDoLoginSocialNoConsole(
+      consoleComDoisFatores,
+      { NODE_ENV: "development", MICROSOFT_TENANT_ID: "" },
+      ["microsoft"],
+    );
+    expect(s.provedores.map((p) => [p.id, p.configurado])).toEqual([
+      ["google", false],
+      ["microsoft", true],
+    ]);
+    expect(s.microsoftRestrito).toBe(false);
+    const a = s.tenants.find((t) => t.slug === slugA);
+    expect(a?.retornos.google).toMatch(new RegExp(`://${hostA}/api/auth/callback/google$`));
+    expect(a?.retornos.microsoft).toMatch(new RegExp(`://${hostA}/api/auth/callback/microsoft$`));
+    await expect(
+      situacaoDoLoginSocialNoConsole({ area: "console", segundoFatorNaSessao: false } as unknown as Acesso),
+    ).rejects.toThrow(AcessoNegado);
+    await expect(situacaoDoLoginSocialNoConsole(null)).rejects.toThrow(AcessoNegado);
   });
 
   it("leva ao Google só no endereço de um tenant e só para provedor configurado", async () => {

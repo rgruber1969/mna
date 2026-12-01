@@ -16,14 +16,12 @@ const texto = "text-muted mb-4 text-sm leading-relaxed";
 const subtitulo = "text-text mt-6 mb-2 text-base font-semibold first:mt-0";
 const marcadores = "text-muted mb-4 list-disc space-y-2 pl-5 text-sm leading-relaxed";
 const numerados = "text-muted mb-4 list-decimal space-y-2 pl-5 text-sm leading-relaxed";
-const codigo = "bg-surface text-text mt-2 block rounded-md px-3 py-2 font-mono text-xs break-all";
 
 /**
  * Guia do login com Google e Microsoft (aba de "Usuários e acesso", só
  * administradores; autenticacao-e-sessao.md): regras para as pessoas do
- * escritório, o que o escritório faz e o que pede à RGRUBER (os aplicativos
- * e as credenciais são do servidor, comuns a todos os tenants), a situação
- * neste endereço (sem revelar segredos) e os endereços de retorno do tenant.
+ * escritório, o que o escritório faz (a parte técnica é da RGRUBER e fica só
+ * no console) e a situação neste endereço, sem revelar segredos.
  */
 async function Painel() {
   await connection();
@@ -33,7 +31,6 @@ async function Painel() {
   if (portao) return portao;
   if (!acesso.administrador) notFound();
   const situacao = situacaoDoLoginSocial(acesso);
-  const retorno = Object.fromEntries(situacao.provedores.map((p) => [p.id, p.retorno]));
   const t = await getTranslations("administracao.loginSocial");
   const forte = (c: ReactNode) => <strong className="text-text">{c}</strong>;
   const nome = { produto: produto.nome };
@@ -66,47 +63,9 @@ async function Painel() {
           <Cartao largura="max-w-3xl">
             <Titulo sobre={t("sobre")}>{t("quemFazTitulo")}</Titulo>
             <p className={texto}>{t("quemFazTexto", nome)}</p>
-            <div className="grid gap-x-8 sm:grid-cols-2">
-              <div>
-                <h2 className={subtitulo}>{t("escritorioTitulo")}</h2>
-                <ol className={numerados}>
-                  {(["p1", "p2", "p3", "p4"] as const).map((p) => (
-                    <li key={p}>{t(`escritorio.${p}`, nome)}</li>
-                  ))}
-                </ol>
-              </div>
-              <div>
-                <h2 className={subtitulo}>{t("rgruberTitulo")}</h2>
-                <ol className={numerados}>
-                  {(["p1", "p2", "p3", "p4"] as const).map((p) => (
-                    <li key={p}>{t(`rgruber.${p}`)}</li>
-                  ))}
-                </ol>
-              </div>
-            </div>
-          </Cartao>
-
-          <Cartao largura="max-w-3xl">
-            <Titulo sobre={t("sobre")}>{t("passoAPassoTitulo")}</Titulo>
-            <p className={texto}>{t("passoAPassoTexto")}</p>
-
-            <h2 className={subtitulo}>{t("googleTitulo")}</h2>
             <ol className={numerados}>
-              {(["p1", "p2", "p3", "p4", "p5"] as const).map((p) => (
-                <li key={p}>
-                  {t(`google.${p}`, nome)}
-                  {p === "p4" && <code className={codigo}>{retorno.google}</code>}
-                </li>
-              ))}
-            </ol>
-
-            <h2 className={subtitulo}>{t("microsoftTitulo")}</h2>
-            <ol className={numerados}>
-              {(["p1", "p2", "p3", "p4", "p5", "p6", "p7"] as const).map((p) => (
-                <li key={p}>
-                  {t(`microsoft.${p}`, nome)}
-                  {p === "p3" && <code className={codigo}>{retorno.microsoft}</code>}
-                </li>
+              {(["p1", "p2", "p3", "p4"] as const).map((p) => (
+                <li key={p}>{t(`escritorio.${p}`, nome)}</li>
               ))}
             </ol>
           </Cartao>
@@ -131,16 +90,7 @@ async function Painel() {
             {situacao.modo === "real" && situacao.provedores.some((p) => !p.configurado) && (
               <p className={texto}>{t("naoConfiguradoTexto")}</p>
             )}
-            <p className="text-muted mb-6 text-xs">{t("semSegredos")}</p>
-
-            <h2 className={subtitulo}>{t("retornoTitulo")}</h2>
-            <p className={texto}>{t("retornoTexto")}</p>
-            {situacao.provedores.map((p) => (
-              <div key={p.id} className="mb-3">
-                <p className="text-text text-xs font-semibold">{t(`provedores.${p.id}`)}</p>
-                <code className={codigo}>{p.retorno}</code>
-              </div>
-            ))}
+            <p className="text-muted text-xs">{t("semSegredos")}</p>
           </Cartao>
         </div>
       </main>

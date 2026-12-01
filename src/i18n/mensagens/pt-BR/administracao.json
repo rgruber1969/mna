@@ -411,55 +411,25 @@
         "p3": "Se aparecer “o acesso é só por convite”, confira o e-mail escolhido ou peça um convite ao administrador."
       },
       "orientarNota": "A tela de entrada já mostra essa orientação quando o login com Google ou Microsoft não dá certo.",
-      "quemFazTitulo": "Quem configura o quê",
-      "quemFazTexto": "Os aplicativos no Google e na Microsoft e as credenciais deles ficam no servidor e valem para todos os escritórios que usam o {produto}. Por isso a parte técnica é feita pela RGRUBER: o escritório não cria aplicativos nem guarda segredos.",
-      "escritorioTitulo": "O escritório",
+      "quemFazTitulo": "O que o escritório faz",
+      "quemFazTexto": "A configuração técnica fica no servidor, vale para todos os escritórios que usam o {produto} e é feita pela RGRUBER. O escritório não cria aplicativos nem guarda segredos; cabe a ele:",
       "escritorio": {
-        "p1": "Pede à RGRUBER para ligar o login com Google, com Microsoft ou com os dois.",
-        "p2": "Confere, em “Situação neste endereço”, se os provedores estão configurados e quais são os endereços de retorno deste escritório.",
-        "p3": "Se usa Google Workspace ou Microsoft 365 com restrição a aplicativos externos, pede à sua equipe de TI para permitir o aplicativo {produto} (na Microsoft, às vezes é preciso a aprovação de um administrador do 365, uma vez só).",
-        "p4": "Orienta as pessoas (texto acima) e convida, na aba Usuários, quem ainda não tem acesso."
-      },
-      "rgruberTitulo": "A RGRUBER",
-      "rgruber": {
-        "p1": "Cria os aplicativos no Google Cloud e no Microsoft Entra (passo a passo abaixo).",
-        "p2": "Cadastra nos dois os endereços de retorno deste escritório.",
-        "p3": "Coloca as credenciais no servidor e reinicia a aplicação.",
-        "p4": "Troca o segredo da Microsoft antes do vencimento (vale no máximo 24 meses)."
+        "p1": "Pedir à RGRUBER para ligar o login com Google, com Microsoft ou com os dois.",
+        "p2": "Conferir, em “Situação neste endereço”, se os provedores já estão configurados.",
+        "p3": "Se usa Google Workspace ou Microsoft 365 com restrição a aplicativos externos, pedir à sua equipe de TI para permitir o aplicativo {produto} (na Microsoft, às vezes é preciso a aprovação de um administrador do 365, uma vez só).",
+        "p4": "Orientar as pessoas (texto acima) e convidar, na aba Usuários, quem ainda não tem acesso."
       },
       "situacaoSobre": "Configuração",
       "situacaoTitulo": "Situação neste endereço",
       "configurado": "Configurado",
       "naoConfigurado": "Não configurado",
-      "naoConfiguradoTexto": "Sem configuração, o botão aparece com aviso de demonstração fora da produção e não aparece em produção.",
+      "naoConfiguradoTexto": "Sem configuração, o botão aparece com aviso de demonstração fora da produção e não aparece em produção. Para ligar, fale com a RGRUBER.",
       "simulada": "O login com Google e Microsoft está em modo de demonstração neste ambiente: os botões aparecem com aviso, sem entrar de verdade.",
       "desligada": "O login com Google e Microsoft está desligado neste ambiente: os botões não aparecem na tela de entrada.",
       "semSegredos": "Por segurança, as credenciais não são mostradas aqui.",
-      "retornoTitulo": "Endereços de retorno deste escritório",
-      "retornoTexto": "Cada escritório tem os seus (o Google e a Microsoft não aceitam um endereço genérico), e eles precisam estar cadastrados nos aplicativos.",
       "provedores": {
         "google": "Google",
         "microsoft": "Microsoft"
-      },
-      "passoAPassoTitulo": "Passo a passo técnico (feito pela RGRUBER)",
-      "passoAPassoTexto": "Para referência do escritório e da sua equipe de TI. Criar os aplicativos é gratuito.",
-      "googleTitulo": "Google (Google Cloud Console, console.cloud.google.com)",
-      "google": {
-        "p1": "Criar um projeto (ou usar um existente).",
-        "p2": "Configurar a tela de consentimento OAuth (“APIs e serviços › Tela de consentimento OAuth” ou “Google Auth Platform › Branding”): tipo Externo, nome do aplicativo ({produto}), e-mail de suporte, logo opcional, domínio autorizado e e-mail do desenvolvedor.",
-        "p3": "Usar só os escopos básicos (openid, email e profile), que não exigem verificação do Google, e publicar o aplicativo (“Em produção”). Em “Teste”, só os e-mails cadastrados como testadores conseguem entrar.",
-        "p4": "Em “Credenciais › Criar credenciais › ID do cliente OAuth”, tipo Aplicativo da Web, acrescentar em “URIs de redirecionamento autorizados” o endereço de retorno do Google deste escritório:",
-        "p5": "Guardar o ID do cliente e a chave secreta no servidor e reiniciar a aplicação."
-      },
-      "microsoftTitulo": "Microsoft (Microsoft Entra, entra.microsoft.com)",
-      "microsoft": {
-        "p1": "Abrir “Microsoft Entra ID › Registros de aplicativo › Novo registro”.",
-        "p2": "Nome do aplicativo ({produto}). Em “Tipos de conta com suporte”, escolher “Contas em qualquer diretório organizacional e contas pessoais da Microsoft”, que serve para todos os escritórios.",
-        "p3": "Em “URI de Redirecionamento”, plataforma Web, colocar o endereço de retorno da Microsoft deste escritório (ou acrescentá-lo depois, em “Autenticação”):",
-        "p4": "Copiar o “ID do aplicativo (cliente)” da página do aplicativo.",
-        "p5": "Em “Certificados e segredos › Novo segredo do cliente”, escolher a validade (até 24 meses) e copiar o Valor, que aparece uma vez só. Anotar o vencimento.",
-        "p6": "Em “Permissões de API”, manter só User.Read (Microsoft Graph, delegada), que já vem marcada.",
-        "p7": "Guardar o ID e o segredo no servidor e reiniciar a aplicação."
       }
     }
   },
@@ -563,6 +533,52 @@
       "retencaoMeses": "Meses de retenção",
       "retencaoAjuda": "Eventos mais antigos que isso entram na rotina de limpeza do tenant (com exportação antes). Padrão: 60 meses (5 anos).",
       "salvarRetencao": "Salvar retenção"
+    },
+    "loginSocial": {
+      "sobre": "Plataforma",
+      "titulo": "Login com Google e Microsoft",
+      "intro": "Os aplicativos do Google e da Microsoft e as credenciais deles são do servidor e valem para todos os tenants deste ambiente. Os escritórios só veem a situação e o que cabe a eles (aba “Login Google e Microsoft” em Usuários e acesso).",
+      "situacaoSobre": "Este ambiente",
+      "situacaoTitulo": "Situação",
+      "configurado": "Configurado",
+      "naoConfigurado": "Não configurado",
+      "real": "Funcionalidade real: provedor configurado entra de verdade; sem as variáveis, o botão fica com aviso de demonstração fora da produção e some em produção.",
+      "simulada": "Modo de demonstração (FUNCIONALIDADES=loginSocial:simulada): os botões aparecem com aviso, sem entrar de verdade.",
+      "desligada": "Desligado (FUNCIONALIDADES=loginSocial:desligada): os botões não aparecem na tela de entrada.",
+      "microsoftRestrito": "Microsoft restrita a um diretório (MICROSOFT_TENANT_ID preenchido).",
+      "microsoftQualquer": "Microsoft aceita qualquer diretório e contas pessoais (MICROSOFT_TENANT_ID vazio).",
+      "semSegredos": "Por segurança, as credenciais nunca são mostradas aqui.",
+      "provedores": {
+        "google": "Google",
+        "microsoft": "Microsoft"
+      },
+      "frequenciaTitulo": "Quando fazer cada tarefa",
+      "frequencia": {
+        "ambiente": "<forte>Uma vez por ambiente</forte> (local, demonstração, produção): criar os aplicativos no Google Cloud e no Microsoft Entra e colocar as credenciais nas variáveis do ambiente.",
+        "tenant": "<forte>A cada escritório novo, em cada ambiente:</forte> cadastrar o endereço de retorno dele no Google e na Microsoft (os provedores não aceitam curinga de subdomínio). A lista abaixo já traz os endereços.",
+        "segredo": "<forte>A cada 24 meses, no máximo:</forte> trocar o segredo do cliente da Microsoft antes do vencimento escolhido ao criá-lo.",
+        "local": "<forte>No ambiente local:</forte> o modo simulado dispensa a configuração; sem as variáveis, os botões já aparecem com aviso de demonstração."
+      },
+      "retornosTitulo": "Endereços de retorno dos tenants ativos",
+      "retornosTexto": "Um por tenant e por provedor, neste ambiente. Cadastre no Google em “URIs de redirecionamento autorizados” e na Microsoft em “Autenticação” (plataforma Web).",
+      "nenhumTenant": "Nenhum tenant ativo neste ambiente.",
+      "googleTitulo": "Google (Google Cloud Console, console.cloud.google.com)",
+      "google": {
+        "p1": "Criar um projeto (ex.: “Login do sistema”) ou usar um existente.",
+        "p2": "Em “APIs e serviços › Tela de consentimento OAuth” (ou “Google Auth Platform › Branding”): tipo Externo; nome do aplicativo ({produto}), e-mail de suporte, logo opcional, domínio autorizado (o domínio da demonstração ou da produção) e e-mail do desenvolvedor.",
+        "p3": "Escopos: só os básicos (openid, email, profile), que não exigem verificação do Google. Publicar o aplicativo (“Em produção”); em “Teste”, só os e-mails cadastrados como testadores conseguem entrar.",
+        "p4": "Em “Credenciais › Criar credenciais › ID do cliente OAuth”: tipo Aplicativo da Web. Em “URIs de redirecionamento autorizados”, acrescentar o endereço de retorno de cada tenant (lista abaixo). “Origens JavaScript autorizadas” ficam vazias.",
+        "p5": "Copiar o ID do cliente para GOOGLE_CLIENT_ID e a chave secreta para GOOGLE_CLIENT_SECRET (no .env local ou nas variáveis do ambiente da Vercel) e reiniciar a aplicação."
+      },
+      "microsoftTitulo": "Microsoft (Microsoft Entra, entra.microsoft.com ou portal.azure.com)",
+      "microsoft": {
+        "p1": "Entrar com uma conta Microsoft (uma conta gratuita do Azure serve) e abrir “Microsoft Entra ID › Registros de aplicativo › Novo registro”.",
+        "p2": "Nome ({produto}). Em “Tipos de conta com suporte”, escolher “Contas em qualquer diretório organizacional e contas pessoais da Microsoft” (vale para qualquer escritório) ou, para restringir a uma empresa, “somente este diretório”.",
+        "p3": "Em “URI de Redirecionamento”, plataforma Web, colocar o endereço de retorno de um tenant; depois, em “Autenticação”, acrescentar os demais (lista abaixo).",
+        "p4": "Na página do aplicativo, copiar o “ID do aplicativo (cliente)” para MICROSOFT_CLIENT_ID. Se restringiu a um diretório, copiar o “ID do diretório (locatário)” para MICROSOFT_TENANT_ID; senão, deixar vazio.",
+        "p5": "Em “Certificados e segredos › Novo segredo do cliente”, escolher a validade (até 24 meses) e copiar o Valor (aparece uma vez só) para MICROSOFT_CLIENT_SECRET. Anotar o vencimento.",
+        "p6": "Em “Permissões de API”, manter só User.Read (Microsoft Graph, delegada), que já vem marcada. Reiniciar a aplicação."
+      }
     }
   }
 }
