@@ -136,6 +136,28 @@ determinam o acesso**, inclusive para advogados do próprio contratante.
   sigilo entre valuations de lados diferentes no mesmo deal (`dominio.md`).
 * **O tenant pode ser de qualquer lado** (vendedor ou comprador): nenhuma
   regra de permissão supõe o lado do contratante.
+* **Acesso restrito do lado comprador** (pedido do responsável, 2026-12-01):
+  quem está só do lado comprador vê apenas o que a **sua compradora** gerou
+  (ela e as empresas que trabalham para ela no negócio: o "grupo" da
+  compradora) e o que o lado vendedor liberou explicitamente a ela; nunca
+  nada de outra compradora nem o que é interno do vendedor. Vale nas telas,
+  na API e no MCP (camada de serviços):
+  * **Pedidos de documentos:** cada pedido guarda a compradora; o comprador
+    vê só os da sua e as respostas e documentos ligados a eles (os
+    documentos, só se também os vê no data room).
+  * **Documentos:** os que o seu grupo enviou, os liberados a ele pela
+    lista de acesso (pessoa, perfil no grupo de quem enviou) e "Todos os
+    participantes" **do lado vendedor**. "Todos os participantes" marcado
+    por uma compradora vale só para a equipe dela e o lado vendedor. Não
+    pode incluir pessoas de outra compradora na lista, nem vê os nomes
+    delas nas listas de quem vê.
+  * **Sem grupo conta como o contratante:** o que foi feito por quem não
+    participa do negócio (administrador) ou já saiu dele vale como do lado
+    da empresa do contratante, nunca como "de qualquer grupo".
+  * **Tarefas, mensagens, ofertas e contratos:** só da própria compradora
+    (tarefa "marcada" a partir de uma mensagem fica com o canal dela);
+    nomes de pessoas de outras compradoras (responsáveis, coordenadores,
+    participantes no quadro, signatários, prazos) não aparecem.
 
 ## Perfis padrão (aprovados em 2026-11-18)
 
