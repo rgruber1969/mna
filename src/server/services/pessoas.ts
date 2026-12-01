@@ -1,4 +1,5 @@
 import { and, asc, count, desc, eq, ilike, inArray, isNull, ne, or } from "drizzle-orm";
+import { escaparLike, padraoContem } from "@/server/db/like";
 import { limites, type Pagina, type PedidoDePagina } from "@/config/paginacao";
 import { z } from "zod";
 import { comTenant } from "@/server/db/cliente";
@@ -200,7 +201,7 @@ export async function paginaDePessoas(
   const busca = filtro.busca?.trim();
   const onde = and(
     filtro.inativas ? undefined : isNull(pessoa.inativaEm),
-    busca ? or(ilike(pessoa.nome, `%${busca}%`), ilike(pessoa.email, `%${busca}%`)) : undefined,
+    busca ? or(ilike(pessoa.nome, padraoContem(busca)), ilike(pessoa.email, padraoContem(busca))) : undefined,
   );
   return comTenant(a.tenant.id, async (tx) => {
     const [{ total }] = await tx.select({ total: count() }).from(pessoa).where(onde);
@@ -273,7 +274,9 @@ export async function listarPessoas(
       .where(
         and(
           filtro.inativas ? undefined : isNull(pessoa.inativaEm),
-          busca ? or(ilike(pessoa.nome, `%${busca}%`), ilike(pessoa.email, `%${busca}%`)) : undefined,
+          busca
+            ? or(ilike(pessoa.nome, padraoContem(busca)), ilike(pessoa.email, padraoContem(busca)))
+            : undefined,
         ),
       )
       .orderBy(asc(pessoa.nome));
@@ -404,7 +407,10 @@ export async function criarPessoa(
     ? []
     : (
         await comTenant(a.tenant.id, (tx) =>
-          tx.select({ nome: pessoa.nome }).from(pessoa).where(ilike(pessoa.nome, d.nome)),
+          tx
+            .select({ nome: pessoa.nome })
+            .from(pessoa)
+            .where(ilike(pessoa.nome, escaparLike(d.nome))),
         )
       ).map((p) => p.nome);
   const valores = await paraGravar(a.tenant.id, d);
