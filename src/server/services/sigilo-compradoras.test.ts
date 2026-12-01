@@ -1,0 +1,404 @@
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import pg from "pg";
+import { auth } from "@/server/auth/auth";
+import type { AcessoTenant } from "./acesso";
+import { completarCadastrosPadrao } from "./cadastros-padrao";
+import { criarEmpresa } from "./empresas";
+import { adicionarVinculo } from "./pessoas";
+import {
+  adicionarEmpresaAoNegocio,
+  adicionarParticipante,
+  criarNegocio,
+  obterNegocio,
+  opcoesParaNovoNegocio,
+  paginaDeNegocios,
+} from "./negocios";
+import { quadroDeNegocios } from "./negocios-kanban";
+import { acessoDaUltimaVersao, concluirEnvio, dataRoomDoNegocio, iniciarEnvio } from "./documentos";
+import { criarTarefa, tarefasDoNegocio } from "./tarefas";
+import { enviarMensagem, mensagemParaTarefa, obterConversa } from "./mensagens";
+import { criarOferta, ofertasDoNegocio } from "./ofertas";
+import { criarPedido, obterPedido, pedidosDoNegocio } from "./pedidos";
+import { pdfComTexto } from "@/testes/pdf-de-teste";
+
+vi.mock("@/server/email/enviar", () => ({ enviarEmail: async () => undefined }));
+vi.mock("@/server/tarefas/eventos", () => ({
+  EVENTO_AVISO_DE_MENSAGEM: "mensagens/aviso-por-email",
+  agendarAvisoDeMensagemPorEmail: async (d: unknown, naHora: (d: unknown) => Promise<unknown>) => {
+    await naHora(d);
+  },
+}));
+
+/**
+ * Sigilo do lado comprador: uma compradora (ela e quem trabalha para ela) só vê o que ela mesma
+ * gerou e o que o vendedor liberou explicitamente a ela; nunca nada de outra compradora nem o que
+ * é interno do vendedor.
+ */
+const dono = new pg.Pool({ connectionString: process.env.DATABASE_URL_MIGRACAO_TESTE });
+const sufixo = Date.now().toString(36);
+const email = (nome: string) => `${nome}-${sufixo}@exemplo.test`;
+let tenantId = "";
+const contas: Record<string, string> = {};
+
+const empresaVazia = {
+  cnpj: "",
+  identificadorEstrangeiro: "",
+  razaoSocial: "",
+  nomeFantasia: "",
+  cnae: "",
+  cep: "",
+  logradouro: "",
+  numero: "",
+  complemento: "",
+  bairro: "",
+  cidade: "",
+  uf: "",
+  pais: "",
+  site: "",
+  telefone: "",
+  email: "",
+  observacoes: "",
+  grupoId: "",
+};
+
+function acesso(nome: string, administrador = false): AcessoTenant {
+  return {
+    area: "tenant",
+    tenant: {
+      id: tenantId,
+      slug: `sg-${sufixo}`,
+      nome: "Sigilo",
+      exigeDoisFatoresDeTodos: false,
+      modoPermissoes: "perfil",
+      nomeExibido: "Sigilo",
+      logo: null,
+    },
+    usuario: {
+      id: contas[nome],
+      nome,
+      email: "",
+      temAutenticador: false,
+      temPasskey: false,
+      doisFatoresAtivo: false,
+    },
+    administrador,
+    exigeDoisFatores: false,
+    sessaoId: "00000000-0000-0000-0000-000000000000",
+    segundoFatorNaSessao: false,
+  } as AcessoTenant;
+}
+
+async function criarConta(nome: string, perfilDoTenant: string | null) {
+  const ctx = await auth.$context;
+  const u = await ctx.internalAdapter.createUser(
+    { name: nome, email: email(nome), emailVerified: true },
+    { method: "admin" },
+  );
+  contas[nome] = u.id;
+  await dono.query(`insert into vinculo_tenant (tenant_id, usuario_id, situacao) values ($1, $2, 'ativo')`, [
+    tenantId,
+    u.id,
+  ]);
+  await dono.query(`insert into pessoa (tenant_id, nome, email, usuario_id) values ($1, $2, $3, $4)`, [
+    tenantId,
+    nome,
+    email(nome),
+    u.id,
+  ]);
+  if (perfilDoTenant)
+    await dono.query(
+      `insert into perfil_usuario (tenant_id, usuario_id, perfil_id)
+       select $1, $2, id from perfil where tenant_id = $1 and padrao = $3 and camada = 'tenant'`,
+      [tenantId, u.id, perfilDoTenant],
+    );
+}
+
+const pessoaDe = async (nome: string) =>
+  (await dono.query<{ id: string }>(`select id from pessoa where usuario_id = $1`, [contas[nome]])).rows[0]
+    .id;
+const papel = async (codigo: string) =>
+  (
+    await dono.query<{ id: string }>(`select id from papel_empresa where tenant_id = $1 and padrao = $2`, [
+      tenantId,
+      codigo,
+    ])
+  ).rows[0].id;
+const perfilDeDeal = async (codigo: string) =>
+  (
+    await dono.query<{ id: string }>(
+      `select id from perfil where tenant_id = $1 and padrao = $2 and camada = 'deal'`,
+      [tenantId, codigo],
+    )
+  ).rows[0].id;
+
+let compradoraA = "";
+let compradoraB = "";
+let negocioId = "";
+const geral = { tipo: "deal" as const, id: null };
+
+beforeAll(async () => {
+  const r = await dono.query<{ id: string }>(
+    `insert into tenant (slug, nome) values ($1, 'Sigilo') returning id`,
+    [`sg-${sufixo}`],
+  );
+  tenantId = r.rows[0].id;
+  await completarCadastrosPadrao(tenantId);
+  await criarConta("admin", null);
+  await criarConta("gestor", "gestor-contratante");
+  for (const nome of ["advv", "a1", "a2", "b1"]) await criarConta(nome, "usuario-externo");
+  const adm = acesso("admin", true);
+  const id = async (nome: string) => {
+    const e = await criarEmpresa(adm, { ...empresaVazia, razaoSocial: nome });
+    if (!("id" in e)) throw new Error(e.erro);
+    return e.id;
+  };
+  const vendedora = await id("Vendedora Fictícia Ltda");
+  compradoraA = await id("Compradora Alfa S.A.");
+  compradoraB = await id("Compradora Beta S.A.");
+  const [{ id: contato }] = (
+    await dono.query(`select id from tipo_vinculo where tenant_id = $1 and padrao = 'contato'`, [tenantId])
+  ).rows as { id: string }[];
+  const [{ id: contratante }] = (
+    await dono.query(`select id from empresa where tenant_id = $1 and do_contratante`, [tenantId])
+  ).rows as { id: string }[];
+  const vinculos: [string, string][] = [
+    ["advv", contratante],
+    ["a1", compradoraA],
+    ["a2", compradoraA],
+    ["b1", compradoraB],
+  ];
+  for (const [nome, empresaId] of vinculos)
+    await adicionarVinculo(adm, {
+      pessoaId: await pessoaDe(nome),
+      empresaId,
+      tipoId: contato,
+      cargo: "",
+      percentual: "",
+    });
+  const g = acesso("gestor");
+  const { tipos } = await opcoesParaNovoNegocio(g);
+  const n = await criarNegocio(g, {
+    codinome: "Projeto Sigilo",
+    nomeInterno: "Venda da Vendedora Fictícia",
+    tipoOperacaoId: tipos.find((t) => t.nome === "Aquisição total")!.id,
+    percentual: "",
+    papelContratanteId: await papel("escritorio-vendedora"),
+    objeto: "empresas",
+    vendedoras: [vendedora],
+    grupoId: "",
+    dataInicio: "2026-11-19",
+  });
+  if (!("id" in n)) throw new Error(n.erro);
+  negocioId = n.id;
+  await dono.query(`update deal set descricao = 'Venda da Vendedora Fictícia ao mercado' where id = $1`, [
+    negocioId,
+  ]);
+  for (const c of [compradoraA, compradoraB])
+    expect(
+      await adicionarEmpresaAoNegocio(g, negocioId, { empresaId: c, papelId: await papel("compradora") }),
+    ).toEqual({ ok: true });
+  const advogado = await perfilDeDeal("advogado");
+  for (const nome of ["advv", "a1", "a2", "b1"])
+    expect(
+      await adicionarParticipante(g, negocioId, {
+        pessoaId: await pessoaDe(nome),
+        perfilId: advogado,
+        empresaId: "",
+        lado: "",
+        prazo: "",
+      }),
+    ).toEqual({ ok: true });
+});
+
+afterAll(async () => {
+  await dono.query(`delete from tenant where id = $1`, [tenantId]);
+  await dono.query(`delete from usuario where email like '%-${sufixo}@exemplo.test'`);
+  await dono.end();
+});
+
+async function enviar(quem: AcessoTenant, titulo: string, dados: Record<string, unknown> = {}) {
+  const pdf = pdfComTexto([titulo.toUpperCase()]);
+  const r = await iniciarEnvio(quem, negocioId, {
+    titulo,
+    etapaId: null,
+    nomeArquivo: "doc.pdf",
+    tamanho: pdf.length,
+    perfis: [],
+    usuarios: [],
+    ...dados,
+  });
+  if (!("url" in r)) throw new Error(r.erro);
+  const put = await fetch(r.url, {
+    method: "PUT",
+    body: Buffer.from(pdf),
+    headers: { "content-type": "application/octet-stream" },
+  });
+  expect(put.ok).toBe(true);
+  expect(await concluirEnvio(quem, r.versaoId)).toMatchObject({ ok: true });
+  return r.versaoId;
+}
+
+const docDe = async (nome: string, titulo: string) =>
+  (await dataRoomDoNegocio(acesso(nome), negocioId))!.documentos.find((d) => d.titulo === titulo);
+
+describe("negócio visto pelo lado comprador", () => {
+  it("antes do NDA, sem descrição; coordenadores e pessoas só da própria compradora", async () => {
+    const deA = await obterNegocio(acesso("a1"), negocioId);
+    expect(deA?.descricao).toBeNull();
+    expect((await obterNegocio(acesso("gestor"), negocioId))?.descricao).toContain("Vendedora Fictícia");
+    const lista = await paginaDeNegocios(
+      acesso("a1"),
+      {},
+      { pagina: 1, porPagina: 25, ordem: "numero", direcao: "asc" },
+    );
+    expect(lista.itens.find((x) => x.id === negocioId)?.coordenadores).toEqual([]);
+    // Depois do NDA, o cartão do quadro mostra só a equipe da própria compradora.
+    await dono.query(
+      `update deal_empresa set situacao_funil = 'nda' where deal_id = $1 and empresa_id in ($2, $3)`,
+      [negocioId, compradoraA, compradoraB],
+    );
+    const quadro = await quadroDeNegocios(acesso("a1"), {});
+    const nomes = quadro.cartoes
+      .find((c) => c.id === negocioId)!
+      .pessoas.map((p) => p.nome)
+      .sort();
+    expect(nomes).toEqual(["a1", "a2"]);
+  });
+});
+
+describe("documentos", () => {
+  it("'Todos os participantes' vindo de uma compradora não abre para a outra", async () => {
+    await enviar(acesso("a1"), "Proposta da Alfa", { todos: true });
+    expect(await docDe("a2", "Proposta da Alfa")).toBeDefined(); // mesma compradora
+    expect(await docDe("gestor", "Proposta da Alfa")).toBeDefined(); // lado vendedor
+    expect(await docDe("b1", "Proposta da Alfa")).toBeUndefined(); // outra compradora
+  });
+
+  it("uma compradora não inclui pessoas de outra na lista de acesso", async () => {
+    await enviar(acesso("a1"), "Nota da Alfa", { usuarios: [contas.b1, contas.a2] });
+    expect(await docDe("a2", "Nota da Alfa")).toBeDefined();
+    expect(await docDe("b1", "Nota da Alfa")).toBeUndefined();
+  });
+
+  it("documento de administrador sem participação conta como do contratante (vendedor) no acesso por perfil", async () => {
+    await enviar(acesso("admin", true), "Memorando interno", { perfis: [await perfilDeDeal("advogado")] });
+    expect(await docDe("advv", "Memorando interno")).toBeDefined();
+    expect(await docDe("a1", "Memorando interno")).toBeUndefined();
+    expect(await docDe("b1", "Memorando interno")).toBeUndefined();
+  });
+
+  it("liberado pelo vendedor às duas: cada uma vê, sem os nomes nem ids da outra", async () => {
+    await enviar(acesso("gestor"), "Contrato social", { usuarios: [contas.a1, contas.b1] });
+    const deA = (await docDe("a1", "Contrato social"))!;
+    expect(deA).toBeDefined();
+    expect(deA.versoes[0].acesso).toEqual(["a1"]);
+    expect(deA.versoes[0].acessoIds.usuarios).toEqual([]);
+    const ultima = await acessoDaUltimaVersao(acesso("a1"), deA.id);
+    expect(ultima.usuarios).not.toContain(contas.b1);
+    expect((await docDe("b1", "Contrato social"))!.versoes[0].acesso).toEqual(["b1"]);
+    // Interno do vendedor (sem lista): nenhuma compradora vê.
+    await enviar(acesso("gestor"), "Laudo interno");
+    expect(await docDe("a1", "Laudo interno")).toBeUndefined();
+  });
+});
+
+describe("pedidos e ofertas", () => {
+  it("pedido da Compradora A: B não vê nem abre", async () => {
+    const p = await criarPedido(acesso("a1"), negocioId, {
+      titulo: "Diligência da Alfa",
+      data: "2026-11-01",
+      compradoraId: compradoraA,
+    });
+    if (!("id" in p)) throw new Error(p.erro);
+    const ve = async (nome: string) =>
+      Boolean((await pedidosDoNegocio(acesso(nome), negocioId))?.pedidos.some((x) => x.id === p.id));
+    expect(await ve("a2")).toBe(true);
+    expect(await ve("gestor")).toBe(true);
+    expect(await ve("b1")).toBe(false);
+    expect(await obterPedido(acesso("b1"), p.id)).toBeNull();
+    // Interno do vendedor (sem compradora): nenhuma compradora vê.
+    const interno = await criarPedido(acesso("gestor"), negocioId, {
+      titulo: "Checklist interno",
+      data: "2026-11-01",
+    });
+    if (!("id" in interno)) throw new Error(interno.erro);
+    expect((await pedidosDoNegocio(acesso("a1"), negocioId))?.pedidos.some((x) => x.id === interno.id)).toBe(
+      false,
+    );
+  });
+
+  it("oferta da Compradora A: B não vê nem fica sabendo que existe", async () => {
+    const r = await criarOferta(acesso("gestor"), negocioId, {
+      compradoraId: compradoraA,
+      data: "2026-11-01",
+      instrumento: "loi",
+      parcelaVista: "10.000.000,00",
+      parcelas: [],
+      perfis: [],
+      usuarios: [contas.a1, contas.b1],
+    });
+    if (!("id" in r)) throw new Error(r.erro);
+    expect((await ofertasDoNegocio(acesso("a1"), negocioId))!.ofertas.some((o) => o.id === r.id)).toBe(true);
+    const deB = (await ofertasDoNegocio(acesso("b1"), negocioId))!;
+    expect(deB.ofertas.some((o) => o.id === r.id)).toBe(false);
+    expect(deB.completa).toBe(true);
+  });
+});
+
+describe("mensagens e tarefas", () => {
+  it("conversa da equipe A: B não lê; marcar como tarefa fica só com a equipe A", async () => {
+    const m = await enviarMensagem(acesso("a1"), negocioId, geral, `equipe:${compradoraA}`, {
+      texto: "Estratégia interna da Alfa",
+    });
+    if (!("id" in m)) throw new Error(m.erro);
+    const textos = async (nome: string, canal: string) =>
+      ((await obterConversa(acesso(nome), negocioId, geral, canal))?.mensagens ?? []).map((x) => x.texto);
+    expect(await textos("a2", `equipe:${compradoraA}`)).toContain("Estratégia interna da Alfa");
+    expect(await textos("b1", `equipe:${compradoraA}`)).not.toContain("Estratégia interna da Alfa");
+    // O administrador (sem participar) marca como tarefa: a tarefa leva o texto e fica com a equipe A.
+    const t = await mensagemParaTarefa(acesso("admin", true), m.id);
+    if (!("tarefaId" in t)) throw new Error(t.erro);
+    const ve = async (nome: string) =>
+      Boolean((await tarefasDoNegocio(acesso(nome), negocioId))?.tarefas.some((x) => x.id === t.tarefaId));
+    expect(await ve("a2")).toBe(true);
+    expect(await ve("b1")).toBe(false);
+    expect(await ve("advv")).toBe(false);
+  });
+
+  it("tarefa de administrador sem participação é do lado do contratante; responsáveis da outra compradora ocultos", async () => {
+    const interna = await criarTarefa(acesso("admin", true), negocioId, {
+      titulo: "Tarefa interna do escritório",
+      descricao: "",
+      etapaId: "",
+      prazo: "",
+    });
+    if (!("id" in interna)) throw new Error(interna.erro);
+    const ve = async (nome: string, id: string) =>
+      Boolean((await tarefasDoNegocio(acesso(nome), negocioId))?.tarefas.some((x) => x.id === id));
+    expect(await ve("advv", interna.id)).toBe(true);
+    expect(await ve("a1", interna.id)).toBe(false);
+    expect(await ve("b1", interna.id)).toBe(false);
+    // O vendedor dá a mesma tarefa às duas: cada uma vê só o próprio nome entre os responsáveis.
+    const dupla = await criarTarefa(acesso("gestor"), negocioId, {
+      titulo: "Enviar comprovantes",
+      descricao: "",
+      etapaId: "",
+      prazo: "",
+      usuarios: [contas.a1, contas.b1],
+    });
+    if (!("id" in dupla)) throw new Error(dupla.erro);
+    const deA = (await tarefasDoNegocio(acesso("a1"), negocioId))!.tarefas.find((x) => x.id === dupla.id)!;
+    expect(deA.responsaveis).toEqual(["a1"]);
+    expect(deA.responsavelIds.usuarios).toEqual([contas.a1]);
+    // Tarefa da Compradora A (criada por ela): B não vê.
+    const daA = await criarTarefa(acesso("a1"), negocioId, {
+      titulo: "Revisar minuta",
+      descricao: "",
+      etapaId: "",
+      prazo: "",
+    });
+    if (!("id" in daA)) throw new Error(daA.erro);
+    expect(await ve("a2", daA.id)).toBe(true);
+    expect(await ve("b1", daA.id)).toBe(false);
+  });
+});
