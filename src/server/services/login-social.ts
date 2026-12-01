@@ -1,4 +1,10 @@
-import { auth, PROVEDORES_SOCIAIS_CONFIGURADOS, type ProvedorSocial } from "@/server/auth/auth";
+import {
+  auth,
+  CAMPO_DO_CONVITE,
+  PROVEDORES_SOCIAIS_CONFIGURADOS,
+  type ProvedorSocial,
+} from "@/server/auth/auth";
+import { conviteParaAceiteSocial } from "@/server/services/convites";
 import { modoDa } from "@/config/funcionalidades";
 import { resolverArea, urlDaArea } from "@/server/enderecos";
 import { exigirAdministrador, type Acesso } from "@/server/services/acesso";
@@ -60,6 +66,42 @@ export async function iniciarLoginSocial(
     return r.url ? { url: r.url } : { erro: "acesso.loginSocial.indisponivel" };
   } catch {
     return { erro: "acesso.loginSocial.indisponivel" };
+  }
+}
+
+/**
+ * Aceitar o convite entrando com Google ou Microsoft: confere o convite e
+ * leva ao provedor. Na volta, o convite só é aceito se o e-mail confirmado
+ * pelo provedor for o do convite (auth.ts e convites.ts); recusas voltam
+ * para a tela do convite com o motivo (`?erro=social&error=<código>`).
+ */
+export async function iniciarAceiteDeConviteSocial(
+  token: string,
+  provedor: string,
+  headers: Headers,
+): Promise<{ url: string } | { erro: string }> {
+  const id = PROVEDORES_SOCIAIS.find((p) => p === provedor);
+  if (!id || !PROVEDORES_SOCIAIS_CONFIGURADOS.includes(id) || modoDa("loginSocial") !== "real")
+    return { erro: "acesso.loginSocial.indisponivel" };
+  if (resolverArea(headers.get("host")).tipo !== "tenant") return { erro: "acesso.loginSocial.indisponivel" };
+  if (!(await conviteParaAceiteSocial(headers.get("host"), token)))
+    return { erro: "acesso.erros.conviteInvalido" };
+  try {
+    const r = await auth.api.signInSocial({
+      body: {
+        provider: id,
+        callbackURL: "/",
+        newUserCallbackURL: "/",
+        errorCallbackURL: `/convite/${encodeURIComponent(token)}?erro=social`,
+        requestSignUp: true,
+        additionalData: { [CAMPO_DO_CONVITE]: token },
+        disableRedirect: true,
+      },
+      headers,
+    });
+    return r.url ? { url: r.url } : { erro: "acesso.loginSocial.indisponivel" };
+  } catch {
+    return { erro: "acesso.erros.conviteInvalido" };
   }
 }
 

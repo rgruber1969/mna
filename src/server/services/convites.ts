@@ -1,6 +1,6 @@
 import { and, eq, gt, isNull } from "drizzle-orm";
 import { z } from "zod";
-import { auth, SENHA_TAMANHO_MINIMO } from "@/server/auth/auth";
+import { auth, SENHA_TAMANHO_MINIMO, type ProvedorSocial } from "@/server/auth/auth";
 import { banco, comTenant } from "@/server/db/cliente";
 import {
   conta,
@@ -161,10 +161,20 @@ type ConviteValido = {
   criadoPor?: string | null;
 };
 
-async function conviteValido(host: string | null, token: string): Promise<ConviteValido | null> {
+/**
+ * Convite pendente e dentro da validade neste endereço, pelo token do link
+ * ou (no aceite com Google ou Microsoft, só no tenant) pelo id guardado no
+ * estado do provedor.
+ */
+async function conviteValido(
+  host: string | null,
+  token: string,
+  porId?: string,
+): Promise<ConviteValido | null> {
   const area = resolverArea(host);
   const hash = hashDoToken(token);
   const agora = new Date();
+  if (porId !== undefined && area.tipo !== "tenant") return null;
   if (area.tipo === "console") {
     const [c] = await banco()
       .select()
@@ -195,7 +205,13 @@ async function conviteValido(host: string | null, token: string): Promise<Convit
       tx
         .select()
         .from(convite)
-        .where(and(eq(convite.tokenHash, hash), isNull(convite.aceitoEm), gt(convite.expiraEm, agora))),
+        .where(
+          and(
+            porId !== undefined ? eq(convite.id, porId) : eq(convite.tokenHash, hash),
+            isNull(convite.aceitoEm),
+            gt(convite.expiraEm, agora),
+          ),
+        ),
     );
     return c
       ? {
@@ -276,49 +292,7 @@ export async function aceitarConvite(
   }
 
   if (c.tenant) {
-    const t = c.tenant;
-    const [u] = await banco().select({ nome: usuario.name }).from(usuario).where(eq(usuario.id, usuarioId));
-    await comTenant(t.id, async (tx) => {
-      await tx
-        .insert(vinculoTenant)
-        .values({
-          tenantId: t.id,
-          usuarioId,
-          situacao: "ativo",
-          administrador: c.administrador,
-          exigeDoisFatores: c.exigeDoisFatores,
-        })
-        .onConflictDoUpdate({
-          target: [vinculoTenant.tenantId, vinculoTenant.usuarioId],
-          set: {
-            situacao: "ativo",
-            administrador: c.administrador,
-            exigeDoisFatores: c.exigeDoisFatores,
-            atualizadoEm: new Date(),
-          },
-        });
-      // Perfis do convite (os que ainda existem) substituem os anteriores.
-      await atribuirPerfis(tx, t.id, usuarioId, await filtrarPerfisDoTenant(tx, c.perfis));
-      // A conta passa a ser uma pessoa do tenant (ligada pelo e-mail, se já cadastrada).
-      await ligarContaAPessoa(tx, t.id, { usuarioId, nome: u?.nome ?? c.nome, email: c.email });
-      await tx.update(convite).set({ aceitoEm: new Date() }).where(eq(convite.id, c.id));
-      if (c.criadoPor && c.criadoPor !== usuarioId)
-        await notificar(
-          tx,
-          t.id,
-          c.criadoPor,
-          "convite_aceito",
-          { nome: u?.nome ?? c.nome },
-          `/usuarios/${usuarioId}`,
-        );
-      await tx.insert(eventoAuditoria).values({
-        tenantId: t.id,
-        tipo: "convite.aceito",
-        atorId: usuarioId,
-        alvoTipo: "convite",
-        alvoId: c.id,
-      });
-    });
+    if (!(await ativarConviteDoTenant(c, usuarioId, "senha"))) return { erro: CONVITE_INVALIDO };
   } else {
     await banco().update(usuario).set({ papelPlataforma: "admin" }).where(eq(usuario.id, usuarioId));
     await banco()
@@ -334,4 +308,174 @@ export async function aceitarConvite(
   }
 
   return entrar({ email: c.email, senha: dados.senha }, headers);
+}
+
+/**
+ * Aceite no tenant (pela senha ou pelo provedor): marca o convite como usado
+ * (só se ainda estiver pendente: dois aceites ao mesmo tempo não passam),
+ * ativa o vínculo com os perfis e a marcação de 2FA do convite, liga a conta
+ * à pessoa do tenant, avisa quem convidou e grava a auditoria (método, sem
+ * dados pessoais). Devolve false se o convite já foi usado.
+ */
+async function ativarConviteDoTenant(
+  c: ConviteValido,
+  usuarioId: string,
+  metodo: "senha" | ProvedorSocial,
+): Promise<boolean> {
+  const t = c.tenant;
+  if (!t) return false;
+  const [u] = await banco().select({ nome: usuario.name }).from(usuario).where(eq(usuario.id, usuarioId));
+  return comTenant(t.id, async (tx) => {
+    const usado = await tx
+      .update(convite)
+      .set({ aceitoEm: new Date() })
+      .where(and(eq(convite.id, c.id), isNull(convite.aceitoEm)))
+      .returning({ id: convite.id });
+    if (usado.length === 0) return false;
+    await tx
+      .insert(vinculoTenant)
+      .values({
+        tenantId: t.id,
+        usuarioId,
+        situacao: "ativo",
+        administrador: c.administrador,
+        exigeDoisFatores: c.exigeDoisFatores,
+      })
+      .onConflictDoUpdate({
+        target: [vinculoTenant.tenantId, vinculoTenant.usuarioId],
+        set: {
+          situacao: "ativo",
+          administrador: c.administrador,
+          exigeDoisFatores: c.exigeDoisFatores,
+          atualizadoEm: new Date(),
+        },
+      });
+    // Perfis do convite (os que ainda existem) substituem os anteriores.
+    await atribuirPerfis(tx, t.id, usuarioId, await filtrarPerfisDoTenant(tx, c.perfis));
+    // A conta passa a ser uma pessoa do tenant (ligada pelo e-mail, se já cadastrada).
+    await ligarContaAPessoa(tx, t.id, { usuarioId, nome: u?.nome ?? c.nome, email: c.email });
+    if (c.criadoPor && c.criadoPor !== usuarioId)
+      await notificar(
+        tx,
+        t.id,
+        c.criadoPor,
+        "convite_aceito",
+        { nome: u?.nome ?? c.nome },
+        `/usuarios/${usuarioId}`,
+      );
+    await tx.insert(eventoAuditoria).values({
+      tenantId: t.id,
+      tipo: "convite.aceito",
+      atorId: usuarioId,
+      alvoTipo: "convite",
+      alvoId: c.id,
+      detalhes: { metodo },
+    });
+    return true;
+  });
+}
+
+// --- Aceite com Google ou Microsoft ----------------------------------------------
+
+/**
+ * Aceitar o convite entrando com Google ou Microsoft (autenticacao-e-sessao.md):
+ * só no tenant, só se o e-mail confirmado pelo provedor for o do convite. O
+ * fluxo passa pelo Better Auth (src/server/auth/auth.ts): o início guarda o id
+ * do convite no estado do provedor (dado do servidor, o navegador não altera);
+ * na volta, a criação da conta e a abertura da sessão chamam as funções abaixo.
+ */
+
+/** Motivos de recusa devolvidos à tela do convite (códigos, sem dados pessoais). */
+export const RECUSA_EMAIL_DIFERENTE = "email_diferente_do_convite";
+export const RECUSA_CONVITE_INVALIDO = "convite_invalido";
+export type ResultadoDoAceiteSocial = "ok" | typeof RECUSA_EMAIL_DIFERENTE | typeof RECUSA_CONVITE_INVALIDO;
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Comparação de e-mails normalizada (espaços, maiúsculas e forma Unicode). */
+export function mesmoEmail(a: string | null | undefined, b: string | null | undefined): boolean {
+  const n = (e: string) => e.normalize("NFC").trim().toLowerCase();
+  return Boolean(a && b && n(a) === n(b));
+}
+
+async function conviteSocialPorId(host: string | null, conviteId: string): Promise<ConviteValido | null> {
+  if (!UUID.test(conviteId)) return null;
+  const c = await conviteValido(host, "", conviteId);
+  return c?.tenant ? c : null;
+}
+
+/** Id do convite do tenant válido neste endereço, para levar ao provedor (o token não vai). */
+export async function conviteParaAceiteSocial(host: string | null, token: string): Promise<string | null> {
+  const c = await conviteValido(host, token);
+  return c?.tenant ? c.id : null;
+}
+
+/**
+ * Antes de criar a conta na volta do provedor: o convite continua válido e o
+ * e-mail confirmado pelo provedor é o do convite.
+ */
+export async function podeCriarContaPeloConvite(
+  host: string | null,
+  conviteId: string,
+  dados: { email: string | null | undefined; emailVerificado: boolean },
+): Promise<ResultadoDoAceiteSocial> {
+  const c = await conviteSocialPorId(host, conviteId);
+  if (!c) return RECUSA_CONVITE_INVALIDO;
+  return dados.emailVerificado && mesmoEmail(dados.email, c.email) ? "ok" : RECUSA_EMAIL_DIFERENTE;
+}
+
+/**
+ * Antes de abrir a sessão na volta do provedor: confere de novo o convite e o
+ * e-mail (confirmado) da conta e aceita o convite. Recusas também vão para a
+ * auditoria do tenant (só o motivo e o método).
+ */
+export async function concluirAceiteSocial(
+  host: string | null,
+  conviteId: string,
+  usuarioId: string,
+  provedor: ProvedorSocial,
+): Promise<ResultadoDoAceiteSocial> {
+  const c = await conviteSocialPorId(host, conviteId);
+  if (!c?.tenant) return RECUSA_CONVITE_INVALIDO;
+  const [u] = await banco()
+    .select({ email: usuario.email, verificado: usuario.emailVerified })
+    .from(usuario)
+    .where(eq(usuario.id, usuarioId));
+  const resultado: ResultadoDoAceiteSocial =
+    u?.verificado && mesmoEmail(u.email, c.email)
+      ? (await ativarConviteDoTenant(c, usuarioId, provedor))
+        ? "ok"
+        : RECUSA_CONVITE_INVALIDO
+      : RECUSA_EMAIL_DIFERENTE;
+  if (resultado !== "ok") await registrarRecusaDoAceiteSocial(c, provedor, resultado);
+  return resultado;
+}
+
+async function registrarRecusaDoAceiteSocial(
+  c: ConviteValido,
+  provedor: ProvedorSocial,
+  motivo: Exclude<ResultadoDoAceiteSocial, "ok">,
+): Promise<void> {
+  const t = c.tenant;
+  if (!t) return;
+  await comTenant(t.id, (tx) =>
+    tx.insert(eventoAuditoria).values({
+      tenantId: t.id,
+      tipo: "convite.aceite_recusado",
+      alvoTipo: "convite",
+      alvoId: c.id,
+      detalhes: { metodo: provedor, motivo },
+    }),
+  );
+}
+
+/** Recusa antes de a conta existir (e-mail diferente na criação): auditoria do tenant. */
+export async function registrarRecusaPorId(
+  host: string | null,
+  conviteId: string,
+  provedor: ProvedorSocial,
+  motivo: Exclude<ResultadoDoAceiteSocial, "ok">,
+): Promise<void> {
+  const c = await conviteSocialPorId(host, conviteId);
+  if (c) await registrarRecusaDoAceiteSocial(c, provedor, motivo);
 }
