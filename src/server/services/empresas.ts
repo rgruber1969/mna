@@ -1,4 +1,5 @@
 import { and, asc, count, desc, eq, ilike, inArray, isNotNull, isNull, ne, or } from "drizzle-orm";
+import { padraoContem } from "@/server/db/like";
 import { limites, type Pagina, type PedidoDePagina } from "@/config/paginacao";
 import { z } from "zod";
 import { comTenant } from "@/server/db/cliente";
@@ -145,8 +146,8 @@ function filtroDeEmpresas(filtro: { busca?: string; inativas?: boolean }) {
     filtro.inativas ? undefined : isNull(empresa.inativaEm),
     busca
       ? or(
-          ilike(empresa.razaoSocial, `%${busca}%`),
-          ilike(empresa.nomeFantasia, `%${busca}%`),
+          ilike(empresa.razaoSocial, padraoContem(busca)),
+          ilike(empresa.nomeFantasia, padraoContem(busca)),
           eq(empresa.cnpj, soDigitos(busca) || "-"),
         )
       : undefined,
@@ -257,8 +258,8 @@ export async function listarEmpresas(
           filtro.inativas ? undefined : isNull(empresa.inativaEm),
           busca
             ? or(
-                ilike(empresa.razaoSocial, `%${busca}%`),
-                ilike(empresa.nomeFantasia, `%${busca}%`),
+                ilike(empresa.razaoSocial, padraoContem(busca)),
+                ilike(empresa.nomeFantasia, padraoContem(busca)),
                 eq(empresa.cnpj, soDigitos(busca) || "-"),
               )
             : undefined,

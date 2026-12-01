@@ -183,6 +183,14 @@ describe("empresas", () => {
       }),
     ).toHaveProperty("erro");
   });
+
+  it("busca trata % e _ como texto, não como curinga (B6)", async () => {
+    const a = acesso(adminId, true);
+    expect((await listarEmpresas(a, { busca: "Alfa" })).length).toBeGreaterThan(0);
+    expect(await listarEmpresas(a, { busca: "%" })).toEqual([]);
+    expect(await listarEmpresas(a, { busca: "A_fa" })).toEqual([]);
+    expect(await listarPessoas(a, { busca: "%" })).toEqual([]);
+  });
 });
 
 describe("pessoas e dados sensíveis", () => {
