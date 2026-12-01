@@ -74,7 +74,8 @@ export function conferir(
     const recebida = Buffer.from(s, "base64url");
     if (recebida.length !== esperada.length || !timingSafeEqual(recebida, esperada)) return null;
     const dados = JSON.parse(Buffer.from(d, "base64url").toString()) as Record<string, unknown>;
-    if (typeof dados.exp === "number" && dados.exp < Date.now() / 1000) return null;
+    // Validade obrigatória (B1): token sem `exp` é recusado. Os do OnlyOffice trazem `exp` (outbox.expires).
+    if (typeof dados.exp !== "number" || dados.exp < Date.now() / 1000) return null;
     return dados;
   } catch {
     return null;

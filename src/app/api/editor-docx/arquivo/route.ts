@@ -8,6 +8,10 @@ export async function GET(pedido: Request): Promise<Response> {
     headers: {
       "content-type": r.tipo ?? "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
       "cache-control": "no-store",
+      // Nunca exibido no navegador pelo domínio da aplicação (B1).
+      "content-disposition": "attachment",
+      "x-content-type-options": "nosniff",
+      "content-security-policy": "default-src 'none'",
     },
   });
 }
