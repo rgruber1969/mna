@@ -100,6 +100,11 @@ de referência de beta e prêmios no console. Detalhes em `dominio.md`.
 
 ### Esforço P
 
+- [ ] [Auditoria] **Campos legíveis na auditoria:** onde hoje aparece o
+      identificador (pessoa, empresa, negócio, documento, perfil etc.),
+      mostrar o nome atual do registro (ou "registro excluído"), resolvido
+      na hora de exibir e respeitando o que a pessoa pode ver; o
+      identificador continua guardado no evento.
 - [ ] [Segurança] **Skill para simular ataque hacker** com o Strix
       (https://github.com/usestrix/strix, agentes de IA de código aberto
       que testam a aplicação como um invasor e mostram as falhas com prova).
