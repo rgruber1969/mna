@@ -973,7 +973,9 @@ export async function pdfDaVersaoParaVisualizar(
   if (!estaLigada("ebook")) return null;
   const r = await versaoVisivel(a, versaoId);
   if (!r || r.v.documentoVersaoId) return null;
-  if (r.ctx.vendedor && !r.ctx.pode("baixar")) return null;
+  // Mesma regra do download: lado vendedor precisa de "baixar"; o comprador abre o que foi liberado a ele.
+  if (r.ctx.vendedor && !a.administrador && !(await pode(a, "ebook", "baixar", { dealId: r.v.dealId })))
+    return null;
   const { v } = r;
   const pdf = await montarPdfDeExemplo(a, v);
   await auditar(a, "ebook.baixado", "deal", v.dealId, {
