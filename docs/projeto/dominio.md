@@ -401,6 +401,16 @@ principalmente pelo advisor.
   transações 30%, patrimonial e regra de bolso 0%. Método com peso 0% fica
   **fora do comparativo** (tabela de métodos, gráfico, PDF e Excel), também
   nos valuations já gravados (que mantêm os pesos que têm).
+  **Método sem dados** (2026-12-01): transações comparáveis sem nenhuma
+  transação com múltiplo, múltiplos de mercado todos zerados, regra de bolso
+  com múltiplo zerado ou conta que não fecha ficam "sem dados" (sem valor,
+  com aviso) e saem do ponderado; o peso deles é redistribuído entre os
+  métodos com dados, na proporção dos pesos de cada um. Os pesos também se
+  editam direto na aba "Métodos e ponderação" (quem edita o valuation).
+* **Remover valuation** (2026-12-01): na lista e no detalhe, para quem tem
+  "Valuations × excluir" e criou o valuation (ou é administrador), com
+  janela de confirmação; exclusão definitiva com as versões e a lista de
+  acesso, auditada. Vale igual para valuations ligados a negócio.
 * **Preenchimento em abas:** dados gerais e DRE; uma aba por método, na
   ordem dos métodos (começa pelo fluxo de caixa, com o WACC); ponte EV →
   equity; pesos e cenários; faixa e tese; rateio; visão do comprador.

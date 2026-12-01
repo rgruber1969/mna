@@ -11,6 +11,7 @@ import {
   gravarVersaoDoValuation,
   listarValuations,
   obterValuation,
+  salvarPesosDoValuation,
   salvarValuation,
 } from "./valuations";
 
@@ -137,6 +138,28 @@ describe("valuations reais", () => {
     expect(textoDoPdf).not.toContain("regraDeBolso:");
     const xlsx = await exportarValuation(acesso("ana"), r.id, "xlsx");
     expect(xlsx!.nome.endsWith(".xlsx")).toBe(true);
+    // Sem transações comparáveis: método sem dados, ponderado sem NaN, PDF com "sem dados".
+    expect(tela.resultado.valores.transacoes).toBeNull();
+    expect(Number.isFinite(tela.resultado.ponderado)).toBe(true);
+    expect(textoDoPdf).toContain("transacoes: sem dados");
+    // Pesos pela aba Métodos e ponderação: soma 100% conferida no serviço.
+    const pesos = { dcf: 50, multiplos: 50, transacoes: 0, patrimonial: 0, regraDeBolso: 0 };
+    expect(await salvarPesosDoValuation(acesso("ana"), r.id, { ...pesos, dcf: 40 })).toEqual({
+      erro: "valuation.erros.pesos",
+    });
+    expect(await salvarPesosDoValuation(acesso("ana"), r.id, { ...pesos, dcf: -1 })).toEqual({
+      erro: "valuation.erros.pesoInvalido",
+    });
+    expect(await salvarPesosDoValuation(acesso("ana"), r.id, pesos)).toEqual({ ok: true, id: r.id });
+    tela = (await obterValuation(acesso("ana"), r.id))!;
+    expect(tela.dados.pesos).toEqual(pesos);
+    expect(tela.resultado.metodosNoComparativo).toEqual(["dcf", "multiplos"]);
+    // "Remover" na lista: só para quem criou (ou administrador).
+    const linha = async (quem: keyof typeof ids, admin = false) =>
+      (await listarValuations(acesso(quem, admin))).valuations.find((v) => v.id === r.id);
+    expect((await linha("ana"))?.podeExcluir).toBe(true);
+    expect((await linha("rui"))?.podeExcluir).toBe(false);
+    expect((await linha("eva", true))?.podeExcluir).toBe(true);
     // Exclusão: só quem criou ou administrador.
     expect(await excluirValuation(acesso("rui"), r.id)).toEqual({ erro: "valuation.erros.soQuemCriou" });
     expect(await excluirValuation(acesso("ana"), r.id)).toEqual({ ok: true });

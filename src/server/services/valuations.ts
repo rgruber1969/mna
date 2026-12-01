@@ -58,6 +58,8 @@ export type ValuationNaLista = {
   versaoAtual: number;
   situacao: "rascunho" | "aprovado";
   criadoPor: string | null;
+  /** "Valuations × excluir" e quem criou (ou administrador): mostra "Remover" na linha. */
+  podeExcluir: boolean;
 };
 
 /** Filtro do que a pessoa vê (administrador: tudo). */
@@ -112,6 +114,7 @@ export async function listarValuations(acesso: Acesso | null): Promise<{
   ]);
   const negocios = (pagina?.itens ?? []).map((n) => ({ id: n.id, nome: n.nome }));
   const nomeDo = new Map(negocios.map((n) => [n.id, n.nome]));
+  const podeExcluir = await pode(a, "valuations", "excluir");
   return {
     valuations: linhas.map(({ v, criadoPor }) => {
       const d = dadosDe(v);
@@ -126,6 +129,7 @@ export async function listarValuations(acesso: Acesso | null): Promise<{
         versaoAtual: v.versaoAtual,
         situacao: v.situacao,
         criadoPor,
+        podeExcluir: podeExcluir && (a.administrador || v.criadoPor === a.usuario.id),
       };
     }),
     podeCriar: await pode(a, "valuations", "criar"),
@@ -402,6 +406,50 @@ export async function salvarValuation(acesso: Acesso | null, id: string, dados: 
       .where(eq(valuation.id, v.id)),
   );
   await auditar(a, "valuation.editado", "valuation", v.id, { titulo: d.data.titulo });
+  return { ok: true, id: v.id };
+}
+
+const Pesos = z.object(
+  Object.fromEntries(METODOS.map((m) => [m, num.min(0).max(100)])) as Record<
+    (typeof METODOS)[number],
+    typeof num
+  >,
+);
+
+/**
+ * Grava só os pesos dos métodos (aba Métodos e ponderação): cada um de 0 a
+ * 100 e a soma sempre 100%. Como nos números, volta o valuation a rascunho.
+ */
+export async function salvarPesosDoValuation(
+  acesso: Acesso | null,
+  id: string,
+  pesos: unknown,
+): Promise<Resultado> {
+  const a = await exigirPermissao(acesso, "valuations", "editar");
+  const v = await linhaVisivel(a, id);
+  if (!v) return naoEncontrado;
+  const p = Pesos.safeParse(pesos);
+  if (!p.success) return { erro: "valuation.erros.pesoInvalido" };
+  const soma = METODOS.reduce((s, m) => s + p.data[m], 0);
+  if (Math.abs(soma - 100) > 0.01) return { erro: "valuation.erros.pesos" };
+  const anteriores = dadosDe(v).pesos;
+  await comTenant(a.tenant.id, (tx) =>
+    tx
+      .update(valuation)
+      .set({
+        dados: { ...v.dados, pesos: p.data },
+        situacao: "rascunho",
+        aprovadoPor: null,
+        aprovadoEm: null,
+        atualizadoEm: new Date(),
+      })
+      .where(eq(valuation.id, v.id)),
+  );
+  const resumo = (x: Record<string, number>) => METODOS.map((m) => `${m} ${x[m] ?? 0}`).join(", ");
+  await auditar(a, "valuation.pesos_editados", "valuation", v.id, {
+    antes: resumo(anteriores),
+    depois: resumo(p.data),
+  });
   return { ok: true, id: v.id };
 }
 
