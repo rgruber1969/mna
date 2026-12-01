@@ -2344,3 +2344,30 @@ export const templateDocumento = pgTable(
   },
   (t) => [index("template_documento_alvo_idx").on(t.tenantId, t.alvo), isolamento()],
 ).enableRLS();
+
+/**
+ * Consumo da IA externa (decisão menor "Consumo da IA", 2026-12-01): uma
+ * linha por uso (pergunta ao sistema ou proposta de OnePager), com os tokens
+ * devolvidos pela API somados entre as rodadas. Sem conteúdo: só números,
+ * funcionalidade, modelo e quem usou (dados-pessoais.md). Também é a base
+ * do limite diário do tenant.
+ */
+export const usoDaIa = pgTable(
+  "uso_da_ia",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: doTenant(),
+    usuarioId: uuid("usuario_id").references(() => usuario.id, { onDelete: "set null" }),
+    funcionalidade: text("funcionalidade").$type<"assistente" | "onepager">().notNull(),
+    modelo: text("modelo").notNull(),
+    chamadas: integer("chamadas").notNull().default(1),
+    tokensEntrada: integer("tokens_entrada").notNull().default(0),
+    tokensSaida: integer("tokens_saida").notNull().default(0),
+    tokensCacheLeitura: integer("tokens_cache_leitura").notNull().default(0),
+    tokensCacheEscrita: integer("tokens_cache_escrita").notNull().default(0),
+    /** A IA respondeu (false: falhou ou recusou; os tokens gastos contam igual). */
+    ok: boolean("ok").notNull().default(true),
+    criadoEm: criadoEm(),
+  },
+  (t) => [index("uso_da_ia_tenant_data_idx").on(t.tenantId, t.criadoEm), isolamento()],
+).enableRLS();
