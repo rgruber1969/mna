@@ -4,11 +4,21 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { perguntarAoSistemaAcao } from "@/app/acoes/assistente";
+import { consumoDaIaAcao, melhorarRespostaComIaAcao, perguntarAoSistemaAcao } from "@/app/acoes/assistente";
 import { ConsumoDaIa } from "@/components/ui/consumo-da-ia";
 import type { RespostaDoAssistente } from "@/server/services/assistente";
+import type { SemIa } from "@/server/services/assistente-ia";
 
-type Conversa = { pergunta: string; resposta?: RespostaDoAssistente; erro?: string };
+type Conversa = {
+  id: number;
+  pergunta: string;
+  resposta?: RespostaDoAssistente;
+  erro?: string;
+  /** "Melhorar resposta com IA" em andamento. */
+  melhorando?: boolean;
+  /** Por que a IA não melhorou a resposta (a resposta local continua). */
+  semIa?: SemIa["semIa"];
+};
 
 /** Texto aparecendo aos poucos (efeito de assistente); sem animação para quem pediu menos movimento. */
 function Digitando({ texto }: { texto: string }) {
@@ -25,9 +35,12 @@ function Digitando({ texto }: { texto: string }) {
 /**
  * Bloco "Pergunte ao sistema" da tela principal: campo para a pergunta,
  * sugestões em botões e as respostas com links, a mais recente em cima.
- * Responde com os dados que a pessoa já vê nas telas, pela IA externa
- * (tenant ligado, ADR-0023) ou pelo motor local. A paleta (Ctrl K) abre a
- * tela principal com "?pergunta=…", e a pergunta é feita sozinha.
+ * Responde com os dados que a pessoa já vê nas telas, sempre primeiro pelo
+ * motor local (sem IA, sem custo). Com a IA ligada no tenant e a chave
+ * configurada (ADR-0023), cada resposta local ganha "Melhorar resposta com
+ * IA", com os usos que restam hoje; só o clique chama a IA (decisão menor
+ * "IA sob demanda", 2026-12-01). A paleta (Ctrl K) abre a tela principal
+ * com "?pergunta=…", e a pergunta é feita sozinha.
  */
 export function PergunteAoSistema({ ia }: { ia: boolean }) {
   const t = useTranslations("assistente");
@@ -35,6 +48,16 @@ export function PergunteAoSistema({ ia }: { ia: boolean }) {
   const [conversas, setConversas] = useState<Conversa[]>([]);
   const [pensando, iniciar] = useTransition();
   const campo = useRef<HTMLInputElement>(null);
+  const proximoId = useRef(0);
+  // Usos da IA que restam hoje no escritório (para o botão "Melhorar resposta com IA").
+  const [restam, setRestam] = useState<number | null>(null);
+  const atualizarRestam = () => {
+    if (!ia) return;
+    consumoDaIaAcao()
+      .then((c) => setRestam(c.restamHoje))
+      .catch(() => undefined);
+  };
+  useEffect(atualizarRestam, [ia]);
   const sugestoes = [
     t("sugestoes.atrasados"),
     t("sugestoes.tarefas"),
@@ -61,11 +84,27 @@ export function PergunteAoSistema({ ia }: { ia: boolean }) {
     const p = pergunta.trim().slice(0, 300);
     if (p.length < 3 || pensando) return;
     setTexto("");
-    setConversas((c) => [{ pergunta: p }, ...c].slice(0, 5));
+    const id = ++proximoId.current;
+    setConversas((c) => [{ id, pergunta: p }, ...c].slice(0, 5));
     iniciar(async () => {
       const r = await perguntarAoSistemaAcao(p);
-      setConversas((c) => c.map((x, i) => (i === 0 ? { ...x, ...r } : x)));
+      setConversas((c) => c.map((x) => (x.id === id ? { ...x, ...r } : x)));
     });
+  }
+
+  /** Refaz a mesma pergunta pela IA; se falhar, a resposta local fica, com aviso. */
+  async function melhorar(id: number, pergunta: string) {
+    const muda = (m: Partial<Conversa>) =>
+      setConversas((c) => c.map((x) => (x.id === id ? { ...x, ...m } : x)));
+    muda({ melhorando: true, semIa: undefined });
+    try {
+      const r = await melhorarRespostaComIaAcao(pergunta);
+      if (r.resposta) muda({ melhorando: false, resposta: r.resposta });
+      else muda({ melhorando: false, semIa: r.semIa ?? "falha" });
+    } catch {
+      muda({ melhorando: false, semIa: "falha" });
+    }
+    atualizarRestam();
   }
 
   return (
@@ -123,7 +162,7 @@ export function PergunteAoSistema({ ia }: { ia: boolean }) {
       {conversas.length > 0 && (
         <ol className="mt-4 space-y-4" aria-live="polite">
           {conversas.map((c, i) => (
-            <li key={`${i}-${c.pergunta}`} className="space-y-2">
+            <li key={c.id} className="space-y-2">
               <p className="bg-primary-soft text-text ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm px-3 py-2 text-sm">
                 {c.pergunta}
               </p>
@@ -150,9 +189,7 @@ export function PergunteAoSistema({ ia }: { ia: boolean }) {
                     {c.resposta.motor === "ia" && (
                       <p className="text-muted mt-2 text-[11px]">{t("geradaPorIa")}</p>
                     )}
-                    {c.resposta.semIa && (
-                      <p className="text-muted mt-2 text-[11px]">{t(`semIa.${c.resposta.semIa}`)}</p>
-                    )}
+                    {c.semIa && <p className="text-muted mt-2 text-[11px]">{t(`semIa.${c.semIa}`)}</p>}
                     {c.resposta.itens.length > 0 && (
                       <ul className="divide-border mt-2 divide-y">
                         {c.resposta.itens.map((it, j) => (
@@ -168,6 +205,27 @@ export function PergunteAoSistema({ ia }: { ia: boolean }) {
                           </li>
                         ))}
                       </ul>
+                    )}
+                    {c.resposta.motor === "local" && c.resposta.podeMelhorar && (
+                      <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => melhorar(c.id, c.pergunta)}
+                          disabled={c.melhorando || restam === 0}
+                          className="border-primary text-primary hover:bg-primary-soft inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold disabled:opacity-50"
+                        >
+                          {c.melhorando && (
+                            <span
+                              aria-hidden="true"
+                              className="border-primary h-3 w-3 animate-spin rounded-full border-2 border-t-transparent motion-reduce:animate-none"
+                            />
+                          )}
+                          {c.melhorando ? t("melhorando") : t("melhorar")}
+                        </button>
+                        {restam !== null && (
+                          <span className="text-muted text-[11px]">{t("restamHoje", { n: restam })}</span>
+                        )}
+                      </div>
                     )}
                     {c.resposta.tipo === "ajuda" && (
                       <div className="mt-2 flex flex-wrap gap-1.5">
