@@ -3,7 +3,7 @@ import { cache } from "react";
 import { randomUUID } from "node:crypto";
 import { and, asc, desc, eq, max, sql } from "drizzle-orm";
 import { z } from "zod";
-import type { ErroDeServico } from "@/i18n/servidor";
+import { tradutor, type ErroDeServico } from "@/i18n/servidor";
 import { comTenant, banco } from "@/server/db/cliente";
 import {
   categoriaDocumento,
@@ -346,6 +346,26 @@ export async function contextoDoDataRoom(a: AcessoTenant, dealId: string) {
   };
 }
 
+/**
+ * Nome de quem agiu, como o lado comprador pode ver (decisão de 2026-12-01): pessoa do lado
+ * vendedor vira o rótulo "Lado vendedor"; pessoa de outra compradora não aparece (null). Para o
+ * lado vendedor e administradores, o nome como está.
+ */
+export function nomeVistoPeloComprador(
+  ctx: {
+    soComprador: boolean;
+    mesmoGrupo: (u: string | null) => boolean;
+    doLadoVendedor: (u: string | null) => boolean;
+  },
+  usuarioId: string | null,
+  nome: string | null,
+  rotuloDoVendedor: string,
+): string | null {
+  if (!ctx.soComprador || usuarioId === null) return nome;
+  if (ctx.mesmoGrupo(usuarioId)) return nome;
+  return ctx.doLadoVendedor(usuarioId) ? rotuloDoVendedor : null;
+}
+
 type RegrasDeGrupo = {
   mesmoGrupo: (usuarioId: string | null) => boolean;
   doLadoVendedor: (usuarioId: string | null) => boolean;
@@ -531,6 +551,7 @@ async function dataRoomDoNegocioSemCache(acesso: Acesso | null, dealId: string):
     if (deles.has("vendedor")) return podeVerVendedora;
     return [...deles].some((g) => ctx.meusGrupos.has(g));
   };
+  const rotuloDoVendedor = ctx.soComprador ? (await tradutor())("documentos.ladoVendedor") : "";
   const documentos: DocumentoNaTela[] = [];
   for (const d of docs) {
     const perfis = ctx.perfisNa(d.etapaId);
@@ -558,7 +579,7 @@ async function dataRoomDoNegocioSemCache(acesso: Acesso | null, dealId: string):
         tamanho: v.tamanho,
         tipo: v.tipoDeConteudo,
         situacao: v.situacao,
-        enviadoPor: autor,
+        enviadoPor: nomeVistoPeloComprador(ctx, v.enviadoPor, autor, rotuloDoVendedor),
         criadoEm: v.criadoEm,
         comentario: v.comentario,
         // Do lado comprador, a lista não mostra pessoas de outras compradoras (nem a ids delas).
