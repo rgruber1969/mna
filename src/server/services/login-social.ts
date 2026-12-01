@@ -1,6 +1,7 @@
 import { auth, PROVEDORES_SOCIAIS_CONFIGURADOS, type ProvedorSocial } from "@/server/auth/auth";
 import { modoDa } from "@/config/funcionalidades";
-import { resolverArea } from "@/server/enderecos";
+import { resolverArea, urlDaArea } from "@/server/enderecos";
+import { exigirAdministrador, type Acesso } from "@/server/services/acesso";
 
 /**
  * Entrar com Google ou Microsoft (item 3; autenticacao-e-sessao.md). O
@@ -59,4 +60,33 @@ export async function iniciarLoginSocial(
   } catch {
     return { erro: "acesso.loginSocial.indisponivel" };
   }
+}
+
+export type SituacaoDoLoginSocial = {
+  /** "real": botões de verdade para os provedores configurados; "simulada"/"desligada": regra das funcionalidades. */
+  modo: "real" | "simulada" | "desligada";
+  provedores: { id: ProvedorSocial; configurado: boolean; retorno: string }[];
+};
+
+/**
+ * Situação do login social para o guia em "Usuários e acesso" (só
+ * administradores do tenant): se cada provedor está configurado no servidor
+ * (sem revelar as variáveis) e o endereço de retorno deste tenant, que a
+ * RGRUBER cadastra no Google e na Microsoft.
+ */
+export function situacaoDoLoginSocial(
+  acesso: Acesso | null,
+  ambiente: { FUNCIONALIDADES?: string; NODE_ENV?: string } = process.env,
+  configurados: ProvedorSocial[] = PROVEDORES_SOCIAIS_CONFIGURADOS,
+): SituacaoDoLoginSocial {
+  const a = exigirAdministrador(acesso);
+  const modo = modoDa("loginSocial", ambiente);
+  return {
+    modo,
+    provedores: PROVEDORES_SOCIAIS.map((id) => ({
+      id,
+      configurado: modo === "real" && configurados.includes(id),
+      retorno: urlDaArea({ tipo: "tenant", slug: a.tenant.slug }, `/api/auth/callback/${id}`),
+    })),
+  };
 }

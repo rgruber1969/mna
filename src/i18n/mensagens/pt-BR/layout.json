@@ -22,7 +22,8 @@
       "contratos": "Contratos",
       "valuations": "Valuations",
       "auditoria": "Auditoria",
-      "acesso": "Usuários e acesso"
+      "acesso": "Usuários e acesso",
+      "login-google-microsoft": "Login Google e Microsoft"
     },
     "recolher": "Recolher menu",
     "expandir": "Expandir menu",

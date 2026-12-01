@@ -61,11 +61,11 @@ const GRUPOS: { chave: string; itens: Definicao[] }[] = [
   {
     chave: "administracao",
     itens: [
-      // Usuários, Perfis e Auditoria num item só, com abas (pedido de 2026-11-23).
+      // Usuários, Perfis, guia do login social e Auditoria num item só, com abas (pedido de 2026-11-23).
       {
         id: "acesso",
         href: "/usuarios",
-        tambem: ["/perfis", "/auditoria"],
+        tambem: ["/perfis", "/login-google-microsoft", "/auditoria"],
         icone: "usuario",
         recurso: "auditoria",
         ouAdministrador: true,
