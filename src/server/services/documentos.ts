@@ -729,13 +729,22 @@ export async function iniciarEnvio(
   const chave = chaveDoArquivo(a.tenant.id, "documentos", dealId, versaoId);
   await comTenant(a.tenant.id, async (tx) => {
     if (!documentoId) {
+      // A FK simples não aplica RLS: confere que a categoria é deste tenant (B2).
+      let categoriaId = d.categoriaId && uuidValido(d.categoriaId) ? d.categoriaId : null;
+      if (categoriaId) {
+        const [cat] = await tx
+          .select({ id: categoriaDocumento.id })
+          .from(categoriaDocumento)
+          .where(eq(categoriaDocumento.id, categoriaId));
+        if (!cat) categoriaId = null;
+      }
       const [novo] = await tx
         .insert(documento)
         .values({
           tenantId: a.tenant.id,
           dealId,
           etapaId,
-          categoriaId: d.categoriaId && uuidValido(d.categoriaId) ? d.categoriaId : null,
+          categoriaId,
           titulo: d.titulo!,
           criadoPor: a.usuario.id,
         })

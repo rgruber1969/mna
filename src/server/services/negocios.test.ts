@@ -1635,6 +1635,36 @@ describe("data room: editar título, categoria e comentário", () => {
     expect(depois.titulo).toBe("Memorando revisado");
     expect(depois.versoes[0].comentario).toBe("Versão para os advogados");
   });
+
+  it("categoria de outro tenant é ignorada no envio (B2)", async () => {
+    const outro = await dono.query(`insert into tenant (slug, nome) values ($1, 'Outro') returning id`, [
+      `outro-cat-${sufixo}`,
+    ]);
+    const cat = await dono.query(
+      `insert into categoria_documento (tenant_id, nome) values ($1, 'Alheia') returning id`,
+      [outro.rows[0].id],
+    );
+    const r = await iniciarEnvio(acesso("gestor"), negocioId, {
+      titulo: "Com categoria alheia",
+      etapaId: null,
+      categoriaId: cat.rows[0].id,
+      nomeArquivo: "alheia.pdf",
+      tamanho: 10,
+      perfis: [],
+      usuarios: [],
+    });
+    if (!("versaoId" in r)) throw new Error(r.erro);
+    const doc = await dono.query(
+      `select d.categoria_id from documento d join documento_versao v on v.documento_id = d.id where v.id = $1`,
+      [r.versaoId],
+    );
+    expect(doc.rows[0].categoria_id).toBeNull();
+    // Não deixa o documento "enviando" no data room dos testes seguintes.
+    await dono.query(
+      `delete from documento where id = (select documento_id from documento_versao where id = $1)`,
+      [r.versaoId],
+    );
+  });
 });
 
 describe("API com chave de API", () => {
