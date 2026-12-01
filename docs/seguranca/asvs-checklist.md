@@ -135,11 +135,11 @@ licença.
 
 ### V2.4 Anti-automation
 
-**Como atendemos:** Limite de requisições (rate limiting) na API e no login
+**Como atendemos:** Limite de requisições (rate limiting) na API e no login. Desde 2026-12-01 (revisão A1/M4): `limite-de-uso.ts`, janela deslizante no Postgres; login, link, "esqueci a senha" e convite por IP+conta, conta e IP; API v1 e MCP 120/min por credencial e 600/min por IP; lote do MCP até 20.
 
 | ID | Nível | Situação | Verificado | Requisito (texto oficial) |
 |---|---|---|---|---|
-| V2.4.1 | 2 | aplica | ☐ | Verify that anti-automation controls are in place to protect against excessive calls to application functions that could lead to data exfiltration, garbage-data creation, quota exhaustion, rate-limit breaches, denial-of-service, or overuse of costly resources. |
+| V2.4.1 | 2 | aplica | ☑ | Verify that anti-automation controls are in place to protect against excessive calls to application functions that could lead to data exfiltration, garbage-data creation, quota exhaustion, rate-limit breaches, denial-of-service, or overuse of costly resources. |
 
 ## V3 Segurança do frontend web (Web Frontend Security)
 
@@ -165,24 +165,24 @@ licença.
 
 ### V3.4 Browser Security Mechanism Headers
 
-**Como atendemos:** Cabeçalhos de segurança (CSP, HSTS etc.) no Next.js
+**Como atendemos:** Cabeçalhos de segurança (CSP, HSTS etc.) no Next.js. Desde 2026-12-01 (revisão M1): páginas pelo proxy (`cabecalhos-de-seguranca.ts`): CSP com `object-src 'none'`, `base-uri 'none'`, `frame-ancestors 'none'` e lista de origens (script-src ainda com `'unsafe-inline'`: sem nonce por causa do `cacheComponents`); HSTS de 1 ano com subdomínios só em produção; nosniff; Permissions-Policy. API Hono: nosniff, X-Frame-Options e CSP vazia no JSON. Pendente para V3.4.4/V3.4.6 em todas as respostas: rotas fora do Hono (`/api/auth`, `/api/mcp`, avisos da assinatura) e `frame-ancestors` nas respostas de arquivo (hoje cobertas por X-Frame-Options).
 
 | ID | Nível | Situação | Verificado | Requisito (texto oficial) |
 |---|---|---|---|---|
-| V3.4.1 | 1 | aplica | ☐ | Verify that a Strict-Transport-Security header field is included on all responses to enforce an HTTP Strict Transport Security (HSTS) policy. A maximum age of at least 1 year must be defined, and for L2 and up, the policy must apply to all subdomains as well. |
+| V3.4.1 | 1 | aplica | ☑ | Verify that a Strict-Transport-Security header field is included on all responses to enforce an HTTP Strict Transport Security (HSTS) policy. A maximum age of at least 1 year must be defined, and for L2 and up, the policy must apply to all subdomains as well. |
 | V3.4.2 | 1 | aplica | ☐ | Verify that the Cross-Origin Resource Sharing (CORS) Access-Control-Allow-Origin header field is a fixed value by the application, or if the Origin HTTP request header field value is used, it is validated against an allowlist of trusted origins. When 'Access-Control-Allow-Origin: *' needs to be used, verify that the response does not include any sensitive information. |
-| V3.4.3 | 2 | aplica | ☐ | Verify that HTTP responses include a Content-Security-Policy response header field which defines directives to ensure the browser only loads and executes trusted content or resources, in order to limit execution of malicious JavaScript. As a minimum, a global policy must be used which includes the directives object-src 'none' and base-uri 'none' and defines either an allowlist or uses nonces or hashes. For an L3 application, a per-response policy with nonces or hashes must be defined. |
+| V3.4.3 | 2 | aplica | ☑ | Verify that HTTP responses include a Content-Security-Policy response header field which defines directives to ensure the browser only loads and executes trusted content or resources, in order to limit execution of malicious JavaScript. As a minimum, a global policy must be used which includes the directives object-src 'none' and base-uri 'none' and defines either an allowlist or uses nonces or hashes. For an L3 application, a per-response policy with nonces or hashes must be defined. |
 | V3.4.4 | 2 | aplica | ☐ | Verify that all HTTP responses contain an 'X-Content-Type-Options: nosniff' header field. This instructs browsers not to use content sniffing and MIME type guessing for the given response, and to require the response's Content-Type header field value to match the destination resource. For example, the response to a request for a style is only accepted if the response's Content-Type is 'text/css'. This also enables the use of the Cross-Origin Read Blocking (CORB) functionality by the browser. |
 | V3.4.5 | 2 | aplica | ☑ | Verify that the application sets a referrer policy to prevent leakage of technically sensitive data to third-party services via the 'Referer' HTTP request header field. This can be done using the Referrer-Policy HTTP response header field or via HTML element attributes. Sensitive data could include path and query data in the URL, and for internal non-public applications also the hostname. |
 | V3.4.6 | 2 | aplica | ☐ | Verify that the web application uses the frame-ancestors directive of the Content-Security-Policy header field for every HTTP response to ensure that it cannot be embedded by default and that embedding of specific resources is allowed only when necessary. Note that the X-Frame-Options header field, although supported by browsers, is obsolete and may not be relied upon. |
 
 ### V3.5 Browser Origin Separation
 
-**Como atendemos:** Proteção CSRF; CORS restrito
+**Como atendemos:** Proteção CSRF; CORS restrito. Server actions: conferência de origem do Next. Rotas Hono (2026-12-01, revisão B3): POST/PUT/PATCH/DELETE com cookie de sessão só com `Sec-Fetch-Site: same-origin` ou `Origin` do próprio host (`api/origem.ts`).
 
 | ID | Nível | Situação | Verificado | Requisito (texto oficial) |
 |---|---|---|---|---|
-| V3.5.1 | 1 | aplica | ☐ | Verify that, if the application does not rely on the CORS preflight mechanism to prevent disallowed cross-origin requests to use sensitive functionality, these requests are validated to ensure they originate from the application itself. This may be done by using and validating anti-forgery tokens or requiring extra HTTP header fields that are not CORS-safelisted request-header fields. This is to defend against browser-based request forgery attacks, commonly known as cross-site request forgery (CSRF). |
+| V3.5.1 | 1 | aplica | ☑ | Verify that, if the application does not rely on the CORS preflight mechanism to prevent disallowed cross-origin requests to use sensitive functionality, these requests are validated to ensure they originate from the application itself. This may be done by using and validating anti-forgery tokens or requiring extra HTTP header fields that are not CORS-safelisted request-header fields. This is to defend against browser-based request forgery attacks, commonly known as cross-site request forgery (CSRF). |
 | V3.5.2 | 1 | aplica | ☐ | Verify that, if the application relies on the CORS preflight mechanism to prevent disallowed cross-origin use of sensitive functionality, it is not possible to call the functionality with a request which does not trigger a CORS-preflight request. This may require checking the values of the 'Origin' and 'Content-Type' request header fields or using an extra header field that is not a CORS-safelisted header-field. |
 | V3.5.3 | 1 | aplica | ☐ | Verify that HTTP requests to sensitive functionality use appropriate HTTP methods such as POST, PUT, PATCH, or DELETE, and not methods defined by the HTTP specification as "safe" such as HEAD, OPTIONS, or GET. Alternatively, strict validation of the Sec-Fetch-* request header fields can be used to ensure that the request did not originate from an inappropriate cross-origin call, a navigation request, or a resource load (such as an image source) where this is not expected. |
 | V3.5.4 | 2 | aplica | ☐ | Verify that separate applications are hosted on different hostnames to leverage the restrictions provided by same-origin policy, including how documents or scripts loaded by one origin can interact with resources from another origin and hostname-based restrictions on cookies. |
@@ -249,13 +249,13 @@ licença.
 
 ### V5.2 File Upload and Content
 
-**Como atendemos:** ADR-0016: tipo real, tamanho, antivírus
+**Como atendemos:** ADR-0016: tipo real, tamanho, antivírus. Desde 2026-12-01: envio em chave temporária e regravação dos bytes verificados na chave final (revisão A2); ZIP (DOCX/XLSX/PPTX) conferido antes de descompactar: até 200 MB, proporção 100:1 e 10 mil entradas (`zip-seguro.ts`, revisão A3).
 
 | ID | Nível | Situação | Verificado | Requisito (texto oficial) |
 |---|---|---|---|---|
-| V5.2.1 | 1 | aplica | ☐ | Verify that the application will only accept files of a size which it can process without causing a loss of performance or a denial of service attack. |
+| V5.2.1 | 1 | aplica | ☑ | Verify that the application will only accept files of a size which it can process without causing a loss of performance or a denial of service attack. |
 | V5.2.2 | 1 | aplica | ☐ | Verify that when the application accepts a file, either on its own or within an archive such as a zip file, it checks if the file extension matches an expected file extension and validates that the contents correspond to the type represented by the extension. This includes, but is not limited to, checking the initial 'magic bytes', performing image re-writing, and using specialized libraries for file content validation. For L1, this can focus just on files which are used to make specific business or security decisions. For L2 and up, this must apply to all files being accepted. |
-| V5.2.3 | 2 | aplica | ☐ | Verify that the application checks compressed files (e.g., zip, gz, docx, odt) against maximum allowed uncompressed size and against maximum number of files before uncompressing the file. |
+| V5.2.3 | 2 | aplica | ☑ | Verify that the application checks compressed files (e.g., zip, gz, docx, odt) against maximum allowed uncompressed size and against maximum number of files before uncompressing the file. |
 
 ### V5.3 File Storage
 
@@ -284,7 +284,7 @@ licença.
 
 | ID | Nível | Situação | Verificado | Requisito (texto oficial) |
 |---|---|---|---|---|
-| V6.1.1 | 1 | aplica | ☐ | Verify that application documentation defines how controls such as rate limiting, anti-automation, and adaptive response, are used to defend against attacks such as credential stuffing and password brute force. The documentation must make clear how these controls are configured and prevent malicious account lockout. |
+| V6.1.1 | 1 | aplica | ☑ | Verify that application documentation defines how controls such as rate limiting, anti-automation, and adaptive response, are used to defend against attacks such as credential stuffing and password brute force. The documentation must make clear how these controls are configured and prevent malicious account lockout. |
 | V6.1.2 | 2 | aplica | ☐ | Verify that a list of context-specific words is documented in order to prevent their use in passwords. The list could include permutations of organization names, product names, system identifiers, project codenames, department or role names, and similar. |
 | V6.1.3 | 2 | aplica | ☐ | Verify that, if the application includes multiple authentication pathways, these are all documented together with the security controls and authentication strength which must be consistently enforced across them. |
 
@@ -309,11 +309,11 @@ licença.
 
 ### V6.3 General Authentication Security
 
-**Como atendemos:** Better Auth: limite de tentativas, mensagens genéricas
+**Como atendemos:** Limite de tentativas próprio na camada de serviços (o do Better Auth não vale para chamadas diretas por `auth.api`; revisão A1, 2026-12-01) e mensagens genéricas. Política em `docs/projeto/autenticacao-e-sessao.md`.
 
 | ID | Nível | Situação | Verificado | Requisito (texto oficial) |
 |---|---|---|---|---|
-| V6.3.1 | 1 | aplica | ☐ | Verify that controls to prevent attacks such as credential stuffing and password brute force are implemented according to the application's security documentation. |
+| V6.3.1 | 1 | aplica | ☑ | Verify that controls to prevent attacks such as credential stuffing and password brute force are implemented according to the application's security documentation. |
 | V6.3.2 | 1 | aplica | ☐ | Verify that default user accounts (e.g., "root", "admin", or "sa") are not present in the application or are disabled. |
 | V6.3.3 | 2 | aplica | ☐ | Verify that either a multi-factor authentication mechanism or a combination of single-factor authentication mechanisms, must be used in order to access the application. For L3, one of the factors must be a hardware-based authentication mechanism which provides compromise and impersonation resistance against phishing attacks while verifying the intent to authenticate by requiring a user-initiated action (such as a button press on a FIDO hardware key or a mobile phone). Relaxing any of the considerations in this requirement requires a fully documented rationale and a comprehensive set of mitigating controls. |
 | V6.3.4 | 2 | aplica | ☐ | Verify that, if the application includes multiple authentication pathways, there are no undocumented pathways and that security controls and authentication strength are enforced consistently. |
@@ -475,11 +475,11 @@ licença.
 
 ### V9.2 Token content
 
-**Como atendemos:** Idem; MCP no futuro
+**Como atendemos:** Idem; MCP no futuro. Tokens do editor de DOCX: `exp` obrigatório (revisão B1, 2026-12-01).
 
 | ID | Nível | Situação | Verificado | Requisito (texto oficial) |
 |---|---|---|---|---|
-| V9.2.1 | 1 | aplica | ☐ | Verify that, if a validity time span is present in the token data, the token and its content are accepted only if the verification time is within this validity time span. For example, for JWTs, the claims 'nbf' and 'exp' must be verified. |
+| V9.2.1 | 1 | aplica | ☑ | Verify that, if a validity time span is present in the token data, the token and its content are accepted only if the verification time is within this validity time span. For example, for JWTs, the claims 'nbf' and 'exp' must be verified. |
 | V9.2.2 | 2 | aplica | ☐ | Verify that the service receiving a token validates the token to be the correct type and is meant for the intended purpose before accepting the token's contents. For example, only access tokens can be accepted for authorization decisions and only ID Tokens can be used for proving user authentication. |
 | V9.2.3 | 2 | aplica | ☐ | Verify that the service only accepts tokens which are intended for use with that service (audience). For JWTs, this can be achieved by validating the 'aud' claim against an allowlist defined in the service. |
 | V9.2.4 | 2 | aplica | ☐ | Verify that, if a token issuer uses the same private key for issuing tokens to different audiences, the issued tokens contain an audience restriction that uniquely identifies the intended audiences. This will prevent a token from being reused with an unintended audience. If the audience identifier is dynamically provisioned, the token issuer must validate these audiences in order to make sure that they do not result in audience impersonation. |
@@ -810,11 +810,11 @@ licença.
 
 ### V16.5 Error Handling
 
-**Como atendemos:** Erros genéricos para o usuário; detalhes só nos logs
+**Como atendemos:** Erros genéricos para o usuário; detalhes só nos logs. Desde 2026-12-01 (revisão M3): erro de consulta vira `ErroDeBanco` só com o código do Postgres (sem consulta, parâmetros nem detail); o `onError` da API responde 500 genérico com id de correlação e registra só tipo e código.
 
 | ID | Nível | Situação | Verificado | Requisito (texto oficial) |
 |---|---|---|---|---|
-| V16.5.1 | 2 | aplica | ☐ | Verify that a generic message is returned to the consumer when an unexpected or security-sensitive error occurs, ensuring no exposure of sensitive internal system data such as stack traces, queries, secret keys, and tokens. |
+| V16.5.1 | 2 | aplica | ☑ | Verify that a generic message is returned to the consumer when an unexpected or security-sensitive error occurs, ensuring no exposure of sensitive internal system data such as stack traces, queries, secret keys, and tokens. |
 | V16.5.2 | 2 | aplica | ☐ | Verify that the application continues to operate securely when external resource access fails, for example, by using patterns such as circuit breakers or graceful degradation. |
 | V16.5.3 | 2 | aplica | ☐ | Verify that the application fails gracefully and securely, including when an exception occurs, preventing fail-open conditions such as processing a transaction despite errors resulting from validation logic. |
 
