@@ -32,4 +32,11 @@ describe("zip seguro (A3)", () => {
     const zip = zipSync({ "a.xml": strToU8("x".repeat(1000)) }, { level: 0 });
     expect(() => descompactarZip(zip, { limite: 500 })).toThrow(ErroZipGrande);
   });
+
+  it("recusa pacote com entradas demais", () => {
+    const muitos = Object.fromEntries(
+      Array.from({ length: 10_001 }, (_, i) => [`f${i}.txt`, new Uint8Array(0)]),
+    );
+    expect(() => conferirZip(zipSync(muitos))).toThrow(ErroZipGrande);
+  });
 });

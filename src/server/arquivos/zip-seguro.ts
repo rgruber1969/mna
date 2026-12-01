@@ -15,6 +15,8 @@ export const LIMITE_DESCOMPACTADO = 200 * 1024 * 1024;
 /** Proporção máxima descompactado ÷ compactado, conferida a partir de 10 MB descompactados. */
 export const PROPORCAO_MAXIMA = 100;
 const PISO_DA_PROPORCAO = 10 * 1024 * 1024;
+/** Número máximo de entradas no pacote (lidas ou não). */
+export const MAXIMO_DE_ENTRADAS = 10_000;
 
 export class ErroZipGrande extends Error {
   constructor() {
@@ -30,8 +32,10 @@ type Opcoes = Limites & { filter?: (f: UnzipFileInfo) => boolean };
 function conferir(conteudo: Uint8Array, escolher: (f: UnzipFileInfo) => boolean, l: Limites): void {
   const limite = l.limite ?? LIMITE_DESCOMPACTADO;
   let total = 0;
+  let entradas = 0;
   unzipSync(conteudo, {
     filter: (f) => {
+      if (++entradas > MAXIMO_DE_ENTRADAS) throw new ErroZipGrande();
       if (!escolher(f)) return false;
       if (!(f.originalSize >= 0) || f.originalSize > limite) throw new ErroZipGrande();
       total += f.originalSize;
