@@ -2,6 +2,10 @@ import { Pool } from "pg";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { sql } from "drizzle-orm";
 import * as esquema from "./esquema";
+import { instalarErroSeguro } from "./erro-seguro";
+
+// Erros de consulta sem parâmetros nem valores (M3): vale para todo acesso ao banco.
+instalarErroSeguro();
 
 /**
  * Acesso ao banco: usado SOMENTE pela camada de serviços (ADR-0004).
