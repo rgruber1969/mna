@@ -23,14 +23,40 @@ Todas as gratuitas, para todos os usuários:
 
 ## Login com Google e Microsoft (construído em 2026-11-30)
 
-* **Cadastro continua só por convite:** o login social só abre sessão para
-  conta que já existe e tem vínculo ativo no tenant do endereço. E-mail
-  desconhecido nunca vira conta; e-mail sem acesso ao endereço é recusado.
+* **Cadastro continua só por convite:** fora do aceite de um convite, o
+  login social só abre sessão para conta que já existe e tem vínculo ativo
+  no tenant do endereço. E-mail desconhecido nunca vira conta; e-mail sem
+  acesso ao endereço é recusado.
   A mensagem é a mesma nos dois casos ("o acesso é só por convite…"), para
   não revelar se o e-mail tem conta na plataforma (ADR-0019, regra 5).
-* **Convite pendente:** primeiro a pessoa aceita o convite pelo link do
-  e-mail (com senha); depois pode entrar com Google ou Microsoft usando o
-  mesmo e-mail. Aceitar o convite direto pelo provedor: backlog.
+* **Aceitar o convite com Google ou Microsoft** (construído em 2026-12-01):
+  na tela do convite (link do e-mail, só convites de tenant), além de criar
+  a senha, há "Aceitar com Google" e "Aceitar com Microsoft".
+  * O convite só é aceito se o e-mail **confirmado pelo provedor** for igual
+    ao e-mail do convite (comparação sem diferenciar maiúsculas, espaços e
+    forma Unicode). E-mail diferente ou não confirmado: a pessoa volta à
+    tela do convite com a mensagem "o e-mail confirmado pelo provedor não é
+    o e-mail do convite", sem mostrar o e-mail usado no provedor; nenhuma
+    conta é criada e o convite continua pendente.
+  * Ao aceitar: cria a conta sem senha (ou usa a que já existe com o mesmo
+    e-mail), liga a conta do provedor, ativa o vínculo com os perfis e a
+    marcação de 2FA do convite e marca o convite como usado (uso único; a
+    validade de 3 dias continua). Convite expirado ou usado é recusado no
+    início e de novo na volta do provedor.
+  * O 2FA segue a política do tenant, como no aceite com senha: se exigido,
+    a pessoa cadastra o fator no primeiro acesso.
+  * Auditoria: "convite.aceito" com o método (google ou microsoft) e
+    "convite.aceite_recusado" com o método e o motivo (sem e-mail).
+  * Como funciona por dentro: o início confere o convite e guarda só o id
+    dele no estado do provedor, como dado do servidor (o navegador não
+    altera); os provedores ficam com `disableImplicitSignUp` (conta nova só
+    com pedido de cadastro, e pedido de cadastro sem convite válido é
+    recusado); na volta, a criação da conta e a abertura da sessão conferem
+    convite e e-mail (`src/server/auth/auth.ts`, `services/convites.ts`).
+  * Sem as variáveis do provedor, os botões seguem a regra das
+    funcionalidades simuladas (aviso fora da produção; somem em produção).
+* **Depois do aceite:** a pessoa entra com Google ou Microsoft usando o
+  mesmo e-mail (ou com senha, se criou uma).
 * **Ligação da conta:** no primeiro login social, a conta é ligada ao
   provedor pelo e-mail, só se o provedor confirmar o e-mail (padrão do
   Better Auth; a Microsoft só confirma em contas com e-mail verificado).
