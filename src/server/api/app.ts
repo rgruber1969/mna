@@ -8,6 +8,7 @@ import { lerImagemDaMarca } from "@/server/services/marca";
 import { baixarAnexo, MODOS_DE_ACESSO, type ModoDeAcesso } from "@/server/services/anexos";
 import { conteudoParaVisualizar, zipDeVersoes } from "@/server/services/documentos";
 import { exportarValuation } from "@/server/services/valuations";
+import { pdfDaVersaoParaVisualizar } from "@/server/services/ebook";
 import { serve as servirTarefas } from "inngest/hono";
 import { inngest } from "@/server/tarefas/cliente";
 import { funcoes } from "@/server/tarefas/funcoes";
@@ -131,6 +132,20 @@ api.get("/documentos/versoes/:id/previa", async (c) => {
   return c.body(arquivo.conteudo as Uint8Array<ArrayBuffer>, 200, {
     "content-type": arquivo.tipo,
     "content-disposition": `attachment; filename*=UTF-8''${nome}`,
+    "cache-control": "private, no-store",
+    "x-content-type-options": "nosniff",
+    "content-security-policy": "default-src 'none'",
+  });
+});
+
+/** Prévia do PDF de exemplo da versão do e-book/OnePager sem arquivo no data room; fora do Swagger. */
+api.get("/ebook/versoes/:id/previa", async (c) => {
+  const acesso = await obterAcesso(c.req.raw.headers);
+  const arquivo = await pdfDaVersaoParaVisualizar(acesso, c.req.param("id")).catch(() => null);
+  if (!arquivo) return c.body(null, 404);
+  return c.body(arquivo.conteudo as Uint8Array<ArrayBuffer>, 200, {
+    "content-type": "application/pdf",
+    "content-disposition": `attachment; filename*=UTF-8''${encodeURIComponent(arquivo.nome)}`,
     "cache-control": "private, no-store",
     "x-content-type-options": "nosniff",
     "content-security-policy": "default-src 'none'",

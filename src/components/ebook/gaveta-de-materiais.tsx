@@ -16,6 +16,7 @@ import {
 import { NovaVersao } from "@/components/ebook/aba";
 import { MontadorDoMaterial, type ConteudoMontado } from "@/components/ebook/montador";
 import { Visualizar } from "@/components/cadastros/previa-do-anexo";
+import { enderecoDaPrevia } from "@/components/ebook/previa";
 import { Abas, PainelDeAba } from "@/components/ui/abas";
 import { Ajuda, Aviso, estiloTabela } from "@/components/ui/basicos";
 import { baixarBase64 } from "@/components/ui/baixar";
@@ -48,6 +49,7 @@ const corDaSituacao = {
   aprovada: "border-primary text-primary",
   disponivel: "border-success text-success",
 } as const;
+const th = `${estiloTabela.th} whitespace-nowrap`;
 const passo =
   "border-primary text-primary rounded-md border px-2 py-0.5 text-xs font-semibold whitespace-nowrap disabled:opacity-60";
 
@@ -131,11 +133,11 @@ function TabelaDoMaterial({
             <table className={estiloTabela.tabela}>
               <thead className={estiloTabela.cabecalho}>
                 <tr>
-                  <th className={estiloTabela.th}>{tg("versao")}</th>
-                  <th className={estiloTabela.th}>{tg("situacao")}</th>
-                  <th className={estiloTabela.th}>{tg("criada")}</th>
-                  <th className={estiloTabela.th}>{tg("proximoPasso")}</th>
-                  <th className={`${estiloTabela.th} text-right`}>{tg("acoes")}</th>
+                  <th className={th}>{tg("versao")}</th>
+                  <th className={th}>{tg("situacao")}</th>
+                  <th className={th}>{tg("criada")}</th>
+                  <th className={th}>{tg("proximoPasso")}</th>
+                  <th className={`${th} text-right`}>{tg("acoes")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -245,10 +247,11 @@ function LinhaDaVersao({
   const podeEditarComoNova = Boolean(v.conteudo) && !v.podeEditar;
   const temMenu = v.temConteudo || v.podeCriarLink || v.podeExcluir || podeEditarComoNova;
   const alerta = vendedor && v.arquivo === "anonimizacao";
+  const previa = enderecoDaPrevia(v, vendedor);
   return (
     <Fragment>
       <tr className={`${estiloTabela.linha} ${aberta ? "bg-primary-soft" : ""}`}>
-        <td className={estiloTabela.td}>
+        <td className={`${estiloTabela.td} whitespace-nowrap`}>
           <button
             type="button"
             onClick={alternar}
@@ -268,7 +271,7 @@ function LinhaDaVersao({
         </td>
         <td className={estiloTabela.td}>
           <span
-            className={`rounded-full border px-2 py-0.5 text-xs font-medium ${corDaSituacao[v.situacao]}`}
+            className={`inline-block rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap ${corDaSituacao[v.situacao]}`}
           >
             {t(`situacoes.${v.situacao}`)}
           </span>
@@ -315,13 +318,12 @@ function LinhaDaVersao({
         </td>
         <td className={`${estiloTabela.td} whitespace-nowrap`}>
           <span className="flex items-center justify-end gap-0.5">
-            {v.documentoVersaoId &&
-            (v.arquivo === "disponivel" || (vendedor && v.arquivo === "anonimizacao")) ? (
+            {previa ? (
               <Visualizar
-                id={v.documentoVersaoId}
+                id={v.id}
                 tipo="application/pdf"
                 nome={`${material} v${v.numero}`}
-                endereco={`/api/documentos/versoes/${v.documentoVersaoId}/previa`}
+                endereco={previa}
               />
             ) : (
               <EspacoDeIcone />

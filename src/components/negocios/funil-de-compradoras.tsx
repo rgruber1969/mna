@@ -668,7 +668,7 @@ export function FunilDeCompradoras({
           subtitulo={t(gaveta.tipo === "teasers" ? "gavetaTeasersDica" : "gavetaCompletosDica")}
           rotuloFechar={t("fechar")}
           fechar={() => setGaveta(null)}
-          largura="max-w-[45rem]"
+          largura="max-w-5xl"
         >
           <GavetaDeMateriais
             dealId={dealId}

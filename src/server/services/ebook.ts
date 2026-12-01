@@ -147,6 +147,8 @@ export type VersaoDoEbook = {
   /** Link privado da página web ativo até esta data (lado vendedor). */
   linkAtivoAte: string | null;
   podeCriarLink: boolean;
+  /** Pode baixar (e visualizar na tela) o PDF: lado vendedor com "baixar"; comprador, o que vê. */
+  podeBaixar: boolean;
 };
 
 export type EbookDoNegocio = {
@@ -276,6 +278,7 @@ export async function ebookDoNegocio(acesso: Acesso | null, dealId: string): Pro
     linkAtivoAte:
       ctx.vendedor && v.linkExpiraEm && v.linkExpiraEm > new Date() ? v.linkExpiraEm.toISOString() : null,
     podeCriarLink: aberto && v.situacao === "disponivel" && Boolean(v.conteudo) && ctx.pode("liberar"),
+    podeBaixar: !ctx.vendedor || ctx.pode("baixar"),
   }));
   return {
     vendedor: ctx.vendedor,
@@ -954,6 +957,32 @@ export async function pdfDaVersaoDoEbook(
     simulada: true,
   });
   return { nome: pdf.nome, conteudo: Buffer.from(pdf.conteudo).toString("base64") };
+}
+
+/**
+ * Prévia na tela da versão sem arquivo no data room (PDF de exemplo montado na
+ * hora). Mesmas regras do download: lado vendedor precisa de "baixar"; o
+ * comprador vê o que foi liberado a ele. Auditado como abertura do PDF. Versão
+ * com arquivo no data room usa a prévia do data room.
+ */
+export async function pdfDaVersaoParaVisualizar(
+  acesso: Acesso | null,
+  versaoId: string,
+): Promise<{ nome: string; conteudo: Uint8Array } | null> {
+  const a = exigirTenant(acesso);
+  if (!estaLigada("ebook")) return null;
+  const r = await versaoVisivel(a, versaoId);
+  if (!r || r.v.documentoVersaoId) return null;
+  if (r.ctx.vendedor && !r.ctx.pode("baixar")) return null;
+  const { v } = r;
+  const pdf = await montarPdfDeExemplo(a, v);
+  await auditar(a, "ebook.baixado", "deal", v.dealId, {
+    material: v.material,
+    numero: v.numero,
+    simulada: true,
+    visualizacao: true,
+  });
+  return pdf;
 }
 
 /** PDF de exemplo (estrutura do material com textos de demonstração e, se marcado, a faixa do valuation). */
