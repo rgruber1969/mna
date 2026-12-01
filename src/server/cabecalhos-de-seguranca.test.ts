@@ -37,6 +37,7 @@ describe("cabeçalhos de segurança das páginas (M1)", () => {
     ).toEqual(["http://127.0.0.1:9000"]);
     expect(
       origensDoArmazenamento({
+        NODE_ENV: "test",
         S3_ENDPOINT: "https://conta.r2.cloudflarestorage.com",
         S3_BUCKET: "b",
       } as NodeJS.ProcessEnv),
