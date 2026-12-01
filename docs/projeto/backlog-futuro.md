@@ -48,7 +48,11 @@ para os e-mails; pesos padrão do valuation (40/30/30, patrimonial e regra
 de bolso zerados e fora do comparativo), edição em abas por método e tabela
 de referência de beta e prêmios no console; aceitar o convite entrando com
 Google ou Microsoft (só com o mesmo e-mail do convite; ver
-`autenticacao-e-sessao.md`). Detalhes em `dominio.md`.
+`autenticacao-e-sessao.md`); "Gerar com IA" no OnePager teaser a partir do
+e-book teaser (etapa 1,5, adendo de 2026-12-01 ao ADR-0023: nomes trocados
+por apelidos, confirmação de quem gera, proposta local se a IA falhar) e
+consumo da IA (tokens e custo estimado por escritório, ícone de consumo nas
+telas com IA). Detalhes em `dominio.md`.
 
 ## Decisões tomadas (a implementar)
 
@@ -79,7 +83,8 @@ Google ou Microsoft (só com o mesmo e-mail do convite; ver
 
 * **IA externa, etapa 2 (IA completa)** e **busca por assunto com IA**:
   exigem novo ADR, contrato com retenção zero e revisão jurídica (a etapa 1
-  foi decidida no ADR-0023).
+  foi decidida no ADR-0023; a etapa 1,5, só o texto do e-book teaser com
+  apelidos para o OnePager, no adendo de 2026-12-01).
 
 ## Versão cliente
 
@@ -117,6 +122,12 @@ Google ou Microsoft (só com o mesmo e-mail do convite; ver
       aprovação.
 
 ### Esforço M
+
+- [ ] [IA] **Chave da IA por escritório:** workspace da Anthropic por
+      tenant, com teto de gasto; automatizar a criação e a configuração
+      pelo console se a API de administração da Anthropic permitir
+      (confirmar). Hoje a chave é uma só no servidor e o consumo é contado
+      pelo sistema (decisão menor "Consumo da IA", 2026-12-01).
 
 - [ ] [Valuation] **Tabela de beta e prêmios também por escritório**
       (decisão de 2026-12-01: opção C; prevista para a semana de
@@ -157,12 +168,6 @@ Google ou Microsoft (só com o mesmo e-mail do convite; ver
       apagar ou tornar irreconhecíveis os dados pessoais de quem pede, com
       registro do pedido; até lá, atendimento manual.
 - [ ] [Assinatura] **Atualização automática das assinaturas:** em Configurações → Prazos, campo com a frequência (ex.: a cada 1, 4 ou 24 horas) e o horário permitido para o sistema consultar sozinho a situação dos envios pendentes (o mesmo que o botão "Atualizar situação"), por tarefa em segundo plano (ADR-0015); para de consultar quando o envio termina ou expira.
-- [ ] [Materiais] **Gerar o OnePager a partir do e-book usando a IA:** a IA
-      resume as seções do e-book montado no sistema numa proposta de
-      OnePager (seções editáveis, sempre revisadas antes de salvar). Depende
-      de qual etapa da IA externa vale para o texto do e-book (etapa 1 só
-      com dados não pessoais e apelidos, ADR-0023; texto completo exige a
-      etapa 2).
 - [ ] [Templates] Marcar a origem "gerado de template" nas versões e arquivos (hoje "Converter em PDF" vale para qualquer Word); versão de material "em preparação" só em Word, se pedirem.
 - [ ] [Ofertas] "Editar no navegador" direto no aviso de documento gerado a partir da oferta (hoje: baixar; a edição fica no data room).
 - [ ] [Documentos] Templates ligados aos documentos padrão das etapas e endereços das partes no catálogo de tags.

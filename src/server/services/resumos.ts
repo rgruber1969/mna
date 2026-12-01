@@ -242,12 +242,9 @@ export function semNomesProibidos(texto: string, nomes: string[], substituto: st
  * demais, a primeira frase). Seções próprias do e-book (título fora do
  * padrão) entram no sumário. Sempre revisada pela pessoa antes de salvar.
  *
- * PONTO DE TROCA PARA A IA: quando a IA externa etapa 2 for aprovada
- * (decisão menor "OnePager a partir do e-book", 2026-11-30), é só aqui que
- * muda: esta função passa a pedir o resumo à IA (pelo módulo de IA externa,
- * com as mesmas regras de dados) e devolve o mesmo formato. Telas, serviço
- * do e-book e a regra do teaser (`semNomesProibidos`, aplicada também ao
- * que a IA devolver) ficam como estão.
+ * Proposta pela IA: "Gerar com IA" (só teaser, etapa 1,5, adendo de
+ * 2026-12-01 ao ADR-0023) fica em `onepager-ia.ts`, no mesmo formato; esta
+ * proposta local continua como reserva quando a IA não responde.
  */
 export function propostaDeOnePager(p: PedidoDeOnePager): SecaoDoMaterial[] {
   const chaveDe = new Map(Object.entries(p.titulos).map(([chave, titulo]) => [semAcento(titulo), chave]));

@@ -17,11 +17,13 @@ import {
   pdfDaVersaoDoEbookAcao,
   pptxDaVersaoAcao,
   propostaDoOnePagerAcao,
+  propostaDoOnePagerComIaAcao,
   criarLinkPrivadoAcao,
   revogarLinkPrivadoAcao,
 } from "@/app/acoes/ebook";
 import { AvisoDeSimulacao } from "@/components/ui/aviso-de-simulacao";
 import { Ajuda, Aviso } from "@/components/ui/basicos";
+import { ConsumoDaIa } from "@/components/ui/consumo-da-ia";
 import { Janela } from "@/components/ui/janela";
 import { MontadorDoMaterial, type ConteudoMontado } from "@/components/ebook/montador";
 import { Visualizar } from "@/components/cadastros/previa-do-anexo";
@@ -58,6 +60,7 @@ export function NovaVersao({
   materiais = MATERIAIS,
   partirDe,
   aoFechar,
+  ia = false,
 }: {
   dealId: string;
   aoCriar: () => void;
@@ -66,6 +69,8 @@ export function NovaVersao({
   /** "Editar como nova versão": já abre, montando a partir destas seções. */
   partirDe?: ConteudoMontado | null;
   aoFechar?: () => void;
+  /** IA ligada para este negócio: mostra "Gerar com IA" no OnePager teaser (etapa 1,5). */
+  ia?: boolean;
 }) {
   const t = useTranslations("ebook");
   const [aberto, setAberto] = useState(Boolean(partirDe));
@@ -86,6 +91,9 @@ export function NovaVersao({
     conteudo: ConteudoMontado;
     versao: number;
     material: string;
+    /** "ia": proposta da IA; "local": resumo sem IA (com o motivo, se a IA foi pedida e não respondeu). */
+    motor: "ia" | "local";
+    semIa?: string;
   } | null>(null);
   const [gerando, iniciarGeracao] = useTransition();
   const propostaAtual = proposta?.material === material ? proposta : null;
@@ -209,6 +217,7 @@ export function NovaVersao({
                       conteudo: { secoes: r.proposta.secoes, valuationId: r.proposta.valuationId },
                       versao: r.proposta.versaoDoEbook,
                       material,
+                      motor: "local",
                     });
                   })
                 }
@@ -217,9 +226,42 @@ export function NovaVersao({
                 {gerando ? t("montar.gerandoDoEbook") : t("montar.gerarDoEbook")}
               </button>
               <Ajuda texto={t("montar.gerarDoEbookAjuda")} />
+              {ia && material === "onepager_teaser" && (
+                // Etapa 1,5 (adendo de 2026-12-01 ao ADR-0023): só o teaser, com confirmação do envio.
+                <>
+                  <button
+                    type="button"
+                    disabled={gerando}
+                    onClick={() => {
+                      if (!window.confirm(t("montar.confirmarIa"))) return;
+                      iniciarGeracao(async () => {
+                        setErro(null);
+                        const r = await propostaDoOnePagerComIaAcao(dealId, material, true);
+                        if (r.erro || !r.proposta) return setErro(r.erro ?? null);
+                        setProposta({
+                          conteudo: { secoes: r.proposta.secoes, valuationId: r.proposta.valuationId },
+                          versao: r.proposta.versaoDoEbook,
+                          material,
+                          motor: r.proposta.motor,
+                          semIa: r.proposta.semIa,
+                        });
+                      });
+                    }}
+                    className={botao}
+                  >
+                    {gerando ? t("montar.gerandoComIa") : t("montar.gerarComIa")}
+                  </button>
+                  <Ajuda texto={t("montar.gerarComIaAjuda")} />
+                  <ConsumoDaIa />
+                </>
+              )}
               {propostaAtual && (
-                <span className="text-muted text-xs">
-                  {t("montar.propostaDoEbook", { numero: propostaAtual.versao })}
+                <span className="text-muted basis-full text-xs">
+                  {propostaAtual.motor === "ia"
+                    ? t("montar.propostaDaIa", { numero: propostaAtual.versao })
+                    : propostaAtual.semIa
+                      ? t(`montar.semIa.${propostaAtual.semIa}`)
+                      : t("montar.propostaDoEbook", { numero: propostaAtual.versao })}
                 </span>
               )}
             </div>
@@ -227,7 +269,11 @@ export function NovaVersao({
           {origem === "montar" && (
             <MontadorDoMaterial
               // Nova proposta do e-book: o montador recomeça dela.
-              key={propostaAtual ? `proposta-${propostaAtual.versao}-${material}` : "modelo"}
+              key={
+                propostaAtual
+                  ? `proposta-${propostaAtual.versao}-${material}-${propostaAtual.motor}-${propostaAtual.semIa ?? ""}`
+                  : "modelo"
+              }
               dealId={dealId}
               material={material}
               incluiValuation={incluiValuation}
@@ -555,7 +601,7 @@ export function AbaDoEbook({
         <p className="text-muted max-w-2xl text-sm">
           {dados.vendedor ? t("explicacaoVendedor") : t("explicacaoComprador")}
         </p>
-        {dados.podeCriar && <NovaVersao dealId={dealId} aoCriar={atualizar} />}
+        {dados.podeCriar && <NovaVersao dealId={dealId} aoCriar={atualizar} ia={dados.iaNoOnePager} />}
       </div>
       {dados.materiais.length === 0 && <p className="text-muted text-sm">{t("nadaLiberado")}</p>}
       <div className="grid gap-4 lg:grid-cols-2">

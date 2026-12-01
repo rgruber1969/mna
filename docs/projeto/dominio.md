@@ -1208,9 +1208,27 @@ Aba **Pedidos** no negócio, sem recortes da proposta acima:
   seções de cada tema; capa, aviso legal, agenda e estrutura societária
   ficam fora). A proposta só preenche o montador: a pessoa revisa antes de
   criar a versão. No teaser, o nome real das vendedoras (razão social, nome
-  fantasia, com ou sem "Ltda"/"S.A.") é trocado pelo codinome. A IA entra no
-  mesmo botão quando a IA externa etapa 2 for aprovada (troca num ponto só,
-  em `resumos.ts`).
+  fantasia, com ou sem "Ltda"/"S.A.") é trocado pelo codinome.
+* **"Gerar com IA" no OnePager teaser (construído em 2026-12-01; etapa 1,5,
+  adendo ao ADR-0023):** ao lado da proposta local, só no OnePager
+  **teaser**, só com a IA ligada no escritório e a chave configurada, e só
+  para quem pode criar versões. Pede confirmação com o aviso do que sai. O
+  texto da última versão do e-book teaser vai à IA com a vendedora pelo
+  codinome, as outras empresas, compradoras e pessoas do negócio como
+  apelidos ("[Empresa 1]"), os clientes da anonimização pelo código
+  (C00001) e CPF, CNPJ, e-mail e telefone mascarados; os apelidos voltam aos
+  nomes na proposta (`onepager-ia.ts`). A proposta preenche o montador
+  como a local e é sempre revisada. Se a IA não puder ou falhar, vem a
+  proposta local com o motivo. Conta no limite diário de usos da IA;
+  auditoria `ebook.onepager_proposto` com motor e modelo, sem o texto.
+* **Consumo da IA (construído em 2026-12-01):** cada uso da IA paga
+  (pergunta ao sistema, OnePager com IA) grava em `uso_da_ia` os tokens
+  devolvidos pela API, a funcionalidade, o modelo e quem usou, sem
+  conteúdo. Ícone de consumo ao lado da ajuda no "Pergunte ao sistema", no
+  "Gerar com IA" e em Configurações → IA: o administrador vê usos, tokens
+  e custo estimado (US$, tabela `src/config/precos-da-ia.ts`) de hoje e do
+  mês, o limite diário e o modelo; os demais, só quantos usos restam hoje.
+  O limite diário (`IA_LIMITE_DIARIO`) conta todos os usos do escritório.
 
 ### MCP e busca do cabeçalho (construído em 2026-11-29)
 

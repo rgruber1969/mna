@@ -114,7 +114,9 @@
       "linkSoLiberada": "O link privado só existe para versões já liberadas.",
       "arquivoEmAnonimizacao": "O PDF cita clientes de uma anonimização e espera a revisão de quem o enviou (data room, botão \"Revisar\"). Depois da revisão, ele abre e pode ser liberado.",
       "arquivoEmVerificacao": "O PDF ainda está na verificação do antivírus. Tente de novo em instantes.",
-      "arquivoBloqueado": "O PDF foi bloqueado pelo antivírus e não pode ser aberto nem liberado."
+      "arquivoBloqueado": "O PDF foi bloqueado pelo antivírus e não pode ser aberto nem liberado.",
+      "iaSoNoTeaser": "A IA só propõe o OnePager teaser; o material completo não é enviado à IA.",
+      "iaSemConfirmacao": "Confirme o envio do texto do e-book teaser à IA antes de gerar."
     },
     "arquivo": "Arquivo (PDF)",
     "arquivoAjuda": "A versão fica no data room, na categoria do material. Sem arquivo (demonstração), entra um PDF de exemplo.",
@@ -156,7 +158,18 @@
       "secoes": "Seções do material",
       "semTitulo": "(sem título)",
       "vazia": "Seção ainda sem texto",
-      "contagem": "Seção {atual} de {total}"
+      "contagem": "Seção {atual} de {total}",
+      "gerarComIa": "Gerar com IA",
+      "gerandoComIa": "Gerando com IA…",
+      "gerarComIaAjuda": "Propõe o OnePager teaser com a IA externa, a partir da última versão montada do e-book teaser. Antes de sair do sistema, nomes de empresas, pessoas e compradoras são trocados por apelidos e CPF, CNPJ, e-mail e telefone são mascarados; os nomes voltam só na proposta. O e-book completo nunca vai à IA. Revise tudo antes de criar a versão.",
+      "confirmarIa": "Gerar com IA? O texto da última versão do e-book teaser será enviado ao provedor de IA (Anthropic, fora do Brasil), com os nomes de empresas, pessoas e compradoras trocados por apelidos e CPF, CNPJ, e-mail e telefone mascarados. A empresa aparece só pelo codinome. A proposta volta para você revisar antes de salvar.",
+      "propostaDaIa": "Proposta gerada pela IA a partir do e-book teaser (versão {numero}); confira os dados e revise as seções antes de criar a versão.",
+      "semIa": {
+        "desligada": "A IA está desligada neste escritório; proposta gerada sem IA (resumo local).",
+        "semChave": "A chave da IA não está configurada; proposta gerada sem IA (resumo local).",
+        "limite": "O limite diário de uso da IA foi atingido; proposta gerada sem IA (resumo local).",
+        "falha": "A IA não respondeu agora; proposta gerada sem IA (resumo local)."
+      }
     },
     "fechar": "Fechar",
     "cancelar": "Cancelar",
