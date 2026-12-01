@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { salvarIaExternaAcao } from "@/app/acoes/assistente";
 import { Aviso } from "@/components/ui/basicos";
+import { ConsumoDaIa } from "@/components/ui/consumo-da-ia";
 import type { ConfiguracaoDaIa } from "@/server/services/assistente-ia";
 
 /**
@@ -30,7 +31,10 @@ export function PainelDeIa({ config }: { config: ConfiguracaoDaIa }) {
   return (
     <div className="max-w-2xl space-y-4">
       <div>
-        <p className="text-text text-sm font-medium">{t("titulo")}</p>
+        <p className="text-text flex items-center gap-2 text-sm font-medium">
+          {t("titulo")}
+          <ConsumoDaIa />
+        </p>
         <p className="text-muted text-xs">{t("explicacao")}</p>
       </div>
       {erro && <Aviso>{erro}</Aviso>}
@@ -56,6 +60,7 @@ export function PainelDeIa({ config }: { config: ConfiguracaoDaIa }) {
           <li>{t("sai1")}</li>
           <li>{t("sai2")}</li>
           <li>{t("sai3")}</li>
+          <li>{t("sai4")}</li>
         </ul>
         <p className="text-text mt-3 mb-2 font-semibold">{t("oQueNaoSai")}</p>
         <ul className="text-muted list-disc space-y-1 pl-4">
