@@ -602,6 +602,23 @@ quem não distingue cores.
   IA. Quando o texto parece uma pergunta, aparece "Perguntar ao sistema",
   que usa a IA.
 
+* **Etapa 1,5 (adendo de 2026-12-01):** um passo a mais, pequeno, entre a
+  etapa 1 (só números e codinomes) e a etapa 2 (tudo). O texto do e-book
+  teaser, que já é feito para circular sem revelar a empresa, pode ir à IA
+  para ela propor o OnePager (o resumo de uma página). Antes de sair, o
+  sistema troca os nomes que conhece (empresas, pessoas, compradoras) por
+  apelidos e mascara CPF, CNPJ, e-mail e telefone; quando a proposta volta,
+  desfaz a troca. Analogia: mandar um texto para revisão externa com os
+  nomes tarjados e uma legenda que só o escritório guarda. Quem gera
+  confirma antes, vendo o aviso do que vai sair, e sempre revisa a proposta.
+* **Consumo da IA (tokens):** a IA cobra por "tokens", pedaços de palavra
+  (em português, cerca de 3 a 4 letras cada). Cada chamada informa quantos
+  tokens entraram (o texto enviado), quantos saíram (a resposta) e quantos
+  vieram do "cache" (texto repetido, mais barato). O sistema guarda esses
+  números por escritório, sem o conteúdo, e multiplica pela tabela de
+  preços do modelo para mostrar um **custo estimado** do dia e do mês. É
+  uma estimativa: a conta oficial é a do provedor.
+
 
 ## Assinatura eletrônica (ADR-0024)
 

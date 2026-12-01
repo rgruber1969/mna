@@ -143,3 +143,35 @@ Regras:
   consultas do servidor MCP, com a lista fechada de campos.
 * Revisitar quando houver contrato com retenção zero (etapa 2) ou pedido de
   provedor diferente.
+
+### Adendo de 2026-12-01: etapa 1,5 (texto do teaser para propor o OnePager)
+
+Decisão do responsável, escolhida entre: etapa 2 completa (conteúdo real e
+dados pessoais, com contrato de retenção zero e revisão jurídica; continua
+no backlog), só a etapa 1, e esta **etapa 1,5**, escolhida.
+
+1. Além do que a etapa 1 permite, pode sair para o provedor de IA o
+   **texto do material teaser** do processo (anônimo por natureza, com
+   codinome), só para **propor as seções do material resumido** (OnePager
+   teaser). O material completo nunca vai à IA.
+2. Antes de sair, o texto passa pela **troca de nomes por apelidos**,
+   reaproveitando o buscador de termos da anonimização (sem diferenciar
+   maiúsculas e acentos) e os apelidos da regra 5: nomes reais das
+   empresas do processo, das pessoas e das compradoras viram "[Empresa 1]",
+   "[Pessoa 1]", "[Compradora 1]"; CPF, CNPJ, e-mail e telefone são
+   mascarados (regra 7). Os apelidos voltam aos nomes reais só na resposta,
+   e o nome da empresa vendedora continua trocado pelo codinome (regra do
+   teaser).
+3. **Confirmação explícita** de quem gera, com aviso do que será enviado;
+   só com o tenant ligado (regra 2) e a chave configurada.
+4. Entra no **mesmo limite diário** do tenant (regra 8) e gera
+   **auditoria sem o texto** (regra 10): processo, material, modelo e
+   motor usado.
+5. A proposta é sempre revisada e editável antes de salvar; se a IA
+   falhar, vale a proposta local (sem IA), com aviso.
+6. A busca por assunto com IA continua no backlog (etapa 2).
+
+Junto com o adendo: o **consumo da IA** passa a ser contado pelo próprio
+sistema (tokens de cada chamada por tenant, sem conteúdo), com custo
+estimado por tabela de preços em configuração (decisões menores, "Consumo
+da IA", 2026-12-01).
