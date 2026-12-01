@@ -5,7 +5,13 @@ import { exigirTenant, type Acesso } from "./acesso";
 import { hojeEmSaoPaulo, obterDiasDeAvisoDoPrazo, somarDias } from "./negocios-andamento";
 import { nivelDoPrazo, type NivelDoPrazo } from "@/config/prazos";
 import { quadroDeNegocios } from "./negocios-kanban";
-import { nomeVisivel, visaoDoNegocio } from "./negocios";
+import {
+  compradoraDaEmpresa,
+  empresasDoNegocio,
+  ladoDaParticipacao,
+  nomeVisivel,
+  visaoDoNegocio,
+} from "./negocios";
 import { minhasNotificacoes, type Notificacao } from "./notificacoes";
 import { concede } from "./permissoes/catalogo";
 import { pode } from "./permissoes/verificador";
@@ -142,6 +148,8 @@ export async function painelDoUsuario(acesso: Acesso | null): Promise<Painel> {
           prazo: participacaoDeal.prazo,
           nome: pessoa.nome,
           usuarioId: pessoa.usuarioId,
+          empresaId: participacaoDeal.empresaId,
+          lado: participacaoDeal.lado,
         })
         .from(participacaoDeal)
         .innerJoin(pessoa, eq(pessoa.id, participacaoDeal.pessoaId))
@@ -160,6 +168,15 @@ export async function painelDoUsuario(acesso: Acesso | null): Promise<Painel> {
       if (!proprio) {
         const { visao } = await visaoDoNegocio(a, p.dealId);
         if (!visao.administrador && !concede(visao.matriz, "deal", "editar")) continue;
+        // Do lado comprador, só os prazos da própria compradora (nunca nomes do vendedor ou de outra).
+        if (!visao.administrador && !visao.lados.has("vendedor")) {
+          const empresas = await empresasDoNegocio(a, p.dealId);
+          if (
+            ladoDaParticipacao(empresas, p) !== "comprador" ||
+            !visao.minhasCompradoras.has(compradoraDaEmpresa(empresas, p.empresaId) ?? "")
+          )
+            continue;
+        }
       }
       prazos.push({
         data: p.prazo,

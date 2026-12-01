@@ -17,7 +17,16 @@ import { hojeEmSaoPaulo, obterDiasDeAvisoDoPrazo } from "./negocios-andamento";
 import { nivelDoPrazo, type NivelDoPrazo } from "@/config/prazos";
 import type { Acesso } from "./acesso";
 import { mudarSituacaoDaEtapa } from "./etapas";
-import { paginaDeNegocios, visaoDoNegocio, type FiltroDeNegocios, type NegocioResumo } from "./negocios";
+import {
+  compradoraDaEmpresa,
+  empresasDoNegocio,
+  ladoDaParticipacao,
+  paginaDeNegocios,
+  visaoDoNegocio,
+  type FiltroDeNegocios,
+  type Lado,
+  type NegocioResumo,
+} from "./negocios";
 import { concede } from "./permissoes/catalogo";
 import { exigirPermissao, permissoesNoDeal } from "./permissoes/verificador";
 
@@ -107,6 +116,8 @@ export async function quadroDeNegocios(acesso: Acesso | null, filtro: FiltroDeNe
             nome: pessoa.nome,
             usuarioId: pessoa.usuarioId,
             imagem: usuario.image,
+            empresaId: participacaoDeal.empresaId,
+            lado: participacaoDeal.lado,
           })
           .from(participacaoDeal)
           .innerJoin(pessoa, eq(pessoa.id, participacaoDeal.pessoaId))
@@ -150,14 +161,29 @@ export async function quadroDeNegocios(acesso: Acesso | null, filtro: FiltroDeNe
         for (const c of doFunil) (funil[c.situacao!] ??= []).push(c.nome);
       }
     }
-    // Para quem vê só o codinome (antes do NDA), o cartão não mostra as pessoas.
+    // Para quem vê só o codinome (antes do NDA), o cartão não mostra as pessoas. Do lado
+    // comprador, só a equipe da própria compradora (nem o vendedor, nem outras compradoras).
+    const empresasDele =
+      visao.administrador || visao.lados.has("vendedor") ? [] : await empresasDoNegocio(a, n.id);
+    const daMinhaEquipe = (p: { empresaId: string | null; lado: Lado | null }) =>
+      visao.administrador ||
+      visao.lados.has("vendedor") ||
+      (ladoDaParticipacao(empresasDele, p) === "comprador" &&
+        visao.minhasCompradoras.has(compradoraDaEmpresa(empresasDele, p.empresaId) ?? ""));
+    const vistas = new Set<string>();
     const pessoas =
       n.nomeInterno === null && !a.administrador
         ? []
-        : (pessoasPor.get(n.id) ?? []).map((p) => ({
-            nome: p.nome,
-            foto: p.usuarioId ? enderecoDaFoto(p.usuarioId, p.imagem) : null,
-          }));
+        : (pessoasPor.get(n.id) ?? [])
+            .filter(daMinhaEquipe)
+            .filter((p) => {
+              const chave = p.usuarioId ?? p.nome;
+              return !vistas.has(chave) && Boolean(vistas.add(chave));
+            })
+            .map((p) => ({
+              nome: p.nome,
+              foto: p.usuarioId ? enderecoDaFoto(p.usuarioId, p.imagem) : null,
+            }));
     const prazo = emAndamento?.fimPrevisto ?? previsaoDe.get(n.id) ?? null;
     cartoes.push({
       ...n,
