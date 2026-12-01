@@ -24,6 +24,9 @@ import {
   chaveDoArquivo,
   gerarLinkDeDownload,
   gerarLinkDeEnvio,
+  lerEnvio,
+  efetivarEnvio,
+  descartarEnvio,
   gravarArquivo,
   lerArquivo,
 } from "@/server/arquivos/armazenamento";
@@ -813,9 +816,10 @@ export async function concluirEnvio(
   );
   if (!linha || linha.v.enviadoPor !== a.usuario.id || linha.v.situacao !== "enviando")
     return { erro: "documentos.erros.naoEncontrado" };
-  const conteudo = await lerArquivo(linha.v.chave);
+  // A2: lê o envio da chave temporária; só os bytes verificados vão para a chave final.
+  const conteudo = await lerEnvio(linha.v.chave);
   const recusar = async (erro: string, situacao: "bloqueado" | null) => {
-    await apagarArquivo(linha.v.chave).catch(() => null);
+    await descartarEnvio(linha.v.chave);
     await comTenant(a.tenant.id, async (tx) => {
       if (situacao)
         await tx.update(documentoVersao).set({ situacao }).where(eq(documentoVersao.id, versaoId));
@@ -839,6 +843,7 @@ export async function concluirEnvio(
     });
     return recusar("documentos.erros.bloqueado", "bloqueado");
   }
+  await efetivarEnvio(linha.v.chave, conteudo, tipo);
   // Anonimização de clientes: se o documento cita clientes de uma anonimização do
   // negócio, fica esperando a decisão de quem enviou (ninguém mais vê até lá).
   if (await citaClientes(a.tenant.id, linha.dealId, conteudo, tipo)) {

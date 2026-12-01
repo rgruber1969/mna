@@ -47,7 +47,22 @@ export function chaveDoArquivo(tenantId: string, ...partes: string[]): string {
   return ["tenant", seguro(tenantId), ...partes.map(seguro)].join("/");
 }
 
-/** Link temporário para o navegador enviar o arquivo direto ao armazenamento. */
+/**
+ * Envio em duas chaves (revisão de segurança 2026-12, A2). O navegador envia
+ * para uma chave TEMPORÁRIA (`<chave>.envio`); ao concluir, o servidor lê
+ * esse conteúdo, confere tamanho, tipo e antivírus e grava ESSES MESMOS
+ * bytes na chave final, apagando a temporária. O link de envio nunca aponta
+ * para a chave final: um novo PUT com o link antigo só cria um arquivo
+ * temporário que ninguém baixa, e a versão "Disponível" não pode ser trocada.
+ *
+ * Por que regravar e não CopyObject nem SHA-256: a cópia leria de novo a
+ * chave temporária, que pode ter sido trocada entre a verificação e a cópia;
+ * o hash teria de ser conferido a cada download, mas o download é por link
+ * direto ao armazenamento (o servidor não vê os bytes).
+ */
+export const chaveDeEnvio = (chave: string) => `${chave}.envio`;
+
+/** Link temporário para o navegador enviar o arquivo direto ao armazenamento (chave temporária). */
 export async function gerarLinkDeEnvio(
   chave: string,
   tipoDeConteudo: string,
@@ -56,7 +71,7 @@ export async function gerarLinkDeEnvio(
   const { cliente, bucket } = s3();
   return getSignedUrl(
     cliente,
-    new PutObjectCommand({ Bucket: bucket, Key: chave, ContentType: tipoDeConteudo }),
+    new PutObjectCommand({ Bucket: bucket, Key: chaveDeEnvio(chave), ContentType: tipoDeConteudo }),
     {
       expiresIn: validadeSegundos,
     },
@@ -120,4 +135,30 @@ export async function lerArquivo(chave: string): Promise<Uint8Array | null> {
 export async function apagarArquivo(chave: string): Promise<void> {
   const { cliente, bucket } = s3();
   await cliente.send(new DeleteObjectCommand({ Bucket: bucket, Key: chave }));
+}
+
+/**
+ * Conteúdo do envio: o que o navegador mandou para a chave temporária; se não
+ * houver, o que o próprio servidor gravou na chave final (arquivos gerados,
+ * editor, e-book). O link de envio só alcança a temporária, então a chave
+ * final só pode ter sido gravada pelo servidor.
+ */
+export async function lerEnvio(chave: string): Promise<Uint8Array | null> {
+  return (await lerArquivo(chaveDeEnvio(chave))) ?? (await lerArquivo(chave));
+}
+
+/** Descarta o envio recusado (chave temporária e a final, se o servidor a gravou). */
+export async function descartarEnvio(chave: string): Promise<void> {
+  await apagarArquivo(chaveDeEnvio(chave)).catch(() => undefined);
+  await apagarArquivo(chave).catch(() => undefined);
+}
+
+/** Grava na chave final os bytes já verificados e apaga a temporária (A2). */
+export async function efetivarEnvio(
+  chave: string,
+  conteudo: Uint8Array,
+  tipoDeConteudo: string,
+): Promise<void> {
+  await gravarArquivo(chave, conteudo, tipoDeConteudo);
+  await apagarArquivo(chaveDeEnvio(chave)).catch(() => undefined);
 }

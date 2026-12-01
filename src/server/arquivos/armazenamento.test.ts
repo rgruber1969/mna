@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { chaveDoArquivo, gerarLinkDeDownload, gerarLinkDeEnvio } from "./armazenamento";
+import {
+  chaveDoArquivo,
+  efetivarEnvio,
+  gerarLinkDeDownload,
+  gerarLinkDeEnvio,
+  lerArquivo,
+  lerEnvio,
+} from "./armazenamento";
 
 /** Teste contra o armazenamento REAL local (RustFS no Docker). */
 describe("armazenamento de arquivos", () => {
@@ -18,6 +25,13 @@ describe("armazenamento de arquivos", () => {
       body: conteudo,
     });
     expect(envio.ok).toBe(true);
+    // O link de envio só alcança a chave temporária (A2): a final só existe depois de efetivar.
+    expect(await lerArquivo(chave)).toBeNull();
+    const recebido = await lerEnvio(chave);
+    expect(Buffer.from(recebido!).toString()).toBe(conteudo);
+    await efetivarEnvio(chave, recebido!, "text/plain");
+    // Novo PUT com o link antigo não troca o arquivo efetivado.
+    await fetch(await gerarLinkDeEnvio(chave, "text/plain"), { method: "PUT", body: "trocado" });
 
     const download = await fetch(await gerarLinkDeDownload(chave, "relatório final.txt"));
     expect(download.ok).toBe(true);

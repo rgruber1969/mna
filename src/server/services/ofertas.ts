@@ -7,7 +7,9 @@ import {
   chaveDoArquivo,
   gerarLinkDeDownload,
   gerarLinkDeEnvio,
-  lerArquivo,
+  lerEnvio,
+  efetivarEnvio,
+  descartarEnvio,
 } from "@/server/arquivos/armazenamento";
 import { comTenant } from "@/server/db/cliente";
 import {
@@ -777,8 +779,10 @@ export async function concluirArquivoDaOferta(acesso: Acesso | null, arquivoId: 
       .where(and(eq(ofertaArquivo.id, arquivoId), eq(ofertaArquivo.enviadoPor, a.usuario.id))),
   );
   if (!x || x.situacao !== "enviando") return { erro: "ofertas.erros.naoEncontrada" };
-  const conteudo = await lerArquivo(x.chave);
+  // A2: lê o envio da chave temporária; só os bytes verificados vão para a chave final.
+  const conteudo = await lerEnvio(x.chave);
   const recusar = async (erro: string, bloquear = false) => {
+    await descartarEnvio(x.chave);
     await comTenant(a.tenant.id, (tx) =>
       bloquear
         ? tx.update(ofertaArquivo).set({ situacao: "bloqueado" }).where(eq(ofertaArquivo.id, arquivoId))
@@ -790,6 +794,7 @@ export async function concluirArquivoDaOferta(acesso: Acesso | null, arquivoId: 
   const tipo = tipoDoDocumento(conteudo, x.nomeArquivo);
   if (!tipo) return recusar("documentos.erros.formato");
   if ((await verificarArquivo(conteudo)) === "bloqueado") return recusar("documentos.erros.bloqueado", true);
+  await efetivarEnvio(x.chave, conteudo, tipo);
   await comTenant(a.tenant.id, (tx) =>
     tx
       .update(ofertaArquivo)

@@ -1636,6 +1636,38 @@ describe("data room: editar título, categoria e comentário", () => {
     expect(depois.versoes[0].comentario).toBe("Versão para os advogados");
   });
 
+  it("arquivo verificado não pode ser trocado com o link de envio antigo (A2)", async () => {
+    const { lerArquivo } = await import("@/server/arquivos/armazenamento");
+    const g = acesso("gestor");
+    const pdf = pdfComTexto(["ORIGINAL VERIFICADO"]);
+    const r = await iniciarEnvio(g, negocioId, {
+      titulo: "Arquivo que não se troca",
+      etapaId: null,
+      nomeArquivo: "original.pdf",
+      tamanho: pdf.length,
+      perfis: [],
+      usuarios: [],
+    });
+    if (!("url" in r)) throw new Error(r.erro);
+    const put = (corpo: Uint8Array) =>
+      fetch(r.url, {
+        method: "PUT",
+        body: Buffer.from(corpo),
+        headers: { "content-type": "application/octet-stream" },
+      });
+    await put(pdf);
+    expect(await concluirEnvio(g, r.versaoId)).toEqual({ ok: true });
+    // Novo PUT com o mesmo link depois de "Disponível": não chega à chave da versão.
+    await put(new TextEncoder().encode("MZ executável trocado"));
+    const [{ chave, documento_id }] = (
+      await dono.query(`select chave, documento_id from documento_versao where id = $1`, [r.versaoId])
+    ).rows as { chave: string; documento_id: string }[];
+    expect(Buffer.from((await lerArquivo(chave))!).equals(Buffer.from(pdf))).toBe(true);
+    // E concluir de novo não reabre a verificação.
+    expect(await concluirEnvio(g, r.versaoId)).toHaveProperty("erro");
+    await dono.query(`delete from documento where id = $1`, [documento_id]);
+  });
+
   it("categoria de outro tenant é ignorada no envio (B2)", async () => {
     const outro = await dono.query(`insert into tenant (slug, nome) values ($1, 'Outro') returning id`, [
       `outro-cat-${sufixo}`,
