@@ -110,7 +110,10 @@ determinam o acesso**, inclusive para advogados do próprio contratante.
     versão só vale antes de ela ser liberada. Na demonstração (item 19,
     2026-11-23), liberar deixa a versão visível a todo o lado comprador com
     "E-book × ver" (completos só a compradoras depois do NDA), com aviso no
-    sino em vez de e-mail.
+    sino em vez de e-mail. **Por compradora (2026-12-01):** ao liberar, o
+    vendedor escolhe as compradoras ("Todas as compradoras" é o atalho); cada
+    compradora vê só as versões liberadas para ela, e quem entra depois não
+    vê nada até ser liberada.
 * **Lista de acesso por versão de documento** (áreas restritas):
   * Quem envia uma versão escolhe, por **perfil e/ou usuário**, quem pode
     **ver e baixar** aquela versão.
@@ -158,6 +161,20 @@ determinam o acesso**, inclusive para advogados do próprio contratante.
     (tarefa "marcada" a partir de uma mensagem fica com o canal dela);
     nomes de pessoas de outras compradoras (responsáveis, coordenadores,
     participantes no quadro, signatários, prazos) não aparecem.
+  * **Dados internos do vendedor (decidido em 2026-12-01):** do negócio, o
+    comprador vê só o codinome, a descrição (depois do NDA) e os nomes das
+    etapas que alcança; percentual, objeto, previsão de fechamento, valor
+    estimado e as observações e responsáveis das etapas ficam ocultos
+    (telas, painel, quadro, assistente e MCP). Prazo e nome de etapa que ele
+    não vê também não aparecem no painel.
+  * **"Lado vendedor" no lugar dos nomes** (decidido em 2026-12-01): no
+    histórico (sem o motivo do encerramento), em quem enviou documento, no
+    resumo do documento e em quem criou, aprovou e liberou o e-book. No
+    canal "Lado vendedor e <compradora>", quem é do lado comprador menciona
+    só os coordenadores do vendedor.
+  * **Tarefas antigas** do lado comprador sem compradora receberam a
+    compradora de quem criou (migração única, 2026-12-01); as que não deu
+    para descobrir só aparecem para quem criou, os responsáveis e o vendedor.
 
 ## Perfis padrão (aprovados em 2026-11-18)
 

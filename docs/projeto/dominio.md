@@ -242,6 +242,9 @@ Regras do item 8 (questionário `perguntas-negocios.md`, respondido em
 * **Campos:** número, nome interno, **codinome**, tipo de operação, lado do
   contratante (vendedor ou comprador), **objeto**, data de início, previsão
   de fechamento (opcional), valor estimado (opcional, em reais) e descrição.
+  O lado comprador vê só o codinome, a descrição (depois do NDA) e os nomes
+  das etapas; percentual, objeto, previsão, valor estimado e observações e
+  responsáveis das etapas são internos do vendedor (2026-12-01).
 * **Número:** sequencial e automático por tenant (N-0001, N-0002…).
 * **Nome que aparece:** todos veem **número + codinome** (ex.: "N-0001
   Projeto Gadol"); o nome interno, que pode citar a vendedora, só para quem
@@ -348,7 +351,9 @@ Regras do item 8 (questionário `perguntas-negocios.md`, respondido em
   * **E-mail ao incluir participante** com usuário (número + codinome e
     link); contato sem usuário não recebe.
   * **Histórico:** aba com os eventos do negócio; o lado comprador vê só os
-    eventos gerais (criação, edição, situação).
+    eventos gerais (criação, edição, situação), com "Lado vendedor" no lugar
+    do nome de quem agiu do lado vendedor e sem o motivo do encerramento
+    (2026-12-01).
 * **Equipe da compradora** (decidido em 2026-11-19): empresa do lado
   comprador que não é compradora (escritório, advisor, contabilidade,
   auditora) fica ligada à compradora **para quem trabalha** e vê o negócio
@@ -582,6 +587,12 @@ opcional).
   acesso daquela versão (e-book tratado como documento; ver
   `perfis-e-permissoes.md`); o sistema envia e-mail aos usuários do
   comprador com link para a tela no sistema, onde visualizam ou baixam o PDF.
+  **Por compradora (2026-12-01):** ao liberar, escolhem-se as compradoras
+  (atalho "Todas as compradoras"; o completo só para quem já passou do NDA);
+  cada compradora vê só as versões liberadas para ela e quem entra depois só
+  vê quando for liberada (pode-se liberar de novo a outras). Quem criou,
+  aprovou e liberou aparece ao comprador como "Lado vendedor". Versões
+  liberadas antes valem para as compradoras do negócio naquela data.
 
 Estrutura sugerida (aprovada; referência complementar: info memo enviado
 pelo responsável):
