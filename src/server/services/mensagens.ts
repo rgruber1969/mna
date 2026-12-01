@@ -9,6 +9,7 @@ import {
   mensagem,
   mensagemLeitura,
   participacaoDeal,
+  perfil,
   pessoa,
   tenant,
   usuario,
@@ -178,10 +179,12 @@ async function pessoasDoCanal(a: AcessoTenant, dealId: string, empresas: Empresa
         nome: usuario.name,
         empresaId: participacaoDeal.empresaId,
         lado: participacaoDeal.lado,
+        padrao: perfil.padrao,
       })
       .from(participacaoDeal)
       .innerJoin(pessoa, eq(pessoa.id, participacaoDeal.pessoaId))
       .innerJoin(usuario, eq(usuario.id, pessoa.usuarioId))
+      .leftJoin(perfil, eq(perfil.id, participacaoDeal.perfilId))
       .where(
         and(
           eq(participacaoDeal.dealId, dealId),
@@ -201,9 +204,30 @@ async function pessoasDoCanal(a: AcessoTenant, dealId: string, empresas: Empresa
     if (lado === "comprador") return tipo !== "vendedor" && grupoDe(l.empresaId) === compradoraId;
     return false;
   };
-  const vistos = new Map<string, string>();
-  for (const l of linhas) if (veCanal(l) && !vistos.has(l.usuarioId!)) vistos.set(l.usuarioId!, l.nome);
-  return [...vistos].map(([id, nome]) => ({ id, nome })).sort((x, y) => x.nome.localeCompare(y.nome));
+  const vistos = new Map<string, { id: string; nome: string; vendedor: boolean; coordenador: boolean }>();
+  for (const l of linhas) {
+    if (!veCanal(l)) continue;
+    const vendedor = ladoDaParticipacao(empresas, { empresaId: l.empresaId, lado: l.lado }) === "vendedor";
+    const ja = vistos.get(l.usuarioId!);
+    vistos.set(l.usuarioId!, {
+      id: l.usuarioId!,
+      nome: l.nome,
+      vendedor: Boolean(ja?.vendedor) || vendedor,
+      coordenador: Boolean(ja?.coordenador) || (vendedor && l.padrao === "coordenador-deal"),
+    });
+  }
+  return [...vistos.values()].sort((x, y) => x.nome.localeCompare(y.nome));
+}
+
+/**
+ * Quem a pessoa pode mencionar no canal. No canal "Lado vendedor e <compradora>", quem é só do
+ * lado comprador menciona só os coordenadores do vendedor (decisão de 2026-12-01).
+ */
+function mencionaveis(ctx: Ctx, canal: string, pessoas: Awaited<ReturnType<typeof pessoasDoCanal>>) {
+  const soComprador = !ctx.visao.administrador && !ctx.visao.lados.has("vendedor");
+  const lista =
+    soComprador && canal.startsWith("entre:") ? pessoas.filter((p) => !p.vendedor || p.coordenador) : pessoas;
+  return lista.map((p) => ({ id: p.id, nome: p.nome }));
 }
 
 // --- Contexto de um negócio ----------------------------------------------------------------
@@ -402,12 +426,13 @@ export async function obterConversa(
         ).map((u) => [u.id, u.nome])
       : [],
   );
-  const [pessoas, fechado, porEmail] = await Promise.all([
+  const [noCanal, fechado, porEmail] = await Promise.all([
     pessoasDoCanal(a, dealId, ctx.empresas, canal),
     negocioFechado(a, dealId),
     pode(a, "mensagens", "enviarEmail", { dealId }),
   ]);
   await marcarLida(a, dealId, chaveDaConversa(alvo, canal));
+  const pessoas = mencionaveis(ctx, canal, noCanal);
   return {
     alvo,
     rotulo: it.rotulo,
@@ -471,8 +496,9 @@ export async function enviarMensagem(
       throw e;
     }
   const pessoas = await pessoasDoCanal(a, dealId, ctx.empresas, canal);
+  const podeMencionar = mencionaveis(ctx, canal, pessoas);
   const mencoes = [...new Set(d.data.mencoes)].filter(
-    (id) => id !== a.usuario.id && pessoas.some((p) => p.id === id),
+    (id) => id !== a.usuario.id && podeMencionar.some((p) => p.id === id),
   );
   const [n] = await comTenant(a.tenant.id, (tx) =>
     tx.select({ numero: deal.numero, codinome: deal.codinome }).from(deal).where(eq(deal.id, dealId)),

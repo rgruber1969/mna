@@ -31,6 +31,7 @@ import {
 } from "./negocios";
 import { notificar, type TipoDeNotificacao } from "./notificacoes";
 import { exigirPermissao } from "./permissoes/verificador";
+import { contextoDoDataRoom, nomeVistoPeloComprador } from "./documentos";
 
 /**
  * Andamento do negócio (dominio.md, item 8, respostas N1–N6 de 2026-11-19):
@@ -952,6 +953,7 @@ export async function andamentoDoNegocio(acesso: Acesso | null, dealId: string):
       .select({
         tipo: eventoAuditoria.tipo,
         quando: eventoAuditoria.ocorridoEm,
+        atorId: eventoAuditoria.atorId,
         ator: usuario.name,
         detalhes: eventoAuditoria.detalhes,
       })
@@ -1004,9 +1006,13 @@ export async function andamentoDoNegocio(acesso: Acesso | null, dealId: string):
           .where(eq(prorrogacaoExclusividade.dealId, dealId))
           .orderBy(desc(prorrogacaoExclusividade.criadoEm))
       : [];
+    // Lado comprador (2026-12-01): quem agiu do lado vendedor aparece como "Lado vendedor", sem
+    // o motivo do encerramento.
+    const grupos = verTudo ? null : await contextoDoDataRoom(a, dealId);
+    const rotulo = verTudo ? "" : (await tradutor())("documentos.ladoVendedor");
     return {
       situacao: n.situacao,
-      motivoEncerramento: n.motivoEncerramento,
+      motivoEncerramento: verTudo ? n.motivoEncerramento : null,
       podeMudarSituacao: podeEditar && (!fechado || a.administrador),
       podeReabrir: fechado && a.administrador,
       podeEncerrarExternos: a.administrador,
@@ -1026,7 +1032,9 @@ export async function andamentoDoNegocio(acesso: Acesso | null, dealId: string):
         for (const [k, v] of Object.entries(d)) if (v !== null) p[k] = String(v);
         if (typeof d.empresaId === "string") p.empresa = nomeEmpresa.get(d.empresaId) ?? "—";
         if (typeof d.pessoaId === "string") p.pessoa = nomePessoa.get(d.pessoaId) ?? "—";
-        return { tipo: e.tipo, quando: e.quando, ator: e.ator, parametros: p };
+        if (!verTudo) delete p.motivo;
+        const ator = grupos ? nomeVistoPeloComprador(grupos, e.atorId, e.ator, rotulo) : e.ator;
+        return { tipo: e.tipo, quando: e.quando, ator, parametros: p };
       }),
     };
   });
