@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import pg from "pg";
 import { auth } from "@/server/auth/auth";
 import { perguntarComIa, type ChamadaDaIa } from "./assistente-ia";
+import { melhorarRespostaComIa, responderPergunta } from "./assistente";
 import {
   assinaturasDaVersao,
   cancelarAssinatura,
@@ -1299,6 +1300,72 @@ describe("IA externa, etapa 1 (ADR-0023)", () => {
       ferramentas: ["negocios_em_aberto"],
     });
     expect("negocios" in r && r.negocios.map((n) => n.id)).toEqual([negocioId]);
+  });
+
+  it("IA sob demanda: resposta local primeiro; só o clique em Melhorar chama a IA e grava consumo", async () => {
+    const g = acesso("gestor");
+    const usosDoAssistente = async () =>
+      (
+        await dono.query(
+          `select count(*)::int n from uso_da_ia where tenant_id = $1 and funcionalidade = 'assistente'`,
+          [tenantId],
+        )
+      ).rows[0].n as number;
+    let chamou = 0;
+    const chamar: ChamadaDaIa = async () => {
+      chamou++;
+      return {
+        stop_reason: "end_turn",
+        model: "claude-opus-5-5",
+        usage: { input_tokens: 500, output_tokens: 80 },
+        content: [{ type: "text", text: "O Projeto Gadol está em andamento.", citations: null }],
+      } as never;
+    };
+    // IA desligada: resposta local, sem o botão.
+    const desligada = await responderPergunta(g, "Quais negócios estão atrasados?");
+    if ("erro" in desligada) throw new Error(desligada.erro);
+    expect(desligada).toMatchObject({ motor: "local", podeMelhorar: false });
+
+    const antes = await usosDoAssistente();
+    await dono.query(`update tenant set ia_externa = true where id = $1`, [tenantId]);
+    // Chave simulada só para "IA ativa"; a IA real nunca é chamada (o cliente simulado é injetado).
+    vi.stubEnv("ANTHROPIC_API_KEY", "chave-simulada-dos-testes");
+    try {
+      // Pergunta sem clicar: resposta local com o botão; nada vai à IA nem ao consumo.
+      const local = await responderPergunta(g, "Como está o Gadol?");
+      if ("erro" in local) throw new Error(local.erro);
+      expect(local).toMatchObject({ motor: "local", tipo: "negocio", podeMelhorar: true });
+      expect(chamou).toBe(0);
+      expect(await usosDoAssistente()).toBe(antes);
+
+      // Clique em "Melhorar resposta com IA": chama a IA e grava o consumo.
+      const ia = await melhorarRespostaComIa(g, "Como está o Gadol?", { chamar, ignorarLimite: true });
+      expect(ia).toMatchObject({ motor: "ia", tipo: "ia", texto: "O Projeto Gadol está em andamento." });
+      expect(chamou).toBe(1);
+      expect(await usosDoAssistente()).toBe(antes + 1);
+
+      // IA falhou: devolve o motivo (a tela mantém a resposta local, com aviso).
+      const falha = await melhorarRespostaComIa(g, "Como está o Gadol?", {
+        ignorarLimite: true,
+        chamar: async () => {
+          throw new Error("fora do ar");
+        },
+      });
+      expect(falha).toEqual({ semIa: "falha" });
+    } finally {
+      vi.unstubAllEnvs();
+      await dono.query(`update tenant set ia_externa = false where id = $1`, [tenantId]);
+    }
+    // Desligada no tenant: Melhorar não chama a IA.
+    expect(await melhorarRespostaComIa(g, "Como está o Gadol?", { chamar })).toEqual({ semIa: "desligada" });
+    expect(chamou).toBe(1);
+    // Auditoria sem o texto da pergunta nem da resposta.
+    const { rows: eventos } = await dono.query(
+      `select detalhes from evento_auditoria where tenant_id = $1 and tipo = 'assistente.pergunta'`,
+      [tenantId],
+    );
+    expect(eventos.length).toBeGreaterThanOrEqual(4);
+    expect(JSON.stringify(eventos)).not.toMatch(/Gadol est|atrasados\?/);
   });
 });
 
