@@ -566,7 +566,7 @@
     "podeIrSemNda": "Pode ir sem NDA",
     "ia": {
       "titulo": "IA externa (Pergunte ao sistema e OnePager)",
-      "explicacao": "Com a IA ligada, as perguntas feitas na tela principal e pelo Ctrl K são respondidas por uma inteligência artificial externa, que consulta o sistema com as permissões de quem pergunta e só lê; e o OnePager teaser ganha o botão \"Gerar com IA\". Desligada, o sistema responde por palavras-chave e propõe o OnePager pelo resumo local, sem IA.",
+      "explicacao": "As perguntas feitas na tela principal e pelo Ctrl K são sempre respondidas primeiro pelo sistema, por palavras-chave, sem IA e sem custo. Com a IA ligada, cada resposta ganha o botão \"Melhorar resposta com IA\", que mostra quantos usos restam hoje: só ao clicar a mesma pergunta vai a uma inteligência artificial externa, que consulta o sistema com as permissões de quem pergunta e só lê, e o uso entra no limite diário. O OnePager teaser ganha o botão \"Gerar com IA\". Desligada, nada vai à IA: o sistema responde por palavras-chave e propõe o OnePager pelo resumo local.",
       "semChave": "A chave do provedor de IA não está configurada no servidor (variável ANTHROPIC_API_KEY). Mesmo ligada, as respostas continuam sem IA até a chave ser configurada.",
       "ligada": "Ligada neste escritório",
       "desligada": "Desligada neste escritório",
