@@ -10,6 +10,7 @@ import {
 } from "./editor-docx";
 
 const SEGREDO = "segredo-de-teste-com-mais-de-32-caracteres";
+const daqui = Math.floor(Date.now() / 1000) + 600;
 
 describe("edição de DOCX no navegador (ADR-0026)", () => {
   beforeAll(() => {
@@ -33,6 +34,8 @@ describe("edição de DOCX no navegador (ADR-0026)", () => {
     expect(conferir(`${c}.${outroCorpo}.${s}`)).toBeNull();
     expect(conferir(assinar({ tipo: "salvar" }, "outro-segredo-qualquer-com-32-caracteres!"))).toBeNull();
     expect(conferir(assinar({ tipo: "salvar", exp: 1 }))).toBeNull();
+    // Sem validade: recusado (B1).
+    expect(conferir(assinar({ tipo: "salvar" }))).toBeNull();
   });
 
   it("aviso de salvamento sem token válido é recusado, sem baixar nada", async () => {
@@ -41,7 +44,7 @@ describe("edição de DOCX no navegador (ADR-0026)", () => {
       baixou = true;
       return new Response("");
     }) as typeof fetch;
-    const doEndereco = assinar({ tipo: "salvar", tenantId: "x", versaoId: "y", usuarioId: "z" });
+    const doEndereco = assinar({ tipo: "salvar", tenantId: "x", versaoId: "y", usuarioId: "z", exp: daqui });
     // Sem o token do editor.
     expect(
       await salvarDoEditor(
@@ -54,13 +57,15 @@ describe("edição de DOCX no navegador (ADR-0026)", () => {
       error: 1,
     });
     // Token do endereço inválido.
-    const doEditor = assinar({ status: 2, url: "http://localhost:8080/cache/a.docx" });
+    const doEditor = assinar({ status: 2, url: "http://localhost:8080/cache/a.docx", exp: daqui });
     expect(await salvarDoEditor("invalido", { token: doEditor }, null, baixar)).toEqual({ error: 1 });
     // Arquivo vindo de outro endereço (fora do servidor de edição).
-    const deFora = assinar({ status: 2, url: "http://exemplo.test/a.docx" });
+    const deFora = assinar({ status: 2, url: "http://exemplo.test/a.docx", exp: daqui });
     expect(await salvarDoEditor(doEndereco, { token: deFora }, null, baixar)).toEqual({ error: 1 });
     // Status sem salvamento (1 = editando): só confirma.
-    expect(await salvarDoEditor(doEndereco, { token: assinar({ status: 1 }) }, null, baixar)).toEqual({
+    expect(
+      await salvarDoEditor(doEndereco, { token: assinar({ status: 1, exp: daqui }) }, null, baixar),
+    ).toEqual({
       error: 0,
     });
     expect(baixou).toBe(false);
