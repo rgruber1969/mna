@@ -26,7 +26,7 @@ import { enderecoDaFoto } from "./foto-da-conta";
 import { auditar } from "./empresas";
 import { notificar } from "./notificacoes";
 import { avisarPorEmail } from "./negocios-avisos";
-import { copiarEtapasParaNegocio, etapaPrincipal } from "./etapas";
+import { contextoDeEtapas, copiarEtapasParaNegocio, etapaPrincipal } from "./etapas";
 import { exigirPermissao, permissoesNoDeal, pode } from "./permissoes/verificador";
 import { concede, type Matriz } from "./permissoes/catalogo";
 
@@ -455,6 +455,7 @@ export async function paginaDeNegocios(
       ? await comTenant(a.tenant.id, (tx) =>
           tx
             .select({
+              id: dealEtapa.id,
               dealId: dealEtapa.dealId,
               paiId: dealEtapa.paiId,
               nome: dealEtapa.nome,
@@ -482,6 +483,13 @@ export async function paginaDeNegocios(
     }
     const v = montarVisao(a, doNegocio, minhasNele, {});
     const contratante = doNegocio.find((e) => e.doContratante);
+    // Fora do lado vendedor, a etapa principal sai só das etapas que a pessoa vê (2026-12-01).
+    const ctxEtapas = v.administrador || v.lados.has("vendedor") ? null : await contextoDeEtapas(a, l.id);
+    const principal = etapaPrincipal(
+      (etapasPor.get(l.id) ?? []).filter(
+        (e) => !ctxEtapas || concede(ctxEtapas.matrizNa(e.id), "etapas", "ver"),
+      ),
+    );
     visiveis.push({
       id: l.id,
       numero: l.numero,
@@ -508,8 +516,8 @@ export async function paginaDeNegocios(
         )
         .map((c) => c.nome),
       dataInicio: l.dataInicio,
-      etapa: etapaPrincipal(etapasPor.get(l.id) ?? [])?.nome ?? null,
-      etapasEmParalelo: etapaPrincipal(etapasPor.get(l.id) ?? [])?.paralelas ?? 0,
+      etapa: principal?.nome ?? null,
+      etapasEmParalelo: principal?.paralelas ?? 0,
     });
   }
   const busca = filtro.busca?.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -702,7 +710,8 @@ export type NegocioDetalhe = {
   tipo: string | null;
   tipoComPercentual: boolean;
   percentual: string | null;
-  objeto: "empresas" | "grupo";
+  /** null para o lado comprador (dado interno do vendedor). */
+  objeto: "empresas" | "grupo" | null;
   grupo: string | null;
   dataInicio: string;
   previsaoFechamento: string | null;
@@ -845,12 +854,14 @@ export async function obterNegocio(acesso: Acesso | null, id: string): Promise<N
     tipoOperacaoId: d.n.tipoOperacaoId,
     tipo: d.tipo,
     tipoComPercentual: d.tipoComPercentual ?? false,
-    percentual: d.n.percentual,
-    objeto: d.n.objeto,
+    // Lado comprador (decisão de 2026-12-01): só codinome, descrição depois do NDA e nomes das
+    // etapas; percentual, objeto, previsão e valor estimado são internos do vendedor.
+    percentual: verTudo ? d.n.percentual : null,
+    objeto: verTudo ? d.n.objeto : null,
     grupo: visao.podeVerVendedora ? d.grupo : null,
     dataInicio: d.n.dataInicio,
-    previsaoFechamento: d.n.previsaoFechamento,
-    valorEstimado: d.n.valorEstimado,
+    previsaoFechamento: verTudo ? d.n.previsaoFechamento : null,
+    valorEstimado: verTudo ? d.n.valorEstimado : null,
     // A descrição pode citar a vendedora (como na lista): antes do NDA, não vai ao comprador.
     descricao: visao.podeVerVendedora ? d.n.descricao : null,
     situacao: d.n.situacao,
