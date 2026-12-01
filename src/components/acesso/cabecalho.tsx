@@ -35,7 +35,7 @@ export async function Cabecalho({
 }: {
   area: string;
   usuario: { nome: string; foto?: string | null };
-  /** Console da plataforma: links para as referências de mercado, a equipe da RGRUBER e "Sobre". */
+  /** Console da plataforma: links para as referências de mercado, o login com Google e Microsoft, a equipe da RGRUBER e "Sobre". */
   console?: boolean;
 }) {
   const t = await getTranslations("cabecalho");
@@ -50,6 +50,9 @@ export async function Cabecalho({
           <>
             <Link href="/referencias-de-mercado" className="text-primary font-medium">
               {tr("link")}
+            </Link>
+            <Link href="/login-google-microsoft" className="text-primary font-medium">
+              {t("loginSocial")}
             </Link>
             <Link href="/equipe" className="text-primary font-medium">
               {t("equipe")}
