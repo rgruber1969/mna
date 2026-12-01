@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import type { ErroDeServico } from "@/i18n/servidor";
 import { lerArquivo } from "@/server/arquivos/armazenamento";
@@ -16,6 +16,7 @@ import { dominio, protocolo } from "@/server/enderecos";
 import { exigirAdministrador, exigirTenant, type Acesso, type AcessoTenant } from "./acesso";
 import { criptografar, descriptografar } from "./cripto/cripto";
 import { versaoAcessivel } from "./documentos";
+import { compradoraDaEmpresa, empresasDoNegocio, ladoDaParticipacao } from "./negocios";
 import { pode } from "./permissoes/verificador";
 import { auditar } from "./empresas";
 import {
@@ -177,6 +178,50 @@ export type AssinaturasDaVersao = {
 };
 
 /** Assinaturas de uma versão (quem vê a versão vê o acompanhamento). */
+/**
+ * Lado comprador: empresas da própria equipe (a compradora e quem trabalha para ela). Para o lado
+ * vendedor e administradores, null (sem recorte).
+ */
+async function empresasDaMinhaEquipe(
+  a: AcessoTenant,
+  x: NonNullable<Awaited<ReturnType<typeof versaoAcessivel>>>,
+): Promise<Set<string> | null> {
+  if (!x.ctx.soComprador) return null;
+  const empresas = await empresasDoNegocio(a, x.dealId);
+  return new Set(
+    empresas
+      .filter((e) => {
+        const c = compradoraDaEmpresa(empresas, e.empresaId);
+        return c !== null && x.ctx.meusGrupos.has(`c:${c}`);
+      })
+      .map((e) => e.empresaId),
+  );
+}
+
+/** E-mails das pessoas da própria equipe (participantes e pessoas das empresas dela). */
+async function emailsDaEquipe(a: AcessoTenant, dealId: string, equipe: Set<string>) {
+  if (equipe.size === 0) return new Set<string>();
+  const [part, vinc] = await comTenant(a.tenant.id, (tx) =>
+    Promise.all([
+      tx
+        .select({ email: pessoa.email, empresaId: participacaoDeal.empresaId })
+        .from(participacaoDeal)
+        .innerJoin(pessoa, eq(pessoa.id, participacaoDeal.pessoaId))
+        .where(eq(participacaoDeal.dealId, dealId)),
+      tx
+        .select({ email: pessoa.email, empresaId: vinculoPessoaEmpresa.empresaId })
+        .from(vinculoPessoaEmpresa)
+        .innerJoin(pessoa, eq(pessoa.id, vinculoPessoaEmpresa.pessoaId))
+        .where(inArray(vinculoPessoaEmpresa.empresaId, [...equipe])),
+    ]),
+  );
+  return new Set(
+    [...part, ...vinc]
+      .filter((p) => p.email && p.empresaId && equipe.has(p.empresaId))
+      .map((p) => p.email!.trim().toLowerCase()),
+  );
+}
+
 export async function assinaturasDaVersao(
   acesso: Acesso | null,
   versaoId: string,
@@ -186,9 +231,21 @@ export async function assinaturasDaVersao(
   if (!x) return { erro: "assinatura.erros.naoEncontrada" };
   const t = await lerConfiguracao(a.tenant.id);
   const podeEditar = x.ctx.podeDoc(x.etapaId, "editar");
-  const linhas = await comTenant(a.tenant.id, (tx) =>
+  const todas = await comTenant(a.tenant.id, (tx) =>
     tx.select().from(assinatura).where(eq(assinatura.versaoId, versaoId)).orderBy(desc(assinatura.criadoEm)),
   );
+  // Lado comprador: envios da própria equipe; dos envios do vendedor, só os signatários da
+  // própria equipe; envios de outra compradora não aparecem.
+  const equipe = await empresasDaMinhaEquipe(a, x);
+  const emails = equipe ? await emailsDaEquipe(a, x.dealId, equipe) : null;
+  const linhas = equipe
+    ? todas.flatMap((l) => {
+        if (x.ctx.mesmoGrupo(l.criadoPor)) return [l];
+        if (!x.ctx.doLadoVendedor(l.criadoPor)) return [];
+        const minhas = l.signatarios.filter((s) => emails!.has(s.email.trim().toLowerCase()));
+        return minhas.length ? [{ ...l, signatarios: minhas }] : [];
+      })
+    : todas;
   return {
     configurada: Boolean(t?.plataforma && t.token),
     ambiente: t?.ambiente ?? null,
@@ -240,12 +297,20 @@ export async function candidatosASignatario(
           email: pessoa.email,
           usuarioId: pessoa.usuarioId,
           perfilId: participacaoDeal.perfilId,
+          empresaId: participacaoDeal.empresaId,
+          lado: participacaoDeal.lado,
         })
         .from(participacaoDeal)
         .innerJoin(pessoa, eq(pessoa.id, participacaoDeal.pessoaId))
         .where(eq(participacaoDeal.dealId, x.dealId)),
       tx
-        .select({ id: pessoa.id, nome: pessoa.nome, email: pessoa.email, usuarioId: pessoa.usuarioId })
+        .select({
+          id: pessoa.id,
+          nome: pessoa.nome,
+          email: pessoa.email,
+          usuarioId: pessoa.usuarioId,
+          empresaId: dealEmpresa.empresaId,
+        })
         .from(dealEmpresa)
         .innerJoin(vinculoPessoaEmpresa, eq(vinculoPessoaEmpresa.empresaId, dealEmpresa.empresaId))
         .innerJoin(pessoa, eq(pessoa.id, vinculoPessoaEmpresa.pessoaId))
@@ -258,8 +323,17 @@ export async function candidatosASignatario(
   );
   const perfis = new Set(acessos.map((y) => y.perfilId).filter(Boolean));
   const usuarios = new Set(acessos.map((y) => y.usuarioId).filter(Boolean));
+  // Lado comprador: só pessoas da própria equipe (nunca de outra compradora nem do vendedor).
+  const equipe = await empresasDaMinhaEquipe(a, x);
+  const empresas = equipe ? await empresasDoNegocio(a, x.dealId) : [];
+  const daEquipe = (q: { empresaId: string | null; lado?: "vendedor" | "comprador" | null }) =>
+    !equipe ||
+    (q.empresaId !== null &&
+      equipe.has(q.empresaId) &&
+      (q.lado === undefined ||
+        ladoDaParticipacao(empresas, { empresaId: q.empresaId, lado: q.lado }) === "comprador"));
   const mapa = new Map<string, CandidatoASignatario>();
-  for (const q of participantes) {
+  for (const q of participantes.filter(daEquipe)) {
     const ve =
       Boolean(q.usuarioId) &&
       (x.v.todos ||
@@ -276,7 +350,7 @@ export async function candidatosASignatario(
       veDocumento: Boolean(ja?.veDocumento) || ve,
     });
   }
-  for (const q of daEmpresa)
+  for (const q of daEmpresa.filter(daEquipe))
     if (!mapa.has(q.id))
       mapa.set(q.id, {
         pessoaId: q.id,

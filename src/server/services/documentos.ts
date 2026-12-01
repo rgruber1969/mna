@@ -9,6 +9,8 @@ import {
   categoriaDocumento,
   documento,
   documentoVersao,
+  dealEmpresa,
+  empresa,
   eventoAuditoria,
   participacaoDeal,
   perfil,
@@ -31,7 +33,14 @@ import { auditar } from "./empresas";
 import { guardarTextoDaVersao } from "./texto-de-documento";
 import { contextoDeEtapas } from "./etapas";
 import { ordenarEtapas } from "./tarefas";
-import { compradoraDaEmpresa, empresasDoNegocio, ladoDaParticipacao, negocioFechado } from "./negocios";
+import {
+  compradoraDaEmpresa,
+  empresasDoNegocio,
+  ladoDaParticipacao,
+  negocioFechado,
+  type EmpresaNoNegocio,
+  type Lado,
+} from "./negocios";
 import { notificar } from "./notificacoes";
 import { concede, type Acao } from "./permissoes/catalogo";
 import { exigirPermissao, pode } from "./permissoes/verificador";
@@ -209,6 +218,39 @@ async function negar(a: AcessoTenant, acao: Acao, dealId: string): Promise<never
 
 // --- Contexto da pessoa no data room de um negócio ---------------------------------------
 
+/** Grupo de uma participação: "vendedor" ou `c:<compradora>` (ela e quem trabalha para ela). */
+function grupoDe(empresas: EmpresaNoNegocio[], p: { empresaId: string | null; lado: Lado | null }) {
+  const lado = ladoDaParticipacao(empresas, p);
+  return lado === "vendedor"
+    ? "vendedor"
+    : lado === "comprador"
+      ? `c:${compradoraDaEmpresa(empresas, p.empresaId) ?? "-"}`
+      : null;
+}
+
+/**
+ * Grupo da empresa do contratante no negócio ("vendedor" ou `c:<compradora>`). Vale para o que
+ * foi feito por quem não tem grupo no negócio (administrador que não participa, quem saiu): conta
+ * como o lado do contratante, nunca como "qualquer um".
+ */
+export const grupoDoContratanteNoNegocio = cache(async (a: AcessoTenant, dealId: string) => {
+  const [empresas, contratantes] = await Promise.all([
+    empresasDoNegocio(a, dealId),
+    comTenant(a.tenant.id, (tx) =>
+      tx
+        .select({ empresaId: dealEmpresa.empresaId })
+        .from(dealEmpresa)
+        .innerJoin(empresa, eq(empresa.id, dealEmpresa.empresaId))
+        .where(and(eq(dealEmpresa.dealId, dealId), eq(empresa.doContratante, true))),
+    ),
+  ]);
+  return (
+    contratantes
+      .map((c) => grupoDe(empresas, { empresaId: c.empresaId, lado: null }))
+      .find((g): g is string => g !== null) ?? "vendedor"
+  );
+});
+
 export async function contextoDoDataRoom(a: AcessoTenant, dealId: string) {
   const ctx = await contextoDeEtapas(a, dealId);
   const minhas = a.administrador
@@ -246,7 +288,7 @@ export async function contextoDoDataRoom(a: AcessoTenant, dealId: string) {
     );
   const pode = (etapaId: string | null, acao: Acao) => concede(ctx.matrizNa(etapaId), "documentos", acao);
   // Grupo de cada participante: "vendedor" ou a compradora (ela e quem trabalha para ela).
-  const [todos, empresas] = await Promise.all([
+  const [todos, empresas, grupoDoContratante] = await Promise.all([
     comTenant(a.tenant.id, (tx) =>
       tx
         .select({
@@ -259,41 +301,75 @@ export async function contextoDoDataRoom(a: AcessoTenant, dealId: string) {
         .where(and(eq(participacaoDeal.dealId, dealId), sql`${pessoa.usuarioId} is not null`)),
     ),
     empresasDoNegocio(a, dealId),
+    grupoDoContratanteNoNegocio(a, dealId),
   ]);
+  const grupoDaParticipacao = (p: { empresaId: string | null; lado: Lado | null }) => grupoDe(empresas, p);
   const gruposDe = new Map<string, Set<string>>();
   for (const p of todos) {
-    const lado = ladoDaParticipacao(empresas, p);
-    const grupo =
-      lado === "vendedor"
-        ? "vendedor"
-        : lado === "comprador"
-          ? `c:${compradoraDaEmpresa(empresas, p.empresaId) ?? "-"}`
-          : null;
+    const grupo = grupoDaParticipacao(p);
     if (!grupo) continue;
     gruposDe.set(p.usuarioId!, (gruposDe.get(p.usuarioId!) ?? new Set()).add(grupo));
   }
+  // Quem não tem grupo no negócio (administrador que não participa, ou quem saiu) conta como o
+  // lado do contratante: nunca como "qualquer grupo" (sigilo entre compradoras e entre lados).
   const meusGrupos = gruposDe.get(a.usuario.id) ?? new Set<string>();
-  /** Mesmo grupo de quem enviou (acesso por perfil não atravessa lados nem compradoras). */
-  const mesmoGrupo = (usuarioId: string | null) => {
+  const gruposEfetivos = (usuarioId: string | null) => {
     const deles = usuarioId ? gruposDe.get(usuarioId) : undefined;
-    if (!deles || deles.size === 0) return true; // quem enviou saiu do negócio: vale o perfil
-    return [...deles].some((g) => meusGrupos.has(g));
+    return deles && deles.size > 0 ? deles : new Set([grupoDoContratante]);
   };
-  return { ...ctx, perfisNa, podeDoc: pode, gruposDe, meusGrupos, mesmoGrupo };
+  /** Mesmo grupo de quem enviou (acesso por perfil não atravessa lados nem compradoras). */
+  const mesmoGrupo = (usuarioId: string | null) =>
+    [...gruposEfetivos(usuarioId)].some((g) => meusGrupos.has(g));
+  /** Quem enviou é do lado vendedor: só ele libera "Todos os participantes" a todas as compradoras. */
+  const doLadoVendedor = (usuarioId: string | null) => gruposEfetivos(usuarioId).has("vendedor");
+  /** Só lado comprador (sem o vendedor): vê apenas a própria compradora (e o vendedor, se liberado). */
+  const soComprador = !a.administrador && !meusGrupos.has("vendedor");
+  /**
+   * Pessoa que pode entrar na lista de acesso de quem envia: do lado comprador, só a própria
+   * compradora (e quem trabalha para ela) e o lado vendedor; nunca outra compradora.
+   */
+  const podeIncluir = (usuarioId: string) => {
+    if (!soComprador) return true;
+    const deles = gruposDe.get(usuarioId);
+    return Boolean(deles && [...deles].some((g) => g === "vendedor" || meusGrupos.has(g)));
+  };
+  return {
+    ...ctx,
+    perfisNa,
+    podeDoc: pode,
+    gruposDe,
+    meusGrupos,
+    mesmoGrupo,
+    doLadoVendedor,
+    soComprador,
+    podeIncluir,
+  };
 }
+
+type RegrasDeGrupo = {
+  mesmoGrupo: (usuarioId: string | null) => boolean;
+  doLadoVendedor: (usuarioId: string | null) => boolean;
+  meusGrupos: Set<string>;
+};
 
 function versaoVisivel(
   a: AcessoTenant,
   v: { enviadoPor: string | null; todos: boolean },
   acessos: { perfilId: string | null; usuarioId: string | null }[],
   perfis: Set<string>,
-  mesmoGrupo: (usuarioId: string | null) => boolean,
+  g: RegrasDeGrupo,
 ) {
-  // "Todos os participantes": quem chega aqui já participa e pode ver documentos na etapa.
-  if (a.administrador || v.enviadoPor === a.usuario.id || v.todos) return true;
+  if (a.administrador || v.enviadoPor === a.usuario.id) return true;
+  // "Todos os participantes": do lado vendedor abre para todos os que participam; vindo de uma
+  // compradora, só para a própria equipe e o lado vendedor (uma compradora nunca libera a outra).
+  if (
+    v.todos &&
+    (g.doLadoVendedor(v.enviadoPor) || g.mesmoGrupo(v.enviadoPor) || g.meusGrupos.has("vendedor"))
+  )
+    return true;
   if (acessos.some((x) => x.usuarioId === a.usuario.id)) return true;
   // Por perfil: só no grupo de quem enviou (o "Advogado" da vendedora não abre para o da compradora).
-  return mesmoGrupo(v.enviadoPor) && acessos.some((x) => x.perfilId !== null && perfis.has(x.perfilId));
+  return g.mesmoGrupo(v.enviadoPor) && acessos.some((x) => x.perfilId !== null && perfis.has(x.perfilId));
 }
 
 // --- Consulta --------------------------------------------------------------------------------
@@ -439,13 +515,29 @@ async function dataRoomDoNegocioSemCache(acesso: Acesso | null, dealId: string):
   const veOriginais = versoes.some(({ v }) => v.anonimizada) && (await veTabelaDoNegocio(a, dealId));
   const prazoExclusao = await prazoDeExclusaoMs(a.tenant.id);
   const versoesPor = Map.groupBy(versoes, (x) => x.v.documentoId);
+  const vendedor = a.administrador || ctx.meusGrupos.has("vendedor");
+  const podeVerVendedora =
+    vendedor ||
+    empresas.some(
+      (e) =>
+        e.compradora &&
+        ctx.meusGrupos.has(`c:${e.empresaId}`) &&
+        e.situacaoFunil !== null &&
+        ["nda", "proposta", "escolhida"].includes(e.situacaoFunil),
+    );
+  const pessoaVisivel = (usuarioId: string) => {
+    if (vendedor) return true;
+    const deles = ctx.gruposDe.get(usuarioId) ?? new Set<string>();
+    if (deles.has("vendedor")) return podeVerVendedora;
+    return [...deles].some((g) => ctx.meusGrupos.has(g));
+  };
   const documentos: DocumentoNaTela[] = [];
   for (const d of docs) {
     const perfis = ctx.perfisNa(d.etapaId);
     if (!ctx.podeDoc(d.etapaId, "ver")) continue;
     const visiveis = (versoesPor.get(d.id) ?? []).filter(
       ({ v }) =>
-        versaoVisivel(a, v, acessosPor.get(v.id) ?? [], perfis, ctx.mesmoGrupo) &&
+        versaoVisivel(a, v, acessosPor.get(v.id) ?? [], perfis, ctx) &&
         (v.situacao === "disponivel" || v.enviadoPor === a.usuario.id || a.administrador),
     );
     if (visiveis.length === 0) continue;
@@ -469,12 +561,20 @@ async function dataRoomDoNegocioSemCache(acesso: Acesso | null, dealId: string):
         enviadoPor: autor,
         criadoEm: v.criadoEm,
         comentario: v.comentario,
-        acesso: v.todos ? [TODOS] : (acessosPor.get(v.id) ?? []).map((x) => x.perfil ?? x.usuario ?? "—"),
-        acessoIds: {
-          todos: v.todos,
-          perfis: (acessosPor.get(v.id) ?? []).flatMap((x) => (x.perfilId ? [x.perfilId] : [])),
-          usuarios: (acessosPor.get(v.id) ?? []).flatMap((x) => (x.usuarioId ? [x.usuarioId] : [])),
-        },
+        // Do lado comprador, a lista não mostra pessoas de outras compradoras (nem a ids delas).
+        acesso: v.todos
+          ? [TODOS]
+          : (acessosPor.get(v.id) ?? [])
+              .filter((x) => !x.usuarioId || pessoaVisivel(x.usuarioId))
+              .map((x) => x.perfil ?? x.usuario ?? "—"),
+        acessoIds:
+          v.enviadoPor === a.usuario.id || a.administrador || vendedor
+            ? {
+                todos: v.todos,
+                perfis: (acessosPor.get(v.id) ?? []).flatMap((x) => (x.perfilId ? [x.perfilId] : [])),
+                usuarios: (acessosPor.get(v.id) ?? []).flatMap((x) => (x.usuarioId ? [x.usuarioId] : [])),
+              }
+            : { todos: v.todos, perfis: [], usuarios: [] },
         podeAlterarAcesso: !fechado && (v.enviadoPor === a.usuario.id || a.administrador),
         podeEditarComentario: !fechado && (v.enviadoPor === a.usuario.id || a.administrador),
         podeBaixar: v.situacao === "disponivel" && ctx.podeDoc(d.etapaId, "baixar"),
@@ -517,22 +617,6 @@ async function dataRoomDoNegocioSemCache(acesso: Acesso | null, dealId: string):
     const oy = ordemDe.get(ey.paiId ?? ey.id)! * 1000 + (ey.paiId ? ey.ordem : 0);
     return ox - oy;
   });
-  const vendedor = a.administrador || ctx.meusGrupos.has("vendedor");
-  const podeVerVendedora =
-    vendedor ||
-    empresas.some(
-      (e) =>
-        e.compradora &&
-        ctx.meusGrupos.has(`c:${e.empresaId}`) &&
-        e.situacaoFunil !== null &&
-        ["nda", "proposta", "escolhida"].includes(e.situacaoFunil),
-    );
-  const pessoaVisivel = (usuarioId: string) => {
-    if (vendedor) return true;
-    const deles = ctx.gruposDe.get(usuarioId) ?? new Set<string>();
-    if (deles.has("vendedor")) return podeVerVendedora;
-    return [...deles].some((g) => ctx.meusGrupos.has(g));
-  };
   const usuarios = [
     ...new Map(
       participantes
@@ -638,7 +722,9 @@ export async function iniciarEnvio(
       .where(eq(participacaoDeal.dealId, dealId)),
   );
   const perfis = [...new Set(d.perfis)].filter((p) => validos.some((v) => v.perfilId === p));
-  const usuarios = [...new Set(d.usuarios)].filter((u) => validos.some((v) => v.usuarioId === u));
+  const usuarios = [...new Set(d.usuarios)].filter(
+    (u) => validos.some((v) => v.usuarioId === u) && ctx.podeIncluir(u),
+  );
   const versaoId = randomUUID();
   const chave = chaveDoArquivo(a.tenant.id, "documentos", dealId, versaoId);
   await comTenant(a.tenant.id, async (tx) => {
@@ -793,7 +879,7 @@ export async function versaoAcessivel(a: AcessoTenant, versaoId: string) {
   );
   if (
     !ctx.podeDoc(linha.etapaId, "ver") ||
-    !versaoVisivel(a, linha.v, acessos, ctx.perfisNa(linha.etapaId), ctx.mesmoGrupo)
+    !versaoVisivel(a, linha.v, acessos, ctx.perfisNa(linha.etapaId), ctx)
   )
     return null;
   return { ...linha, ctx };
@@ -1011,7 +1097,10 @@ export async function alterarAcessoDaVersao(
       .where(eq(participacaoDeal.dealId, x.dealId)),
   );
   const perfis = [...new Set(dados.perfis)].filter((p) => validos.some((v) => v.perfilId === p));
-  const usuarios = [...new Set(dados.usuarios)].filter((u) => validos.some((v) => v.usuarioId === u));
+  const ctx = await contextoDoDataRoom(a, x.dealId);
+  const usuarios = [...new Set(dados.usuarios)].filter(
+    (u) => validos.some((v) => v.usuarioId === u) && ctx.podeIncluir(u),
+  );
   await comTenant(a.tenant.id, async (tx) => {
     await tx.update(documentoVersao).set({ todos: dados.todos }).where(eq(documentoVersao.id, versaoId));
     await tx.delete(versaoAcesso).where(eq(versaoAcesso.versaoId, versaoId));
@@ -1049,10 +1138,12 @@ export async function acessoDaUltimaVersao(acesso: Acesso | null, documentoId: s
       .from(versaoAcesso)
       .where(eq(versaoAcesso.versaoId, ultima.id)),
   );
+  // Do lado comprador, o pré-preenchimento não traz pessoas de outras compradoras.
+  const ctx = await contextoDoDataRoom(a, visivel.dealId);
   return {
     todos: visivel.v.todos,
     perfis: linhas.flatMap((l) => (l.perfilId ? [l.perfilId] : [])),
-    usuarios: linhas.flatMap((l) => (l.usuarioId ? [l.usuarioId] : [])),
+    usuarios: linhas.flatMap((l) => (l.usuarioId && ctx.podeIncluir(l.usuarioId) ? [l.usuarioId] : [])),
   };
 }
 

@@ -111,6 +111,8 @@ type CtxNegocio = {
   pode: (acao: Acao) => boolean;
   perfis: Set<string>;
   mesmoGrupo: (usuarioId: string | null) => boolean;
+  /** Pessoa que quem vê pode enxergar na lista de acesso (lado comprador: só a própria compradora e o vendedor). */
+  podeIncluir: (usuarioId: string) => boolean;
   fechado: boolean;
   nome: string;
 };
@@ -129,6 +131,7 @@ async function contextoDoNegocio(a: AcessoTenant, dealId: string): Promise<CtxNe
     pode: (acao) => permitidas.has(acao),
     perfis: dr.perfisNa(null),
     mesmoGrupo: dr.mesmoGrupo,
+    podeIncluir: dr.podeIncluir,
     fechado: Boolean(await negocioFechado(a, dealId)),
     nome: nomeVisivel(d.numero, d.codinome),
   };
@@ -454,10 +457,15 @@ export async function obterContrato(acesso: Acesso | null, id: string): Promise<
     conta,
     observacoes: c.observacoes,
     partes,
-    acesso: acessos.map((x) => x.perfil ?? x.usuario ?? "—"),
+    // Do lado comprador, a lista não mostra pessoas de outras compradoras.
+    acesso: acessos
+      .filter((x) => !x.usuarioId || !ctx || ctx.podeIncluir(x.usuarioId))
+      .map((x) => x.perfil ?? x.usuario ?? "—"),
     acessoIds: {
       perfis: acessos.flatMap((x) => (x.perfilId ? [x.perfilId] : [])),
-      usuarios: acessos.flatMap((x) => (x.usuarioId ? [x.usuarioId] : [])),
+      usuarios: acessos.flatMap((x) =>
+        x.usuarioId && (!ctx || ctx.podeIncluir(x.usuarioId)) ? [x.usuarioId] : [],
+      ),
     },
     arquivosLista: disponiveis.map((x) => ({ ...x, criadoEm: x.criadoEm.toISOString() })),
     criadoPor: criador,

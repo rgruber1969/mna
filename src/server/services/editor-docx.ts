@@ -166,8 +166,15 @@ export async function abrirNoEditor(
     documentType: "word",
     document: {
       fileType: "docx",
-      // A mesma chave para todos que editam a mesma versão (coedição); salvar gera outra versão.
-      key: versaoId,
+      // A mesma chave para quem edita a mesma versão no mesmo grupo (coedição); lados e
+      // compradoras diferentes nunca caem na mesma sessão (veriam nomes e alterações uns dos
+      // outros). Salvar gera outra versão.
+      key: a.administrador
+        ? versaoId
+        : `${versaoId}-${createHash("sha256")
+            .update([...x.ctx.meusGrupos].sort().join("|"))
+            .digest("hex")
+            .slice(0, 16)}`,
       title: x.v.nomeArquivo,
       url: `${aplicacao()}/api/editor-docx/arquivo?t=${assinar({ ...base, tipo: "arquivo", exp: daqui(3600) })}`,
       permissions: { edit: true, download: true, print: true },
