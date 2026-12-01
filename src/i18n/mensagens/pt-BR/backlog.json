@@ -23,9 +23,9 @@
       "confirmarComPasskey": "Confirmar operações sensíveis com rosto, digital ou PIN (passkey)",
       "doisFatoresEntreEscritorios": "Redefinição de 2FA aprovada pelos administradores dos outros escritórios",
       "modelosDePerfis": "Modelos de perfis mantidos pela RGRUBER, para importar ou atualizar",
-      "mcpPorVoz": "Perguntar ao sistema falando, pelo modo de voz do app do Claude conectado ao MCP",
-      "integracoesExternas": "Sistemas externos consumindo a API (a definir quais)",
-      "iaEtapa2": "IA externa completa (etapa 2) e busca por assunto com IA: exige contrato com retenção zero e revisão jurídica"
+      "integracoesExternas": "Integrações com sistemas externos específicos pela API (a definir quais)",
+      "iaEtapa2": "IA externa completa (etapa 2) e busca por assunto com IA: exige contrato com retenção zero e revisão jurídica",
+      "betaPorEscritorio": "Tabela de beta e prêmios própria do escritório, além da tabela padrão da RGRUBER"
     }
   }
 }
