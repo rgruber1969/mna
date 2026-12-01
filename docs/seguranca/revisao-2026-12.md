@@ -13,31 +13,46 @@ marcado **(a verificar)**.
 
 ## Resumo
 
-| # | Gravidade | Achado |
-|---|---|---|
-| A1 | Alto | Login por senha e link mágico sem limite de tentativas (o limite do Better Auth não vale para as server actions) |
-| A2 | Alto | Arquivo pode ser trocado depois do antivírus: o link de envio continua válido após "concluir envio" |
-| A3 | Alto | Uploads ZIP (DOCX/XLSX) derrubam o servidor: fflate 0.8.2 vulnerável a loop infinito e sem limite de descompressão |
-| M1 | Médio | Páginas sem CSP, `frame-ancestors`, HSTS e `nosniff` |
-| M2 | Médio | Registro OAuth aberto com nome livre: risco de phishing na tela de consentimento do MCP |
-| M3 | Médio | Erros de banco vão para o log com os parâmetros da consulta (dados pessoais) |
-| M4 | Médio | MCP aceita lote JSON-RPC sem limite; API v1 e MCP sem limite de requisições |
-| B1 | Baixo | Editor DOCX: `exp` opcional nos tokens, aviso de salvar vale 24 h, rota de arquivo sem `nosniff` |
-| B2 | Baixo | Referência a registro de outro tenant por chave estrangeira simples (ex.: `categoriaId`) |
-| B3 | Baixo | Rotas Hono e API v1 aceitam cookie em POST sem conferir `Origin` (dependem só do SameSite=Lax) |
-| B4 | Baixo | Enumeração de contas pelo tempo de resposta (link mágico e "esqueci a senha") |
-| B5 | Baixo | Prompt injection indireta pelo MCP (textos livres de documentos e pedidos) |
-| B6 | Baixo | Curingas `%` e `_` sem escape na busca de empresas e pessoas |
-| B7 | Baixo (a verificar) | Endpoint do Inngest depende de `INNGEST_DEV` ausente e da chave de assinatura em produção, sem conferência de partida |
-| D | — | `pnpm audit --prod`: 7 alertas (1 crítico, 2 altos, 4 moderados), quase todos transitivos |
+| # | Gravidade | Achado | Situação |
+|---|---|---|---|
+| A1 | Alto | Login por senha e link mágico sem limite de tentativas (o limite do Better Auth não vale para as server actions) | Corrigido (`000d54d`, `f7e0d0e`, doc `57e326c`) |
+| A2 | Alto | Arquivo pode ser trocado depois do antivírus: o link de envio continua válido após "concluir envio" | Corrigido (`214ddda`) |
+| A3 | Alto | Uploads ZIP (DOCX/XLSX) derrubam o servidor: fflate 0.8.2 vulnerável a loop infinito e sem limite de descompressão | Corrigido (`3144068`, `4d1a61f`) |
+| M1 | Médio | Páginas sem CSP, `frame-ancestors`, HSTS e `nosniff` | Corrigido, com `'unsafe-inline'` em script-src (`2e391de`) |
+| M2 | Médio | Registro OAuth aberto com nome livre: risco de phishing na tela de consentimento do MCP | Pendente: decisão |
+| M3 | Médio | Erros de banco vão para o log com os parâmetros da consulta (dados pessoais) | Corrigido (`fbb972e`) |
+| M4 | Médio | MCP aceita lote JSON-RPC sem limite; API v1 e MCP sem limite de requisições | Corrigido (`24e506b`) |
+| B1 | Baixo | Editor DOCX: `exp` opcional nos tokens, aviso de salvar vale 24 h, rota de arquivo sem `nosniff` | Corrigido em parte (`f6889bc`) |
+| B2 | Baixo | Referência a registro de outro tenant por chave estrangeira simples (ex.: `categoriaId`) | Corrigido no envio de documento (`15e622d`) |
+| B3 | Baixo | Rotas Hono e API v1 aceitam cookie em POST sem conferir `Origin` (dependem só do SameSite=Lax) | Corrigido (`dce0acf`) |
+| B4 | Baixo | Enumeração de contas pelo tempo de resposta (link mágico e "esqueci a senha") | Pendente: decisão |
+| B5 | Baixo | Prompt injection indireta pelo MCP (textos livres de documentos e pedidos) | Pendente: decisão |
+| B6 | Baixo | Curingas `%` e `_` sem escape na busca de empresas e pessoas | Corrigido (`bb073a3`) |
+| B7 | Baixo (a verificar) | Endpoint do Inngest depende de `INNGEST_DEV` ausente e da chave de assinatura em produção, sem conferência de partida | Corrigido (`004b1a8`) |
+| D | — | `pnpm audit --prod`: 7 alertas (1 crítico, 2 altos, 4 moderados), quase todos transitivos | Corrigido: `pnpm audit --prod` sem alertas (`b696d37`) |
 
 Nenhum achado crítico confirmado no código da aplicação.
+
+**Correções (2026-12-01, mesmo dia):** cada achado corrigido tem, na própria
+seção, uma nota "Corrigido" com o commit e o que foi feito. M2, B4 e B5
+ficaram para decisão.
 
 ---
 
 ## Alto
 
 ### A1. Login por senha e link mágico sem limite de tentativas
+
+> **Corrigido em `000d54d` (tabela) e `f7e0d0e`; política em
+> `docs/projeto/autenticacao-e-sessao.md` (`57e326c`).** Limitador na
+> camada de serviços (`limite-de-uso.ts`), janela deslizante no Postgres
+> (tabela `limite_de_uso`, RLS por tenant ou global, só hashes), aplicado a
+> `entrar`, aceite de convite com conta existente, `pedirLinkMagico`,
+> `entrarComLinkMagico` e "esqueci a senha". Mensagem única de bloqueio e
+> auditoria `acesso.bloqueado`. Por que Postgres e não memória ou Redis:
+> vale entre as instâncias da Vercel sem outro serviço para contratar e
+> proteger. Não aplicado: `verificarSegundoFator` (o plugin já limita) e
+> `entrarComPasskey` (não há segredo a adivinhar).
 
 - `src/server/auth/auth.ts:344`: `rateLimit: { enabled: true, ... }`.
 - `src/server/services/oauth-mcp.ts:94`: só as rotas OAuth e os retornos do
@@ -74,6 +89,16 @@ itens V6.3.1 e V6.1.1 do checklist.
 
 ### A2. Arquivo pode ser trocado depois do antivírus
 
+> **Corrigido em `214ddda`.** O link de envio aponta para a chave
+> temporária `<chave>.envio`; ao concluir, o servidor lê, confere e regrava
+> os mesmos bytes na chave final e apaga a temporária (documentos, anexos de
+> mensagens, ofertas e contratos). Escolhida a opção 1: o SHA-256 exigiria
+> conferir a cada download, mas o download é por link direto ao
+> armazenamento; e o `CopyObject` releria a chave temporária, que poderia
+> ter sido trocada entre a verificação e a cópia. Não feito: POST
+> pré-assinado com `content-length-range` e limpeza de `.envio` órfãos
+> (sugestão: regra de ciclo de vida no bucket).
+
 - `src/server/services/documentos.ts:681`: `iniciarEnvio` devolve um link
   pré-assinado de PUT que vale **30 min** para a chave final da versão.
 - `src/server/services/documentos.ts:702-747`: `concluirEnvio` lê o objeto,
@@ -105,6 +130,13 @@ pré-assinado com `content-length-range` para limitar o tamanho já no S3.
 
 ### A3. Uploads ZIP derrubam o servidor (fflate vulnerável e "zip bomb")
 
+> **Corrigido em `3144068` e `4d1a61f`.** fflate 0.8.3. Todo
+> `unzipSync` com arquivo de usuário passa por `descompactarZip`
+> (`arquivos/zip-seguro.ts`), que confere o diretório central antes:
+> até 200 MB no total, proporção até 100:1 acima de 10 MB e até 10 mil
+> entradas; o PizZip dos templates é precedido de `conferirZip`. Não feito:
+> mover a extração de texto para o Inngest.
+
 - `package.json:50`: `"fflate": "0.8.2"`, com versão fixa. O
   GHSA-px8p-9vwx-vf98 mostra que `unzipSync` entra em **loop infinito** com
   ZIP64 malformado (corrigido na 0.8.3).
@@ -135,6 +167,13 @@ Inngest com tempo-limite, fora da requisição.
 ## Médio
 
 ### M1. Páginas sem CSP, `frame-ancestors`, HSTS e `nosniff`
+
+> **Corrigido em `2e391de`.** Cabeçalhos aplicados pelo proxy em toda
+> página (`server/cabecalhos-de-seguranca.ts`) e pelo Hono na API. O
+> `script-src` mantém `'unsafe-inline'`: com `cacheComponents` as cascas
+> das páginas são pré-geradas no build, sem nonce por pedido; nonce exigiria
+> tornar todas as páginas dinâmicas. HSTS só em produção. Testado no
+> servidor de desenvolvimento só nas telas públicas (entrar, console, raiz).
 
 - `next.config.ts:15`: o único cabeçalho global é `Referrer-Policy`.
   `proxy.ts` não acrescenta nenhum. Só as rotas de arquivo do Hono
@@ -185,6 +224,11 @@ conexão, como já é feito para mudança de fatores.
 
 ### M3. Dados pessoais no log quando uma consulta falha
 
+> **Corrigido em `fbb972e`.** Toda consulta do Drizzle que falha vira
+> `ErroDeBanco` (só código do Postgres e nome da restrição), na origem; o
+> `api.onError` registra só tipo, código, rota e id de correlação e
+> responde 500 genérico.
+
 - `node_modules/drizzle-orm/errors.js:12`: `DrizzleQueryError` monta a
   mensagem `Failed query: ...\nparams: ${params}`.
 - `src/server/api/app.ts` não define `api.onError`. O tratador padrão do Hono
@@ -206,6 +250,10 @@ Outra opção é um `logger` do Drizzle ou um empacotamento em `comTenant` que
 troque `DrizzleQueryError` por um erro sem `params`.
 
 ### M4. MCP aceita lote JSON-RPC sem limite; API e MCP sem limite de requisições
+
+> **Corrigido em `24e506b`.** Corpo do MCP até 1 MB, lote de 1 a 20
+> mensagens executadas uma a uma; API v1 e MCP com 120 requisições/min por
+> credencial e 600/min por IP (429 e `Retry-After`).
 
 - `src/server/mcp/servidor.ts:307`: `Array.isArray(corpo)` executa
   `Promise.all` de **todas** as mensagens do lote, sem teto.
@@ -229,6 +277,11 @@ ou com concorrência pequena.
 
 ### B1. Editor DOCX (OnlyOffice): detalhes dos tokens
 
+> **Corrigido em parte em `f6889bc`.** `exp` obrigatório em `conferir`;
+> rota de arquivo com `attachment`, `nosniff` e CSP `default-src 'none'`.
+> Pendentes: separar o segredo dos tokens da aplicação do `JWT_SECRET` do
+> OnlyOffice, validade de 24 h do aviso de salvar e "editar sem baixar".
+
 - `src/server/services/editor-docx.ts:77`: `conferir` aceita token **sem**
   `exp`, porque só confere quando o campo existe. Os tokens emitidos pela
   aplicação sempre têm `exp`, mas a mesma função valida os tokens do
@@ -251,6 +304,10 @@ false` e servir o arquivo só ao IP do servidor do editor.
 
 ### B2. Chave estrangeira aceita registro de outro tenant
 
+> **Corrigido no envio de documento em `15e622d`** (a categoria é conferida
+> no `comTenant`; a edição já conferia). Não feito: a varredura completa
+> dos outros `insert` e as FKs compostas.
+
 - `src/server/services/documentos.ts:652`: `categoriaId` só passa por
   `uuidValido`, sem conferir se a categoria é do tenant. A FK
   `documento.categoria_id → categoria_documento.id` (`esquema.ts:1252`) é
@@ -269,6 +326,10 @@ Fazer uma varredura semelhante nos outros `insert` que recebem ids do
 cliente.
 
 ### B3. POST com cookie sem conferir `Origin` (CSRF, defesa em profundidade)
+
+> **Corrigido em `dce0acf`.** Middleware do Hono recusa (403)
+> POST/PUT/PATCH/DELETE com cookie e sem `Bearer` quando `Sec-Fetch-Site`
+> não é `same-origin` ou o `Origin` não é o próprio host.
 
 - `src/server/api/app.ts:95` (`/api/documentos/zip`) e `rotas-v1.ts:79`
   (`comAcesso` aceita a sessão das telas, inclusive em rotas que gravam, como
@@ -319,6 +380,8 @@ clientes com ferramentas de escrita ou de rede.
 
 ### B6. Curingas sem escape na busca
 
+> **Corrigido em `bb073a3`** (`db/like.ts`).
+
 - `src/server/services/empresas.ts:148-149,260-261` e
   `src/server/services/pessoas.ts:203,276`: `ilike(..., `%${busca}%`)` sem
   escapar `%` e `_`. Os outros pontos (`auditoria.ts:80`,
@@ -329,6 +392,9 @@ clientes com ferramentas de escrita ou de rede.
 **Correção:** usar o mesmo escape dos demais pontos.
 
 ### B7. Inngest em produção (a verificar)
+
+> **Corrigido em `004b1a8`.** A aplicação recusa iniciar em produção com
+> `INNGEST_DEV` ligado ou sem `INNGEST_SIGNING_KEY`.
 
 - `src/server/api/app.ts`: `/api/inngest` atende GET, POST e PUT sem
   autenticação própria. A verificação de assinatura do SDK só vale fora do
@@ -345,6 +411,9 @@ produção com `INNGEST_DEV` definido ou sem `INNGEST_SIGNING_KEY`.
 ---
 
 ## Dependências (`pnpm audit --prod`)
+
+> **Corrigido em `b696d37`** (overrides em `pnpm-workspace.yaml`):
+> `pnpm audit --prod` sem alertas.
 
 7 alertas: 1 crítico, 2 altos e 4 moderados.
 
