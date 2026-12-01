@@ -100,6 +100,14 @@ de referência de beta e prêmios no console. Detalhes em `dominio.md`.
 
 ### Esforço P
 
+- [ ] [Segurança] **Skill para simular ataque hacker** com o Strix
+      (https://github.com/usestrix/strix, agentes de IA de código aberto
+      que testam a aplicação como um invasor e mostram as falhas com prova).
+      Rodar só contra o ambiente local ou de teste, com dados fictícios
+      (o código e as respostas vão para o provedor de IA configurado);
+      exige Docker e chave de IA paga. Resultado conferido com o checklist
+      ASVS. A skill segue a regra: proposta primeiro, criada só após
+      aprovação.
 - [ ] [Acesso] Aceitar o convite entrando com Google ou Microsoft (hoje o
       convite é aceito pelo link do e-mail, com senha; depois, o login
       social funciona).
