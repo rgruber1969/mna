@@ -5,7 +5,7 @@ import { magicLink } from "better-auth/plugins/magic-link";
 import { twoFactor } from "better-auth/plugins/two-factor";
 import { passkey } from "@better-auth/passkey";
 import { oauthProvider } from "@better-auth/oauth-provider";
-import { APIError, createAuthMiddleware } from "better-auth/api";
+import { addOAuthServerContext, APIError, createAuthMiddleware, getOAuthState } from "better-auth/api";
 import type { BetterAuthPlugin } from "better-auth";
 import { and, eq } from "drizzle-orm";
 import { produto } from "@/config/produto";
@@ -61,7 +61,8 @@ const CAMINHOS_COM_DOIS_FATORES = new Set([
   CAMINHO_ENTRADA_DE_DESENVOLVIMENTO, // só existe com as três travas (entrada-de-desenvolvimento.ts)
 ]);
 
-type ContextoHook = { headers?: Headers; request?: Request; path?: string } | null | undefined;
+type ContextoHook =
+  { headers?: Headers; request?: Request; path?: string; params?: Record<string, string> } | null | undefined;
 
 function hostDoContexto(ctx: ContextoHook): string | null {
   return ctx?.headers?.get("host") ?? ctx?.request?.headers.get("host") ?? null;
@@ -163,17 +164,19 @@ const servidorOAuth = oauthProvider({
 
 /**
  * Login com Google e Microsoft (item 3; autenticacao-e-sessao.md): cada
- * provedor só existe com as suas variáveis no .env. Nunca cria conta
- * (disableSignUp): só entra quem já tem conta com vínculo ativo no tenant do
- * endereço (databaseHooks abaixo); a conta é ligada ao provedor pelo e-mail
- * só quando o provedor confirma o e-mail (padrão do Better Auth).
+ * provedor só existe com as suas variáveis no .env. Fora do convite nunca
+ * cria conta (disableImplicitSignUp): só entra quem já tem conta com vínculo
+ * ativo no tenant do endereço (databaseHooks abaixo); a conta é ligada ao
+ * provedor pelo e-mail só quando o provedor confirma o e-mail (padrão do
+ * Better Auth). A única exceção é aceitar um convite pelo provedor
+ * (aceiteDeConvitePeloProvedor, abaixo).
  */
 const google =
   process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
     ? {
         clientId: process.env.GOOGLE_CLIENT_ID,
         clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-        disableSignUp: true,
+        disableImplicitSignUp: true, // só cria conta no aceite do convite (aceiteDeConvitePeloProvedor)
         prompt: "select_account" as const,
       }
     : undefined;
@@ -183,7 +186,7 @@ const microsoft =
         clientId: process.env.MICROSOFT_CLIENT_ID,
         clientSecret: process.env.MICROSOFT_CLIENT_SECRET,
         tenantId: process.env.MICROSOFT_TENANT_ID || "common",
-        disableSignUp: true,
+        disableImplicitSignUp: true, // só cria conta no aceite do convite (aceiteDeConvitePeloProvedor)
         disableProfilePhoto: true,
         prompt: "select_account" as const,
       }
@@ -227,6 +230,62 @@ const aposLoginSocial = {
     ],
   },
 } satisfies BetterAuthPlugin;
+
+/**
+ * Aceitar o convite entrando com Google ou Microsoft (autenticacao-e-sessao.md;
+ * regras em src/server/services/convites.ts). O início (login-social.ts) manda
+ * o token do convite; este gancho confere o convite no endereço e guarda só o
+ * id dele no estado do provedor, como dado do servidor (o navegador não altera).
+ * Pedido de cadastro sem convite válido é recusado: fora do convite, o login
+ * social nunca cria conta.
+ */
+export const CAMPO_DO_CONVITE = "convite";
+
+const aceiteDeConvitePeloProvedor = {
+  id: "aceite-de-convite-pelo-provedor",
+  hooks: {
+    before: [
+      {
+        matcher: (c: { path?: string }) => c.path === "/sign-in/social",
+        handler: createAuthMiddleware(async (ctx) => {
+          const corpo = ctx.body as
+            | { requestSignUp?: boolean; idToken?: unknown; additionalData?: Record<string, unknown> }
+            | undefined;
+          const token = corpo?.additionalData?.[CAMPO_DO_CONVITE];
+          const recusa = () =>
+            new APIError("FORBIDDEN", { code: "convite_invalido", message: "convite_invalido" });
+          if (token === undefined) {
+            if (corpo?.requestSignUp) throw recusa();
+            return;
+          }
+          if (typeof token !== "string" || corpo?.idToken) throw recusa();
+          const { conviteParaAceiteSocial } = await import("@/server/services/convites");
+          const conviteId = await conviteParaAceiteSocial(hostDoContexto(ctx as ContextoHook), token);
+          if (!conviteId) throw recusa();
+          await addOAuthServerContext({ [CAMPO_DO_CONVITE]: conviteId });
+          return { context: { body: { ...corpo, requestSignUp: true } } };
+        }),
+      },
+    ],
+  },
+} satisfies BetterAuthPlugin;
+
+/** Id do convite guardado no estado do provedor (só na volta de um aceite pelo provedor). */
+async function conviteDoEstado(): Promise<string | null> {
+  try {
+    const v = (await getOAuthState())?.serverContext?.[CAMPO_DO_CONVITE];
+    return typeof v === "string" ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+function provedorDoContexto(ctx: ContextoHook): ProvedorSocial | null {
+  const id = ctx?.params?.id;
+  return id === "google" || id === "microsoft" ? id : null;
+}
+
+const recusaDoConvite = (codigo: string) => new APIError("FORBIDDEN", { code: codigo, message: codigo });
 
 /** Passkeys: no localhost, presas ao subdomínio; fora dele, valem em todo o domínio (ADR-0011). */
 const hostBase = dominio().split(":")[0];
@@ -290,9 +349,39 @@ export const auth = betterAuth({
   },
   telemetry: { enabled: false },
   databaseHooks: {
+    user: {
+      create: {
+        // Na volta do Google ou da Microsoft, conta nova só no aceite de convite
+        // com o mesmo e-mail, confirmado pelo provedor.
+        before: async (dados, ctx) => {
+          const c = ctx as ContextoHook;
+          if (c?.path !== "/callback/:id" && c?.path !== "/sign-in/social") return;
+          const conviteId = c.path === "/callback/:id" ? await conviteDoEstado() : null;
+          const provedor = provedorDoContexto(c);
+          if (!conviteId || !provedor) return false;
+          const convites = await import("@/server/services/convites");
+          const r = await convites.podeCriarContaPeloConvite(hostDoContexto(c), conviteId, {
+            email: dados.email,
+            emailVerificado: dados.emailVerified === true,
+          });
+          if (r === "ok") return;
+          await convites.registrarRecusaPorId(hostDoContexto(c), conviteId, provedor, r);
+          throw recusaDoConvite(r);
+        },
+      },
+    },
     session: {
       create: {
         before: async (dados, ctx) => {
+          const c = ctx as ContextoHook;
+          // Aceite de convite pelo provedor: o vínculo é ativado antes de conferir a área.
+          const conviteId = c?.path === "/callback/:id" ? await conviteDoEstado() : null;
+          const provedor = provedorDoContexto(c);
+          if (conviteId && provedor) {
+            const { concluirAceiteSocial } = await import("@/server/services/convites");
+            const r = await concluirAceiteSocial(hostDoContexto(c), conviteId, dados.userId, provedor);
+            if (r !== "ok") throw recusaDoConvite(r);
+          }
           const area = await areaPermitida(hostDoContexto(ctx as ContextoHook), dados.userId);
           if (!area) return false;
           const segundoFator = CAMINHOS_COM_DOIS_FATORES.has((ctx as ContextoHook)?.path ?? "");
@@ -337,6 +426,7 @@ export const auth = betterAuth({
     }),
     doisFatoresNoLinkMagico,
     aposLoginSocial,
+    aceiteDeConvitePeloProvedor,
     entradaDeDesenvolvimento,
     passkey({
       rpID,
