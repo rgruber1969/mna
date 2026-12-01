@@ -594,7 +594,6 @@
     "tituloDaTela": "Painel",
     "resumo": "<v>{vencidos, plural, =0 {Nenhum prazo vencido} one {# prazo vencido} other {# prazos vencidos}}</v> e {proximos, plural, =0 {nenhum} other {#}} nos próximos {dias} dias.",
     "comece": "Comece por <b>{negocio}</b>: {item} {venceu, select, sim {venceu em {data}} other {vence em {data}}}.",
-    "tudoEmDia": "Tudo em dia: nenhum prazo vence nos próximos {dias} dias.",
     "kpi": {
       "vencidos": "Vencidos",
       "proximos": "Vencem em até {dias} dias",
