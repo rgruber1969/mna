@@ -436,7 +436,12 @@ export async function paginaDeNegocios(
     ids.length
       ? comTenant(a.tenant.id, (tx) =>
           tx
-            .select({ dealId: participacaoDeal.dealId, nome: pessoa.nome })
+            .select({
+              dealId: participacaoDeal.dealId,
+              nome: pessoa.nome,
+              empresaId: participacaoDeal.empresaId,
+              lado: participacaoDeal.lado,
+            })
             .from(participacaoDeal)
             .innerJoin(pessoa, eq(pessoa.id, participacaoDeal.pessoaId))
             .innerJoin(perfil, eq(perfil.id, participacaoDeal.perfilId))
@@ -492,7 +497,16 @@ export async function paginaDeNegocios(
       tipo: l.tipo,
       tipoId: l.tipoId,
       situacao: l.situacao,
-      coordenadores: (coordPor.get(l.id) ?? []).map((c) => c.nome),
+      // Do lado comprador, só os coordenadores da própria compradora (nem o vendedor, nem outra).
+      coordenadores: (coordPor.get(l.id) ?? [])
+        .filter(
+          (c) =>
+            v.administrador ||
+            v.lados.has("vendedor") ||
+            (ladoDaParticipacao(doNegocio, c) === "comprador" &&
+              v.minhasCompradoras.has(compradoraDaEmpresa(doNegocio, c.empresaId) ?? "")),
+        )
+        .map((c) => c.nome),
       dataInicio: l.dataInicio,
       etapa: etapaPrincipal(etapasPor.get(l.id) ?? [])?.nome ?? null,
       etapasEmParalelo: etapaPrincipal(etapasPor.get(l.id) ?? [])?.paralelas ?? 0,
@@ -837,7 +851,8 @@ export async function obterNegocio(acesso: Acesso | null, id: string): Promise<N
     dataInicio: d.n.dataInicio,
     previsaoFechamento: d.n.previsaoFechamento,
     valorEstimado: d.n.valorEstimado,
-    descricao: d.n.descricao,
+    // A descrição pode citar a vendedora (como na lista): antes do NDA, não vai ao comprador.
+    descricao: visao.podeVerVendedora ? d.n.descricao : null,
     situacao: d.n.situacao,
     podeVerVendedora: visao.podeVerVendedora,
     podeEditar,

@@ -311,7 +311,8 @@ export async function ofertasDoNegocio(
   });
   return {
     ofertas,
-    completa: visiveis.length === linhas.length,
+    // Do lado comprador, conta só as ofertas da própria compradora (não revela que outras existem).
+    completa: visiveis.length === linhas.filter((l) => ctx.compradoraPermitida(l.o.compradoraId)).length,
     podeCriar: !ctx.fechado && ctx.pode("criar"),
     podeEditarRateio: !ctx.fechado && ctx.vendedor && ctx.pode("editar"),
     rateioDoNegocio:
