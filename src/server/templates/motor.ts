@@ -1,5 +1,6 @@
 import Docxtemplater from "docxtemplater";
-import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from "fflate";
+import { strFromU8, strToU8, zipSync, type Zippable } from "fflate";
+import { conferirZip, descompactarZip } from "@/server/arquivos/zip-seguro";
 import PizZip from "pizzip";
 import { cnpjValido, formatarCnpj, soDigitos } from "@/config/documentos";
 import {
@@ -69,6 +70,7 @@ function detalhesDoErro(e: unknown): string[] {
 function abrir(conteudo: Uint8Array): Docxtemplater | ErroDoModelo {
   let zip: PizZip;
   try {
+    conferirZip(conteudo);
     zip = new PizZip(conteudo);
     if (!zip.file("word/document.xml")) return { erro: "arquivo_invalido" };
   } catch {
@@ -185,7 +187,7 @@ const textoDoBloco = (bloco: string) => [...bloco.matchAll(RE_PEDACO)].map((m) =
 export function paragrafosDoModelo(conteudo: Uint8Array): string[] {
   let arquivos: Record<string, Uint8Array>;
   try {
-    arquivos = unzipSync(conteudo, { filter: (f) => PARTES_DE_TEXTO.test(f.name) });
+    arquivos = descompactarZip(conteudo, { filter: (f) => PARTES_DE_TEXTO.test(f.name) });
   } catch {
     return [];
   }
@@ -259,7 +261,7 @@ export function aplicarTrocas(
 ): { conteudo: Uint8Array; trocadas: number } | ErroDoModelo {
   let arquivos: Record<string, Uint8Array>;
   try {
-    arquivos = unzipSync(conteudo);
+    arquivos = descompactarZip(conteudo);
   } catch {
     return { erro: "arquivo_invalido" };
   }

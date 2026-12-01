@@ -1,4 +1,5 @@
-import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from "fflate";
+import { strFromU8, strToU8, zipSync, type Zippable } from "fflate";
+import { descompactarZip } from "@/server/arquivos/zip-seguro";
 import type { Buscador, Ocorrencia } from "./termos";
 
 /**
@@ -150,7 +151,7 @@ export function anonimizarOoxml(
 ): ResultadoOoxml {
   let arquivos: Record<string, Uint8Array>;
   try {
-    arquivos = unzipSync(conteudo);
+    arquivos = descompactarZip(conteudo);
   } catch {
     return { erro: "arquivo_invalido" };
   }
@@ -185,7 +186,7 @@ export function anonimizarOoxml(
 export function restantesNoOoxml(conteudo: Uint8Array, b: Buscador, profundidade = 0): number {
   let arquivos: Record<string, Uint8Array>;
   try {
-    arquivos = unzipSync(conteudo);
+    arquivos = descompactarZip(conteudo);
   } catch {
     return 0;
   }
@@ -210,7 +211,7 @@ export function restantesNoOoxml(conteudo: Uint8Array, b: Buscador, profundidade
 export function textoDoOoxml(conteudo: Uint8Array): string {
   let arquivos: Record<string, Uint8Array>;
   try {
-    arquivos = unzipSync(conteudo, { filter: (f) => EH_XML.test(f.name) });
+    arquivos = descompactarZip(conteudo, { filter: (f) => EH_XML.test(f.name) });
   } catch {
     return "";
   }
