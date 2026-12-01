@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { perguntarAoSistemaAcao } from "@/app/acoes/assistente";
+import { ConsumoDaIa } from "@/components/ui/consumo-da-ia";
 import type { RespostaDoAssistente } from "@/server/services/assistente";
 
 type Conversa = { pergunta: string; resposta?: RespostaDoAssistente; erro?: string };
@@ -74,9 +75,13 @@ export function PergunteAoSistema({ ia }: { ia: boolean }) {
       aria-labelledby="pergunte-titulo"
       className="bg-background border-border shadow-cartao rounded-2xl border p-4 sm:p-5"
     >
-      <h2 id="pergunte-titulo" className="text-text mb-1 text-base font-semibold">
-        {t("titulo")}
-      </h2>
+      <div className="mb-1 flex items-center gap-2">
+        <h2 id="pergunte-titulo" className="text-text text-base font-semibold">
+          {t("titulo")}
+        </h2>
+        {/* Consumo da IA paga (decisão menor de 2026-12-01); a paleta (Ctrl K) pergunta por aqui. */}
+        {ia && <ConsumoDaIa />}
+      </div>
       <p className="text-muted mb-3 text-sm">{t("subtitulo")}</p>
       <p className="text-muted text-xs">{ia ? t("avisoIa") : t("avisoLocal")}</p>
       <form

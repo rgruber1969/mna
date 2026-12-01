@@ -13,6 +13,12 @@ export async function perguntarAoSistemaAcao(
   return "erro" in r ? { erro: await traduzirErro(r) } : { resposta: r };
 }
 
+/** Ícone de consumo da IA: administrador vê tokens e custo; os demais, só quantos usos restam. */
+export async function consumoDaIaAcao() {
+  const { consumoDaIa } = await import("@/server/services/uso-da-ia");
+  return consumoDaIa(await obterAcesso(new Headers(await headers())));
+}
+
 /** Configurações → Inteligência artificial: liga ou desliga a IA externa do tenant (ADR-0023). */
 export async function salvarIaExternaAcao(ligada: boolean): Promise<{ erro?: string }> {
   const { salvarIaExterna } = await import("@/server/services/assistente-ia");
