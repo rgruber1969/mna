@@ -956,7 +956,15 @@ Ajustes de 2026-11-24:
 * Na lista "Quem pode ver", quem é do lado comprador só vê a própria equipe
   (e o lado vendedor, depois do NDA); "Meu lado" marca só a própria equipe.
 * "Todos os participantes" continua abrindo para todos os que participam,
-  inclusive todas as compradoras ativas (uso típico: QPA assinado).
+  inclusive todas as compradoras ativas (uso típico: QPA assinado), quando
+  quem envia é do **lado vendedor**. Marcado por uma compradora (ajuste de
+  2026-12-01), vale só para a equipe dela e o lado vendedor.
+* **Acesso restrito do lado comprador** (2026-12-01): o comprador vê só o
+  que a sua compradora enviou e o que o vendedor liberou explicitamente a
+  ela (pessoa, "Todos os participantes" do vendedor ou aprovação do envio
+  sem NDA em Pedidos); não inclui pessoas de outra compradora na lista de
+  quem vê e não vê os nomes delas. Versão enviada por quem não participa
+  (administrador) ou já saiu vale como do lado do contratante.
 
 ### Busca de documentos (item 35, construído em 2026-11-22; ADR-0022)
 
@@ -996,6 +1004,12 @@ Ajustes de 2026-11-24:
   tarefa é só da **equipe da compradora** de quem criou (ajuste de
   2026-11-19, sigilo entre compradoras): as outras compradoras não a veem,
   não aparecem na lista de responsáveis e não recebem lembretes por perfil.
+  Ajuste de 2026-12-01: tarefa do lado comprador sem compradora não vale
+  mais para todas as compradoras (só quem criou, responsáveis e lado
+  vendedor); tarefa de quem não tem lado no negócio (administrador) fica
+  com o lado do contratante; "Marcar como tarefa" grava o lado e a
+  compradora do canal da mensagem; responsáveis de outra compradora não
+  aparecem.
   Conversa da tarefa: na mensageria (link "Conversa"). Ainda não: tarefas
   automáticas (item 28, simulado).
 
