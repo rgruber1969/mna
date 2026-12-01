@@ -90,17 +90,16 @@ describe("isolamento entre tenants", () => {
   });
 
   it("auditoria é imutável: a aplicação não altera nem apaga", async () => {
-    // O Drizzle embrulha o erro do banco; a mensagem original fica em `cause`.
+    // O erro do banco chega como ErroDeBanco, só com o código (sem consulta nem valores; M3).
+    // 42501 = insufficient_privilege ("permission denied").
     const motivo = (p: Promise<unknown>) =>
       p.then(
         () => "permitido",
-        (e: Error & { cause?: Error }) => e.cause?.message ?? e.message,
+        (e: { code?: string }) => e.code,
       );
     expect(
       await motivo(comTenant(tenantA, (tx) => tx.update(eventoAuditoria).set({ tipo: "alterado" }), app)),
-    ).toMatch(/permission denied/);
-    expect(await motivo(comTenant(tenantA, (tx) => tx.delete(eventoAuditoria), app))).toMatch(
-      /permission denied/,
-    );
+    ).toBe("42501");
+    expect(await motivo(comTenant(tenantA, (tx) => tx.delete(eventoAuditoria), app))).toBe("42501");
   });
 });
