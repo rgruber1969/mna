@@ -1999,7 +1999,8 @@ describe("ofertas recebidas", () => {
       [negocioId, compradoraB],
     );
     expect(funil.rows[0]?.situacao_funil).toBe("proposta");
-    expect((await ofertasDoNegocio(acesso("compb2"), negocioId))!.completa).toBe(false);
+    // "Completa" conta só as ofertas da própria compradora: não revela que a A tem ofertas.
+    expect((await ofertasDoNegocio(acesso("compb2"), negocioId))!.completa).toBe(true);
     // Rateio do negócio: soma 100.
     expect(
       await salvarRateioDoNegocio(g, negocioId, {
