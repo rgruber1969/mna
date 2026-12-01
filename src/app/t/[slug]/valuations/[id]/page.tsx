@@ -11,7 +11,7 @@ import { referenciasParaOWacc } from "@/server/services/dados-de-mercado";
 import { EstruturaDoTenant } from "@/components/acesso/cabecalho";
 import { portaoDeDoisFatores } from "@/components/acesso/telas";
 import { Abas, PainelDeAba } from "@/components/ui/abas";
-import { Cartao, Titulo, estiloTabela } from "@/components/ui/basicos";
+import { Ajuda, Cartao, Titulo, estiloTabela } from "@/components/ui/basicos";
 import {
   CenariosDoValuation,
   MetodosDoValuation,
@@ -20,7 +20,12 @@ import {
   RateioDoValuation,
   TeseDoValuation,
 } from "@/components/valuation/detalhe";
-import { EditorDoValuation, VersoesEAcesso } from "@/components/valuation/edicao";
+import {
+  EditorDePesos,
+  EditorDoValuation,
+  RemoverValuation,
+  VersoesEAcesso,
+} from "@/components/valuation/edicao";
 import { br, pct, reais } from "@/components/valuation/formato";
 import { custoDoCapitalProprio } from "@/config/valuation";
 
@@ -35,10 +40,13 @@ function Linha({ rotulo, valor, forte = false }: { rotulo: string; valor: string
   );
 }
 
-function Bloco({ titulo, children }: { titulo: string; children: ReactNode }) {
+function Bloco({ titulo, ajuda, children }: { titulo: string; ajuda?: string; children: ReactNode }) {
   return (
     <section className="mb-6 max-w-2xl">
-      <h3 className="text-text mb-2 text-base font-semibold">{titulo}</h3>
+      <h3 className="text-text mb-2 flex items-center gap-2 text-base font-semibold">
+        {titulo}
+        {ajuda && <Ajuda texto={ajuda} />}
+      </h3>
       {children}
     </section>
   );
@@ -110,22 +118,33 @@ async function Painel({ id, aba }: { id: Promise<string>; aba: Promise<string | 
               {tela.aprovadoPor && ` · ${t("aprovadoPor", { nome: tela.aprovadoPor })}`}
               {tela.negocio && ` · ${t("ligadoA", { negocio: tela.negocio })}`}
             </p>
-            {tela.podeBaixar && (
-              <span className="flex gap-2">
-                <a
-                  href={`/api/valuations/${tela.id}/exportar?formato=pdf`}
-                  className="border-border text-text hover:border-primary rounded-full border px-3 py-1.5 text-xs font-medium"
-                >
-                  {t("exportarPdf")}
-                </a>
-                <a
-                  href={`/api/valuations/${tela.id}/exportar?formato=xlsx`}
-                  className="border-border text-text hover:border-primary rounded-full border px-3 py-1.5 text-xs font-medium"
-                >
-                  {t("exportarExcel")}
-                </a>
-              </span>
-            )}
+            <span className="flex flex-wrap gap-2">
+              {tela.podeExcluir && (
+                <RemoverValuation
+                  id={tela.id}
+                  titulo={dados.titulo}
+                  empresa={dados.empresa}
+                  versoes={tela.versaoAtual}
+                  negocio={tela.negocio}
+                />
+              )}
+              {tela.podeBaixar && (
+                <>
+                  <a
+                    href={`/api/valuations/${tela.id}/exportar?formato=pdf`}
+                    className="border-border text-text hover:border-primary rounded-full border px-3 py-1.5 text-xs font-medium"
+                  >
+                    {t("exportarPdf")}
+                  </a>
+                  <a
+                    href={`/api/valuations/${tela.id}/exportar?formato=xlsx`}
+                    className="border-border text-text hover:border-primary rounded-full border px-3 py-1.5 text-xs font-medium"
+                  >
+                    {t("exportarExcel")}
+                  </a>
+                </>
+              )}
+            </span>
           </div>
           <Abas inicial={await aba} abas={abas.map((x) => ({ id: x, rotulo: t(`abas.${x}` as never) }))}>
             <PainelDeAba id="painel">
@@ -136,19 +155,34 @@ async function Painel({ id, aba }: { id: Promise<string>; aba: Promise<string | 
             </PainelDeAba>
             <PainelDeAba id="metodos">
               <MetodosDoValuation dados={dados} resultado={resultado} />
+              {tela.podeEditar && (
+                <div className="mt-6">
+                  {/* A chave remonta o editor quando os pesos mudam (aqui ou em Editar números). */}
+                  <EditorDePesos key={JSON.stringify(dados.pesos)} id={tela.id} inicial={dados.pesos} />
+                </div>
+              )}
             </PainelDeAba>
             <PainelDeAba id="cenarios">
               <CenariosDoValuation dados={{ ...dados, wacc }} resultado={resultado} />
             </PainelDeAba>
             <PainelDeAba id="ponte">
-              <Bloco titulo={tp("wacc")}>
+              <Bloco titulo={tp("wacc")} ajuda={tp("betaEPremiosAjuda")}>
                 <Linha
                   rotulo={`${tp("wacc")} (${wc?.usar ? tp("waccOrigemComponentes") : tp("waccOrigemDigitado")})`}
                   valor={pct(wacc, 2)}
                   forte
                 />
+                {!wc?.usar && <p className="text-muted mt-2 text-xs">{tp("semComponentes")}</p>}
                 {wc?.usar && (
                   <>
+                    <Linha rotulo={tp("taxaLivreDeRisco")} valor={pct(wc.taxaLivreDeRisco, 2)} />
+                    <Linha
+                      rotulo={tp("beta")}
+                      valor={wc.beta.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}
+                    />
+                    <Linha rotulo={tp("premioDeMercado")} valor={pct(wc.premioDeMercado, 2)} />
+                    <Linha rotulo={tp("riscoPais")} valor={pct(wc.riscoPais, 2)} />
+                    <Linha rotulo={tp("premioEspecifico")} valor={pct(wc.premioEspecifico, 2)} />
                     <Linha rotulo={tp("ke")} valor={pct(custoDoCapitalProprio(wc), 2)} />
                     <Linha rotulo={tp("kd")} valor={pct(wc.custoDaDivida * (1 - wc.aliquota / 100), 2)} />
                     <p className="text-muted mt-2 text-xs">
@@ -242,7 +276,12 @@ async function Painel({ id, aba }: { id: Promise<string>; aba: Promise<string | 
             </PainelDeAba>
             {tela.podeEditar && (
               <PainelDeAba id="editar">
-                <EditorDoValuation id={tela.id} inicial={dados} referencias={referencias} />
+                <EditorDoValuation
+                  key={JSON.stringify(dados.pesos)}
+                  id={tela.id}
+                  inicial={dados}
+                  referencias={referencias}
+                />
               </PainelDeAba>
             )}
             <PainelDeAba id="versoes">
@@ -265,7 +304,6 @@ async function Painel({ id, aba }: { id: Promise<string>; aba: Promise<string | 
               <VersoesEAcesso
                 id={tela.id}
                 podeEditar={tela.podeEditar}
-                podeExcluir={tela.podeExcluir}
                 podeDefinirAcesso={tela.podeDefinirAcesso}
                 acesso={tela.acesso}
                 opcoes={tela.opcoesDeAcesso}

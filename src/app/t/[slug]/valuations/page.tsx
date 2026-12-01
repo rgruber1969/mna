@@ -11,7 +11,7 @@ import { EstruturaDoTenant } from "@/components/acesso/cabecalho";
 import { portaoDeDoisFatores } from "@/components/acesso/telas";
 import { Cartao, Titulo, estiloTabela } from "@/components/ui/basicos";
 import { br, milhoes } from "@/components/valuation/formato";
-import { NovoValuation } from "@/components/valuation/edicao";
+import { NovoValuation, RemoverValuation } from "@/components/valuation/edicao";
 
 /** Valuations que a pessoa vê (V2: reais), com acesso ao exemplo fictício. */
 async function Painel() {
@@ -25,6 +25,7 @@ async function Painel() {
     throw e;
   });
   const t = await getTranslations("valuation");
+  const algumRemovivel = lista.valuations.some((v) => v.podeExcluir);
   return (
     <EstruturaDoTenant acesso={acesso}>
       <main className="flex flex-1 items-start justify-start px-4 py-6 sm:px-6">
@@ -52,6 +53,11 @@ async function Painel() {
                     <th className={estiloTabela.th}>{t("colSituacao")}</th>
                     <th className={`${estiloTabela.th} text-right`}>{t("colValor")}</th>
                     <th className={`${estiloTabela.th} text-right`}>{t("colFaixa")}</th>
+                    {algumRemovivel && (
+                      <th className={estiloTabela.th}>
+                        <span className="sr-only">{t("colAcoes")}</span>
+                      </th>
+                    )}
                   </tr>
                 </thead>
                 <tbody>
@@ -72,6 +78,20 @@ async function Painel() {
                       <td className={`${estiloTabela.td} text-right text-xs whitespace-nowrap tabular-nums`}>
                         {milhoes(v.faixa.minimo)} – {milhoes(v.faixa.maximo)}
                       </td>
+                      {algumRemovivel && (
+                        <td className={`${estiloTabela.td} text-right`}>
+                          {v.podeExcluir && (
+                            <RemoverValuation
+                              icone
+                              id={v.id}
+                              titulo={v.titulo}
+                              empresa={v.empresa}
+                              versoes={v.versaoAtual}
+                              negocio={v.negocio}
+                            />
+                          )}
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </tbody>

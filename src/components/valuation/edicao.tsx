@@ -9,6 +9,7 @@ import {
   definirAcessoDoValuationAcao,
   excluirValuationAcao,
   gravarVersaoDoValuationAcao,
+  salvarPesosDoValuationAcao,
   salvarValuationAcao,
   taxaLivreDeRiscoAcao,
   importarPlanilhaDoValuationAcao,
@@ -16,6 +17,7 @@ import {
 } from "@/app/acoes/valuations";
 import { Janela } from "@/components/ui/janela";
 import { Aviso } from "@/components/ui/basicos";
+import { BotaoDeIcone } from "@/components/ui/icone-de-acao";
 import { CampoDeValor } from "@/components/ui/campo-de-valor";
 import { lerNumero } from "@/config/ofertas";
 import { Abas, PainelDeAba } from "@/components/ui/abas";
@@ -935,18 +937,16 @@ export function NovoValuation({ negocios }: { negocios: { id: string; nome: stri
   );
 }
 
-/** Versões (gravar e aprovar), quem vê (só quem criou define) e exclusão. */
+/** Versões (gravar e aprovar) e quem vê (só quem criou define). Remover fica no cabeçalho (RemoverValuation). */
 export function VersoesEAcesso({
   id,
   podeEditar,
-  podeExcluir,
   podeDefinirAcesso,
   acesso,
   opcoes,
 }: {
   id: string;
   podeEditar: boolean;
-  podeExcluir: boolean;
   podeDefinirAcesso: boolean;
   acesso: { usuarios: string[]; perfis: string[] };
   opcoes: { usuarios: { id: string; nome: string }[]; perfis: { id: string; nome: string }[] };
@@ -1050,23 +1050,155 @@ export function VersoesEAcesso({
           </button>
         </Secao>
       )}
-      {podeExcluir && (
+    </div>
+  );
+}
+
+/**
+ * Pesos dos métodos direto na aba Métodos e ponderação (quem pode editar o
+ * valuation). A soma precisa ser 100% (conferida aqui e no serviço); método
+ * com peso 0% fica fora do comparativo.
+ */
+export function EditorDePesos({ id, inicial }: { id: string; inicial: Record<Metodo, number> }) {
+  const t = useTranslations("valuation.edicao");
+  const tm = useTranslations("valuation.metodos");
+  const router = useRouter();
+  const [pesos, setPesos] = useState(inicial);
+  const [msg, setMsg] = useState<{ tipo: "ok" | "erro"; texto: string } | null>(null);
+  const [pendente, iniciar] = useTransition();
+  const soma = Math.round(METODOS.reduce((s, m) => s + pesos[m], 0) * 100) / 100;
+  const fecha = Math.abs(soma - 100) <= 0.01;
+  return (
+    <Secao titulo={t("pesosTitulo")}>
+      <p className="text-muted mb-3 text-xs">{t("pesosAjuda")}</p>
+      <div className="grid gap-4 sm:grid-cols-5">
+        {METODOS.map((m) => (
+          <Rotulo key={m} texto={`${tm(m)} (%)`}>
+            <Numero
+              valor={pesos[m]}
+              mudar={(n) => {
+                setMsg(null);
+                setPesos((p) => ({ ...p, [m]: n }));
+              }}
+              rotulo={tm(m)}
+            />
+          </Rotulo>
+        ))}
+      </div>
+      <p
+        className={`mt-2 text-xs ${fecha ? "text-muted" : "text-danger font-medium"}`}
+        role={fecha ? undefined : "alert"}
+      >
+        {fecha
+          ? t("pesosSomaOk")
+          : t("pesosSomaErrada", { soma, falta: Math.round((100 - soma) * 100) / 100 })}
+      </p>
+      {msg && (
+        <div className="mt-3">
+          <Aviso tipo={msg.tipo === "ok" ? "ok" : undefined}>{msg.texto}</Aviso>
+        </div>
+      )}
+      <div className="mt-3 flex justify-end">
         <button
           type="button"
-          disabled={pendente}
-          onClick={() => {
-            if (window.confirm(t("confirmarExcluir")))
-              iniciar(async () => {
-                const r = await excluirValuationAcao(id);
-                if (r.erro) return setMsg({ tipo: "erro", texto: r.erro });
-                router.push("/valuations");
-              });
-          }}
-          className="text-danger text-sm font-medium"
+          disabled={pendente || !fecha}
+          onClick={() =>
+            iniciar(async () => {
+              const r = await salvarPesosDoValuationAcao(id, pesos);
+              if (r.erro) return setMsg({ tipo: "erro", texto: r.erro });
+              setMsg({ tipo: "ok", texto: t("pesosSalvos") });
+              router.refresh();
+            })
+          }
+          className={botao}
         >
-          {t("excluir")}
+          {pendente ? t("salvando") : t("salvarPesos")}
+        </button>
+      </div>
+    </Secao>
+  );
+}
+
+/**
+ * Remover o valuation (lista e detalhe): janela de confirmação dizendo o que
+ * será excluído e que não dá para desfazer. Só aparece para quem tem
+ * "Valuations × excluir" e criou o valuation (ou é administrador); o serviço
+ * confere de novo e audita.
+ */
+export function RemoverValuation({
+  id,
+  titulo,
+  empresa,
+  versoes,
+  negocio,
+  icone = false,
+}: {
+  id: string;
+  titulo: string;
+  empresa: string;
+  versoes: number;
+  negocio: string | null;
+  /** Na lista: só o ícone da lixeira. */
+  icone?: boolean;
+}) {
+  const t = useTranslations("valuation.remover");
+  const router = useRouter();
+  const [aberta, setAberta] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
+  const [pendente, iniciar] = useTransition();
+  return (
+    <>
+      {icone ? (
+        <BotaoDeIcone tipo="excluir" rotulo={t("rotulo", { titulo })} onClick={() => setAberta(true)} />
+      ) : (
+        <button
+          type="button"
+          onClick={() => setAberta(true)}
+          className="border-border text-danger hover:border-danger rounded-full border px-3 py-1.5 text-xs font-medium"
+        >
+          {t("botao")}
         </button>
       )}
-    </div>
+      {aberta && (
+        <Janela
+          titulo={t("titulo")}
+          rotuloFechar={t("cancelar")}
+          fechar={() => setAberta(false)}
+          largura="max-w-lg"
+        >
+          <div className="space-y-3 text-sm">
+            <p className="text-text">{t("oQue", { titulo, empresa })}</p>
+            <ul className="text-muted list-disc space-y-1 pl-5">
+              <li>{t("versoes", { n: versoes })}</li>
+              <li>{t("acesso")}</li>
+              {negocio && <li>{t("negocio", { negocio })}</li>}
+            </ul>
+            <p className="text-danger font-medium">{t("semVolta")}</p>
+            {erro && <Aviso>{erro}</Aviso>}
+            <div className="flex justify-end gap-2 pt-1">
+              <button type="button" onClick={() => setAberta(false)} className={botaoSec}>
+                {t("cancelar")}
+              </button>
+              <button
+                type="button"
+                disabled={pendente}
+                onClick={() =>
+                  iniciar(async () => {
+                    const r = await excluirValuationAcao(id);
+                    if (r.erro) return setErro(r.erro);
+                    setAberta(false);
+                    router.push("/valuations");
+                    router.refresh();
+                  })
+                }
+                className="bg-danger text-primary-foreground rounded-full px-4 py-2 text-sm font-semibold disabled:opacity-60"
+              >
+                {pendente ? t("removendo") : t("confirmar")}
+              </button>
+            </div>
+          </div>
+        </Janela>
+      )}
+    </>
   );
 }

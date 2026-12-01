@@ -11,6 +11,7 @@ import {
   gravarVersaoDoValuation,
   importarPlanilhaDoValuation,
   planilhaDoValuation,
+  salvarPesosDoValuation,
   salvarValuation,
 } from "@/server/services/valuations";
 import { taxaLivreDeRisco } from "@/server/services/dados-de-mercado";
@@ -26,6 +27,9 @@ export async function criarValuationAcao(dados: { titulo: string; empresa: strin
 }
 export async function salvarValuationAcao(id: string, dados: unknown) {
   return resposta(await salvarValuation(await acesso(), id, dados));
+}
+export async function salvarPesosDoValuationAcao(id: string, pesos: Record<string, number>) {
+  return resposta(await salvarPesosDoValuation(await acesso(), id, pesos));
 }
 export async function gravarVersaoDoValuationAcao(id: string, comentario: string) {
   return resposta(await gravarVersaoDoValuation(await acesso(), id, comentario));
