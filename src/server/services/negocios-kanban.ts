@@ -16,7 +16,7 @@ import { enderecoDaFoto } from "./foto-da-conta";
 import { hojeEmSaoPaulo, obterDiasDeAvisoDoPrazo } from "./negocios-andamento";
 import { nivelDoPrazo, type NivelDoPrazo } from "@/config/prazos";
 import type { Acesso } from "./acesso";
-import { mudarSituacaoDaEtapa } from "./etapas";
+import { contextoDeEtapas, mudarSituacaoDaEtapa } from "./etapas";
 import {
   compradoraDaEmpresa,
   empresasDoNegocio,
@@ -86,6 +86,7 @@ export async function quadroDeNegocios(acesso: Acesso | null, filtro: FiltroDeNe
     ids.length
       ? await tx
           .select({
+            id: dealEtapa.id,
             dealId: dealEtapa.dealId,
             ordem: dealEtapa.ordem,
             situacao: dealEtapa.situacao,
@@ -184,19 +185,30 @@ export async function quadroDeNegocios(acesso: Acesso | null, filtro: FiltroDeNe
               nome: p.nome,
               foto: p.usuarioId ? enderecoDaFoto(p.usuarioId, p.imagem) : null,
             }));
-    const prazo = emAndamento?.fimPrevisto ?? previsaoDe.get(n.id) ?? null;
+    // Fora do lado vendedor (decisão de 2026-12-01): sem previsão de fechamento, valor estimado
+    // nem prazo de etapa que a pessoa não vê.
+    const interno = visao.administrador || visao.lados.has("vendedor");
+    const ctxEtapas = interno ? null : await contextoDeEtapas(a, n.id);
+    const etapaVista = (e: { id: string }) =>
+      !ctxEtapas || concede(ctxEtapas.matrizNa(e.id), "etapas", "ver");
+    const etapasVistas = doNegocio.filter(etapaVista);
+    const etapaVisivel = interno || (emAndamento !== undefined && etapaVista(emAndamento));
+    const fimDaEtapa = etapaVisivel ? (emAndamento?.fimPrevisto ?? null) : null;
+    const previsao = interno ? (previsaoDe.get(n.id) ?? null) : null;
+    const prazo = fimDaEtapa ?? previsao;
     cartoes.push({
       ...n,
+      etapa: etapaVisivel ? n.etapa : null,
       colunaId,
       pessoas,
       prazo,
       nivelDoPrazo: n.situacao === "andamento" ? nivel(prazo) : null,
-      fimDaEtapa: emAndamento?.fimPrevisto ?? null,
-      previsaoFechamento: previsaoDe.get(n.id) ?? null,
-      valorEstimado: valorDe.get(n.id) ?? null,
+      fimDaEtapa,
+      previsaoFechamento: previsao,
+      valorEstimado: interno ? (valorDe.get(n.id) ?? null) : null,
       progresso: {
-        feitas: doNegocio.filter((e) => e.situacao === "concluida" || e.situacao === "pulada").length,
-        total: doNegocio.length,
+        feitas: etapasVistas.filter((e) => e.situacao === "concluida" || e.situacao === "pulada").length,
+        total: etapasVistas.length,
       },
       podeMover:
         (n.situacao === "andamento" || n.situacao === "suspenso") &&

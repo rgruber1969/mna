@@ -343,6 +343,8 @@ async function contextoDeEtapasSemCache(a: AcessoTenant, dealId: string) {
     etapas,
     matrizNa,
     podeNa,
+    /** Fora do lado vendedor (decisão de 2026-12-01): só o nome e as datas das etapas que vê. */
+    internoOculto: !a.administrador && !lados.has("vendedor"),
     alcanceTotal: a.administrador || minhas.some((p) => p.alcance === "deal"),
   };
 }
@@ -426,8 +428,8 @@ export async function etapasDoNegocio(
     dependeDeId: e.dependeDeId,
     dependeDe: e.dependeDeId ? (nomeDe.get(e.dependeDeId) ?? null) : null,
     escala: e.escala,
-    responsaveis: e.responsaveis,
-    observacoes: e.observacoes,
+    responsaveis: ctx.internoOculto ? [] : e.responsaveis,
+    observacoes: ctx.internoOculto ? null : e.observacoes,
     podeEditar: !fechado && ctx.podeNa(e.id, "editar"),
     subetapas: ctx.etapas.filter((s) => s.paiId === e.id && vê(s)).map(montar),
   });
@@ -437,7 +439,8 @@ export async function etapasDoNegocio(
   if (etapas.length === 0 && !concede(ctx.matrizNa(null), "etapas", "ver")) return null;
   return {
     etapas,
-    principal: etapaPrincipal(ctx.etapas),
+    // Do lado comprador, a etapa principal sai só das etapas que a pessoa vê.
+    principal: etapaPrincipal(ctx.internoOculto ? ctx.etapas.filter(vê) : ctx.etapas),
     podeIncluir: !fechado && ctx.podeNa(null, "criar"),
     podeExcluir: !fechado && ctx.podeNa(null, "excluir"),
     fechado,
@@ -508,7 +511,12 @@ export async function editarEtapa(
   await comTenant(a.tenant.id, (tx) =>
     tx
       .update(dealEtapa)
-      .set({ ...d, atualizadoEm: new Date() })
+      // Do lado comprador as observações nem chegam à tela: quem edita de lá não as apaga.
+      .set({
+        ...d,
+        observacoes: ctx.internoOculto ? etapa.observacoes : d.observacoes,
+        atualizadoEm: new Date(),
+      })
       .where(and(eq(dealEtapa.id, etapaId), eq(dealEtapa.dealId, dealId))),
   );
   await auditar(a, "negocio.etapa_editada", "deal", dealId, { etapa: d.nome });
