@@ -6,6 +6,9 @@ import {
   chaveDoArquivo,
   gerarLinkDeDownload,
   gerarLinkDeEnvio,
+  lerEnvio,
+  efetivarEnvio,
+  descartarEnvio,
   gravarArquivo,
   lerArquivo,
 } from "@/server/arquivos/armazenamento";
@@ -74,8 +77,10 @@ export async function concluirAnexo(acesso: Acesso | null, anexoId: string): Pro
       .where(and(eq(mensagemAnexo.id, anexoId), eq(mensagemAnexo.enviadoPor, a.usuario.id))),
   );
   if (!x || x.situacao !== "enviando") return { erro: "mensagens.erros.naoEncontrada" };
-  const conteudo = await lerArquivo(x.chave);
+  // A2: lê o envio da chave temporária; só os bytes verificados vão para a chave final.
+  const conteudo = await lerEnvio(x.chave);
   const recusar = async (erro: string, situacao?: "bloqueado") => {
+    await descartarEnvio(x.chave);
     await comTenant(a.tenant.id, (tx) =>
       situacao
         ? tx.update(mensagemAnexo).set({ situacao }).where(eq(mensagemAnexo.id, anexoId))
@@ -90,6 +95,7 @@ export async function concluirAnexo(acesso: Acesso | null, anexoId: string): Pro
     await auditar(a, "mensagem.anexo_bloqueado", "deal", x.dealId, { anexoId });
     return recusar("documentos.erros.bloqueado", "bloqueado");
   }
+  await efetivarEnvio(x.chave, conteudo, tipo);
   await comTenant(a.tenant.id, (tx) =>
     tx
       .update(mensagemAnexo)
