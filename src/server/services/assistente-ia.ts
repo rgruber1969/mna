@@ -1,10 +1,10 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { and, eq, gte, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { z } from "zod";
 import type { ErroDeServico } from "@/i18n/servidor";
 import { totalNominal } from "@/config/ofertas";
-import { banco, comTenant } from "@/server/db/cliente";
-import { eventoAuditoria, tenant } from "@/server/db/esquema";
+import { banco } from "@/server/db/cliente";
+import { tenant } from "@/server/db/esquema";
 import { exigirAdministrador, exigirTenant, type Acesso, type AcessoTenant } from "./acesso";
 import { buscarDocumentos } from "./busca-de-documentos";
 import { auditar } from "./empresas";
@@ -15,6 +15,16 @@ import { ofertasDoNegocio } from "./ofertas";
 import { minhasTarefasAbertas } from "./painel";
 import { pedidosDoNegocio } from "./pedidos";
 import { tarefasDoNegocio } from "./tarefas";
+import {
+  chaveDaIaConfigurada,
+  ContadorDeUso,
+  limiteDiarioDaIa,
+  modeloDaIa,
+  registrarUsoDaIa,
+  usosDeHoje,
+} from "./uso-da-ia";
+
+export { chaveDaIaConfigurada, limiteDiarioDaIa, MODELO_PADRAO, modeloDaIa } from "./uso-da-ia";
 
 /**
  * Motor externo (IA) do "Pergunte ao sistema", etapa 1 (ADR-0023).
@@ -29,21 +39,12 @@ import { tarefasDoNegocio } from "./tarefas";
  *   **apelidos** ("[Pessoa 1]") e voltam aos nomes reais só na resposta
  *   mostrada. Conteúdo de documentos, mensagens, notas, observações e
  *   dados de cadastro nunca saem.
- * - Auditoria sem o texto da pergunta nem da resposta.
+ * - Auditoria sem o texto da pergunta nem da resposta; consumo (tokens) em
+ *   `uso_da_ia`, sem conteúdo (uso-da-ia.ts).
  */
 
-export const MODELO_PADRAO = "claude-opus-5-5";
 /** Rodadas de consultas por pergunta (ADR-0023, regra 8). */
 const RODADAS = 5;
-const LIMITE_DIARIO_PADRAO = 100;
-
-export const modeloDaIa = () => process.env.IA_MODELO?.trim() || MODELO_PADRAO;
-export const limiteDiarioDaIa = () => {
-  const n = Number(process.env.IA_LIMITE_DIARIO);
-  return Number.isInteger(n) && n > 0 ? n : LIMITE_DIARIO_PADRAO;
-};
-/** A chave do provedor está configurada no servidor (nunca é mostrada). */
-export const chaveDaIaConfigurada = () => Boolean(process.env.ANTHROPIC_API_KEY?.trim());
 
 // --- Apelidos (pseudonimização) ------------------------------------------------------------
 
@@ -85,6 +86,11 @@ export class Apelidos {
   /** Troca os apelidos pelos nomes reais (resposta mostrada à pessoa). */
   restaurar(texto: string): string {
     return texto.replace(PADRAO_DO_APELIDO, (m) => this.porApelido.get(m) ?? m);
+  }
+
+  /** Pares nome real → apelido, para o buscador da anonimização (etapa 1,5). */
+  termos(): { termo: string; codigo: string }[] {
+    return [...this.porApelido.entries()].map(([codigo, termo]) => ({ termo, codigo }));
   }
 
   /** Troca, na pergunta digitada, os nomes já conhecidos pelos apelidos (o nome não sai). */
@@ -328,9 +334,12 @@ const SISTEMA = `Você responde perguntas sobre os processos de M&A ("negócios"
 
 export type ChamadaDaIa = (
   p: Anthropic.Beta.Messages.MessageCreateParamsNonStreaming,
-) => Promise<Pick<Anthropic.Beta.Messages.BetaMessage, "content" | "stop_reason">>;
+) => Promise<
+  Pick<Anthropic.Beta.Messages.BetaMessage, "content" | "stop_reason"> &
+    Partial<Pick<Anthropic.Beta.Messages.BetaMessage, "usage" | "model">>
+>;
 
-const chamadaPadrao: ChamadaDaIa = (p) => new Anthropic().beta.messages.create(p);
+export const chamadaPadraoDaIa: ChamadaDaIa = (p) => new Anthropic().beta.messages.create(p);
 
 export type RespostaDaIa = {
   texto: string;
@@ -349,24 +358,6 @@ export async function iaAtiva(a: AcessoTenant): Promise<boolean> {
   return Boolean(t?.ia);
 }
 
-async function perguntasDeHoje(a: AcessoTenant): Promise<number> {
-  const inicio = new Date(`${hojeEmSaoPaulo()}T00:00:00-03:00`);
-  const [r] = await comTenant(a.tenant.id, (tx) =>
-    tx
-      .select({ n: sql<number>`count(*)::int` })
-      .from(eventoAuditoria)
-      .where(
-        and(
-          eq(eventoAuditoria.tenantId, a.tenant.id),
-          eq(eventoAuditoria.tipo, "assistente.pergunta"),
-          gte(eventoAuditoria.ocorridoEm, inicio),
-          sql`${eventoAuditoria.detalhes}->>'motor' = 'ia'`,
-        ),
-      ),
-  );
-  return r?.n ?? 0;
-}
-
 /**
  * Responde pela IA (sem auditar: quem chama audita com o motor usado).
  * Devolve `semIa` quando a IA não pode ou não conseguiu responder.
@@ -379,7 +370,7 @@ export async function perguntarComIa(
   if (!chaveDaIaConfigurada() && !opcoes.chamar) return { semIa: "semChave" };
   const [t] = await banco().select({ ia: tenant.iaExterna }).from(tenant).where(eq(tenant.id, a.tenant.id));
   if (!t?.ia) return { semIa: "desligada" };
-  if (!opcoes.ignorarLimite && (await perguntasDeHoje(a)) >= limiteDiarioDaIa()) return { semIa: "limite" };
+  if (!opcoes.ignorarLimite && (await usosDeHoje(a)) >= limiteDiarioDaIa()) return { semIa: "limite" };
 
   const quadro = await quadroDeNegocios(a, { situacao: "abertos" }).catch(() => null);
   const ctx: Contexto = { a, apelidos: new Apelidos(), cartoes: quadro?.cartoes ?? [], vistos: new Map() };
@@ -390,8 +381,10 @@ export async function perguntarComIa(
     for (const nomes of Object.values(c.funil ?? {})) ctx.apelidos.lista("compradora", nomes);
   }
   const enviada = ctx.apelidos.substituirConhecidos(mascararPergunta(pergunta));
-  const chamar = opcoes.chamar ?? chamadaPadrao;
+  const chamar = opcoes.chamar ?? chamadaPadraoDaIa;
   const modelo = modeloDaIa();
+  const uso = new ContadorDeUso(modelo);
+  let ok = false;
   const usadas: string[] = [];
   const mensagens: Anthropic.Beta.Messages.BetaMessageParam[] = [
     {
@@ -411,6 +404,7 @@ export async function perguntarComIa(
         tools: rodada < RODADAS ? FERRAMENTAS_DA_API : [],
         messages: mensagens,
       });
+      uso.somar(r.usage, r.model);
       if (r.stop_reason === "refusal") return { semIa: "falha" };
       mensagens.push({ role: "assistant", content: r.content });
       if (r.stop_reason === "pause_turn") continue;
@@ -429,7 +423,8 @@ export async function perguntarComIa(
           .filter(([, nome]) => final.includes(nome) || final.includes(nome.replace(/^N-\d+\s+/, "")))
           .slice(0, 8)
           .map(([id, nome]) => ({ id, nome }));
-        return { texto: final, negocios: citados, ferramentas: usadas, modelo };
+        ok = true;
+        return { texto: final, negocios: citados, ferramentas: usadas, modelo: uso.modelo };
       }
       const resultados: Anthropic.Beta.Messages.BetaToolResultBlockParam[] = [];
       for (const p of pedidos) {
@@ -443,6 +438,9 @@ export async function perguntarComIa(
     // Sem dados da pergunta no log (ADR-0007): só o tipo do erro.
     console.warn("IA externa indisponível:", e instanceof Anthropic.APIError ? e.status : (e as Error)?.name);
     return { semIa: "falha" };
+  } finally {
+    // Consumo sem conteúdo (tokens, modelo, quem perguntou); falha também gasta.
+    await registrarUsoDaIa(a, "assistente", uso, ok).catch(() => undefined);
   }
 }
 
@@ -488,7 +486,7 @@ export async function configuracaoDaIa(acesso: Acesso | null): Promise<Configura
     chaveConfigurada: chaveDaIaConfigurada(),
     modelo: modeloDaIa(),
     limiteDiario: limiteDiarioDaIa(),
-    usadasHoje: await perguntasDeHoje(a),
+    usadasHoje: await usosDeHoje(a),
   };
 }
 
