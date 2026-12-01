@@ -1,4 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import pg from "pg";
 import { auth } from "@/server/auth/auth";
 import type { AcessoTenant } from "./acesso";
@@ -20,6 +22,9 @@ import { enviarMensagem, mensagemParaTarefa, obterConversa } from "./mensagens";
 import { criarOferta, ofertasDoNegocio } from "./ofertas";
 import { criarPedido, obterPedido, pedidosDoNegocio } from "./pedidos";
 import { pdfComTexto } from "@/testes/pdf-de-teste";
+import { etapasDoNegocio } from "./etapas";
+import { andamentoDoNegocio } from "./negocios-andamento";
+import { ebookDoNegocio, liberarVersaoDoEbook } from "./ebook";
 
 vi.mock("@/server/email/enviar", () => ({ enviarEmail: async () => undefined }));
 vi.mock("@/server/tarefas/eventos", () => ({
@@ -400,5 +405,152 @@ describe("mensagens e tarefas", () => {
     if (!("id" in daA)) throw new Error(daA.erro);
     expect(await ve("a2", daA.id)).toBe(true);
     expect(await ve("b1", daA.id)).toBe(false);
+  });
+});
+
+describe("dados internos do vendedor (decisão de 2026-12-01)", () => {
+  it("negócio e etapas: o comprador vê só codinome, descrição depois do NDA e nomes das etapas", async () => {
+    await dono.query(
+      `update deal set valor_estimado = 1000000, previsao_fechamento = '2027-06-30' where id = $1`,
+      [negocioId],
+    );
+    const [etapa] = (
+      await dono.query<{ id: string; nome: string }>(
+        `update deal_etapa set observacoes = 'Nota interna do vendedor', responsaveis = '["Pessoa do vendedor"]'::jsonb
+         where id = (select id from deal_etapa where deal_id = $1 and pai_id is null order by ordem limit 1)
+         returning id, nome`,
+        [negocioId],
+      )
+    ).rows;
+    const deA = (await obterNegocio(acesso("a1"), negocioId))!;
+    expect(deA).toMatchObject({
+      valorEstimado: null,
+      previsaoFechamento: null,
+      percentual: null,
+      objeto: null,
+    });
+    expect(deA.descricao).toContain("Vendedora Fictícia"); // depois do NDA
+    const doVendedor = (await obterNegocio(acesso("gestor"), negocioId))!;
+    expect(doVendedor.valorEstimado).not.toBeNull();
+    expect(doVendedor.objeto).toBe("empresas");
+    const etapasA = await etapasDoNegocio(acesso("a1"), negocioId);
+    const vistaA = etapasA?.etapas.find((e) => e.id === etapa.id);
+    if (vistaA) expect(vistaA).toMatchObject({ nome: etapa.nome, observacoes: null, responsaveis: [] });
+    const vistaV = (await etapasDoNegocio(acesso("gestor"), negocioId))!.etapas.find(
+      (e) => e.id === etapa.id,
+    )!;
+    expect(vistaV.observacoes).toBe("Nota interna do vendedor");
+    const cartaoA = (await quadroDeNegocios(acesso("a1"), {})).cartoes.find((c) => c.id === negocioId)!;
+    expect(cartaoA).toMatchObject({ valorEstimado: null, previsaoFechamento: null });
+  });
+
+  it("nomes do vendedor viram 'Lado vendedor' no histórico, no data room e no e-book", async () => {
+    const historico = (await andamentoDoNegocio(acesso("a1"), negocioId))!.historico;
+    const criado = historico.find((e) => e.tipo === "negocio.criado")!;
+    expect(criado.ator).toBe("Lado vendedor");
+    expect(
+      (await andamentoDoNegocio(acesso("gestor"), negocioId))!.historico.find(
+        (e) => e.tipo === "negocio.criado",
+      )!.ator,
+    ).toBe("gestor");
+    expect((await docDe("a1", "Contrato social"))!.versoes[0].enviadoPor).toBe("Lado vendedor");
+    expect((await docDe("gestor", "Contrato social"))!.versoes[0].enviadoPor).toBe("gestor");
+    // Documento da própria compradora: o nome de quem enviou continua.
+    expect((await docDe("a2", "Proposta da Alfa"))!.versoes[0].enviadoPor).toBe("a1");
+  });
+
+  it("canal 'Lado vendedor e compradora': o comprador menciona só os coordenadores do vendedor", async () => {
+    const pessoas = (await obterConversa(
+      acesso("a1"),
+      negocioId,
+      geral,
+      `entre:${compradoraA}`,
+    ))!.pessoas.map((p) => p.nome);
+    expect(pessoas).toContain("gestor"); // coordenador
+    expect(pessoas).not.toContain("advv");
+    expect(pessoas).toContain("a2");
+    const doVendedor = (await obterConversa(acesso("gestor"), negocioId, geral, `entre:${compradoraA}`))!
+      .pessoas;
+    expect(doVendedor.map((p) => p.nome)).toContain("advv");
+  });
+});
+
+describe("e-book liberado por compradora", () => {
+  it("cada compradora vê só as versões liberadas para ela; liberar depois para outra", async () => {
+    const g = acesso("gestor");
+    // Versão aprovada gravada direto (sem arquivo no data room), para testar só a liberação.
+    const [v] = (
+      await dono.query<{ id: string }>(
+        `insert into ebook_versao (tenant_id, deal_id, material, numero, situacao, criado_por)
+         values ($1, $2, 'ebook_teaser', 1, 'aprovada', $3) returning id`,
+        [tenantId, negocioId, contas.gestor],
+      )
+    ).rows;
+    const deV = (await ebookDoNegocio(g, negocioId))!.materiais
+      .flatMap((m) => m.versoes)
+      .find((x) => x.id === v.id)!;
+    expect(deV.compradoras.map((c) => c.id).sort()).toEqual([compradoraA, compradoraB].sort());
+    expect(await liberarVersaoDoEbook(g, v.id, [])).toMatchObject({ erro: "ebook.erros.semCompradoras" });
+    expect(await liberarVersaoDoEbook(g, v.id, [compradoraA])).toMatchObject({ ok: true });
+    const ve = async (nome: string) =>
+      Boolean(
+        (await ebookDoNegocio(acesso(nome), negocioId))?.materiais.some((m) =>
+          m.versoes.some((x) => x.id === v.id),
+        ),
+      );
+    expect(await ve("a2")).toBe(true);
+    expect(await ve("b1")).toBe(false);
+    const vistaA = (await ebookDoNegocio(acesso("a1"), negocioId))!.materiais
+      .flatMap((m) => m.versoes)
+      .find((x) => x.id === v.id)!;
+    expect(vistaA.liberadoPor).toBe("Lado vendedor");
+    expect(vistaA.criadoPor).toBe("Lado vendedor");
+    expect(vistaA.compradoras).toEqual([]);
+    // Depois, o vendedor libera também para a Compradora B.
+    expect(await liberarVersaoDoEbook(g, v.id, [compradoraB])).toMatchObject({ ok: true });
+    expect(await ve("b1")).toBe(true);
+  });
+});
+
+describe("migração 0077 (dados antigos)", () => {
+  const comandos = () =>
+    readFileSync(join(process.cwd(), "src/server/db/migracoes/0077_sigilo_comprador.sql"), "utf8")
+      .split("--> statement-breakpoint")
+      .map((c) => c.trim());
+
+  it("tarefa antiga do lado comprador sem compradora fica com a compradora de quem criou", async () => {
+    const [t] = (
+      await dono.query<{ id: string }>(
+        `insert into tarefa (tenant_id, deal_id, titulo, lado, criado_por)
+         values ($1, $2, 'Tarefa antiga', 'comprador', $3) returning id`,
+        [tenantId, negocioId, contas.a1],
+      )
+    ).rows;
+    expect(
+      await tarefasDoNegocio(acesso("b1"), negocioId).then((q) => q?.tarefas.some((x) => x.id === t.id)),
+    ).toBe(false);
+    // Só neste tenant (o banco de teste é compartilhado com outros arquivos em paralelo).
+    await dono.query(comandos()[2].replace(/;$/, "") + ` AND t."tenant_id" = '${tenantId}'`);
+    const [depois] = (await dono.query(`select compradora_id from tarefa where id = $1`, [t.id])).rows;
+    expect(depois.compradora_id).toBe(compradoraA);
+    expect((await tarefasDoNegocio(acesso("a2"), negocioId))?.tarefas.some((x) => x.id === t.id)).toBe(true);
+    expect((await tarefasDoNegocio(acesso("b1"), negocioId))?.tarefas.some((x) => x.id === t.id)).toBe(false);
+  });
+
+  it("versão já liberada passa a valer para as compradoras atuais (completo só depois do NDA)", async () => {
+    await dono.query(
+      `update deal_empresa set situacao_funil = 'teaser' where deal_id = $1 and empresa_id = $2`,
+      [negocioId, compradoraB],
+    );
+    const [v] = (
+      await dono.query<{ id: string }>(
+        `insert into ebook_versao (tenant_id, deal_id, material, numero, situacao)
+         values ($1, $2, 'ebook_completo', 7, 'disponivel') returning id`,
+        [tenantId, negocioId],
+      )
+    ).rows;
+    await dono.query(comandos()[1].replace(/;$/, "") + ` AND v."tenant_id" = '${tenantId}'`);
+    const [depois] = (await dono.query(`select compradoras from ebook_versao where id = $1`, [v.id])).rows;
+    expect(depois.compradoras).toEqual([compradoraA]);
   });
 });
