@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import pg from "pg";
 import { auth } from "@/server/auth/auth";
-import { obterAcesso, entrar, hashDoToken } from "./acesso";
+import { obterAcesso, entrar, ERRO_LOGIN, hashDoToken, MUITAS_TENTATIVAS } from "./acesso";
 import { aceitarConvite } from "./convites";
 import { criarTenant, exigirConsole } from "./console";
 
@@ -101,6 +101,45 @@ describe("sessão ligada ao endereço (ADR-0019, regra 7)", () => {
     const a = await entrar({ email: emails.rui, senha: "errada-errada-1" }, host(slugA));
     const b = await entrar({ email: `ninguem-${sufixo}@exemplo.test`, senha }, host(slugA));
     expect(a).toEqual(b);
+  });
+});
+
+describe("limite de tentativas (revisão de segurança 2026-12, A1)", () => {
+  const doIp = (ip: string) => {
+    const h = host(slugA);
+    h.set("x-forwarded-for", ip);
+    return h;
+  };
+
+  it("10 senhas erradas do mesmo IP bloqueiam a conta nesse IP, com auditoria e sem dado pessoal", async () => {
+    const ip = `203.0.113.${Math.floor(Math.random() * 200) + 1}-${sufixo}`;
+    for (let i = 0; i < 10; i++)
+      expect(await entrar({ email: emails.rui, senha: `errada-${i}-xyz` }, doIp(ip))).toEqual({
+        erro: ERRO_LOGIN,
+      });
+    // Até a senha certa é recusada enquanto durar o bloqueio, com mensagem que não revela a conta.
+    expect(await entrar({ email: emails.rui, senha }, doIp(ip))).toEqual({ erro: MUITAS_TENTATIVAS });
+    expect(
+      await entrar({ email: `ninguem2-${sufixo}@exemplo.test`, senha: "x" }, doIp(ip)),
+    ).not.toHaveProperty("etapa");
+    // Em outro IP, a conta continua entrando (o limite só pela conta é maior).
+    expect(await entrar({ email: emails.rui, senha }, doIp(`198.51.100.1-${sufixo}`))).toEqual({
+      etapa: "concluido",
+    });
+    const ev = await dono.query(
+      `select alvo_id, detalhes from evento_auditoria where tenant_id = $1 and tipo = 'acesso.bloqueado'`,
+      [tenantA],
+    );
+    expect(ev.rows).toHaveLength(1);
+    expect(ev.rows[0].alvo_id).toBe(rui);
+    expect(JSON.stringify(ev.rows[0].detalhes)).not.toContain("@");
+    expect(JSON.stringify(ev.rows[0].detalhes)).not.toContain(ip);
+  });
+
+  it("senha certa não conta como falha", async () => {
+    const ip = `192.0.2.1-${sufixo}`;
+    for (let i = 0; i < 12; i++)
+      expect(await entrar({ email: emails.ana, senha }, doIp(ip))).toHaveProperty("etapa");
   });
 });
 

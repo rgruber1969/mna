@@ -146,6 +146,7 @@
     },
     "erros": {
       "loginInvalido": "E-mail ou senha inválidos, ou acesso não permitido neste endereço.",
+      "muitasTentativas": "Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.",
       "codigoInvalido": "Código inválido ou expirado. Entre novamente se o problema continuar.",
       "entreComDoisFatores": "Para cadastrar outro fator, saia e entre de novo com dois fatores.",
       "metodoNaoSuportado": "Método de 2FA não suportado.",

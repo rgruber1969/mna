@@ -76,6 +76,7 @@
       "conta_foto_bloqueada": "Foto da conta bloqueada pelo antivírus",
       "documentos_busca": "Busca de documentos",
       "sessao_entrada": "Entrada no sistema",
+      "acesso_bloqueado": "Tentativas de acesso bloqueadas pelo limite (senha, link ou senha esquecida)",
       "pessoa_email_atualizado": "E-mail da pessoa atualizado",
       "ebook_versao_editada": "Versão do material editada",
       "documento_editor_aberto": "Documento aberto no editor do navegador",
