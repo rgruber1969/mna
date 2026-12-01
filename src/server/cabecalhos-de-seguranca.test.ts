@@ -29,6 +29,7 @@ describe("cabeçalhos de segurança das páginas (M1)", () => {
   it("origem do armazenamento como nos links do SDK", () => {
     expect(
       origensDoArmazenamento({
+        NODE_ENV: "test",
         S3_ENDPOINT: "http://127.0.0.1:9000",
         S3_FORCE_PATH_STYLE: "true",
         S3_BUCKET: "b",
