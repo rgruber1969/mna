@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
-import { entrarComProvedorAcao, type Estado } from "@/app/acoes/acesso";
+import { aceitarConviteComProvedorAcao, entrarComProvedorAcao, type Estado } from "@/app/acoes/acesso";
 import type { BotaoSocial } from "@/server/services/login-social";
 import { Aviso } from "@/components/ui/basicos";
 import { AvisoDeSimulacao } from "@/components/ui/aviso-de-simulacao";
@@ -46,12 +46,15 @@ const estiloBotao =
  * acesso a este endereço; cadastro só por convite). Sem configuração, fora
  * da produção, o botão fica simulado: ao clicar, explica que a função não
  * está disponível neste ambiente (decisão de 2026-11-18). Nada sai da aplicação.
+ * Com `convite` (tela do convite), os botões aceitam o convite pelo provedor
+ * ("Aceitar com Google"): só com o mesmo e-mail do convite.
  */
-export function BotoesDeLoginSocial({ botoes }: { botoes: BotaoSocial[] }) {
+export function BotoesDeLoginSocial({ botoes, convite }: { botoes: BotaoSocial[]; convite?: string }) {
   const t = useTranslations("acesso.loginSocial");
+  const rotulo = (id: "google" | "microsoft") => (convite ? t(`aceitar.${id}`) : t(id));
   const [clicado, setClicado] = useState<"google" | "microsoft" | null>(null);
   const [estado, acao, enviando] = useActionState(async (anterior: Estado, dados: FormData) => {
-    const r = await entrarComProvedorAcao(anterior, dados);
+    const r = await (convite ? aceitarConviteComProvedorAcao : entrarComProvedorAcao)(anterior, dados);
     if (r?.destino) window.location.assign(r.destino);
     return r;
   }, undefined);
@@ -63,15 +66,16 @@ export function BotoesDeLoginSocial({ botoes }: { botoes: BotaoSocial[] }) {
           real ? (
             <form key={id} action={acao}>
               <input type="hidden" name="provedor" value={id} />
+              {convite && <input type="hidden" name="token" value={convite} />}
               <button type="submit" disabled={enviando} className={estiloBotao}>
                 {LOGOS[id]}
-                {t(id)}
+                {rotulo(id)}
               </button>
             </form>
           ) : (
             <button key={id} type="button" onClick={() => setClicado(id)} className={estiloBotao}>
               {LOGOS[id]}
-              {t(id)}
+              {rotulo(id)}
             </button>
           ),
         )}

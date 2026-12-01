@@ -397,16 +397,16 @@
       "intro": "As pessoas do escritório podem entrar no {produto} com a conta Google ou Microsoft, além de e-mail e senha, passkey ou link por e-mail. É só um jeito mais rápido de entrar: não cria contas nem dá acesso a ninguém.",
       "comoFuncionaTitulo": "Como funciona",
       "regras": {
-        "quem": "<forte>Quem consegue entrar:</forte> só quem já tem conta e acesso ativo neste escritório (convite aceito e acesso não removido). O sistema nunca cria conta pelo Google ou pela Microsoft: o cadastro continua só por convite, na aba Usuários.",
+        "quem": "<forte>Quem consegue entrar:</forte> só quem já tem conta e acesso ativo neste escritório (convite aceito e acesso não removido). Fora do convite, o sistema nunca cria conta pelo Google ou pela Microsoft: o cadastro continua só por convite, na aba Usuários.",
         "email": "<forte>Mesmo e-mail:</forte> a entrada é ligada à conta pelo e-mail. A pessoa precisa escolher no Google ou na Microsoft a conta com o mesmo e-mail em que recebeu o convite, e o provedor precisa confirmar que o e-mail é dela (na Microsoft, só contas com e-mail verificado).",
         "recusa": "<forte>E-mail desconhecido ou sem acesso:</forte> a mensagem é sempre a mesma (“o acesso é só por convite…”), exista ou não uma conta com aquele e-mail. Assim ninguém descobre, tentando, quem tem conta no sistema.",
         "doisFatores": "<forte>A verificação em duas etapas continua exigida:</forte> quem usa aplicativo autenticador digita o código depois do Google ou da Microsoft. Quem tem a verificação exigida e só cadastrou passkey precisa entrar com a passkey, porque o login social sozinho não conta como dois fatores.",
-        "convite": "<forte>Convite pendente:</forte> a pessoa primeiro aceita o convite pelo link do e-mail (criando a senha). Só depois pode entrar com Google ou Microsoft, usando o mesmo e-mail.",
+        "convite": "<forte>Convite pendente:</forte> no link do e-mail, a pessoa aceita o convite criando uma senha ou com “Aceitar com Google” / “Aceitar com Microsoft”. Pelo provedor, o convite só é aceito se o e-mail confirmado pelo Google ou pela Microsoft for o mesmo do convite; depois, ela entra com o provedor normalmente.",
         "auditoria": "<forte>Auditoria:</forte> cada entrada fica registrada, com o método usado (google ou microsoft)."
       },
       "orientarTitulo": "O que dizer às pessoas do escritório",
       "orientar": {
-        "p1": "Aceite o convite pelo link do e-mail antes de usar o Google ou a Microsoft.",
+        "p1": "Aceite o convite pelo link do e-mail: crie uma senha ou use “Aceitar com Google” / “Aceitar com Microsoft”.",
         "p2": "No Google ou na Microsoft, escolha a conta com o mesmo e-mail do convite.",
         "p3": "Se aparecer “o acesso é só por convite”, confira o e-mail escolhido ou peça um convite ao administrador."
       },

@@ -131,6 +131,7 @@
       "chave_api_criada": "Chave de API criada",
       "chave_api_revogada": "Chave de API revogada",
       "convite_aceito": "Convite aceito",
+      "convite_aceite_recusado": "Aceite de convite pelo Google ou pela Microsoft recusado",
       "convite_cancelado": "Convite cancelado",
       "convite_emitido": "Convite enviado",
       "perfil_criado": "Perfil criado",

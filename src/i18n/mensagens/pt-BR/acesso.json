@@ -20,7 +20,7 @@
       "oauth": "Entre para autorizar a conexão do assistente de IA. Depois do login, você volta para a tela de autorização.",
       "oauth2fa": "Para autorizar um assistente de IA, entre com dois fatores (passkey, ou senha e o código do aplicativo autenticador).",
       "social": {
-        "semConvite": "Não foi possível entrar com esta conta neste endereço. O acesso é só por convite: use o e-mail em que recebeu o convite (e aceite o convite pelo link do e-mail antes) ou peça um convite ao administrador.",
+        "semConvite": "Não foi possível entrar com esta conta neste endereço. O acesso é só por convite: use o e-mail em que recebeu o convite (e aceite o convite pelo link do e-mail antes, com senha ou com Google ou Microsoft) ou peça um convite ao administrador.",
         "cancelado": "Entrada cancelada no provedor. Tente de novo ou use outra forma de entrar."
       }
     },
@@ -49,7 +49,13 @@
       "criarSenha": "Crie uma senha (mínimo 12 caracteres)",
       "repitaSenha": "Repita a senha",
       "aceitar": "Aceitar convite",
-      "aceitando": "Aceitando..."
+      "aceitando": "Aceitando...",
+      "social": {
+        "texto": "Ou aceite com a sua conta Google ou Microsoft, sem criar senha. Escolha no provedor a conta com o mesmo e-mail do convite.",
+        "emailDiferente": "Não foi possível aceitar o convite com esta conta: o e-mail confirmado pelo provedor não é o e-mail do convite. Escolha no Google ou na Microsoft a conta com o e-mail em que recebeu o convite, ou aceite pelo formulário deste convite.",
+        "cancelado": "Aceite cancelado no provedor. Tente de novo ou aceite pelo formulário deste convite.",
+        "naoAceito": "Não foi possível aceitar o convite com o provedor. Tente de novo ou aceite pelo formulário deste convite."
+      }
     },
     "link": {
       "sobre": "Link de acesso",
@@ -168,7 +174,11 @@
         "microsoft": "Microsoft"
       },
       "emBreve": "a entrada com {provedor} não está configurada neste ambiente (demonstração). Use e-mail e senha, passkey ou o link por e-mail.",
-      "indisponivel": "Entrada com este provedor indisponível no momento. Use e-mail e senha, passkey ou o link por e-mail."
+      "indisponivel": "Entrada com este provedor indisponível no momento. Use e-mail e senha, passkey ou o link por e-mail.",
+      "aceitar": {
+        "google": "Aceitar com Google",
+        "microsoft": "Aceitar com Microsoft"
+      }
     },
     "senha": {
       "esqueci": "Esqueci minha senha",
