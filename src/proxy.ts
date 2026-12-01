@@ -2,6 +2,13 @@ import { NextResponse, type NextRequest } from "next/server";
 import { auth } from "@/server/auth/auth";
 import { resolverArea } from "@/server/enderecos";
 import { COOKIE_RETORNO_OAUTH, destinoDoRetorno } from "@/server/services/oauth-mcp";
+import { cabecalhosDasPaginas } from "@/server/cabecalhos-de-seguranca";
+
+/** CSP, frame-ancestors, nosniff, HSTS (produção) e Permissions-Policy em toda página (M1). */
+function comCabecalhos(r: NextResponse): NextResponse {
+  for (const [k, v] of Object.entries(cabecalhosDasPaginas())) r.headers.set(k, v);
+  return r;
+}
 
 /**
  * Roteamento por endereço (ADR-0011): cada host é reescrito para a pasta da
@@ -16,7 +23,8 @@ import { COOKIE_RETORNO_OAUTH, destinoDoRetorno } from "@/server/services/oauth-
  */
 export async function proxy(request: NextRequest) {
   const area = resolverArea(request.headers.get("host"));
-  if (area.tipo === "invalido") return new NextResponse("Endereço não encontrado.", { status: 404 });
+  if (area.tipo === "invalido")
+    return comCabecalhos(new NextResponse("Endereço não encontrado.", { status: 404 }));
 
   const temSessao = request.cookies.getAll().some((c) => c.name.endsWith("app.session_token"));
   const navegacao = request.method === "GET" && (request.headers.get("accept") ?? "").includes("text/html");
@@ -24,7 +32,7 @@ export async function proxy(request: NextRequest) {
   if (area.tipo === "tenant" && retorno && temSessao && navegacao && request.nextUrl.pathname === "/") {
     const r = NextResponse.redirect(new URL(retorno, request.url));
     r.cookies.delete(COOKIE_RETORNO_OAUTH);
-    return r;
+    return comCabecalhos(r);
   }
 
   const prefixo = area.tipo === "console" ? "/console" : area.tipo === "tenant" ? `/t/${area.slug}` : "/raiz";
@@ -36,7 +44,7 @@ export async function proxy(request: NextRequest) {
     const r = await auth.api.getSession({ headers: request.headers, asResponse: true });
     for (const c of r.headers.getSetCookie()) resposta.headers.append("set-cookie", c);
   }
-  return resposta;
+  return comCabecalhos(resposta);
 }
 
 export const config = {
