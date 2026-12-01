@@ -9,6 +9,7 @@ export type VersaoDoBacklog = "cliente" | "futura";
 
 export const BACKLOG_NAS_TELAS = {
   valuation: [
+    { chave: "betaPorEscritorio", versao: "cliente" },
     { chave: "provedorDeMercado", versao: "futura" },
     { chave: "integracaoContabil", versao: "futura" },
   ],
@@ -37,7 +38,6 @@ export const BACKLOG_NAS_TELAS = {
     { chave: "modelosDePerfis", versao: "futura" },
   ],
   apisEIa: [
-    { chave: "mcpPorVoz", versao: "cliente" },
     { chave: "integracoesExternas", versao: "cliente" },
     { chave: "iaEtapa2", versao: "cliente" },
   ],

@@ -103,13 +103,18 @@ de referência de beta e prêmios no console. Detalhes em `dominio.md`.
 - [ ] [Acesso] Aceitar o convite entrando com Google ou Microsoft (hoje o
       convite é aceito pelo link do e-mail, com senha; depois, o login
       social funciona).
-- [ ] [Mensagens] Opção "Enviar também por e-mail" na tela da mensagem
-      (a decidir: o texto vai no e-mail ou só o link).
 
 ### Esforço M
 
-- [ ] [Valuation] Tabela de referência de beta e prêmios no console da
-      RGRUBER, sugerida no WACC por componentes (decisão acima).
+- [ ] [Valuation] **Tabela de beta e prêmios também por escritório**
+      (decisão de 2026-12-01: opção C; prevista para a semana de
+      2026-12-07). A tabela da RGRUBER no console continua sendo o padrão;
+      cada escritório pode ter a sua em Configurações → Valuation (com
+      atalho na aba WACC do valuation), que vale no lugar da padrão número
+      a número. Permissão nova "Valuation × referências de mercado". No
+      WACC, cada número sugerido mostra a fonte ("RGRUBER" ou "do
+      escritório") e a data. Alternativas descartadas: só no console (A) e
+      só por escritório (B).
 - [ ] [Primeiro acesso] **Tour guiado no primeiro acesso:** balões em
       passos ("Passo 1 de 7"), com título, explicação curta, "Próximo" e
       "Pular tour", apontando as áreas principais (painel, menu, negócios,
