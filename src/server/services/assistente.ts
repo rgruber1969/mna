@@ -2,7 +2,7 @@ import { estaLigada } from "@/config/funcionalidades";
 import { tradutor, type ErroDeServico } from "@/i18n/servidor";
 import { exigirTenant, type Acesso, type AcessoTenant } from "./acesso";
 import { buscarDocumentos } from "./busca-de-documentos";
-import { perguntarComIa } from "./assistente-ia";
+import { iaAtiva, perguntarComIa, type ChamadaDaIa, type SemIa } from "./assistente-ia";
 import { auditar } from "./empresas";
 import { quadroDeNegocios, type CartaoDoQuadro } from "./negocios-kanban";
 import { ofertasDoNegocio } from "./ofertas";
@@ -11,14 +11,19 @@ import { pedidosDoNegocio } from "./pedidos";
 import { totalNominal } from "@/config/ofertas";
 
 /**
- * "Pergunte ao sistema" (tela principal). Com a IA externa ligada no tenant
- * (ADR-0023), responde pelo motor de IA (assistente-ia.ts); senão, ou se a IA
- * falhar, pelo motor **local**, sem IA, descrito a seguir. Reconhece por
- * palavras-chave alguns tipos de pergunta e responde com os dados reais da
- * pessoa, pelos mesmos serviços e permissões das telas (nada sai do
- * servidor). Pergunta que não reconhece recebe a lista do que sabe
- * responder. A versão com IA (pelo MCP) usará as mesmas respostas como
- * ferramentas (backlog).
+ * "Pergunte ao sistema" (tela principal e Ctrl K). Toda pergunta é
+ * respondida **primeiro pelo motor local**, sem IA e sem custo (decisão
+ * menor "IA sob demanda", 2026-12-01): reconhece por palavras-chave alguns
+ * tipos de pergunta e responde com os dados reais da pessoa, pelos mesmos
+ * serviços e permissões das telas (nada sai do servidor). Pergunta que não
+ * reconhece recebe a lista do que sabe responder.
+ *
+ * Com a IA externa ligada no tenant e a chave configurada (ADR-0023), a
+ * resposta vem com `podeMelhorar` e a tela mostra "Melhorar resposta com
+ * IA". Só ao clicar, `melhorarRespostaComIa` refaz a mesma pergunta pela IA
+ * (apelidos, ferramentas com as permissões de quem pergunta, limite diário,
+ * consumo e auditoria sem texto). Se a IA falhar, a tela mantém a resposta
+ * local, com aviso.
  */
 
 export type ItemDaResposta = { rotulo: string; detalhe?: string; href?: string };
@@ -29,9 +34,12 @@ export type RespostaDoAssistente = {
   itens: ItemDaResposta[];
   /** Motor que respondeu: IA externa (ADR-0023) ou local (palavras-chave, sem IA). */
   motor: "ia" | "local";
-  /** Por que a IA não respondeu (tenant com IA ligada): limite do dia ou provedor fora do ar. */
-  semIa?: "limite" | "falha";
+  /** IA ligada no tenant e chave configurada: a tela oferece "Melhorar resposta com IA". */
+  podeMelhorar?: boolean;
 };
+
+/** Resultado do "Melhorar resposta com IA": a resposta da IA ou o motivo de não ter vindo. */
+export type RespostaMelhorada = RespostaDoAssistente | SemIa;
 export type TipoDePergunta =
   | "atrasados"
   | "tarefas"
@@ -114,35 +122,52 @@ export async function responderPergunta(
   if (texto.length < 3) return { erro: "assistente.erros.curta" };
   const tr = await tradutor();
   const t = (k: string, p?: Record<string, string | number>) => tr(`assistente.respostas.${k}`, p);
-  const ia = await perguntarComIa(a, texto);
-  if (!("semIa" in ia)) {
-    // Auditoria sem o texto da pergunta nem da resposta: motor, modelo e consultas feitas.
-    await auditar(a, "assistente.pergunta", "tenant", a.tenant.id, {
-      tipo: "ia",
-      motor: "ia",
-      modelo: ia.modelo,
-      ferramentas: ia.ferramentas.join(","),
-    });
-    return {
-      tipo: "ia",
-      motor: "ia",
-      texto: ia.texto,
-      itens: ia.negocios.map((n) => ({ rotulo: n.nome, href: `/negocios/${n.id}` })),
-    };
-  }
   const tipo = tipoDaPergunta(texto);
   const resposta = await responder(a, tipo, texto, t);
-  const semIa = ia.semIa === "limite" || ia.semIa === "falha" ? ia.semIa : undefined;
   // Auditoria sem o texto da pergunta (pode conter dados pessoais): só o tipo reconhecido.
-  await auditar(a, "assistente.pergunta", "tenant", a.tenant.id, {
-    tipo: resposta.tipo,
-    motor: "local",
-    semIa: ia.semIa,
-  });
-  return { ...resposta, motor: "local", ...(semIa ? { semIa } : {}) };
+  await auditar(a, "assistente.pergunta", "tenant", a.tenant.id, { tipo: resposta.tipo, motor: "local" });
+  return { ...resposta, motor: "local", podeMelhorar: await iaAtiva(a) };
 }
 
-type RespostaLocal = Omit<RespostaDoAssistente, "motor" | "semIa">;
+/**
+ * "Melhorar resposta com IA": refaz a mesma pergunta pela IA externa, só
+ * quando a pessoa clica (ADR-0023, etapa 1). O consumo é gravado em
+ * `perguntarComIa`; a auditoria não leva o texto da pergunta nem da resposta.
+ */
+export async function melhorarRespostaComIa(
+  acesso: Acesso | null,
+  pergunta: string,
+  opcoes: { chamar?: ChamadaDaIa; ignorarLimite?: boolean } = {},
+): Promise<RespostaMelhorada | ErroDeServico> {
+  const a = exigirTenant(acesso);
+  if (!estaLigada("assistente")) return { erro: "assistente.erros.desligado" };
+  const texto = pergunta.trim().slice(0, 300);
+  if (texto.length < 3) return { erro: "assistente.erros.curta" };
+  const ia = await perguntarComIa(a, texto, opcoes);
+  if ("semIa" in ia) {
+    await auditar(a, "assistente.pergunta", "tenant", a.tenant.id, {
+      tipo: "ia",
+      motor: "local",
+      semIa: ia.semIa,
+    });
+    return ia;
+  }
+  // Motor, modelo e consultas feitas; sem o texto.
+  await auditar(a, "assistente.pergunta", "tenant", a.tenant.id, {
+    tipo: "ia",
+    motor: "ia",
+    modelo: ia.modelo,
+    ferramentas: ia.ferramentas.join(","),
+  });
+  return {
+    tipo: "ia",
+    motor: "ia",
+    texto: ia.texto,
+    itens: ia.negocios.map((n) => ({ rotulo: n.nome, href: `/negocios/${n.id}` })),
+  };
+}
+
+type RespostaLocal = Omit<RespostaDoAssistente, "motor" | "podeMelhorar">;
 
 async function responder(
   a: AcessoTenant,

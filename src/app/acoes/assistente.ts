@@ -3,7 +3,12 @@
 import { headers } from "next/headers";
 import { traduzirErro } from "@/i18n/servidor";
 import { obterAcesso } from "@/server/services/acesso";
-import { responderPergunta, type RespostaDoAssistente } from "@/server/services/assistente";
+import {
+  melhorarRespostaComIa,
+  responderPergunta,
+  type RespostaDoAssistente,
+} from "@/server/services/assistente";
+import type { SemIa } from "@/server/services/assistente-ia";
 
 /** "Pergunte ao sistema": só repassa para a camada de serviços (ADR-0004). */
 export async function perguntarAoSistemaAcao(
@@ -11,6 +16,15 @@ export async function perguntarAoSistemaAcao(
 ): Promise<{ erro?: string; resposta?: RespostaDoAssistente }> {
   const r = await responderPergunta(await obterAcesso(new Headers(await headers())), pergunta);
   return "erro" in r ? { erro: await traduzirErro(r) } : { resposta: r };
+}
+
+/** "Melhorar resposta com IA": só quando a pessoa clica; refaz a mesma pergunta pela IA (ADR-0023). */
+export async function melhorarRespostaComIaAcao(
+  pergunta: string,
+): Promise<{ erro?: string; resposta?: RespostaDoAssistente; semIa?: SemIa["semIa"] }> {
+  const r = await melhorarRespostaComIa(await obterAcesso(new Headers(await headers())), pergunta);
+  if ("erro" in r) return { erro: await traduzirErro(r) };
+  return "semIa" in r ? { semIa: r.semIa } : { resposta: r };
 }
 
 /** Ícone de consumo da IA: administrador vê tokens e custo; os demais, só quantos usos restam. */
