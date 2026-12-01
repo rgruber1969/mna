@@ -18,6 +18,9 @@ import path from "node:path";
 import { GUIA_DA_API } from "./guia-da-api";
 import { completarExemplos } from "./exemplos";
 import { protocolo, resolverArea } from "@/server/enderecos";
+import { HTTPException } from "hono/http-exception";
+import { randomUUID } from "node:crypto";
+import { resumoDoErro } from "@/server/log-seguro";
 
 /** Origem (protocolo + host) do pedido, só se o host for um endereço válido da aplicação. */
 const origemDoPedido = (host: string | undefined) =>
@@ -28,6 +31,17 @@ const origemDoPedido = (host: string | undefined) =>
  * esquemas Zod. As rotas só validam a entrada e chamam a camada de serviços.
  */
 export const api = new OpenAPIHono().basePath("/api");
+
+/**
+ * Erro inesperado (M3): o log leva só o tipo, o código do Postgres e um id de
+ * correlação (nunca mensagem, consulta ou parâmetros); a resposta é genérica.
+ */
+api.onError((err, c) => {
+  if (err instanceof HTTPException) return err.getResponse();
+  const id = randomUUID();
+  console.error("[api] erro inesperado", JSON.stringify({ id, rota: c.req.routePath, ...resumoDoErro(err) }));
+  return c.json({ erro: "erro_interno", id }, 500);
+});
 
 const StatusSchema = z
   .object({
