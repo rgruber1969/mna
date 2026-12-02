@@ -1288,6 +1288,50 @@ Aba **Pedidos** no negócio, sem recortes da proposta acima:
   lado. Quem criou e os administradores sempre veem; só eles editam e
   excluem. A outra parte nunca vê. Auditado, sem o texto.
 
+### Envio para fora do sistema (construído em 2026-12-02)
+
+Manda versões do data room (e-book e OnePager também são versões do data
+room) a quem não usa o sistema, **por link com prazo** (decisão do responsável
+em 2026-12-02, alternativa A; a B, anexo no e-mail, ficou no backlog).
+
+* **Quem monta:** quem tem "Documentos × enviar para fora" e está do lado
+  vendedor. Escolhe as versões, o destinatário (nome e e-mail), uma mensagem
+  curta e o prazo (padrão 7 dias, máximo 30, contado da aprovação). Só entram
+  versões "Disponíveis" (antivírus) que a pessoa vê (lista de acesso),
+  pode baixar e pode enviar para fora na etapa do documento; e-book e OnePager
+  só depois de liberados e para quem pode liberar. Negócio concluído ou
+  encerrado não cria envio.
+* **Aprovação:** o envio nasce "Aguardando aprovação" e os coordenadores do
+  vendedor são avisados no sino. Aprova (ou recusa) um Coordenador do negócio
+  do lado vendedor ou administrador; quem montou não aprova o próprio envio,
+  salvo administrador. Ao aprovar, os arquivos precisam continuar disponíveis.
+* **O que sai:** e-mail com o link (`/e/<token>` no endereço do tenant), a
+  mensagem de quem montou e a validade; **nenhum arquivo anexado**, nem o
+  nome dos arquivos. Sem e-mail entregue, o envio volta a "aguardando".
+* **Página pública (sem login):** pede um código de 6 dígitos mandado ao
+  mesmo e-mail (validade de 10 minutos, uso único); com o código certo abre uma
+  sessão de 30 minutos (cookie httpOnly restrito ao link) e lista os arquivos
+  para baixar. Limites (`limite-de-uso.ts`): 5 erros de código por 15 minutos
+  por envio (e 20 por IP) e 5 pedidos de código por hora por envio (e 20 por
+  IP). Link inexistente, expirado ou revogado mostra a mesma mensagem. A página
+  mostra só o nome do escritório, a mensagem e os arquivos (nunca o negócio, as
+  empresas nem outras pessoas), sem cache, sem referenciador e sem indexação,
+  além dos cabeçalhos de segurança de toda página.
+* **Segurança dos dados:** token do link, código e sessão guardados só como
+  hash; cada download exige arquivo ainda "Disponível" na hora. O e-mail e o
+  nome do destinatário são dados pessoais (`dados-pessoais.md`).
+* **Situações:** aguardando aprovação, enviado, expirado (pela data), revogado
+  e recusado. **Revogar** a qualquer momento (quem montou, coordenador do
+  vendedor ou administrador): o link e a sessão deixam de valer na hora.
+* **Registro:** cada download guarda data e item (sem IP nem dado de quem
+  baixou); toda ação (montar, aprovar, recusar, revogar, código enviado,
+  errado ou bloqueado, acesso liberado, download) é auditada, sem e-mail nem
+  nome do destinatário.
+* **Telas:** aba "Envios externos" no negócio (lista com situação, downloads
+  e as ações Aprovar, Recusar e Revogar) e "Enviar para fora" no data room
+  (com os documentos marcados) e no menu da gaveta de materiais, que abrem o
+  formulário já com a seleção.
+
 ## Pendências de domínio
 
 * Gatilhos de tarefas automáticas (a informar).

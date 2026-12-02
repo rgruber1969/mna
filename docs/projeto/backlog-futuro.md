@@ -63,7 +63,10 @@ lançamento das apurações mensais dos honorários variáveis no contrato (aba
 "Apurações": horas ou base do mês, limite mensal, aviso ao financeiro); CPF nos modelos de contrato (adendo de 2026-12-02 ao
 ADR-0007: tag de CPF só em template de contrato, preenchida só para quem vê
 dado sensível, auditada e com o documento gerado de acesso restrito a quem
-gerou).
+gerou); envio para fora do sistema por link com prazo (documentos do data
+room, e-book e OnePager a quem não usa o sistema: aprovação de um coordenador
+do vendedor, página pública com código de 6 dígitos por e-mail, revogação,
+downloads registrados e auditados; permissão "Documentos × enviar para fora").
 Detalhes em `dominio.md`.
 
 ## Decisões tomadas (a implementar)
@@ -159,10 +162,11 @@ Detalhes em `dominio.md`.
       ou PIN (passkey):** antes de excluir, baixar ou mostrar dados
       sensíveis e trocar permissões, pedir a passkey de novo (confirmação
       recente), com auditoria.
-- [ ] [Materiais] **Envio para fora do sistema:** mandar documentos,
-      pedidos de documentos, e-book e OnePager por e-mail a quem não usa o
-      sistema, com aprovação antes do envio, registro do que foi enviado e
-      a quem, e auditoria.
+- [ ] [Materiais] **Envio para fora, o que sobrou:** o envio por link com
+      prazo já cobre versões do data room, e-book e OnePager (concluído em
+      2026-12-02). Faltam o **pedido de documentos** (planilha respondida) como
+      item do envio, o envio por **anexo no e-mail** (alternativa B, não
+      escolhida) e o aviso por e-mail ao aprovador (hoje só o sino).
 - [ ] [Cadastro por documento, ADR-0021] Leitura por IA (contratos sociais,
       documentos de identidade, nomes, cargos e participações), quando
       houver provedor aprovado para dados pessoais (etapa 2 da IA externa).
