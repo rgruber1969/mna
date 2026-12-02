@@ -6,7 +6,9 @@
  * mensagens (`templates.catalogo.<chave>`, com "_" no lugar de "."). Usado
  * no servidor (preenchimento e conferência) e na tela (ajuda e revisão).
  *
- * Dados pessoais: nome, cargo e e-mail de pessoas entram; CPF e RG nunca.
+ * Dados pessoais: nome, cargo e e-mail de pessoas entram; RG nunca. CPF só no
+ * destino Contrato (ADR-0007, adendo de 2026-12-02): listas de representantes
+ * das partes, preenchidas só para quem vê dado sensível.
  */
 
 /**
@@ -28,7 +30,16 @@ export const ehMaterial = (alvo: string): alvo is MaterialDeTemplate =>
 export const ehTeaser = (alvo: string) => alvo.endsWith("_teaser");
 
 /** Natureza do valor (orienta a revisão no modo genérico: CNPJ, data, valor em R$). */
-export type TipoDaTag = "texto" | "numero" | "data" | "valor" | "cnpj";
+export type TipoDaTag = "texto" | "numero" | "data" | "valor" | "cnpj" | "cpf";
+
+/** Único destino que aceita tag de CPF (ADR-0007, adendo de 2026-12-02). */
+export const ALVO_COM_CPF = "contrato" as const;
+export const aceitaCpf = (alvo: string) => alvo === ALVO_COM_CPF;
+/** Campo de CPF numa tag (`cpf`, `pessoa.cpf` ou item de lista `lista.0.cpf`). */
+export const ehCampoDeCpf = (campo: string) => campo === "cpf" || campo.endsWith(".cpf");
+/** O modelo tem alguma tag de CPF (simples, de item de lista ou campo dentro de repetição)? */
+export const temTagDeCpf = (tags: { simples: string[]; listas: Record<string, string[]> }) =>
+  tags.simples.some(ehCampoDeCpf) || Object.values(tags.listas).some((fs) => fs.some(ehCampoDeCpf));
 
 /** Assuntos da ajuda, na ordem em que aparecem. */
 export const ASSUNTOS = [
@@ -90,6 +101,8 @@ const PESSOA: [string, TipoDaTag][] = [
   ["email", "texto"],
   ["empresa", "texto"],
 ];
+/** Pessoa com CPF: só no destino Contrato (ADR-0007, adendo de 2026-12-02). */
+const PESSOA_COM_CPF: [string, TipoDaTag][] = [...PESSOA, ["cpf", "cpf"]];
 /** Valor em reais e por extenso. */
 const reais = (campo: string): [string, TipoDaTag][] => [
   [campo, "valor"],
@@ -306,6 +319,9 @@ export const CATALOGO: Record<AlvoDoTemplate, { tags: TagDoCatalogo[]; listas: L
     listas: [
       lista("contratantes", "partes", EMPRESA_NA_LISTA),
       lista("contratadas", "partes", EMPRESA_NA_LISTA),
+      // Sócios e representantes de cada parte, com CPF (só aqui; preenchido só com a permissão).
+      lista("representantesContratantes", "partes", PESSOA_COM_CPF),
+      lista("representantesContratadas", "partes", PESSOA_COM_CPF),
     ],
   },
 };

@@ -2650,6 +2650,117 @@ describe("templates de documentos (ADR-0027)", () => {
     await tp.excluirTemplate(g, criado.id);
   });
 
+  it("CPF em template de contrato (ADR-0007, adendo de 2026-12-02): só em contrato, só com permissão, auditado e restrito", async () => {
+    const tp = await import("./templates");
+    const { docxDeParagrafos } = await import("@/server/arquivos/docx-simples");
+    const { paragrafosDoModelo } = await import("@/server/templates/motor");
+    const { criarPessoa, pessoaVazia } = await import("./pessoas");
+    const { lerArquivo } = await import("@/server/arquivos/armazenamento");
+    const g = acesso("gestor");
+    const adm = acesso("admin", true);
+    const CPF = "529.982.247-25";
+    const [{ id: tipoId }] = (
+      await dono.query(`select id from tipo_vinculo where tenant_id = $1 and padrao = 'socio'`, [tenantId])
+    ).rows as { id: string }[];
+    const pessoa = await criarPessoa(adm, { ...pessoaVazia, nome: "Socio Representante", cpf: CPF });
+    if (!("id" in pessoa)) throw new Error(pessoa.erro);
+    await adicionarVinculo(adm, {
+      pessoaId: pessoa.id,
+      empresaId: vendedora,
+      tipoId,
+      cargo: "Sócio administrador",
+      percentual: "",
+    });
+    const modelo = docxDeParagrafos([
+      { texto: "{{#representantesContratantes}}" },
+      { texto: "Representante: {{nome}}, CPF {{cpf}}" },
+      { texto: "{{/representantesContratantes}}" },
+    ]);
+    // Fora de contrato a tag de CPF é recusada (prévia e cadastro).
+    expect(await tp.criarTemplate(g, { nome: "CPF fora", alvo: "negocio" }, modelo, "x.docx")).toEqual({
+      erro: "templates.erros.cpfForaDeContrato",
+    });
+    expect(await tp.previaDoTemplate(g, { alvo: "oferta", modo: "generico" }, modelo, "x.docx")).toEqual({
+      erro: "templates.erros.cpfForaDeContrato",
+    });
+    const criado = await tp.criarTemplate(g, { nome: "Procuração", alvo: "contrato" }, modelo, "p.docx");
+    if ("erro" in criado) throw new Error(criado.erro);
+    expect(criado.foraDoCatalogo).toEqual([]);
+    // Trocar o destino para outro que não é contrato também é recusado.
+    expect(await tp.editarTemplate(g, criado.id, { nome: "Procuração", alvo: "negocio" })).toEqual({
+      erro: "templates.erros.cpfForaDeContrato",
+    });
+    const tela = await tp.telaDeTemplates(g);
+    if ("erro" in tela) throw new Error(tela.erro);
+    const contrato = tela.contratos.find((c) => c.nome.startsWith("Mandato de venda"));
+    if (!contrato) throw new Error("sem contrato");
+    const auditorias = async () =>
+      (
+        await dono.query(
+          `select detalhes::text as d from evento_auditoria where tenant_id = $1 and tipo = 'pessoa.dados_sensiveis.vistos' and alvo_id = $2 and detalhes->>'templateId' = $3`,
+          [tenantId, pessoa.id, criado.id],
+        )
+      ).rows as { d: string }[];
+    const textoDe = async (arquivoId: string) => {
+      const [arq] = (await dono.query("select chave from contrato_arquivo where id = $1", [arquivoId]))
+        .rows as { chave: string }[];
+      return paragrafosDoModelo((await lerArquivo(arq.chave))!).join("\n");
+    };
+
+    // Com a permissão: preenche, audita (sem o valor) e restringe o arquivo a quem gerou.
+    expect(await tp.avisosDaGeracao(g, criado.id)).toEqual({ cpfEmBranco: false });
+    const gerado = await tp.gerarDoTemplate(g, criado.id, contrato.id);
+    if ("erro" in gerado || gerado.alvo !== "contrato") throw new Error("gerar");
+    expect(gerado).toMatchObject({ restrito: true, cpfEmBranco: false });
+    expect(await textoDe(gerado.arquivoId)).toContain(`Representante: Socio Representante, CPF ${CPF}`);
+    const vistos = await auditorias();
+    expect(vistos).toHaveLength(1);
+    expect(vistos[0].d).not.toContain("529");
+    const [arquivo] = (
+      await dono.query("select acesso_restrito, enviado_por from contrato_arquivo where id = $1", [
+        gerado.arquivoId,
+      ])
+    ).rows;
+    expect(arquivo).toEqual({ acesso_restrito: true, enviado_por: contas.gestor });
+    // Só quem gerou vê, baixa e edita; outro participante do contrato não vê o arquivo.
+    const idsDe = async (nome: string) =>
+      ((await obterContrato(acesso(nome), contrato.id))?.arquivosLista ?? []).map((x) => x.id);
+    expect(await idsDe("gestor")).toContain(gerado.arquivoId);
+    expect(await idsDe("advv2")).not.toContain(gerado.arquivoId);
+    expect(await linkDoArquivoDoContrato(acesso("advv2"), gerado.arquivoId)).toEqual({
+      erro: "contratos.erros.naoEncontrado",
+    });
+    expect(await linkDoArquivoDoContrato(g, gerado.arquivoId)).toHaveProperty("url");
+
+    // Sem a permissão de ver dado sensível: o CPF fica em branco, a tela avisa e nada é restrito nem auditado.
+    const tirarEditar = async (editar: boolean) =>
+      dono.query(
+        `update perfil set matriz = jsonb_set(matriz, '{empresas}', $2::jsonb) where tenant_id = $1 and padrao = 'gestor-contratante' and camada = 'tenant'`,
+        [
+          tenantId,
+          JSON.stringify(
+            editar ? ["ver", "criar", "editar", "excluir", "baixar"] : ["ver", "criar", "excluir", "baixar"],
+          ),
+        ],
+      );
+    await tirarEditar(false);
+    // Acesso novo: a matriz de permissões fica guardada no objeto de acesso durante a requisição.
+    const semEditar = acesso("gestor");
+    try {
+      expect(await tp.avisosDaGeracao(semEditar, criado.id)).toEqual({ cpfEmBranco: true });
+      const semPermissao = await tp.gerarDoTemplate(semEditar, criado.id, contrato.id);
+      if ("erro" in semPermissao || semPermissao.alvo !== "contrato") throw new Error("gerar sem permissão");
+      expect(semPermissao).toMatchObject({ restrito: false, cpfEmBranco: true });
+      const texto = await textoDe(semPermissao.arquivoId);
+      expect(texto).toContain("Representante: Socio Representante, CPF");
+      expect(texto).not.toContain("529");
+      expect(await auditorias()).toHaveLength(1);
+    } finally {
+      await tirarEditar(true);
+    }
+    await tp.excluirTemplate(g, criado.id);
+  });
+
   it("PDF é recusado sem o servidor de edição configurado", async () => {
     const tp = await import("./templates");
     const { pdfComTexto } = await import("@/testes/pdf-de-teste");

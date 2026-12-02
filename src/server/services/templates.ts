@@ -6,10 +6,12 @@ import { estaLigada } from "@/config/funcionalidades";
 import {
   ALVOS_DE_TEMPLATE,
   TIPOS_DE_CAMPO_LIVRE,
+  aceitaCpf,
   codigoValido,
   ehMaterial,
   type MaterialDeTemplate,
   nomeLivreValido,
+  temTagDeCpf,
   type AlvoDoTemplate,
   type CampoLivre,
 } from "@/config/templates";
@@ -37,6 +39,7 @@ import { AcessoNegado, exigirTenant, type Acesso, type AcessoTenant } from "./ac
 import { soDigitos } from "@/config/documentos";
 import { verificarArquivo } from "./antivirus";
 import {
+  arquivoLiberadoPara,
   concluirArquivoDoContrato,
   iniciarArquivoDoContrato,
   listarContratos,
@@ -53,6 +56,7 @@ import {
   dadosDoContrato,
   dadosDoMaterial,
   dadosDoNegocio,
+  podeVerDadoSensivel,
   valoresDoRegistro,
   valoresLivres,
   type OpcoesDoMaterial,
@@ -254,6 +258,7 @@ export async function previaDoTemplate(
   if ("erro" in enviado) return enviado;
   const tags = tagsDoModelo(enviado.docx);
   if ("erro" in tags) return erroDoModelo(tags);
+  if (!aceitaCpf(alvo) && temTagDeCpf(tags)) return { erro: "templates.erros.cpfForaDeContrato" };
   const paragrafos = paragrafosDoModelo(enviado.docx);
   return {
     achados:
@@ -309,7 +314,7 @@ const DadosDoTemplate = z.object({
     .default([]),
 });
 
-/** CPF nunca vira tag (ADR-0007): trecho com cara de CPF é recusado na troca. */
+/** CPF nunca vira tag por troca (ADR-0007): trecho com cara de CPF é recusado; a tag de CPF vai escrita no modelo (só em contrato). */
 const PARECE_CPF = /(?<!\d)\d{3}\.?\d{3}\.?\d{3}-?\d{2}(?!\d)/;
 
 /**
@@ -348,6 +353,8 @@ export async function criarTemplate(
   if ("erro" in trocado) return erroDoModelo(trocado);
   const tags = tagsDoModelo(trocado.conteudo);
   if ("erro" in tags) return erroDoModelo(tags);
+  // CPF só em template de contrato (ADR-0007, adendo de 2026-12-02).
+  if (!aceitaCpf(d.alvo) && temTagDeCpf(tags)) return { erro: "templates.erros.cpfForaDeContrato" };
   // Guarda só os campos livres que ficaram no modelo.
   const usadas = new Set([...tags.simples, ...Object.values(tags.listas).flat()]);
   const camposLivres: CampoLivre[] = d.livres
@@ -379,6 +386,14 @@ export async function criarTemplate(
   return { id, trocadas: trocado.trocadas, foraDoCatalogo: tagsForaDoCatalogo(d.alvo, tags, camposLivres) };
 }
 
+/** O arquivo do modelo tem alguma tag de CPF? (arquivo ilegível: não.) */
+async function modeloTemTagDeCpf(chave: string): Promise<boolean> {
+  const arquivo = await lerArquivo(chave);
+  if (!arquivo) return false;
+  const tags = tagsDoModelo(arquivo);
+  return !("erro" in tags) && temTagDeCpf(tags);
+}
+
 async function linha(a: AcessoTenant, id: string) {
   if (!z.uuid().safeParse(id).success) return null;
   const [x] = await comTenant(a.tenant.id, (tx) =>
@@ -405,6 +420,8 @@ export async function editarTemplate(
     };
   const x = await linha(a, id);
   if (!x) return { erro: "templates.erros.templateInexistente" };
+  if (!aceitaCpf(p.data.alvo) && (await modeloTemTagDeCpf(x.chave)))
+    return { erro: "templates.erros.cpfForaDeContrato" };
   await comTenant(a.tenant.id, (tx) =>
     tx
       .update(templateDocumento)
@@ -444,6 +461,23 @@ export async function linkDoTemplate(
   return { url: await gerarLinkDeDownload(x.chave, x.nomeArquivo) };
 }
 
+/**
+ * Aviso antes de gerar: o template tem tag de CPF e quem gera não pode ver
+ * dado sensível, então o CPF sairá em branco (ADR-0007, adendo de 2026-12-02).
+ */
+export async function avisosDaGeracao(
+  acesso: Acesso | null,
+  templateId: string,
+): Promise<{ cpfEmBranco: boolean } | ErroDeServico> {
+  const a = exigirTenant(acesso);
+  if (!estaLigada("templatesDocx")) return desligada;
+  const t = await linha(a, templateId);
+  if (!t) return { erro: "templates.erros.templateInexistente" };
+  if (!aceitaCpf(t.alvo)) return { cpfEmBranco: false };
+  const comCpf = await modeloTemTagDeCpf(t.chave);
+  return { cpfEmBranco: comCpf && !(await podeVerDadoSensivel(a)) };
+}
+
 // --- Gerar o documento -----------------------------------------------------------------------
 
 export type FormatoGerado = "docx" | "pdf";
@@ -458,7 +492,17 @@ export type DocumentoGerado =
       nomeArquivo: string;
       formato: FormatoGerado;
     }
-  | { alvo: "contrato"; contratoId: string; arquivoId: string; nomeArquivo: string; formato: FormatoGerado }
+  | {
+      alvo: "contrato";
+      contratoId: string;
+      arquivoId: string;
+      nomeArquivo: string;
+      formato: FormatoGerado;
+      /** O template tem CPF e quem gerou não pode ver dado sensível: o CPF saiu em branco. */
+      cpfEmBranco: boolean;
+      /** Arquivo com CPF: acesso restrito a quem gerou. */
+      restrito: boolean;
+    }
   | {
       alvo: "material";
       dealId: string;
@@ -474,9 +518,10 @@ async function dadosDoRegistro(
   alvo: AlvoDoTemplate,
   id: string,
   material?: Omit<OpcoesDoMaterial, "material">,
+  comCpf = false,
 ) {
   if (alvo === "negocio") return dadosDoNegocio(a, id);
-  if (alvo === "contrato") return dadosDoContrato(a, id);
+  if (alvo === "contrato") return dadosDoContrato(a, id, { comCpf });
   // Materiais: o registro é o negócio (a versão e a identidade vêm da tela do material).
   if (ehMaterial(alvo)) return dadosDoMaterial(a, id, { ...material, material: alvo });
   const o = await acessoDaOferta(a, id);
@@ -533,15 +578,26 @@ export async function gerarDoTemplate(
   const chaveDoAlvo = material ? "negocio" : t.alvo;
   if (!z.uuid().safeParse(alvoId).success) return { erro: `templates.erros.${chaveDoAlvo}Obrigatorio` };
   const proxima = material ? await proximaVersaoDoMaterial(a, alvoId, t.alvo as MaterialDeTemplate) : null;
-  const registro = await dadosDoRegistro(a, t.alvo, alvoId, {
-    numero: proxima,
-    identidade: opcoes.material?.identidade,
-    incluiValuation: opcoes.material?.incluiValuation,
-  });
-  if (!registro) return { erro: `templates.erros.${chaveDoAlvo}Obrigatorio` };
-  if ("podeEditar" in registro && !registro.podeEditar) return semPermissao;
   const modelo = await lerArquivo(t.chave);
   if (!modelo) return { erro: "templates.erros.arquivoIndisponivel" };
+  // CPF (ADR-0007, adendo de 2026-12-02): só em contrato; fora dele o modelo é recusado.
+  const tagsDoArquivo = tagsDoModelo(modelo);
+  const comCpf = !("erro" in tagsDoArquivo) && temTagDeCpf(tagsDoArquivo);
+  if (comCpf && !aceitaCpf(t.alvo)) return { erro: "templates.erros.cpfForaDeContrato" };
+  const registro = await dadosDoRegistro(
+    a,
+    t.alvo,
+    alvoId,
+    {
+      numero: proxima,
+      identidade: opcoes.material?.identidade,
+      incluiValuation: opcoes.material?.incluiValuation,
+    },
+    comCpf,
+  );
+  if (!registro) return { erro: `templates.erros.${chaveDoAlvo}Obrigatorio` };
+  if ("podeEditar" in registro && !registro.podeEditar) return semPermissao;
+  const cpfDePessoas: string[] = "cpfDePessoas" in registro ? (registro.cpfDePessoas as string[]) : [];
   const campos = Object.fromEntries(
     Object.entries(opcoes.campos ?? {})
       .filter(([k, v]) => nomeLivreValido(k) && typeof v === "string")
@@ -549,6 +605,12 @@ export async function gerarDoTemplate(
   );
   const docx = preencherModelo(modelo, { ...registro.dados, livre: valoresLivres(t.camposLivres, campos) });
   if ("erro" in docx) return erroDoModelo(docx);
+  // O CPF foi escrito no documento: cada pessoa vai para a auditoria (sem o valor).
+  for (const pessoaId of cpfDePessoas)
+    await auditar(a, "pessoa.dados_sensiveis.vistos", "pessoa", pessoaId, {
+      templateId: t.id,
+      contratoId: alvoId,
+    });
   const base = `${paraNome(t.nome) || "documento"}-${paraNome(registro.titulo) || "gerado"}`;
   let conteudo = docx;
   let pdf: Uint8Array | null = null;
@@ -627,10 +689,12 @@ export async function gerarDoTemplate(
     });
     return { alvo: "oferta", dealId: o.dealId, ofertaId: alvoId, versaoId: r.versaoId, nomeArquivo, formato };
   }
+  const restrito = cpfDePessoas.length > 0;
   const inicio = await iniciarArquivoDoContrato(a, alvoId, {
     nomeArquivo,
     tamanho: conteudo.length,
     comentario,
+    restrito,
   });
   if ("erro" in inicio) return inicio;
   await comTenant(a.tenant.id, (tx) =>
@@ -646,8 +710,17 @@ export async function gerarDoTemplate(
     templateId: t.id,
     arquivoId: inicio.arquivoId,
     formato,
+    cpfPreenchidos: cpfDePessoas.length,
   });
-  return { alvo: "contrato", contratoId: alvoId, arquivoId: inicio.arquivoId, nomeArquivo, formato };
+  return {
+    alvo: "contrato",
+    contratoId: alvoId,
+    arquivoId: inicio.arquivoId,
+    nomeArquivo,
+    formato,
+    cpfEmBranco: comCpf && !(await podeVerDadoSensivel(a)),
+    restrito,
+  };
 }
 
 /** O que a pessoa pode fazer com templates nas telas (criar a partir de documentos; editor de Word ligado). */
@@ -702,7 +775,8 @@ export async function arquivoParaTemplate(
       tx.select().from(contratoArquivo).where(eq(contratoArquivo.id, origem.id)),
     );
     const c = x ? await obterContrato(a, x.contratoId).catch(() => null) : null;
-    if (!x || !c || !c.podeBaixar || x.situacao !== "disponivel") return naoAchou;
+    if (!x || !c || !c.podeBaixar || x.situacao !== "disponivel" || !arquivoLiberadoPara(a, x))
+      return naoAchou;
     ({ chave, nomeArquivo: nome } = x);
     alvo = "contrato";
     await auditar(a, "contrato.arquivo_baixado", "contrato", x.contratoId, {

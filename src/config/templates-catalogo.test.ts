@@ -29,3 +29,23 @@ describe("catálogo por destino (2026-11-30)", () => {
     expect(codigoValido("contrato", "{{material.codinome}}")).toBe(false);
   });
 });
+
+describe("CPF nas tags (ADR-0007, adendo de 2026-12-02)", () => {
+  it("só o destino Contrato tem tag de CPF", async () => {
+    const { ALVOS_DE_TEMPLATE, aceitaCpf, codigoValido, opcoesDeTag, temTagDeCpf } =
+      await import("./templates");
+    for (const alvo of ALVOS_DE_TEMPLATE) {
+      const comCpf = opcoesDeTag(alvo).some((o) => o.tipo === "cpf");
+      expect(comCpf, alvo).toBe(aceitaCpf(alvo));
+    }
+    expect(
+      codigoValido("contrato", "{{#representantesContratantes}}{{cpf}}{{/representantesContratantes}}"),
+    ).toBe(true);
+    expect(codigoValido("contrato", "{{representantesContratadas.0.cpf}}")).toBe(true);
+    expect(codigoValido("negocio", "{{#socios}}{{cpf}}{{/socios}}")).toBe(false);
+    expect(temTagDeCpf({ simples: ["pessoa.cpf"], listas: {} })).toBe(true);
+    expect(temTagDeCpf({ simples: ["lista.0.cpf"], listas: {} })).toBe(true);
+    expect(temTagDeCpf({ simples: [], listas: { socios: ["nome", "cpf"] } })).toBe(true);
+    expect(temTagDeCpf({ simples: ["negocio.codinome"], listas: { socios: ["nome"] } })).toBe(false);
+  });
+});

@@ -1,6 +1,6 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import { tradutor } from "@/i18n/servidor";
-import { formatarCep, formatarCnpj } from "@/config/documentos";
+import { formatarCep, formatarCnpj, formatarCpf } from "@/config/documentos";
 import { nomeDoEstado } from "@/config/estados";
 import {
   formatarPercentual,
@@ -37,6 +37,7 @@ import { etapasDoNegocio } from "./etapas";
 import { andamentoDoNegocio } from "./negocios-andamento";
 import { obterNegocio } from "./negocios";
 import { condicoesDaOferta, ofertasDoNegocio, type TermosDaOferta } from "./ofertas";
+import { descriptografar } from "./cripto/cripto";
 import { pode } from "./permissoes/verificador";
 import { valuationsDoNegocio } from "./valuations";
 
@@ -46,7 +47,9 @@ import { valuationsDoNegocio } from "./valuations";
  * (`src/config/templates.ts`). O que a pessoa não pode ver fica vazio:
  * vendedoras e nome interno só para quem vê o lado vendedor; condições só
  * de oferta que ela vê (nunca a de outra compradora); endereços, sócios,
- * cargos e e-mails só com "Empresas × ver". CPF e RG nunca entram.
+ * cargos e e-mails só com "Empresas × ver". RG nunca entra. CPF só no destino
+ * Contrato, só com a permissão de ver dado sensível (ADR-0007, adendo de
+ * 2026-12-02); sem ela o campo fica em branco.
  */
 
 type Linha = Record<string, string>;
@@ -494,13 +497,70 @@ function termosParaDados(
 
 // --- Contrato --------------------------------------------------------------------------------
 
+/** Quem pode ver dado sensível das pessoas: a mesma regra de revelar o CPF no cadastro. */
+export async function podeVerDadoSensivel(a: AcessoTenant): Promise<boolean> {
+  return a.administrador || (await pode(a, "empresas", "editar"));
+}
+
+/**
+ * Dados do contrato. Com `comCpf` (o template tem tag de CPF), o CPF dos
+ * representantes das partes é decifrado, mas só para quem pode ver dado
+ * sensível; `cpfDePessoas` lista (só ids, nunca valores) as pessoas cujo CPF
+ * foi preenchido, para a auditoria de quem gera.
+ */
 export async function dadosDoContrato(
   a: AcessoTenant,
   id: string,
-): Promise<(Registro & { podeEditar: boolean }) | null> {
+  opcoes: { comCpf?: boolean } = {},
+): Promise<(Registro & { podeEditar: boolean; cpfDePessoas: string[] }) | null> {
   const c = await obterContrato(a, id).catch(() => null);
   if (!c) return null;
   const verEmpresas = a.administrador || (await pode(a, "empresas", "ver"));
+  const verCpf = opcoes.comCpf ? await podeVerDadoSensivel(a) : false;
+  const idsDasPartes = [...new Set(c.partes.map((p) => p.empresaId))];
+  const representantes =
+    verEmpresas && idsDasPartes.length
+      ? await comTenant(a.tenant.id, (tx) =>
+          tx
+            .select({
+              pessoaId: pessoa.id,
+              nome: pessoa.nome,
+              email: pessoa.email,
+              cpfCifrado: pessoa.cpfCifrado,
+              cargo: vinculoPessoaEmpresa.cargo,
+              tipo: tipoVinculo.nome,
+              padrao: tipoVinculo.padrao,
+              empresaId: empresa.id,
+              empresa: empresa.razaoSocial,
+            })
+            .from(vinculoPessoaEmpresa)
+            .innerJoin(pessoa, eq(pessoa.id, vinculoPessoaEmpresa.pessoaId))
+            .innerJoin(tipoVinculo, eq(tipoVinculo.id, vinculoPessoaEmpresa.tipoId))
+            .innerJoin(empresa, eq(empresa.id, vinculoPessoaEmpresa.empresaId))
+            .where(inArray(vinculoPessoaEmpresa.empresaId, idsDasPartes))
+            .orderBy(asc(pessoa.nome)),
+        )
+      : [];
+  const cpfDePessoas = new Set<string>();
+  const representantesDe = (papel: "contratante" | "contratada") => {
+    const ids = new Set(c.partes.filter((p) => p.papel === papel).map((p) => p.empresaId));
+    return Promise.all(
+      representantes
+        .filter((r) => ids.has(r.empresaId) && (r.padrao === null || VINCULOS_DE_SOCIOS.has(r.padrao)))
+        .map(async (r) => {
+          let cpf = "";
+          if (verCpf && r.cpfCifrado) {
+            cpf = formatarCpf(await descriptografar(a.tenant.id, r.cpfCifrado));
+            cpfDePessoas.add(r.pessoaId);
+          }
+          return { nome: r.nome, cargo: r.cargo || r.tipo, email: r.email ?? "", empresa: r.empresa, cpf };
+        }),
+    );
+  };
+  const [doContratante, daContratada] = await Promise.all([
+    representantesDe("contratante"),
+    representantesDe("contratada"),
+  ]);
   const [dados, esc, tr] = await Promise.all([
     empresasPorId(
       a,
@@ -527,6 +587,7 @@ export async function dadosDoContrato(
   return {
     titulo: c.titulo,
     podeEditar: c.podeEditar,
+    cpfDePessoas: [...cpfDePessoas],
     dados: {
       contrato: {
         titulo: c.titulo,
@@ -563,6 +624,8 @@ export async function dadosDoContrato(
       data: datasDeHoje(esc.cidade),
       contratantes,
       contratadas: partes("contratada"),
+      representantesContratantes: doContratante,
+      representantesContratadas: daContratada,
     },
   };
 }

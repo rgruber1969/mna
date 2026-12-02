@@ -12,7 +12,12 @@ import {
   templateDocumento,
   versaoAcesso,
 } from "@/server/db/esquema";
-import { concluirArquivoDoContrato, iniciarArquivoDoContrato, obterContrato } from "./contratos";
+import {
+  arquivoLiberadoPara,
+  concluirArquivoDoContrato,
+  iniciarArquivoDoContrato,
+  obterContrato,
+} from "./contratos";
 import {
   criarVersaoDoEbook,
   guardarWordDaVersao,
@@ -526,6 +531,7 @@ async function linhaDoArquivoDoContrato(tenantId: string, arquivoId: unknown) {
 async function arquivoDoContratoEditavel(a: AcessoTenant, arquivoId: string) {
   const x = await linhaDoArquivoDoContrato(a.tenant.id, arquivoId);
   if (!x || x.situacao !== "disponivel" || x.tipoDeConteudo !== TIPO_DOCX) return null;
+  if (!arquivoLiberadoPara(a, x)) return null;
   const c = await obterContrato(a, x.contratoId).catch(() => null);
   if (!c || !c.podeEditar) return null;
   return x;
@@ -590,6 +596,7 @@ async function salvarArquivoDoContrato(
     nomeArquivo: x.nomeArquivo,
     tamanho: conteudo.length,
     comentario: `Editado no navegador a partir da versão ${x.numero}`,
+    restrito: x.acessoRestrito,
   });
   if ("erro" in inicio) return { error: 1 };
   await gravarArquivo(
@@ -781,6 +788,7 @@ export async function converterArquivoDoContratoEmPdf(
     nomeArquivo: x.nomeArquivo.replace(/\.docx$/i, "") + ".pdf",
     tamanho: pdf.length,
     comentario: `Convertido em PDF a partir da versão ${x.numero}`,
+    restrito: x.acessoRestrito,
   });
   if ("erro" in inicio) return inicio;
   await gravarArquivo(
