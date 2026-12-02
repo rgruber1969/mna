@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Tour guiado no primeiro acesso v1</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  /* Tokens semânticos da identidade RGRUBER (docs/marca/rgruber/README.md; valores de src/app/globals.css) */
+  :root { --primary:#123e7a; --primary-fg:#fff; --primary-soft:#e7ecf3; --accent:#5e8fd3; --cta:#c05600; --cta-fg:#fff;
+    --background:#fff; --surface:#dde3eb; --text:#0f172a; --text-muted:#5e6470; --border:#d2d8e1; --backdrop:#021b3a;
+    --success:#067647; --warning:#8a5a00; --warning-soft:#fdf6e3; --danger:#b91c3c;
+    --sombra: 0 8px 24px rgba(18,62,122,.18); }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--surface); color:var(--text); font:14px/1.5 Manrope, "Segoe UI", system-ui, sans-serif; padding:24px 16px }
+  h1 { font-size:28px; line-height:1.2; margin:0 0 4px; letter-spacing:-.02em } h2 { font-size:20px; margin:32px 0 4px; letter-spacing:-.01em }
+  .sub { color:var(--text-muted); margin:0 0 16px; max-width:900px }
+  .legenda { font-weight:700; margin:16px 0 8px } .legenda span { font-weight:400; color:var(--text-muted) }
+  .grade { display:flex; flex-wrap:wrap; gap:24px; align-items:flex-start }
+  figure { margin:0; break-inside:avoid }
+
+  /* ===== Tela desktop (miniatura fiel do layout real) ===== */
+  .tela { position:relative; width:960px; height:560px; background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; display:flex; font-size:12.5px }
+  .menu { width:200px; background:var(--background); border-right:1px solid var(--border); padding:12px 12px; display:flex; flex-direction:column; gap:2px; flex:none }
+  .logo { height:32px; display:flex; align-items:center; gap:8px; font-weight:800; color:var(--primary); margin-bottom:8px; padding:0 4px }
+  .logo i { width:22px; height:22px; border-radius:6px; background:var(--primary); display:inline-block }
+  .grupo { font-size:10.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--text-muted); padding:10px 8px 4px }
+  .item { display:flex; gap:10px; align-items:center; padding:7px 8px; border-radius:6px; color:var(--text) }
+  .item.on { background:var(--primary-soft); color:var(--primary); font-weight:700 }
+  .item svg, .ico svg { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; flex:none }
+  .item small { margin-left:auto; background:var(--primary); color:var(--primary-fg); border-radius:999px; font-size:10px; padding:0 6px; font-weight:700 }
+  .direita { flex:1; display:flex; flex-direction:column; min-width:0 }
+  .topo { height:52px; background:var(--background); border-bottom:1px solid var(--border); display:flex; align-items:center; gap:12px; padding:0 16px; flex:none }
+  .busca { flex:1; max-width:440px; height:32px; border:1px solid var(--border); border-radius:8px; display:flex; align-items:center; gap:8px; padding:0 10px; color:var(--text-muted); background:var(--background) }
+  .busca svg { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:1.7; flex:none } .busca span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  .busca kbd { margin-left:auto; border:1px solid var(--border); border-radius:4px; padding:0 5px; font:600 10.5px Manrope,sans-serif; color:var(--text-muted) }
+  .espaco { flex:1 }
+  .ico { width:32px; height:32px; border-radius:50%; display:grid; place-items:center; color:var(--text); position:relative }
+  .ico b { position:absolute; top:2px; right:1px; background:var(--danger); color:#fff; border-radius:999px; font-size:9px; padding:0 4px; line-height:14px }
+  .avatar { width:32px; height:32px; border-radius:50%; background:var(--primary); color:var(--primary-fg); display:grid; place-items:center; font-weight:700; font-size:12px }
+  .conteudo { padding:18px 20px; flex:1; overflow:hidden }
+  .conteudo h3 { margin:0 0 2px; font-size:19px; letter-spacing:-.01em } .conteudo .sub2 { margin:0 0 14px; color:var(--text-muted) }
+  .cards { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:14px }
+  .card { background:var(--background); border:1px solid var(--border); border-radius:10px; padding:12px 14px }
+  .card .n { font-size:26px; font-weight:800; color:var(--primary); line-height:1.1; font-variant-numeric:tabular-nums } .card .r { color:var(--text-muted); font-size:12px }
+  .duas { display:grid; grid-template-columns:1.4fr 1fr; gap:12px }
+  .lista { padding:0; margin:6px 0 0; list-style:none } .lista li { padding:6px 0; border-top:1px solid var(--border); display:flex; gap:8px; justify-content:space-between }
+  .lista li span { color:var(--text-muted); white-space:nowrap }
+  .card h4 { margin:0; font-size:13px }
+  .abas { display:flex; gap:18px; border-bottom:1px solid var(--border); margin:8px 0 10px }
+  .aba { padding:6px 2px; color:var(--text-muted); font-weight:600 } .aba.on { color:var(--primary); border-bottom:2px solid var(--primary) }
+  table { width:100%; border-collapse:collapse } th { text-align:left; color:var(--text-muted); font-weight:600; padding:6px 8px; background:var(--primary-soft) } td { padding:6px 8px; border-bottom:1px solid var(--border) }
+  .chip { border:1px solid currentColor; border-radius:999px; padding:0 7px; font-size:11px; font-weight:700 } .ok { color:var(--success) } .av { color:var(--warning) }
+  .menu-conta { position:absolute; right:16px; top:48px; width:210px; background:var(--background); border:1px solid var(--border); border-radius:10px; box-shadow:var(--sombra); padding:6px; z-index:7 }
+  .menu-conta div { padding:7px 10px; border-radius:6px } .menu-conta .h { background:var(--primary-soft); color:var(--primary); font-weight:700 }
+
+  /* ===== Camada do tour ===== */
+  .veu { position:absolute; border-radius:10px; box-shadow:0 0 0 2400px rgba(2,27,58,.64); outline:2px solid var(--accent); outline-offset:3px; pointer-events:none; z-index:5 }
+  .veu.cheio { box-shadow:none; outline:0 } /* sem alvo: só escurece (usa .escuro) */
+  .balao { position:absolute; width:320px; background:var(--background); color:var(--text); border-radius:12px; box-shadow:var(--sombra); padding:16px 18px 14px; z-index:6; font-size:13.5px }
+  .balao .pn { font-size:11.5px; font-weight:700; color:var(--text-muted); letter-spacing:.04em; text-transform:uppercase; display:flex; justify-content:space-between; align-items:center }
+  .barra { height:4px; background:var(--surface); border-radius:2px; margin:6px 0 10px; overflow:hidden } .barra i { display:block; height:100%; background:var(--primary) }
+  .balao h5 { margin:0 0 4px; font-size:16px; color:var(--primary); letter-spacing:-.01em; line-height:1.3 }
+  .balao p { margin:0 0 12px; line-height:1.5 }
+  .botoes { display:flex; align-items:center; gap:8px }
+  .btn { height:36px; padding:0 16px; border-radius:8px; font:700 13px Manrope,sans-serif; display:inline-flex; align-items:center; border:1.5px solid var(--primary); color:var(--primary); background:var(--background) }
+  .btn.p { background:var(--cta); border-color:var(--cta); color:var(--cta-fg); margin-left:auto }
+  .pular { color:var(--text-muted); text-decoration:underline; font-weight:600; font-size:12.5px; padding:0 4px; height:36px; display:inline-flex; align-items:center }
+  .seta { position:absolute; width:14px; height:14px; background:var(--background); transform:rotate(45deg); z-index:6 }
+  .dica { font-size:11px; color:var(--text-muted); margin-top:8px }
+  .tela.escuro::after { content:""; position:absolute; inset:0; background:rgba(2,27,58,.64); z-index:4 }
+
+  /* ===== Celular ===== */
+  .cel { position:relative; width:300px; height:600px; background:var(--surface); border:8px solid var(--text); border-radius:30px; overflow:hidden; font-size:11.5px; display:flex; flex-direction:column }
+  .cel .topo { height:48px; padding:0 10px; gap:6px }
+  .cel .conteudo { padding:12px }
+  .cel .cards { grid-template-columns:1fr 1fr; gap:8px } .cel .card { padding:8px 10px } .cel .card .n { font-size:22px }
+  .gaveta { position:absolute; left:0; top:0; bottom:0; width:230px; background:var(--background); border-right:1px solid var(--border); padding:12px; z-index:3; display:flex; flex-direction:column; gap:2px; box-shadow:var(--sombra) }
+  .cel .balao { left:10px; right:10px; width:auto; bottom:12px; padding:14px 14px 12px; font-size:13px }
+  .cel .veu { outline-offset:2px }
+  .cel .btn { height:44px } .cel .pular { height:44px }
+  .cel .busca { height:32px; max-width:none }
+
+  /* ===== Página ===== */
+  .painel { background:var(--background); border:1px solid var(--border); border-radius:12px; padding:16px 20px; max-width:1000px }
+  .painel h3 { margin:0 0 8px; font-size:16px } .painel li { margin-bottom:6px } .painel code { background:var(--surface); padding:0 4px; border-radius:4px }
+  .tabela-passos { width:100%; max-width:1000px; background:var(--background); border:1px solid var(--border); border-radius:12px; overflow:hidden }
+  .tabela-passos td, .tabela-passos th { vertical-align:top; padding:8px 12px }
+  .pend { background:var(--warning-soft); border:1px solid var(--warning); }
+  .pend li b { color:var(--warning) }
+  .pend-col { display:grid; grid-template-columns:repeat(auto-fit, minmax(300px,1fr)); gap:16px }
+  .nota { color:var(--text-muted); font-size:12.5px }
+  @media print { body { padding:0; background:#fff } .tela, .cel { zoom:.95 } }
+</style>
+</head>
+<body>
+<h1>Tour guiado no primeiro acesso · proposta v1</h1>
+<p class="sub">Protótipo do item do backlog "Tour guiado no primeiro acesso". Balões em passos apontando as áreas principais, com a tela escurecida ao redor da área explicada. Aparece uma vez por pessoa e pode ser revisto em Minha conta. Dados fictícios. O nome do produto aparece como <b>[Nome do produto]</b> (vem de <code>PRODUCT_NAME</code>). Cores só por tokens semânticos da identidade RGRUBER. Nada disto está implementado.</p>
+
+<h2>1. Lado vendedor (escritório) · 7 passos</h2>
+<p class="sub">A pessoa entra pela primeira vez e o primeiro balão aparece sozinho. Em todos os passos: <b>Voltar</b>, <b>Próximo</b> (único botão laranja) e <b>Pular tour</b>; teclado: Enter ou seta direita avança, seta esquerda volta, Esc pula.</p>
+<div id="vendedor" class="grade"></div>
+
+<h2>2. Lado comprador · 6 passos</h2>
+<p class="sub">Sem cadastros e sem "Negócios" como lista de trabalho: a pessoa só vê o que foi liberado para ela. O menu tem "Meus negócios".</p>
+<div id="comprador" class="grade"></div>
+
+<h2>3. Ver o tour de novo, em Minha conta</h2>
+<div id="conta" class="grade"></div>
+
+<h2>4. Versão celular</h2>
+<p class="sub">O balão vira cartão fixo no rodapé (alvos de 44 px), porque um balão ao lado da área não cabe na largura. No passo do menu, a gaveta abre sozinha e volta a fechar ao sair do passo.</p>
+<div id="celular" class="grade"></div>
+
+<h2>5. Textos de todos os passos</h2>
+<table class="tabela-passos" id="textos"></table>
+<p class="nota">Textos curtos (até ~25 palavras), sem jargão, no máximo uma ideia por balão.</p>
+
+<h2>6. Comportamento proposto</h2>
+<div class="painel">
+  <ul>
+    <li><b>Quando aparece:</b> no primeiro acesso depois do login, na tela inicial, uma vez por pessoa (por vínculo com o tenant, já que a pessoa pode ter vínculos em mais de um). O estado "visto / pulado / concluído" fica guardado no cadastro da pessoa.</li>
+    <li><b>Pular tour:</b> fecha na hora e conta como visto. Aparece uma linha curta no último balão ou num aviso: "Você pode rever o tour em Minha conta".</li>
+    <li><b>Fechar sem querer:</b> clicar fora do balão não fecha (evita perder o tour sem querer); só "Pular tour" ou Esc.</li>
+    <li><b>Passo sem área visível</b> (por exemplo, pessoa sem permissão de Documentos): o passo é omitido e o contador se ajusta ("Passo 4 de 6"). O tour nunca mostra o que a pessoa não pode usar.</li>
+    <li><b>Movimento:</b> balão entra com fade e deslocamento curto (250 ms); o destaque desliza de uma área à outra (350 ms, ease-out); com "reduzir movimento" do sistema, só aparece e some (fade de 150 ms).</li>
+    <li><b>Acessibilidade:</b> balão é um diálogo com foco dentro dele; leitor de tela lê "Passo 1 de 7" e o título; contraste do texto 4,5:1 ou mais.</li>
+    <li><b>Auditoria:</b> registrar "tour concluído / pulado / reiniciado" (sem dado pessoal além do identificador do usuário).</li>
+  </ul>
+</div>
+
+<h2>7. Dúvidas e pendências para o responsável decidir</h2>
+<div class="painel pend">
+  <div class="pend-col">
+  <ol>
+    <li><b>Quantos passos?</b> Proposta: 7 (vendedor) e 6 (comprador). Alternativa mais curta: 5, juntando "Painel + Menu" e "Mensagens + Ctrl K".</li>
+    <li><b>Console da RGRUBER (<code>admin.</code>)?</b> Vale também? Proposta: sim, mas só depois da V1 do tenant e com passos próprios (tenants, identidade visual, chaves).</li>
+    <li><b>O comprador vê o tour?</b> Proposta: sim, versão de 6 passos. Alternativa: só um balão único de boas-vindas.</li>
+    <li><b>Minha compradora / Minhas compradoras:</b> o pedido citava "Minhas compradoras/negócios". Em que perfil isso aparece? Neste protótipo usei "Meus negócios" para a pessoa compradora; se houver um item "Minhas compradoras" (por exemplo, para escritório que representa compradoras), preciso saber em qual perfil.</li>
+    <li><b>Menu lateral claro ou escuro?</b> O pedido falava em menu escuro, mas o menu real hoje é claro (fundo <code>background</code>, ativo em <code>primary-soft</code>), conforme "fundo predominantemente claro" da marca. Reproduzi o real. O escurecimento do tour usa o token <code>backdrop</code>.</li>
+    <li><b>Passos por perfil de permissão:</b> confirma que omitimos passos de áreas sem acesso, em vez de mostrar bloqueados?</li>
+    <li><b>Estado por pessoa × por dispositivo:</b> guardar no cadastro (aparece uma vez em qualquer aparelho, proposta) ou no navegador (mais simples, mas repete no celular)?</li>
+    <li><b>Quem muda os textos?</b> Fixos na plataforma (proposta) ou editáveis por tenant (white label: o escritório trocar "Passo" por outro texto)?</li>
+  </ol>
+  <ol start="9">
+    <li><b>Reiniciar:</b> "Ver o tour de novo" leva direto à tela inicial e começa o passo 1 (proposta). Também deve haver um atalho "Ajuda" na barra superior?</li>
+    <li><b>Novidades futuras:</b> quando surgir recurso novo (ex.: assinatura eletrônica), mostrar só os passos novos para quem já viu o tour? Proposta: não na V1; só "Ver o tour de novo".</li>
+    <li><b>Idiomas:</b> textos nos arquivos de mensagens (ADR-0020), só português na V1. Confirmar.</li>
+    <li><b>Passo "Ctrl K":</b> no Mac o atalho é Cmd K; mostrar o atalho do sistema da pessoa (proposta) ou sempre "Ctrl K"?</li>
+    <li><b>Texto do primeiro balão:</b> começar com um balão de boas-vindas sem área destacada (passo extra) ou direto no Painel (proposta)?</li>
+    <li><b>Registro:</b> este item continua em <code>docs/projeto/backlog-futuro.md</code> (fora da V1) ou entra no escopo da V1? Se aprovado, vira ADR/escopo e o texto do backlog passa a descrever "Voltar" também.</li>
+  </ol>
+  </div>
+</div>
+
+<script>
+const IC = {
+  casa:'<path d="M3 11l9-7 9 7v9H3z"/>', neg:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 13h18"/>',
+  emp:'<path d="M4 21V5h11v16M15 9h5v12M3 21h18"/>', pes:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0"/>',
+  msg:'<path d="M4 5h16v11H9l-5 4z"/>', sino:'<path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/>', bus:'<circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/>',
+  doc:'<path d="M6 3h8l5 5v13H6zM14 3v5h5"/>', tar:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 12l3 3 5-6"/>', menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+  ctr:'<path d="M6 3h12v18l-6-4-6 4z"/>'
+};
+const ic = n => `<svg viewBox="0 0 24 24">${IC[n]}</svg>`;
+
+const MENU_V = [['Início',[['casa','Painel',1]]],['Negócios',[['neg','Negócios',0,'12'],['ctr','Contratos'],['doc','Valuations']]],['Cadastros',[['emp','Empresas'],['pes','Pessoas']]],['Administração',[['pes','Usuários e acesso']]]];
+const MENU_C = [['Início',[['casa','Painel',1]]],['Negócios',[['neg','Meus negócios',0,'3'],['msg','Mensagens',0,'2']]]];
+
+function menu(papel, ativo){
+  const m = papel==='comprador'?MENU_C:MENU_V;
+  return `<div class="logo"><i></i>Logo do tenant</div>` + m.map(([g,its])=>`<div class="grupo">${g}</div>`+its.map(([i,t,a,b])=>`<div class="item ${t===ativo?'on':''}" data-a="${t}">${ic(i)}<span>${t}</span>${b?`<small>${b}</small>`:''}</div>`).join('')).join('');
+}
+function topo(papel, contaAberta){
+  return `<div class="topo"><div class="busca" data-a="busca">${ic('bus')}<span>Procurar ou perguntar ao sistema</span><kbd>Ctrl K</kbd></div><span class="espaco"></span>
+  <div class="ico" data-a="msg">${ic('msg')}<b>${papel==='comprador'?2:4}</b></div><div class="ico">${ic('sino')}<b>3</b></div><div class="avatar" data-a="conta">AR</div></div>
+  ${contaAberta?`<div class="menu-conta"><div class="h" data-a="minhaconta">Minha conta</div><div>Segurança</div><div>Tema e idioma</div><div>Sair</div></div>`:''}`;
+}
+function painel(papel){
+  if(papel==='comprador') return `<h3 data-a="titulo">Painel</h3><p class="sub2">Resumo do que foi liberado para você.</p>
+   <div class="cards" data-a="cards"><div class="card"><div class="n">3</div><div class="r">Meus negócios</div></div><div class="card"><div class="n">18</div><div class="r">Documentos liberados</div></div><div class="card"><div class="n">2</div><div class="r">Mensagens novas</div></div><div class="card"><div class="n">1</div><div class="r">Próximo passo</div></div></div>
+   <div class="duas"><div class="card" data-a="atividade"><h4>Atividade recente</h4><ul class="lista"><li>Novo documento liberado: Demonstrações 2025 <span>hoje</span></li><li>Mensagem do escritório sobre a visita <span>ontem</span></li><li>NDA assinado <span>há 3 dias</span></li></ul></div>
+   <div class="card"><h4>Próximo passo</h4><p class="r">Enviar a proposta indicativa até 15/12.</p></div></div>`;
+  return `<h3 data-a="titulo">Painel</h3><p class="sub2">Visão geral dos seus negócios.</p>
+   <div class="cards" data-a="cards"><div class="card"><div class="n">12</div><div class="r">Negócios ativos</div></div><div class="card"><div class="n">3</div><div class="r">Tarefas vencendo</div></div><div class="card"><div class="n">5</div><div class="r">Documentos em revisão</div></div><div class="card"><div class="n">4</div><div class="r">Mensagens novas</div></div></div>
+   <div class="duas"><div class="card" data-a="atividade"><h4>Atividade recente</h4><ul class="lista"><li>Ana R. enviou nova versão de "Balanço 2025" <span>10 min</span></li><li>Compradora Alfa abriu o data room <span>1 h</span></li><li>Tarefa "Revisar teaser" vence amanhã <span>hoje</span></li></ul></div>
+   <div class="card"><h4>Tarefas de hoje</h4><ul class="lista"><li>Revisar teaser <span>amanhã</span></li><li>Responder compradora Beta <span>hoje</span></li></ul></div></div>`;
+}
+function negocio(){
+  return `<h3>Negócio Projeto Aurora</h3><p class="sub2">Venda de 100% · fase: Documentação</p>
+  <div class="abas"><span class="aba">Resumo</span><span class="aba">Etapas</span><span class="aba on" data-a="docs">Documentos</span><span class="aba">Tarefas</span><span class="aba">Mensagens</span></div>
+  <table><thead><tr><th>Documento</th><th>Versão</th><th>Situação</th></tr></thead><tbody><tr><td>Balanço 2025</td><td>v3</td><td><span class="chip av">Em revisão</span></td></tr><tr><td>Contrato social</td><td>v1</td><td><span class="chip ok">Liberado</span></td></tr><tr><td>Teaser</td><td>v2</td><td><span class="chip ok">Liberado</span></td></tr></tbody></table>`;
+}
+function negocioC(){
+  return `<h3>Projeto Aurora</h3><p class="sub2">Documentos liberados para você</p>
+  <div class="abas"><span class="aba">Resumo</span><span class="aba on" data-a="docs">Documentos</span><span class="aba">Mensagens</span></div>
+  <table><thead><tr><th>Documento</th><th>Versão</th><th>Situação</th></tr></thead><tbody><tr><td>Teaser</td><td>v2</td><td><span class="chip ok">Liberado</span></td></tr><tr><td>Demonstrações 2025</td><td>v3</td><td><span class="chip ok">Liberado</span></td></tr></tbody></table>`;
+}
+function tela(cfg){
+  const papel=cfg.papel||'vendedor';
+  const corpo = cfg.tela==='negocio' ? (papel==='comprador'?negocioC():negocio()) : painel(papel);
+  const ativo = cfg.tela==='negocio' ? (papel==='comprador'?'Meus negócios':'Negócios') : 'Painel';
+  return `<div class="menu" data-a="menu">${menu(papel, ativo)}</div><div class="direita">${topo(papel,cfg.contaAberta)}<div class="conteudo">${corpo}</div></div>`;
+}
+
+/* Passos */
+const V = [
+ {a:'cards',tela:'p',lado:'baixo',t:'Este é o seu painel',x:'Aqui você vê, de relance, os negócios ativos, as tarefas que vencem e o que espera revisão.'},
+ {a:'menu',tela:'p',lado:'direita',t:'O menu leva a cada área',x:'Negócios, contratos, cadastros e administração. Clique na estrela de um item para fixá-lo em Favoritos.'},
+ {a:'Negócios',tela:'p',lado:'direita',t:'Seus negócios ficam aqui',x:'Cada negócio tem etapas, tarefas e documentos. Comece por aqui para acompanhar uma venda do início ao fim.'},
+ {a:'docs',tela:'negocio',lado:'baixo',t:'Documentos e versões',x:'O data room guarda cada versão dos documentos. Você escolhe quem pode ver e baixar cada um.'},
+ {a:'msg',tela:'p',lado:'baixo',t:'Mensagens e atividade',x:'Fale com a equipe e as compradoras sem sair do sistema. O número vermelho mostra o que ainda não foi lido.'},
+ {a:'busca',tela:'p',lado:'baixo',t:'Procure ou pergunte',x:'Aperte Ctrl K para achar negócios, pessoas e documentos, ou escreva uma pergunta ao sistema.'},
+ {a:'conta',tela:'p',conta:1,lado:'baixo',t:'Sua conta e preferências',x:'Troque tema, idioma e segurança em Minha conta. O tour pode ser visto de novo lá, quando quiser.',ultimo:1},
+];
+const C = [
+ {a:'cards',tela:'p',lado:'baixo',t:'Este é o seu painel',x:'Aqui você vê os negócios que foram liberados para você, os documentos novos e o próximo passo.'},
+ {a:'Meus negócios',tela:'p',lado:'direita',t:'Meus negócios',x:'Cada negócio mostra só o que o escritório liberou para você. Você vê aqui quando algo novo aparece.'},
+ {a:'docs',tela:'negocio',lado:'baixo',t:'Documentos liberados',x:'Leia e baixe os documentos do data room. Cada ação fica registrada, para a segurança de todos.'},
+ {a:'msg',tela:'p',lado:'baixo',t:'Mensagens',x:'Tire dúvidas com o escritório aqui. As respostas chegam também por e-mail.'},
+ {a:'busca',tela:'p',lado:'baixo',t:'Procure ou pergunte',x:'Aperte Ctrl K para achar um documento ou escreva uma pergunta ao sistema.'},
+ {a:'conta',tela:'p',conta:1,lado:'baixo',t:'Sua conta e preferências',x:'Troque tema, idioma e segurança em Minha conta. O tour pode ser visto de novo lá.',ultimo:1},
+];
+
+function balaoHtml(p,i,total,papel){
+  const ult = p.ultimo;
+  return `<div class="pn"><span>Passo ${i+1} de ${total}</span><span>${ult?'':''}</span></div><div class="barra"><i style="width:${(i+1)/total*100}%"></i></div>
+   <h5>${p.t}</h5><p>${p.x.replace('[Nome do produto]','[Nome do produto]')}</p>
+   <div class="botoes">${i>0?'<span class="btn">Voltar</span>':''}${ult?'':'<span class="pular">Pular tour</span>'}<span class="btn p">${ult?'Concluir tour':'Próximo'}</span></div>`;
+}
+function montar(destino, lista, indices, papel, extraPrimeiro){
+  const box=document.getElementById(destino);
+  indices.forEach(i=>{
+    const p=lista[i]; const fig=document.createElement('figure');
+    fig.innerHTML=`<div class="legenda">Passo ${i+1} de ${lista.length} <span>· ${p.t}</span></div><div class="tela">${tela({papel,tela:p.tela==='negocio'?'negocio':'p',contaAberta:p.conta})}</div>`;
+    box.appendChild(fig); const t=fig.querySelector('.tela');
+    const alvo=[...t.querySelectorAll('[data-a]')].find(e=>e.dataset.a===p.a);
+    const tr=t.getBoundingClientRect(), ar=alvo.getBoundingClientRect();
+    const pad=alvo.dataset.a==='menu'?0:4;
+    const x=ar.left-tr.left-pad, y=ar.top-tr.top-pad, w=ar.width+pad*2, h=ar.height+pad*2;
+    const v=document.createElement('div'); v.className='veu'; Object.assign(v.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'}); t.appendChild(v);
+    const b=document.createElement('div'); b.className='balao'; b.innerHTML=balaoHtml(p,i,lista.length,papel); t.appendChild(b);
+    const s=document.createElement('div'); s.className='seta'; t.appendChild(s);
+    const bw=320, bh=b.offsetHeight; let bx,by;
+    if(p.lado==='direita'){ bx=x+w+18; by=Math.max(70, y+24); if(p.a==='menu') by=y+120; s.style.left=(bx-7)+'px'; s.style.top=(by+22)+'px'; }
+    else { by=y+h+16; bx=Math.min(Math.max(12,x+16), 960-bw-12); if(p.a==='msg') bx=960-bw-16; if(p.a==='conta'){ bx=960-210-16-bw-14; by=60; s.style.display='none'; } s.style.left=Math.min(Math.max(bx+16, x+w/2-7), bx+bw-30)+'px'; s.style.top=(by-7)+'px'; }
+    b.style.left=bx+'px'; b.style.top=by+'px';
+  });
+}
+montar('vendedor',V,[0,1,2,3,4,5,6],'vendedor');
+montar('comprador',C,[0,1,2,5],'comprador');
+
+/* Minha conta */
+(function(){
+  const box=document.getElementById('conta'); const f=document.createElement('figure');
+  f.innerHTML=`<div class="legenda">Preferências da conta <span>· opção "Ver o tour de novo"</span></div><div class="tela"><div class="menu">${menu('vendedor','')}</div><div class="direita">${topo('vendedor',false)}<div class="conteudo">
+  <h3>Minha conta</h3><p class="sub2">Preferências pessoais, valem só para você.</p>
+  <div class="abas"><span class="aba">Dados</span><span class="aba on">Preferências</span><span class="aba">Segurança</span></div>
+  <div class="card" style="margin-bottom:10px"><h4>Aparência e idioma</h4><p class="r" style="margin:4px 0 0">Tema: automático · Idioma: Português (Brasil)</p></div>
+  <div class="card" style="max-width:640px;outline:2px solid var(--accent);outline-offset:2px"><h4>Tour guiado</h4>
+   <p class="r" style="margin:4px 0 10px">Reveja as áreas principais do [Nome do produto] em 7 passos rápidos. Último tour: concluído em 02/12/2026.</p>
+   <span class="btn" style="color:var(--primary)">Ver o tour de novo</span></div></div></div></div>`;
+  box.appendChild(f);
+  const f2=document.createElement('figure');
+  f2.innerHTML=`<div class="legenda">Depois de clicar <span>· aviso e volta ao painel</span></div><div class="tela escuro"><div class="menu">${menu('vendedor','Painel')}</div><div class="direita">${topo('vendedor',false)}<div class="conteudo">${painel('vendedor')}</div></div>
+  <div class="balao" style="left:236px;top:150px"><div class="pn"><span>Passo 1 de 7</span></div><div class="barra"><i style="width:14%"></i></div><h5>Este é o seu painel</h5><p>Aqui você vê, de relance, os negócios ativos, as tarefas que vencem e o que espera revisão.</p><div class="botoes"><span class="pular">Pular tour</span><span class="btn p">Próximo</span></div></div></div>`;
+  box.appendChild(f2);
+})();
+
+/* Celular */
+function celular(tipo){
+  const fig=document.createElement('figure'); const papel='vendedor';
+  const conta = tipo==='conta';
+  const titulos={painel:['Passo 1 de 7','Este é o seu painel','Aqui você vê, de relance, os negócios ativos, as tarefas que vencem e o que espera revisão.',14],menu:['Passo 2 de 7','O menu leva a cada área','Toque nas áreas para abrir. Toque na estrela de um item para fixá-lo em Favoritos.',29],conta:['Passo 7 de 7','Sua conta e preferências','Troque tema, idioma e segurança em Minha conta. O tour pode ser visto de novo lá, quando quiser.',100]};
+  const [pn,t,x,pc]=titulos[tipo];
+  fig.innerHTML=`<div class="legenda">${pn} <span>· celular</span></div><div class="cel">
+   <div class="topo" style="display:flex;align-items:center;background:var(--background);border-bottom:1px solid var(--border);flex:none"><div class="ico" data-a="hamb">${ic('menu')}</div><div class="busca" style="flex:1" data-a="busca">${ic('bus')}<span>Procurar</span></div><div class="avatar" data-a="conta" style="width:30px;height:30px">AR</div></div>
+   <div class="conteudo">${painel(papel).replace('class="duas"','class="duas" style="grid-template-columns:1fr"')}</div>
+   ${tipo==='menu'?`<div class="gaveta"><div class="logo"><i></i>Logo do tenant</div>${MENU_V.map(([g,its])=>`<div class="grupo">${g}</div>`+its.map(([i,tt,a,b])=>`<div class="item ${a?'on':''}">${ic(i)}<span>${tt}</span></div>`).join('')).join('')}</div>`:''}
+   ${conta?`<div class="menu-conta" style="top:46px;right:6px;width:180px"><div class="h">Minha conta</div><div>Segurança</div><div>Sair</div></div>`:''}
+   <div class="balao"><div class="pn"><span>${pn}</span></div><div class="barra"><i style="width:${pc}%"></i></div><h5>${t}</h5><p>${x}</p><div class="botoes">${tipo!=='painel'?'<span class="btn">Voltar</span>':''}${conta?'':'<span class="pular">Pular</span>'}<span class="btn p">${conta?'Concluir':'Próximo'}</span></div></div></div>`;
+  document.getElementById('celular').appendChild(fig);
+  const c=fig.querySelector('.cel'); const alvoN = tipo==='painel'?'cards':tipo==='menu'?null:'conta';
+  const cr=c.getBoundingClientRect();
+  let el = alvoN? [...c.querySelectorAll('[data-a]')].find(e=>e.dataset.a===alvoN): c.querySelector('.gaveta');
+  const r=el.getBoundingClientRect(); const v=document.createElement('div'); v.className='veu';
+  Object.assign(v.style,{left:(r.left-cr.left-(tipo==='menu'?8:3))+'px',top:(r.top-cr.top-(tipo==='menu'?8:3))+'px',width:(r.width+(tipo==='menu'?0:6))+'px',height:(r.height+(tipo==='menu'?0:6))+'px'});
+  if(tipo==='menu'){v.style.outline='none';v.style.borderRadius='0'; v.style.left='-8px'; v.style.top='-8px'; v.style.height=(r.height+16)+'px'; v.style.width=(r.width+8)+'px';}
+  c.appendChild(v); c.appendChild(c.querySelector('.balao'));
+}
+['painel','menu','conta'].forEach(celular);
+
+/* Textos */
+(function(){
+  const row=(l,n)=>l.map((p,i)=>`<tr><td>${n}${i+1}</td><td><b>${p.t}</b></td><td>${p.x}</td><td>${{cards:'Cartões do painel',menu:'Menu lateral',Negócios:'Item Negócios',docs:'Aba Documentos',msg:'Ícone de mensagens',busca:'Barra de busca',conta:'Avatar / Minha conta','Meus negócios':'Item Meus negócios'}[p.a]}</td></tr>`).join('');
+  document.getElementById('textos').innerHTML=`<thead><tr><th style="width:50px">Passo</th><th style="width:230px">Título</th><th>Explicação</th><th style="width:170px">Área destacada</th></tr></thead><tbody><tr><td colspan="4" style="background:var(--primary-soft);font-weight:700;color:var(--primary)">Vendedor (V)</td></tr>${row(V,'V')}<tr><td colspan="4" style="background:var(--primary-soft);font-weight:700;color:var(--primary)">Comprador (C)</td></tr>${row(C,'C')}</tbody>`;
+})();
+</script>
+</body>
+</html>
