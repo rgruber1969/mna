@@ -677,6 +677,13 @@ quem não distingue cores.
 * **Registro de base:** ao subir um documento já preenchido de um negócio, o
   sistema reconhece no texto os dados daquele negócio e propõe trocá-los
   pelas tags; você confirma cada troca.
+* **Tag de CPF restrita (ADR-0007, adendo de 2026-12-02):** o CPF fica
+  trancado no banco, mas um contrato real precisa dele escrito. Por isso
+  existe uma tag de CPF, só nos templates de contrato. É como entregar a
+  chave do cofre só a quem tem autorização: sem a permissão, o campo sai em
+  branco e a tela avisa; com ela, o sistema destranca o CPF só na hora de
+  gerar, anota no registro quem viu (sem o número) e o documento pronto fica
+  guardado só para quem o gerou.
 
 
 ## OAuth no MCP (ADR-0028)

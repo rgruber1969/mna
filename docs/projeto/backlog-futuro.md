@@ -9,7 +9,7 @@ histórico do git.
 Esforço estimado na escala do `escopo-v1.md`: **P** (pequeno), **M**
 (médio) e **G** (grande). Entre colchetes, o assunto.
 
-## Concluído depois da V1 (até 2026-12-01)
+## Concluído depois da V1 (até 2026-12-02)
 
 Esqueci minha senha; tela "Sobre"; foto no topo; título da aba com o nome
 do tenant; "Concluir" no Próximo passo; bordas dos campos 3:1 no escuro;
@@ -60,7 +60,10 @@ lote na hora de exibir; o identificador fica no evento e no tooltip); selo
 "Gerado do template X" nas versões do data room e nos arquivos do contrato
 gerados de template (origem guardada na versão, com o nome da hora de gerar);
 lançamento das apurações mensais dos honorários variáveis no contrato (aba
-"Apurações": horas ou base do mês, limite mensal, aviso ao financeiro).
+"Apurações": horas ou base do mês, limite mensal, aviso ao financeiro); CPF nos modelos de contrato (adendo de 2026-12-02 ao
+ADR-0007: tag de CPF só em template de contrato, preenchida só para quem vê
+dado sensível, auditada e com o documento gerado de acesso restrito a quem
+gerou).
 Detalhes em `dominio.md`.
 
 ## Decisões tomadas (a implementar)
@@ -178,8 +181,6 @@ Detalhes em `dominio.md`.
 - [ ] [Templates] Versão de material "em preparação" só em Word, se pedirem (hoje o material gerado de template grava o PDF; "Converter em PDF" continua valendo para qualquer Word).
 - [ ] [Ofertas] "Editar no navegador" direto no aviso de documento gerado a partir da oferta (hoje: baixar; a edição fica no data room).
 - [ ] [Documentos] Templates ligados aos documentos padrão das etapas e endereços das partes no catálogo de tags.
-
-- [ ] [Templates/LGPD] **CPF nos modelos de contrato** (exige decisão e mudança do ADR-0007): contratos reais (compra e venda, procuração) pedem a qualificação das partes com CPF. Caminho possível: tag de CPF permitida só em templates de contrato; preenchida só para quem tem a permissão de ver dados sensíveis; registro na auditoria como "dado sensível visto"; documento gerado com acesso restrito (lista de acesso de quem gerou). Até lá, CPF nunca vira tag.
 
 ### Esforço G
 
