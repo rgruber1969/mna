@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
+  avisosDaGeracaoAcao,
   configuracaoDeTemplatesAcao,
   converterEmPdfAcao,
   gerarDoTemplateAcao,
@@ -88,6 +89,19 @@ export function GerarDoTemplate({
   const [gerado, setGerado] = useState<DocumentoGerado | null>(null);
   const [convertido, setConvertido] = useState(false);
   const escolhido = templates?.find((x) => x.id === templateId);
+  /** O template tem CPF e a pessoa não pode ver dado sensível: o CPF sairá em branco. */
+  const [avisoDeCpf, setAvisoDeCpf] = useState<{ id: string; emBranco: boolean } | null>(null);
+  const cpfEmBranco = avisoDeCpf?.id === templateId && avisoDeCpf.emBranco;
+  useEffect(() => {
+    let vivo = true;
+    if (aberta && alvo === "contrato" && templateId)
+      void avisosDaGeracaoAcao(templateId).then(
+        (r) => vivo && setAvisoDeCpf({ id: templateId, emBranco: Boolean(r.cpfEmBranco) }),
+      );
+    return () => {
+      vivo = false;
+    };
+  }, [aberta, alvo, templateId]);
 
   async function abrir() {
     setAberta(true);
@@ -174,6 +188,8 @@ export function GerarDoTemplate({
                     gerado.alvo === "material" ? { n: gerado.numero } : undefined,
                   )}
                 </Aviso>
+                {gerado.alvo === "contrato" && gerado.restrito && <Aviso tipo="ok">{t("restrito")}</Aviso>}
+                {gerado.alvo === "contrato" && gerado.cpfEmBranco && <Aviso>{t("cpfEmBrancoGerado")}</Aviso>}
                 {convertido && <Aviso tipo="ok">{t("convertido")}</Aviso>}
                 <div className="flex flex-wrap gap-2">
                   {gerado.alvo !== "material" && (
@@ -312,6 +328,7 @@ export function GerarDoTemplate({
                     </select>
                   </label>
                 )}
+                {cpfEmBranco && <Aviso>{t("cpfEmBranco")}</Aviso>}
                 <button
                   type="button"
                   onClick={gerar}

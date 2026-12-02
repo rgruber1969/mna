@@ -7,6 +7,7 @@ import { obterAcesso } from "@/server/services/acesso";
 import { converterArquivoDoContratoEmPdf, converterVersaoEmPdf } from "@/server/services/editor-docx";
 import {
   arquivoParaTemplate,
+  avisosDaGeracao,
   type OrigemDoTemplate,
   configuracaoDeTemplates,
   criarTemplate,
@@ -121,6 +122,14 @@ export async function gerarDoTemplateAcao(
     material: opcoes.material,
   });
   return "erro" in r ? erro(r) : { gerado: r };
+}
+
+/** Aviso antes de gerar (CPF em branco por falta de permissão). */
+export async function avisosDaGeracaoAcao(
+  templateId: string,
+): Promise<{ erro?: string; cpfEmBranco?: boolean }> {
+  const r = await avisosDaGeracao(await acesso(), templateId);
+  return "erro" in r ? erro(r) : { cpfEmBranco: r.cpfEmBranco };
 }
 
 export async function configuracaoDeTemplatesAcao(): Promise<{

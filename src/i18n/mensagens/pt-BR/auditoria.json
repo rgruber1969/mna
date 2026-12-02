@@ -71,6 +71,7 @@
     "tipos": {
       "negocio_exportado": "Negócio exportado (PDF)",
       "template_gerado": "Documento gerado a partir de template",
+      "pessoa_dados_sensiveis_vistos": "Dados sensíveis de pessoa vistos",
       "oferta_importada": "Oferta importada a partir da carta de intenções",
       "documento_convertido_pdf": "Documento em Word convertido em PDF (nova versão)",
       "contrato_editor_aberto": "Arquivo do contrato aberto no editor do navegador",

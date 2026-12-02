@@ -1,6 +1,6 @@
 import { hojeNoBrasil } from "@/config/prazos";
 import { randomUUID } from "node:crypto";
-import { and, asc, desc, eq, inArray, isNull, max } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, max, or } from "drizzle-orm";
 import { z } from "zod";
 import { lerNumero } from "@/config/ofertas";
 import type { ErroDeServico } from "@/i18n/servidor";
@@ -188,6 +188,17 @@ export type ContratoResumo = {
   arquivos: number;
 };
 
+/**
+ * Arquivo restrito a quem o enviou (documento gerado de template com CPF,
+ * ADR-0007 adendo de 2026-12-02): os demais não o veem, nem baixam, nem editam.
+ */
+export const arquivoLiberado = (a: AcessoTenant) =>
+  or(eq(contratoArquivo.acessoRestrito, false), eq(contratoArquivo.enviadoPor, a.usuario.id));
+export const arquivoLiberadoPara = (
+  a: AcessoTenant,
+  x: { acessoRestrito: boolean; enviadoPor: string | null },
+) => !x.acessoRestrito || x.enviadoPor === a.usuario.id;
+
 export type ArquivoDoContrato = {
   id: string;
   numero: number;
@@ -200,6 +211,8 @@ export type ArquivoDoContrato = {
   enviadoPor: string | null;
   /** Nome do template de origem, quando o arquivo foi gerado de um template (ADR-0027). */
   templateOrigem: string | null;
+  /** Acesso restrito a quem enviou (gerado de template com CPF). */
+  restrito: boolean;
   criadoEm: string;
 };
 
@@ -320,7 +333,13 @@ export async function listarContratos(
           tx
             .select({ contratoId: contratoArquivo.contratoId })
             .from(contratoArquivo)
-            .where(and(inArray(contratoArquivo.contratoId, ids), eq(contratoArquivo.situacao, "disponivel"))),
+            .where(
+              and(
+                inArray(contratoArquivo.contratoId, ids),
+                eq(contratoArquivo.situacao, "disponivel"),
+                arquivoLiberado(a),
+              ),
+            ),
         )
       : [],
   ]);
@@ -413,11 +432,12 @@ export async function obterContrato(acesso: Acesso | null, id: string): Promise<
           comentario: contratoArquivo.comentario,
           enviadoPor: usuario.name,
           templateOrigem: contratoArquivo.templateOrigemNome,
+          restrito: contratoArquivo.acessoRestrito,
           criadoEm: contratoArquivo.criadoEm,
         })
         .from(contratoArquivo)
         .leftJoin(usuario, eq(usuario.id, contratoArquivo.enviadoPor))
-        .where(and(eq(contratoArquivo.contratoId, id)))
+        .where(and(eq(contratoArquivo.contratoId, id), arquivoLiberado(a)))
         .orderBy(desc(contratoArquivo.numero)),
     ),
     descreverConta(a, c.contaBancariaId, c.meioRecebimento),
@@ -863,7 +883,7 @@ export async function excluirContrato(acesso: Acesso | null, id: string): Promis
 export async function iniciarArquivoDoContrato(
   acesso: Acesso | null,
   contratoId: string,
-  dados: { nomeArquivo: string; tamanho: number; comentario?: string },
+  dados: { nomeArquivo: string; tamanho: number; comentario?: string; restrito?: boolean },
 ): Promise<{ arquivoId: string; url: string } | ErroDeServico> {
   const a = exigirTenant(acesso);
   const v = await linhaVisivel(a, contratoId);
@@ -893,6 +913,7 @@ export async function iniciarArquivoDoContrato(
       chave,
       comentario: dados.comentario?.trim().slice(0, 1000) || null,
       enviadoPor: a.usuario.id,
+      acessoRestrito: dados.restrito === true,
     });
   });
   return { arquivoId: id, url: await gerarLinkDeEnvio(chave, "application/octet-stream") };
@@ -951,7 +972,8 @@ export async function linkDoArquivoDoContrato(
   const [x] = await comTenant(a.tenant.id, (tx) =>
     tx.select().from(contratoArquivo).where(eq(contratoArquivo.id, arquivoId)),
   );
-  if (!x || x.situacao !== "disponivel") return { erro: "contratos.erros.naoEncontrado" };
+  if (!x || x.situacao !== "disponivel" || !arquivoLiberadoPara(a, x))
+    return { erro: "contratos.erros.naoEncontrado" };
   const v = await linhaVisivel(a, x.contratoId);
   if (!v) return { erro: "contratos.erros.naoEncontrado" };
   if (!v.pode.baixar) return { erro: "erros.acessoNegado" };
