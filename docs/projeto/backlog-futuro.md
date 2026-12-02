@@ -133,11 +133,6 @@ telas com IA). Detalhes em `dominio.md`.
 
 ### Esforço M
 
-- [ ] [IA] **Chave da IA por escritório:** workspace da Anthropic por
-      tenant, com teto de gasto; automatizar a criação e a configuração
-      pelo console se a API de administração da Anthropic permitir
-      (confirmar). Hoje a chave é uma só no servidor e o consumo é contado
-      pelo sistema (decisão menor "Consumo da IA", 2026-12-01).
 
 - [ ] [Valuation] **Tabela de beta e prêmios também por escritório**
       (decisão de 2026-12-01: opção C; prevista para a semana de
@@ -192,6 +187,11 @@ telas com IA). Detalhes em `dominio.md`.
 
 ## Versão futura
 
+- [ ] [IA] **Chave da IA por escritório:** workspace da Anthropic por
+      tenant, com teto de gasto; automatizar a criação e a configuração
+      pelo console se a API de administração da Anthropic permitir
+      (confirmar). Hoje a chave é uma só no servidor e o consumo é contado
+      pelo sistema (decisão menor "Consumo da IA", 2026-12-01).
 - [ ] [Negócios] **Exportação completa do negócio em PDF** (item 22 da V1): dados, etapas, documentos, ofertas, tarefas e mensagens com o sigilo de quem exporta; retirada da tela em 2026-11-30 até ser feita por completo (o código das mensagens na exportação já existe).
 - [ ] [Acesso] Redefinição de 2FA aprovada pelos administradores dos outros
       tenants que exigem 2FA da pessoa, sem precisar da RGRUBER.
