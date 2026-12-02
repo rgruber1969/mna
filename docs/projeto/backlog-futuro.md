@@ -52,7 +52,8 @@ Google ou Microsoft (só com o mesmo e-mail do convite; ver
 e-book teaser (etapa 1,5, adendo de 2026-12-01 ao ADR-0023: nomes trocados
 por apelidos, confirmação de quem gera, proposta local se a IA falhar) e
 consumo da IA (tokens e custo estimado por escritório, ícone de consumo nas
-telas com IA). Detalhes em `dominio.md`.
+telas com IA); cadastro por documento também lê DOCX (adendo de 2026-12-02
+ao ADR-0021). Detalhes em `dominio.md`.
 
 ## Decisões tomadas (a implementar)
 
@@ -156,8 +157,8 @@ telas com IA). Detalhes em `dominio.md`.
       pedidos de documentos, e-book e OnePager por e-mail a quem não usa o
       sistema, com aprovação antes do envio, registro do que foi enviado e
       a quem, e auditoria.
-- [ ] [Cadastro por documento, ADR-0021] Leitura de outros formatos além de
-      PDF (DOCX; imagens dependem do OCR, abaixo).
+- [ ] [Cadastro por documento, ADR-0021] Leitura de imagens (depende do OCR,
+      abaixo).
 - [ ] [Cadastro por documento, ADR-0021] Leitura por IA (contratos sociais,
       documentos de identidade, nomes, cargos e participações), quando
       houver provedor aprovado para dados pessoais (etapa 2 da IA externa).

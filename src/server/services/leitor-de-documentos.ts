@@ -70,8 +70,12 @@ export function encontrarDocumentos(texto: string): Omit<Leitura, "temTexto"> {
   return { cnpjs, cpfs: [...cpfs.values()], categoriaSugerida };
 }
 
+/** Procura CNPJs e CPFs num texto já extraído (PDF ou DOCX). */
+export function lerTexto(texto: string): Leitura {
+  return { temTexto: texto.trim().length > 0, ...encontrarDocumentos(texto) };
+}
+
 /** Lê um PDF e devolve o que encontrou. */
 export async function lerDocumento(conteudo: Uint8Array): Promise<Leitura> {
-  const texto = await textoDoPdf(conteudo);
-  return { temTexto: texto.trim().length > 0, ...encontrarDocumentos(texto) };
+  return lerTexto(await textoDoPdf(conteudo));
 }

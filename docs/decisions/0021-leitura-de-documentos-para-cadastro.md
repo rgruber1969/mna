@@ -88,6 +88,15 @@ Regras:
 * Teste de que nada é gravado sem a confirmação.
 * Revisão: nenhuma chamada externa no leitor além da consulta de CNPJ.
 
+### Adendo de 2026-12-02: DOCX
+
+O cadastro por documento passa a ler também **DOCX** (regra 5: "Formatos:
+PDF" ganha o Word). O texto sai do XML de dentro do arquivo, no servidor,
+pelo mesmo extrator da busca por conteúdo (ADR-0022) e pelo leitor seguro
+de ZIP; o restante do fluxo (CNPJ/CPF válidos, base pública, proposta e
+conferência, antivírus, anexo, auditoria) não muda. Imagens e PDFs
+escaneados continuam fora, até existir OCR.
+
 ## Prós e contras das alternativas
 
 ### (A) Leitura local sem IA, com conferência

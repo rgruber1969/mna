@@ -136,7 +136,7 @@ export function CadastroPorDocumento() {
         type="file"
         name="arquivo"
         required
-        accept="application/pdf,.pdf"
+        accept="application/pdf,.pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.docx"
         aria-label={t("arquivo")}
         onChange={() => setLida(null)}
         className="text-muted file:border-border file:bg-background file:text-primary mb-4 block text-xs file:mr-4 file:rounded-md file:border file:px-3 file:py-1.5 file:text-sm file:font-medium"
