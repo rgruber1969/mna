@@ -16,6 +16,9 @@ import { obterPessoa } from "@/server/services/pessoas";
 import { CATEGORIAS_DE_PESSOA, listarAnexos } from "@/server/services/anexos";
 import { AnexosDoCadastro } from "@/components/cadastros/anexos";
 import { pode } from "@/server/services/permissoes/verificador";
+import { pedidosDaPessoa } from "@/server/services/titulares";
+import { hojeEmSaoPaulo } from "@/server/services/negocios-andamento";
+import { FormNovoPedidoDoTitular, ListaDePedidosDoTitular } from "@/components/titulares/pedidos";
 import { formatarCep } from "@/config/documentos";
 import { AcessoDaPessoa } from "@/components/cadastros/acesso-da-pessoa";
 import { EstruturaDoTenant } from "@/components/acesso/cabecalho";
@@ -49,6 +52,11 @@ async function Painel({
     listarAnexos(acesso, { tipo: "pessoa", id: p.id }),
   ]);
   const contas = await listarContasBancarias(acesso, { tipo: "pessoa", id: p.id });
+  // "Pedido do titular (LGPD)": só para administradores e quem tem "atender titular".
+  const podeAtenderTitular = await pode(acesso, "empresas", "atenderTitular");
+  const pedidos = podeAtenderTitular ? await pedidosDaPessoa(acesso, p.id) : [];
+  const jaAnonimizada = pedidos.some((x) => x.numeroTitular !== null);
+  const tTitulares = await getTranslations("titulares");
   const [tipos, empresas] = podeEditar
     ? await Promise.all([listarTiposDeVinculo(acesso), listarEmpresas(acesso)])
     : [[], []];
@@ -93,6 +101,7 @@ async function Painel({
               { id: "bancarios", rotulo: `${tAbas("bancarios")} (${contas.length})` },
               { id: "anexos", rotulo: `${tAbas("anexos")} (${anexos.length})` },
               { id: "acesso", rotulo: tAbas("acesso") },
+              ...(podeAtenderTitular ? [{ id: "lgpd", rotulo: tTitulares("pessoa.titulo") }] : []),
             ]}
           >
             <FormPessoa
@@ -211,6 +220,27 @@ async function Painel({
                 )}
               </p>
             </PainelDeAba>
+            {podeAtenderTitular && (
+              <PainelDeAba id="lgpd">
+                <div className="space-y-6">
+                  {jaAnonimizada ? (
+                    <p className="text-muted text-sm">{tTitulares("pessoa.jaAnonimizada")}</p>
+                  ) : (
+                    !pedidos.some((x) => x.situacao === "recebido") && (
+                      <FormNovoPedidoDoTitular pessoaId={p.id} hoje={hojeEmSaoPaulo()} />
+                    )
+                  )}
+                  {pedidos.length > 0 && (
+                    <div>
+                      <h3 className="text-text mb-2 text-sm font-semibold">
+                        {tTitulares("pessoa.historico")}
+                      </h3>
+                      <ListaDePedidosDoTitular pedidos={pedidos} comLinkParaPessoa={false} />
+                    </div>
+                  )}
+                </div>
+              </PainelDeAba>
+            )}
           </Abas>
         </Cartao>
       </main>
