@@ -385,7 +385,7 @@ export async function registrarEventoDeAcesso(
 /** Mensagem única de bloqueio: não diz se a conta existe (o limite conta igual nos dois casos). */
 export const MUITAS_TENTATIVAS = "acesso.erros.muitasTentativas";
 
-export type MotivoDoLimite = "senha" | "link" | "senha_esquecida" | "link_uso";
+export type MotivoDoLimite = "senha" | "link" | "senha_esquecida" | "link_uso" | "confirmacao";
 
 /**
  * Máximo e janela (segundos) de cada regra. Senha: na prática conta só as
@@ -402,6 +402,8 @@ const POLITICAS: Record<
   link: { ipConta: [3, 15 * 60], conta: [6, 60 * 60], ip: [30, 15 * 60] },
   senha_esquecida: { ipConta: [3, 15 * 60], conta: [6, 60 * 60], ip: [30, 15 * 60] },
   link_uso: { ip: [20, 15 * 60] },
+  // Confirmação de operação sensível (confirmacao-recente.ts): só as falhas contam.
+  confirmacao: { ipConta: [5, 15 * 60], conta: [10, 60 * 60], ip: [50, 15 * 60] },
 };
 
 async function tenantDoPedido(headers: Headers): Promise<string | null> {
