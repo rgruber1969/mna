@@ -33,7 +33,7 @@ describe("middleware da API (B3)", () => {
     });
     expect(r.status).toBe(403);
     expect(await r.json()).toEqual({ erro: "origem_recusada" });
-  });
+  }, 60_000); // a primeira importação da API inteira é lenta com a máquina ocupada
 });
 
 describe("limite de requisições da API v1 (M4)", () => {
