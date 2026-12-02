@@ -697,3 +697,27 @@ quem não distingue cores.
 * **PKCE e registro dinâmico:** detalhes do OAuth que o MCP exige para
   que qualquer assistente compatível se conecte com segurança, sem cadastro
   manual prévio.
+
+## OCR local (ADR-0029)
+
+* **OCR:** "reconhecimento óptico de caracteres": o computador olha uma
+  imagem (a foto de um contrato, um PDF escaneado) e escreve o texto que
+  enxerga. Sem isso, um escaneado é só uma fotografia: não dá para buscar
+  uma palavra nele.
+* **Tesseract:** o programa de OCR de código aberto mais conhecido. Usamos
+  a versão que roda dentro do próprio servidor da aplicação (tesseract.js,
+  em WebAssembly, um formato que roda programas prontos sem instalar nada
+  no sistema). O arquivo não sai da nossa infraestrutura.
+* **Pacote de idioma:** o Tesseract precisa de um "dicionário" do idioma
+  para acertar acentos e palavras. O de português vem junto com o projeto,
+  então nada é baixado durante o uso.
+* **Em segundo plano, uma vez:** ler uma página leva alguns segundos. Por
+  isso a leitura roda por uma tarefa do Inngest depois do envio, uma vez
+  por arquivo, e o texto fica guardado. É como mandar digitar um papel: se
+  já foi digitado, ninguém digita de novo.
+* **PDF escaneado:** cada página costuma ser uma imagem colada numa folha
+  de PDF. O sistema tira essa imagem de cada página e lê; não precisa
+  "fotografar" a página de novo.
+* **Erros de leitura:** o OCR confunde letras parecidas (0 e O, 1 e l). Por
+  isso nunca decide sozinho: o cadastro é sempre conferido por você e a
+  anonimização, em imagem, só avisa que achou nomes de clientes.

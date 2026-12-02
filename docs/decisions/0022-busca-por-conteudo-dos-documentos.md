@@ -102,3 +102,8 @@ Regras:
   ADR-0017, ADR-0021 (leitura de PDF já usada no cadastro).
 * Revisitar se surgir exigência contratual de criptografia do conteúdo ou
   quando entrar a busca com IA (índice semântico).
+* Adendo de 2026-12-02 (ADR-0029): a regra 1 ("documentos escaneados ficam
+  fora") deixa de valer. Imagens e PDFs escaneados passam por OCR local em
+  segundo plano e o texto lido entra na mesma tabela e no mesmo índice; as
+  demais regras (permissões, sem texto em log, exclusão em cascata) não
+  mudam.

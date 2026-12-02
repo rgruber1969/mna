@@ -37,6 +37,7 @@ projeto e em `docs/projeto/`.
 | [0026](0026-edicao-de-docx-no-navegador-onlyoffice.md) | Edição de DOCX | OnlyOffice Docs em servidor próprio; trocas assinadas (JWT); salvar cria nova versão no data room |
 | [0027](0027-templates-de-documentos-com-tags.md) | Templates | Word com tags {{grupo.campo}} (docxtemplater); PDF convertido pelo editor, com revisão; tags propostas por registro de base ou por contexto, sempre conferidas; campos livres preenchidos ao gerar; destinos como tipos (negócio, oferta, contrato, materiais); gerar em PDF ou Word; editor nas telas (adendos) |
 | [0028](0028-oauth-no-mcp-com-better-auth.md) | OAuth no MCP | Servidor OAuth do próprio Better Auth (PKCE, registro dinâmico), token por tenant agindo como o usuário, só leitura; chave de API continua |
+| [0029](0029-ocr-local-tesseract-em-segundo-plano.md) | OCR | Tesseract local (WASM, português) em segundo plano pelo Inngest, uma vez por versão; alimenta busca, cadastro por documento e detecção de clientes na anonimização (só avisa) |
 
 ## Premissas de arquitetura
 
