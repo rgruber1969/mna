@@ -21,6 +21,28 @@
     "colSobre": "Sobre",
     "colDetalhes": "Detalhes",
     "sistema": "Sistema",
+    "referencias": {
+      "excluido": "registro excluído",
+      "semAcesso": "registro sem acesso",
+      "tipos": {
+        "negocio": "Negócio",
+        "empresa": "Empresa",
+        "pessoa": "Pessoa",
+        "usuario": "Usuário",
+        "perfil": "Perfil",
+        "papel": "Papel da empresa",
+        "documento": "Documento",
+        "versao": "Versão",
+        "oferta": "Oferta",
+        "contrato": "Contrato",
+        "valuation": "Valuation",
+        "template": "Template",
+        "categoria": "Categoria",
+        "etapa": "Etapa",
+        "anonimizacao": "Anonimização",
+        "grupo": "Grupo econômico"
+      }
+    },
     "assuntos": {
       "negocio": "Negócios",
       "deal": "Negócio",
