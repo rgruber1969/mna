@@ -12,6 +12,7 @@ import { indiceCego } from "./cripto/cripto";
 import { auditar, completarEmpresa, criarEmpresa, empresaParecidaSemCnpj } from "./empresas";
 import { lerDocumento, lerTexto, normalizarNome } from "./leitor-de-documentos";
 import { textoDoDocumento } from "./texto-de-documento";
+import { ehImagem, lerComOcr, LIMITE_DE_PAGINAS_OCR_NA_TELA } from "@/server/arquivos/ocr";
 import { adicionarVinculo, criarPessoa, nomeProprio, pessoaVazia, vinculoDaQualificacao } from "./pessoas";
 import { cadastrarEmpresaSocia } from "./participacoes";
 import { exigirPermissao } from "./permissoes/verificador";
@@ -19,7 +20,7 @@ import { exigirPermissao } from "./permissoes/verificador";
 /**
  * Cadastro de empresas, pessoas e vínculos a partir de um documento
  * (ADR-0021, escopo-v1.md item 34). Duas etapas:
- * 1. `proporCadastro`: lê o PDF ou DOCX no servidor e devolve uma PROPOSTA (nada é
+ * 1. `proporCadastro`: lê o PDF, DOCX ou imagem no servidor e devolve uma PROPOSTA (nada é
  *    gravado), indicando o que já existe no cadastro;
  * 2. `confirmarCadastro`: grava só o que o usuário conferiu e marcou, pelos
  *    serviços de sempre (mesmas validações, permissões e auditoria).
@@ -65,6 +66,10 @@ export type PessoaProposta = { cpf: string; nome: string; existenteId: string | 
 
 export type Proposta = {
   temTexto: boolean;
+  /** O texto veio de OCR (imagem ou PDF escaneado): pode ter letras e números errados; conferir tudo. */
+  viaOcr: boolean;
+  /** OCR leu só as primeiras páginas (o arquivo tem mais). */
+  ocrParcial: boolean;
   categoriaSugerida: string;
   empresas: EmpresaProposta[];
   /** CPFs do texto que não correspondem a nenhum sócio do quadro público. */
@@ -111,14 +116,28 @@ export async function proporCadastro(
   const tipo = tipoRealDoArquivo(arquivo.conteudo, arquivo.nome);
   const ehPdf = tipo === "application/pdf";
   const ehDocx = tipo?.includes("wordprocessingml") ?? false;
-  if (!ehPdf && !ehDocx) return { erro: "cadastros.porDocumento.erros.formatoNaoLido" };
+  if (!ehPdf && !ehDocx && !ehImagem(tipo)) return { erro: "cadastros.porDocumento.erros.formatoNaoLido" };
   if ((await verificarArquivo(arquivo.conteudo)) === "bloqueado")
     return { erro: "cadastros.anexos.erros.bloqueado" };
 
   // DOCX: texto do XML de dentro do arquivo (leitor seguro de ZIP); arquivo corrompido = sem texto.
-  const leitura = ehPdf
+  let leitura = ehPdf
     ? await lerDocumento(arquivo.conteudo)
-    : lerTexto((await textoDoDocumento(arquivo.conteudo, tipo!).catch(() => null)) ?? "");
+    : ehDocx
+      ? lerTexto((await textoDoDocumento(arquivo.conteudo, tipo!).catch(() => null)) ?? "")
+      : lerTexto("");
+  // Imagem, ou PDF sem camada de texto (escaneado): OCR local na hora (ADR-0029). A proposta
+  // sempre passa pela conferência de quem envia, que é o que cobre os erros de leitura.
+  let viaOcr = false;
+  let ocrParcial = false;
+  if (!leitura.temTexto && !ehDocx) {
+    const o = await lerComOcr(arquivo.conteudo, tipo!, LIMITE_DE_PAGINAS_OCR_NA_TELA);
+    if (!("erro" in o)) {
+      viaOcr = true;
+      ocrParcial = o.paginasLidas < o.paginasTotal;
+      leitura = lerTexto(o.texto);
+    }
+  }
   const [porCpf, porNome] = await Promise.all([
     pessoasExistentes(
       a,
@@ -210,7 +229,14 @@ export async function proporCadastro(
     empresas: empresas.length,
     pessoas: pessoas.length + empresas.reduce((n, e) => n + e.socios.length, 0),
   });
-  return { temTexto: leitura.temTexto, categoriaSugerida: leitura.categoriaSugerida, empresas, pessoas };
+  return {
+    temTexto: leitura.temTexto,
+    viaOcr,
+    ocrParcial,
+    categoriaSugerida: leitura.categoriaSugerida,
+    empresas,
+    pessoas,
+  };
 }
 
 // --- Etapa 2: confirmação ------------------------------------------------------------
