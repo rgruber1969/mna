@@ -3351,6 +3351,10 @@ describe("templates: dados do negócio para as tags (LOI)", () => {
       cargo: "Sócia administradora",
       percentual: "",
     });
+    await dono.query(
+      `update pessoa set logradouro = 'Av. Central', numero = '45', bairro = 'Centro', cidade = 'Vila Teste', uf = 'PR', cep = '80000000' where id = $1`,
+      [await pessoaDe("curioso")],
+    );
     const r = await criarOferta(g, negocioId, {
       compradoraId: compradoraA,
       data: "2026-11-25",
@@ -3410,6 +3414,14 @@ describe("templates: dados do negócio para as tags (LOI)", () => {
     ]);
     expect(d.socios).toContainEqual(
       expect.objectContaining({ cargo: "Sócia administradora", empresa: "Vendedora Exemplo Ltda" }),
+    );
+    // Endereço da pessoa (dado pessoal comum): campos e linha completa.
+    expect(d.socios).toContainEqual(
+      expect.objectContaining({
+        cidadeUf: "Vila Teste/PR",
+        estado: "Paraná",
+        endereco: "Av. Central, 45, Centro, Vila Teste/PR, CEP 80000-000",
+      }),
     );
     expect(d.data.hojeExtenso).toMatch(/^\d{2} de [a-zç]+ de \d{4}$/);
 
@@ -4021,5 +4033,98 @@ describe("exportação do negócio com mensagens (2026-11-30)", () => {
     ).rows;
     expect(ev.detalhes).toMatchObject({ simulada: true, conversas: doAdmin.length, mensagens: total });
     expect(JSON.stringify(ev.detalhes)).not.toContain("Texto fictício");
+  });
+});
+
+describe("documentos padrão das etapas com template (backlog de documentos)", () => {
+  it("liga template a documento padrão, gera na etapa do negócio e respeita permissões", async () => {
+    const ed = await import("./etapas-documentos");
+    const tp = await import("./templates");
+    const { docxDeParagrafos } = await import("@/server/arquivos/docx-simples");
+    const admin = acesso("admin", true);
+    const g = acesso("gestor");
+    const modelo = await tp.criarTemplate(
+      admin,
+      { nome: "Ata da etapa", alvo: "negocio" },
+      docxDeParagrafos([{ texto: "Projeto {{negocio.codinome}}" }]),
+      "ata.docx",
+    );
+    const contrato = await tp.criarTemplate(
+      admin,
+      { nome: "Contrato qualquer", alvo: "contrato" },
+      docxDeParagrafos([{ texto: "{{contrato.titulo}}" }]),
+      "c.docx",
+    );
+    if ("erro" in modelo || "erro" in contrato) throw new Error("template");
+    const padrao = (await listarEtapasPadrao(admin)).find((e) => e.nome === "Prospecção")!;
+    // Só o cadastro geral edita; template precisa ser do destino Negócio.
+    await expect(
+      ed.salvarDocumentoPadrao(acesso("curioso"), { etapaPadraoId: padrao.id, nome: "Ata" }),
+    ).rejects.toBeInstanceOf(AcessoNegado);
+    expect(
+      await ed.salvarDocumentoPadrao(admin, {
+        etapaPadraoId: padrao.id,
+        nome: "Ata",
+        templateId: contrato.id,
+      }),
+    ).toEqual({ erro: "etapas.documentos.erros.templateInvalido" });
+    expect(
+      await ed.salvarDocumentoPadrao(admin, {
+        etapaPadraoId: padrao.id,
+        nome: "Ata de abertura",
+        templateId: modelo.id,
+      }),
+    ).toEqual({ ok: true });
+    expect(
+      await ed.salvarDocumentoPadrao(admin, { etapaPadraoId: padrao.id, nome: "Lista sem modelo" }),
+    ).toEqual({
+      ok: true,
+    });
+    const cad = await ed.listarDocumentosPadrao(admin);
+    expect(cad.templates.map((t) => t.id)).toEqual(expect.arrayContaining([modelo.id]));
+    expect(cad.templates.map((t) => t.id)).not.toContain(contrato.id);
+    const ata = cad.documentos.find((d) => d.nome === "Ata de abertura")!;
+    const semModelo = cad.documentos.find((d) => d.nome === "Lista sem modelo")!;
+    expect(ata).toMatchObject({ templateId: modelo.id, templateNome: "Ata da etapa" });
+
+    // Na etapa do negócio (copiada da padrão): lista e gera no data room, na etapa.
+    const etapa = (await etapasDoNegocio(g, negocioId))!.etapas.find((e) => e.nome === "Prospecção")!;
+    expect((await ed.documentosPadraoDaEtapa(g, negocioId, etapa.id)).map((d) => d.nome)).toEqual([
+      "Ata de abertura",
+      "Lista sem modelo",
+    ]);
+    expect(await ed.gerarDocumentoPadrao(g, negocioId, etapa.id, semModelo.id)).toEqual({
+      erro: "etapas.documentos.erros.semTemplate",
+    });
+    const gerado = await ed.gerarDocumentoPadrao(g, negocioId, etapa.id, ata.id);
+    if ("erro" in gerado || gerado.alvo !== "negocio") throw new Error(JSON.stringify(gerado));
+    const [v] = (
+      await dono.query(
+        `select d.titulo, d.etapa_id, v.template_origem_nome as origem from documento_versao v
+         join documento d on d.id = v.documento_id where v.id = $1`,
+        [gerado.versaoId],
+      )
+    ).rows;
+    expect(v).toMatchObject({ titulo: "Ata de abertura", etapa_id: etapa.id, origem: "Ata da etapa" });
+    // Documento padrão de outra etapa não vale nesta.
+    const outra = (await etapasDoNegocio(g, negocioId))!.etapas.find((e) => e.nome === "Term Sheet")!;
+    expect(await ed.gerarDocumentoPadrao(g, negocioId, outra.id, ata.id)).toEqual({
+      erro: "etapas.documentos.erros.naoEncontrado",
+    });
+    // Quem não vê o negócio não gera.
+    expect(await ed.gerarDocumentoPadrao(acesso("curioso"), negocioId, etapa.id, ata.id)).toEqual({
+      erro: "etapas.documentos.erros.naoEncontrado",
+    });
+    // Editar (tirar o template) e excluir.
+    expect(await ed.salvarDocumentoPadrao(admin, { id: ata.id, nome: "Ata de abertura" })).toEqual({
+      ok: true,
+    });
+    expect(await ed.gerarDocumentoPadrao(g, negocioId, etapa.id, ata.id)).toEqual({
+      erro: "etapas.documentos.erros.semTemplate",
+    });
+    expect(await ed.excluirDocumentoPadrao(admin, ata.id)).toEqual({ ok: true });
+    expect(await ed.excluirDocumentoPadrao(admin, ata.id)).toEqual({
+      erro: "etapas.documentos.erros.naoEncontrado",
+    });
   });
 });

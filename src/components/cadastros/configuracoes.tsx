@@ -16,6 +16,8 @@ import {
   excluirEtapaPadraoAcao,
   moverEtapaPadraoAcao,
   reordenarEtapasPadraoAcao,
+  excluirDocumentoPadraoAcao,
+  salvarDocumentoPadraoAcao,
   salvarEtapaPadraoAcao,
 } from "@/app/acoes/etapas";
 import { BotaoDeAcao, useAcaoComAtualizacao } from "@/components/usuarios/formularios";
@@ -585,6 +587,143 @@ export function TabelaDeEtapas({
         ))}
         {podeCriar && <LinhaEtapa podeEditar podeExcluir={false} novo={te("novaEtapa")} />}
       </Tabela>
+    </div>
+  );
+}
+
+// --- Documentos padrão das etapas (com template ligado) -----------------------------------
+
+type DocumentoPadrao = { id: string; etapaPadraoId: string; nome: string; templateId: string | null };
+type TemplateDeNegocio = { id: string; nome: string };
+
+function LinhaDocumentoPadrao({
+  documento,
+  etapaPadraoId,
+  templates,
+  podeEditar,
+  podeExcluir,
+}: {
+  documento?: DocumentoPadrao;
+  etapaPadraoId: string;
+  templates: TemplateDeNegocio[];
+  podeEditar: boolean;
+  podeExcluir: boolean;
+}) {
+  const t = useTranslations("etapas.documentos");
+  const tc = useTranslations("comum");
+  const tg = useTranslations("configuracoes");
+  const l = useLinha(salvarDocumentoPadraoAcao);
+  return (
+    <>
+      <tr className={estiloTabela.linha}>
+        <td className={estiloTabela.td}>
+          {l.form(documento ? { id: documento.id } : { etapaPadraoId })}
+          <input
+            form={l.id}
+            name="nome"
+            required
+            maxLength={200}
+            defaultValue={documento?.nome}
+            placeholder={documento ? undefined : t("novo")}
+            disabled={!podeEditar}
+            aria-label={documento ? t("nomeDe", { nome: documento.nome }) : t("novo")}
+            className={campo}
+          />
+        </td>
+        <td className={estiloTabela.td}>
+          <select
+            form={l.id}
+            name="templateId"
+            defaultValue={documento?.templateId ?? ""}
+            disabled={!podeEditar}
+            aria-label={t("template")}
+            className={campo}
+          >
+            <option value="">{t("semTemplate")}</option>
+            {templates.map((x) => (
+              <option key={x.id} value={x.id}>
+                {x.nome}
+              </option>
+            ))}
+          </select>
+        </td>
+        <td className={`${estiloTabela.td} whitespace-nowrap`}>
+          <span className="flex flex-wrap gap-2">
+            {podeEditar && (
+              <button form={l.id} type="submit" disabled={l.enviando} className={botao}>
+                {documento ? tc("salvar") : tg("adicionar")}
+              </button>
+            )}
+            {documento && podeExcluir && (
+              <BotaoDeAcao
+                acao={excluirDocumentoPadraoAcao}
+                campos={{ id: documento.id }}
+                rotulo={tc("excluir")}
+                confirmar={t("confirmarExcluir", { nome: documento.nome })}
+                perigo
+              />
+            )}
+          </span>
+        </td>
+      </tr>
+      <Erro estado={l.estado} />
+    </>
+  );
+}
+
+/** Documentos padrão de cada etapa e subetapa padrão, cada um com um template (destino Negócio) opcional. */
+export function DocumentosPadraoDasEtapas({
+  etapas,
+  documentos,
+  templates,
+  podeCriar,
+  podeEditar,
+  podeExcluir,
+}: {
+  etapas: EtapaPadrao[];
+  documentos: DocumentoPadrao[];
+  templates: TemplateDeNegocio[];
+  podeCriar: boolean;
+  podeEditar: boolean;
+  podeExcluir: boolean;
+}) {
+  const t = useTranslations("etapas.documentos");
+  const tc = useTranslations("configuracoes");
+  const todas = etapas.flatMap((e) => [
+    { etapa: e, sub: false },
+    ...e.subetapas.map((s) => ({ etapa: s, sub: true })),
+  ]);
+  return (
+    <div className="mt-8">
+      <h3 className="text-text mb-1 font-medium">{t("padrao")}</h3>
+      <p className="text-muted mb-4 text-sm">{t("padraoExplicacao")}</p>
+      {todas.map(({ etapa, sub }) => (
+        <div key={etapa.id} className={sub ? "ml-4" : ""}>
+          <h4 className="text-text mt-2 text-sm font-medium">{etapa.nome}</h4>
+          <Tabela colunas={[tc("nome"), t("template"), tc("acoes")]}>
+            {documentos
+              .filter((d) => d.etapaPadraoId === etapa.id)
+              .map((d) => (
+                <LinhaDocumentoPadrao
+                  key={d.id}
+                  documento={d}
+                  etapaPadraoId={etapa.id}
+                  templates={templates}
+                  podeEditar={podeEditar}
+                  podeExcluir={podeExcluir}
+                />
+              ))}
+            {podeCriar && (
+              <LinhaDocumentoPadrao
+                etapaPadraoId={etapa.id}
+                templates={templates}
+                podeEditar
+                podeExcluir={false}
+              />
+            )}
+          </Tabela>
+        </div>
+      ))}
     </div>
   );
 }

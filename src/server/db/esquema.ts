@@ -1258,6 +1258,27 @@ export const dealEtapa = pgTable(
   (t) => [index("deal_etapa_deal_idx").on(t.tenantId, t.dealId, t.paiId, t.ordem), isolamento()],
 ).enableRLS();
 
+/**
+ * Documento padrão de uma etapa (ou subetapa) padrão: a lista de documentos
+ * esperados na etapa. Com `templateId`, a etapa do negócio oferece "Gerar do
+ * template" (destino Negócio, ADR-0027). Template excluído desfaz a ligação.
+ */
+export const etapaPadraoDocumento = pgTable(
+  "etapa_padrao_documento",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: doTenant(),
+    etapaPadraoId: uuid("etapa_padrao_id")
+      .notNull()
+      .references(() => etapaPadrao.id, { onDelete: "cascade" }),
+    nome: text("nome").notNull(),
+    ordem: integer("ordem").notNull().default(0),
+    templateId: uuid("template_id").references(() => templateDocumento.id, { onDelete: "set null" }),
+    criadoEm: criadoEm(),
+  },
+  (t) => [index("etapa_padrao_documento_idx").on(t.tenantId, t.etapaPadraoId, t.ordem), isolamento()],
+).enableRLS();
+
 // --- Data room (item 11; dominio.md, "Documentos"; respostas D1–D8) --------
 
 /** Categoria de documento (cadastro auxiliar do tenant). */

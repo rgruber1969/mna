@@ -7,6 +7,7 @@ import { getTranslations } from "next-intl/server";
 import { obterAcesso } from "@/server/services/acesso";
 import { listarPapeis, listarTiposDeVinculo, perfisDeDeal } from "@/server/services/cadastros";
 import { listarEtapasPadrao } from "@/server/services/etapas";
+import { listarDocumentosPadrao } from "@/server/services/etapas-documentos";
 import { listarCategorias } from "@/server/services/documentos";
 import { listarTiposDeOperacao } from "@/server/services/negocios";
 import { listarFontes, obterPrioridades } from "@/server/services/pedidos";
@@ -29,7 +30,12 @@ import { EstruturaDoTenant } from "@/components/acesso/cabecalho";
 import { portaoDeDoisFatores } from "@/components/acesso/telas";
 import { FormConfiguracoes } from "@/components/negocios/andamento";
 import { obterHorasDoResumo } from "@/server/services/mensagens";
-import { TabelaDeEtapas, TabelaDePapeis, TabelaDeTipos } from "@/components/cadastros/configuracoes";
+import {
+  DocumentosPadraoDasEtapas,
+  TabelaDeEtapas,
+  TabelaDePapeis,
+  TabelaDeTipos,
+} from "@/components/cadastros/configuracoes";
 import { Abas, PainelDeAba } from "@/components/ui/abas";
 import { PainelDeIdentidade } from "@/components/identidade/painel";
 import { BlocoDoMcp, PainelDeChaves } from "@/components/chaves/painel";
@@ -71,6 +77,9 @@ async function Painel({
     pode(acesso, "cadastros", "editar"),
     pode(acesso, "cadastros", "excluir"),
   ]);
+  const documentosPadrao = verCadastros
+    ? await listarDocumentosPadrao(acesso)
+    : { documentos: [], templates: [] };
   const [
     dias,
     papeis,
@@ -202,6 +211,7 @@ async function Painel({
                 </PainelDeAba>
                 <PainelDeAba id="etapas">
                   <TabelaDeEtapas etapas={etapas} {...permissoes} />
+                  <DocumentosPadraoDasEtapas etapas={etapas} {...documentosPadrao} {...permissoes} />
                 </PainelDeAba>
                 <PainelDeAba id="prioridades">
                   <FormPrioridades prioridades={prioridades} podeEditar={podeEditar} />

@@ -92,6 +92,30 @@
     "duracao": "{dias, plural, one {# dia} other {# dias}}",
     "documentosDaEtapa": "{n, plural, =0 {Documentos (nenhum)} one {Documentos (#)} other {Documentos (#)}}",
     "tarefasDaEtapa": "{n, plural, =0 {Tarefas (nenhuma aberta)} one {Tarefas (# aberta)} other {Tarefas (# abertas)}}",
-    "arrastar": "Arrastar {nome} para mudar a ordem"
+    "arrastar": "Arrastar {nome} para mudar a ordem",
+    "documentos": {
+      "padrao": "Documentos padrão",
+      "padraoExplicacao": "Documentos esperados nesta etapa. Com um template (destino Negócio), a etapa do negócio mostra Gerar do template.",
+      "novo": "Novo documento padrão",
+      "nomeDe": "Nome do documento padrão {nome}",
+      "template": "Template",
+      "semTemplate": "Sem template",
+      "ver": "Documentos padrão",
+      "nenhum": "Nenhum documento padrão nesta etapa.",
+      "gerar": "Gerar do template",
+      "gerando": "Gerando…",
+      "gerado": "Documento gerado e gravado no data room.",
+      "comTemplate": "Template: {nome}",
+      "salvo": "Documento padrão salvo.",
+      "excluido": "Documento padrão excluído.",
+      "confirmarExcluir": "Excluir o documento padrão {nome}?",
+      "erros": {
+        "nomeObrigatorio": "Informe o nome do documento (2 a 200 letras).",
+        "nomeLongo": "O nome do documento tem no máximo 200 letras.",
+        "naoEncontrado": "Documento padrão não encontrado.",
+        "templateInvalido": "Escolha um template com destino Negócio.",
+        "semTemplate": "Este documento padrão não tem template ligado."
+      }
+    }
   }
 }

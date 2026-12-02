@@ -17,6 +17,13 @@ import {
   removerEtapa,
   salvarEtapaPadrao,
 } from "@/server/services/etapas";
+import {
+  documentosPadraoDaEtapa,
+  excluirDocumentoPadrao,
+  gerarDocumentoPadrao,
+  salvarDocumentoPadrao,
+  type DocumentoPadraoDaEtapa,
+} from "@/server/services/etapas-documentos";
 import type { Estado } from "./acesso";
 
 /** Etapas: só repassam para a camada de serviços (ADR-0004). */
@@ -128,4 +135,43 @@ export async function reordenarEtapasAcao(
 ): Promise<{ erro?: string }> {
   const r = await reordenarEtapas(await acesso(), dealId, paiId, ids);
   return "erro" in r ? { erro: await traduzirErro(r) } : {};
+}
+
+// --- Documentos padrão das etapas (templates ligados) ---------------------------------
+
+export async function salvarDocumentoPadraoAcao(_: Estado, f: FormData): Promise<Estado> {
+  const t = await getTranslations("etapas.documentos");
+  const r = await salvarDocumentoPadrao(await acesso(), {
+    id: texto(f, "id") || undefined,
+    etapaPadraoId: texto(f, "etapaPadraoId") || undefined,
+    nome: texto(f, "nome"),
+    templateId: texto(f, "templateId") || undefined,
+  });
+  return "erro" in r ? { erro: await traduzirErro(r) } : { ok: t("salvo") };
+}
+
+export async function excluirDocumentoPadraoAcao(_: Estado, f: FormData): Promise<Estado> {
+  const t = await getTranslations("etapas.documentos");
+  const r = await excluirDocumentoPadrao(await acesso(), texto(f, "id"));
+  return "erro" in r ? { erro: await traduzirErro(r) } : { ok: t("excluido") };
+}
+
+/** Documentos padrão de uma etapa do negócio (carregados ao abrir a lista). */
+export async function documentosPadraoDaEtapaAcao(
+  dealId: string,
+  etapaId: string,
+): Promise<DocumentoPadraoDaEtapa[]> {
+  return documentosPadraoDaEtapa(await acesso(), dealId, etapaId);
+}
+
+/** "Gerar do template" de um documento padrão da etapa. */
+export async function gerarDocumentoPadraoAcao(_: Estado, f: FormData): Promise<Estado> {
+  const t = await getTranslations("etapas.documentos");
+  const r = await gerarDocumentoPadrao(
+    await acesso(),
+    texto(f, "dealId"),
+    texto(f, "etapaId"),
+    texto(f, "documentoId"),
+  );
+  return "erro" in r ? { erro: await traduzirErro(r) } : { ok: t("gerado") };
 }

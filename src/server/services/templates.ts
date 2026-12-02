@@ -539,6 +539,8 @@ const paraNome = (s: string) =>
 
 export type OpcoesDeGeracao = {
   etapaId?: string | null;
+  /** Destino Negócio: título do documento no data room (padrão: nome do template). */
+  titulo?: string;
   campos?: Record<string, string>;
   /**
    * "pdf": gera o Word pelo template, converte em PDF pelo servidor de edição
@@ -650,7 +652,7 @@ export async function gerarDoTemplate(
   }
   if (t.alvo === "negocio") {
     const r = await gravarDocumentoNoDataRoom(a, alvoId, {
-      titulo: t.nome,
+      titulo: opcoes.titulo?.trim() || t.nome,
       etapaId: opcoes.etapaId ?? null,
       nomeArquivo,
       conteudo,
