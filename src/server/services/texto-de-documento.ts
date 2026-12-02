@@ -3,12 +3,15 @@ import { comTenant } from "@/server/db/cliente";
 import { strFromU8 } from "fflate";
 import { descompactarZip } from "@/server/arquivos/zip-seguro";
 import { lerArquivo } from "@/server/arquivos/armazenamento";
+import { ehImagem } from "@/server/arquivos/ocr";
+import { agendarOcrDaVersao } from "@/server/tarefas/eventos";
 import { textoDoPdf } from "./leitor-de-documentos";
 
 /**
  * Texto de um documento do data room para a busca por conteúdo (ADR-0022).
  * Tudo no servidor, sem enviar o arquivo a terceiros. PDF só com texto
- * (escaneado fica de fora até existir OCR); Word, Excel e PowerPoint pelo
+ * com camada de texto (escaneado e imagens passam por OCR em segundo plano,
+ * ADR-0029); Word, Excel e PowerPoint pelo
  * XML de dentro do arquivo; CSV e TXT direto. Nunca registra o texto em log.
  */
 
@@ -69,10 +72,40 @@ export async function textoDoDocumento(conteudo: Uint8Array, tipo: string): Prom
   return limpo ? limpo.slice(0, LIMITE_DE_TEXTO) : null;
 }
 
+/** Grava (ou troca) o texto de uma versão com o vetor de busca em português, sem acentos. */
+export async function gravarTextoDaVersao(tenantId: string, versaoId: string, texto: string): Promise<void> {
+  const cortado = texto.slice(0, LIMITE_DE_TEXTO);
+  await comTenant(tenantId, (tx) =>
+    tx.execute(sql`
+      insert into documento_texto (tenant_id, versao_id, texto, busca)
+      values (${tenantId}, ${versaoId}, ${cortado}, to_tsvector('portuguese', unaccent(${cortado})))
+      on conflict (tenant_id, versao_id)
+      do update set texto = excluded.texto, busca = excluded.busca`),
+  );
+}
+
+/** Imagem, ou PDF sem camada de texto (escaneado): precisa de OCR para ter texto. */
+export function precisaDeOcr(tipo: string): boolean {
+  return ehImagem(tipo) || tipo === "application/pdf";
+}
+
 /**
- * Grava (ou troca) o texto de uma versão com o vetor de busca em português,
- * sem acentos. Falha na leitura não impede o envio: a versão só fica fora da
- * busca por conteúdo.
+ * Registra a versão como pendente de OCR (uma vez só) e dispara a tarefa em
+ * segundo plano (ADR-0029). Só identificadores no evento (ADR-0015).
+ */
+export async function solicitarOcrDaVersao(tenantId: string, versaoId: string): Promise<void> {
+  const criada = await comTenant(tenantId, (tx) =>
+    tx.execute(sql`
+      insert into documento_ocr (tenant_id, versao_id) values (${tenantId}, ${versaoId})
+      on conflict (tenant_id, versao_id) do nothing returning id`),
+  );
+  if (criada.rows.length) await agendarOcrDaVersao({ tenantId, versaoId });
+}
+
+/**
+ * Grava (ou troca) o texto de uma versão. Falha na leitura não impede o
+ * envio: a versão só fica fora da busca por conteúdo. Se não há texto mas o
+ * arquivo é imagem ou PDF escaneado, pede o OCR em segundo plano.
  */
 export async function guardarTextoDaVersao(
   tenantId: string,
@@ -82,14 +115,11 @@ export async function guardarTextoDaVersao(
 ): Promise<boolean> {
   try {
     const texto = await textoDoDocumento(conteudo, tipo);
-    if (!texto) return false;
-    await comTenant(tenantId, (tx) =>
-      tx.execute(sql`
-        insert into documento_texto (tenant_id, versao_id, texto, busca)
-        values (${tenantId}, ${versaoId}, ${texto}, to_tsvector('portuguese', unaccent(${texto})))
-        on conflict (tenant_id, versao_id)
-        do update set texto = excluded.texto, busca = excluded.busca`),
-    );
+    if (!texto) {
+      if (precisaDeOcr(tipo)) await solicitarOcrDaVersao(tenantId, versaoId);
+      return false;
+    }
+    await gravarTextoDaVersao(tenantId, versaoId, texto);
     return true;
   } catch {
     // Sem log do conteúdo (ADR-0022, regra 4).

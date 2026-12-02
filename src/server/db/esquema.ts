@@ -1644,6 +1644,34 @@ export const documentoTexto = pgTable(
 ).enableRLS();
 
 /**
+ * Leitura por OCR de uma versão de arquivo (ADR-0029): feita uma vez por
+ * versão, em segundo plano. O texto lido vai para `documento_texto`; aqui
+ * fica só a situação, para não repetir o trabalho.
+ */
+export const documentoOcr = pgTable(
+  "documento_ocr",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: doTenant(),
+    versaoId: uuid("versao_id")
+      .notNull()
+      .references(() => documentoVersao.id, { onDelete: "cascade" }),
+    /** pendente, processando, concluido, sem_texto (nada legível) ou falhou. */
+    situacao: text("situacao")
+      .$type<"pendente" | "processando" | "concluido" | "sem_texto" | "falhou">()
+      .notNull()
+      .default("pendente"),
+    /** grande, nada_para_ler ou falhou (só códigos, nunca conteúdo). */
+    motivo: text("motivo"),
+    paginasLidas: integer("paginas_lidas"),
+    paginasTotal: integer("paginas_total"),
+    criadoEm: criadoEm(),
+    atualizadoEm: timestamp("atualizado_em", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("documento_ocr_versao_uq").on(t.tenantId, t.versaoId), isolamento()],
+).enableRLS();
+
+/**
  * Chave de API (ADR-0013, regra 11; autenticacao-e-sessao.md): gerada só por
  * administradores; age como um usuário de serviço do tenant, com perfil
  * próprio. O segredo é mostrado uma vez; aqui fica só o hash.

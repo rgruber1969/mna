@@ -10,6 +10,9 @@ allowBuilds:
   # Vem com o Scalar (documentação da API); servimos o arquivo pronto do
   # navegador (standalone.js), sem precisar do script de instalação.
   vue-demi: false
+  # OCR local (ADR-0029): o script só mostra mensagem de apoio; o motor é
+  # WASM pronto, nada a compilar.
+  tesseract.js: false
 
 # Versões corrigidas de dependências indiretas (revisão de segurança 2026-12,
 # pnpm audit --prod): cross-spawn, glob e minimatch vêm do inngest

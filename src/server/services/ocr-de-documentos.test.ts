@@ -1,0 +1,205 @@
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import pg from "pg";
+import { auth } from "@/server/auth/auth";
+import { imagemComTexto, pdfEscaneado } from "@/server/arquivos/ocr.fixture";
+import type { AcessoTenant } from "./acesso";
+import { criarAnonimizacao, definirNegocios, salvarCliente } from "./anonimizacoes";
+import { buscarDocumentos } from "./busca-de-documentos";
+import { concluirEnvio, iniciarEnvio } from "./documentos";
+import { executarOcrDaVersao, processarOcrPendentesDeTodos } from "./ocr-de-documentos";
+
+/** Eventos presos aqui: o teste dispara a tarefa de OCR à mão (só identificadores, ADR-0015). */
+const eventos = vi.hoisted(() => [] as { tenantId: string; versaoId: string }[]);
+vi.mock("@/server/tarefas/eventos", () => ({
+  EVENTO_AVISO_DE_MENSAGEM: "mensagens/aviso-por-email",
+  agendarAvisoDeMensagemPorEmail: async () => undefined,
+  EVENTO_OCR_DA_VERSAO: "documentos/ocr-da-versao",
+  agendarOcrDaVersao: async (d: { tenantId: string; versaoId: string }) => {
+    eventos.push(d);
+  },
+}));
+
+/** OCR das versões do data room contra o banco e o armazenamento de testes (ADR-0029). */
+const dono = new pg.Pool({ connectionString: process.env.DATABASE_URL_MIGRACAO_TESTE });
+const sufixo = Date.now().toString(36);
+const slug = `ocr-${sufixo}`;
+let tenantId = "";
+let dealId = "";
+let usuarioId = "";
+const LENTO = 90_000;
+
+const acesso = (): AcessoTenant =>
+  ({
+    area: "tenant",
+    tenant: { id: tenantId, slug, nome: "Ocr", nomeExibido: "Ocr", modoPermissoes: "perfil" },
+    usuario: { id: usuarioId, nome: "ana", email: "" },
+    administrador: true,
+  }) as unknown as AcessoTenant;
+
+async function enviar(titulo: string, nomeArquivo: string, conteudo: Uint8Array) {
+  const ini = await iniciarEnvio(acesso(), dealId, {
+    titulo,
+    etapaId: null,
+    nomeArquivo,
+    tamanho: conteudo.length,
+    perfis: [],
+    usuarios: [],
+  });
+  if (!("url" in ini)) throw new Error(ini.erro);
+  expect((await fetch(ini.url, { method: "PUT", body: Buffer.from(conteudo) })).ok).toBe(true);
+  const r = await concluirEnvio(acesso(), ini.versaoId);
+  if ("erro" in r) throw new Error(r.erro);
+  return ini.versaoId;
+}
+
+const situacaoDoOcr = async (versaoId: string) =>
+  (
+    await dono.query<{ situacao: string; paginas_lidas: number | null }>(
+      `select situacao, paginas_lidas from documento_ocr where versao_id = $1`,
+      [versaoId],
+    )
+  ).rows[0];
+
+beforeAll(async () => {
+  const t = await dono.query<{ id: string }>(
+    `insert into tenant (slug, nome) values ($1, 'Ocr') returning id`,
+    [slug],
+  );
+  tenantId = t.rows[0].id;
+  const ctx = await auth.$context;
+  const u = await ctx.internalAdapter.createUser(
+    { name: "ana teste", email: `ana-ocr-${sufixo}@exemplo.test`, emailVerified: true },
+    { method: "admin" },
+  );
+  usuarioId = u.id;
+  await dono.query(`insert into vinculo_tenant (tenant_id, usuario_id, situacao) values ($1, $2, 'ativo')`, [
+    tenantId,
+    usuarioId,
+  ]);
+  const d = await dono.query<{ id: string }>(
+    `insert into deal (tenant_id, numero, nome_interno, codinome, data_inicio)
+     values ($1, 1, 'Venda Ocr', 'Projeto Ocr', '2026-11-01') returning id`,
+    [tenantId],
+  );
+  dealId = d.rows[0].id;
+});
+
+afterAll(async () => {
+  await dono.query(`delete from tenant where id = $1`, [tenantId]);
+  await dono.query(`delete from usuario where email like $1`, [`%-ocr-${sufixo}@exemplo.test`]);
+  await dono.end();
+});
+
+describe("OCR das versões do data room", () => {
+  it(
+    "imagem enviada fica pendente, é lida uma vez só e passa a ser achada na busca por conteúdo",
+    async () => {
+      const versaoId = await enviar(
+        "Foto do contrato",
+        "contrato.png",
+        await imagemComTexto(["Clausula de rescisao", "multa de dez por cento"]),
+      );
+      // Sem texto da camada normal: fica pendente e o evento leva só identificadores.
+      expect(await situacaoDoOcr(versaoId)).toMatchObject({ situacao: "pendente" });
+      expect(eventos).toEqual([{ tenantId, versaoId }]);
+      const antes = await buscarDocumentos(acesso(), { termo: "rescisao", dealId });
+      expect("resultados" in antes && antes.resultados.filter((r) => r.noConteudo)).toHaveLength(0);
+
+      expect(await executarOcrDaVersao(tenantId, versaoId)).toBe("concluido");
+      expect(await situacaoDoOcr(versaoId)).toMatchObject({ situacao: "concluido", paginas_lidas: 1 });
+      const depois = await buscarDocumentos(acesso(), { termo: "rescisao", dealId });
+      if (!("resultados" in depois)) throw new Error(depois.erro);
+      expect(depois.resultados.filter((r) => r.noConteudo).map((r) => r.versaoId)).toEqual([versaoId]);
+
+      // Idempotente: rodar de novo não refaz nada.
+      expect(await executarOcrDaVersao(tenantId, versaoId)).toBe("pulado");
+      // Nenhum texto lido foi parar na auditoria.
+      const aud = await dono.query(`select detalhes from evento_auditoria where tenant_id = $1`, [tenantId]);
+      expect(JSON.stringify(aud.rows)).not.toContain("rescisao");
+    },
+    LENTO,
+  );
+
+  it(
+    "PDF escaneado também passa pelo OCR; imagem em branco fica sem texto",
+    async () => {
+      const pdfId = await enviar(
+        "Escaneado",
+        "escaneado.pdf",
+        await pdfEscaneado([["Passivo trabalhista"], ["Segunda folha"]]),
+      );
+      expect(await executarOcrDaVersao(tenantId, pdfId)).toBe("concluido");
+      expect(await situacaoDoOcr(pdfId)).toMatchObject({ paginas_lidas: 2 });
+      const r = await buscarDocumentos(acesso(), { termo: "trabalhista", dealId });
+      if (!("resultados" in r)) throw new Error(r.erro);
+      expect(r.resultados.some((x) => x.versaoId === pdfId && x.noConteudo)).toBe(true);
+
+      const branca = await enviar("Em branco", "branca.png", await imagemComTexto([""]));
+      expect(await executarOcrDaVersao(tenantId, branca)).toBe("sem_texto");
+      expect(await situacaoDoOcr(branca)).toMatchObject({ situacao: "sem_texto" });
+    },
+    LENTO,
+  );
+
+  it(
+    "arquivo que o antivírus não liberou não é lido",
+    async () => {
+      const versaoId = await enviar("Outra foto", "outra.png", await imagemComTexto(["Texto qualquer"]));
+      await dono.query(`update documento_versao set situacao = 'bloqueado' where id = $1`, [versaoId]);
+      expect(await executarOcrDaVersao(tenantId, versaoId)).toBe("falhou");
+      expect(await situacaoDoOcr(versaoId)).toMatchObject({ situacao: "falhou" });
+    },
+    LENTO,
+  );
+
+  it(
+    "a varredura retoma versões pendentes (evento perdido)",
+    async () => {
+      const versaoId = await enviar("Perdida", "perdida.png", await imagemComTexto(["Documento perdido"]));
+      expect(await situacaoDoOcr(versaoId)).toMatchObject({ situacao: "pendente" });
+      expect(await processarOcrPendentesDeTodos(10)).toBeGreaterThanOrEqual(1);
+      expect(await situacaoDoOcr(versaoId)).toMatchObject({ situacao: "concluido" });
+    },
+    LENTO,
+  );
+
+  it(
+    "imagem que cita cliente da anonimização: só avisa quem enviou (nada é trocado)",
+    async () => {
+      const r = await criarAnonimizacao(acesso(), "Clientes");
+      if (!("id" in r) || !r.id) throw new Error("não criou");
+      await salvarCliente(acesso(), r.id, null, {
+        razaoSocial: "Agro Vale do Sul Ltda",
+        nomeFantasia: "",
+        variacoes: [],
+        grupo: "",
+      });
+      expect(await definirNegocios(acesso(), r.id, [dealId])).toEqual({ ok: true });
+      const versaoId = await enviar(
+        "Foto com cliente",
+        "cliente.png",
+        await imagemComTexto(["Contrato com AGRO VALE DO SUL LTDA"]),
+      );
+      // Imagem não é analisada no envio (só depois do OCR): fica disponível, sem espera de decisão.
+      const v = await dono.query<{ situacao: string }>(
+        `select situacao from documento_versao where id = $1`,
+        [versaoId],
+      );
+      expect(v.rows[0].situacao).toBe("disponivel");
+      expect(await executarOcrDaVersao(tenantId, versaoId)).toBe("concluido");
+      const ev = await dono.query(
+        `select detalhes from evento_auditoria where tenant_id = $1 and tipo = 'documento.ocr_cita_clientes'`,
+        [tenantId],
+      );
+      expect(ev.rows).toHaveLength(1);
+      expect(ev.rows[0].detalhes).toMatchObject({ clientes: 1 });
+      expect(JSON.stringify(ev.rows)).not.toContain("Agro");
+      const n = await dono.query(
+        `select usuario_id from notificacao where tenant_id = $1 and tipo = 'documento_ocr_cita_clientes'`,
+        [tenantId],
+      );
+      expect(n.rows.map((x) => x.usuario_id)).toEqual([usuarioId]);
+    },
+    LENTO,
+  );
+});
