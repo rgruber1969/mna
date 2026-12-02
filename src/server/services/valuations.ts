@@ -30,6 +30,7 @@ import { auditar } from "./empresas";
 import { paginaDeNegocios } from "./negocios";
 import { ofertasDoNegocio } from "./ofertas";
 import { exigirPermissao, pode } from "./permissoes/verificador";
+import { exigirConfirmacaoRecente } from "./confirmacao-recente";
 
 /**
  * Valuations reais (V2, 2026-11-29; dominio.md, "Valuation"): avulsos ou
@@ -545,6 +546,8 @@ export async function excluirValuation(acesso: Acesso | null, id: string): Promi
   const v = await linhaVisivel(a, id);
   if (!v) return naoEncontrado;
   if (!a.administrador && v.criadoPor !== a.usuario.id) return { erro: "valuation.erros.soQuemCriou" };
+  const confirmacao = await exigirConfirmacaoRecente(a);
+  if (confirmacao) return confirmacao;
   await comTenant(a.tenant.id, (tx) => tx.delete(valuation).where(eq(valuation.id, v.id)));
   await auditar(a, "valuation.excluido", "valuation", v.id, { titulo: v.titulo });
   return { ok: true };

@@ -49,6 +49,7 @@ import { concede, type Acao } from "./permissoes/catalogo";
 import { exigirPermissao, pode } from "./permissoes/verificador";
 import { analisarArquivo, anonimizarArquivo, tipoSuportado } from "@/server/anonimizacao";
 import { acrescentarVariacoes, nomesPorCodigo, termosDoNegocio, veTabelaDoNegocio } from "./anonimizacoes";
+import { exigirConfirmacaoRecente } from "./confirmacao-recente";
 
 /**
  * Data room do negócio (item 11; dominio.md, "Documentos"; respostas D1–D8).
@@ -959,6 +960,9 @@ export async function zipDeVersoes(
   const a = exigirTenant(acesso);
   const ids = [...new Set(versaoIds)].filter(uuidValido).slice(0, MAXIMO_DE_VERSOES_NO_ZIP);
   if (ids.length === 0) return { erro: "documentos.erros.escolhaDocumentos" };
+  // Baixar em lote exige confirmação recente (o download de um documento só, não).
+  const confirmacao = await exigirConfirmacaoRecente(a);
+  if (confirmacao) return confirmacao;
   const arquivos: Record<string, Uint8Array> = {};
   let total = 0;
   let negocio: string | null = null;
@@ -1029,7 +1033,12 @@ export async function conteudoParaVisualizar(
 }
 
 /** Exclui uma versão (D8): quem enviou ou o Coordenador, em até 24 h e se ninguém mais baixou. */
-export async function excluirVersao(acesso: Acesso | null, versaoId: string): Promise<Resultado> {
+export async function excluirVersao(
+  acesso: Acesso | null,
+  versaoId: string,
+  /** Troca automática de versão (e-book e OnePager): não é exclusão pedida pela pessoa. */
+  semConfirmacao = false,
+): Promise<Resultado> {
   const a = exigirTenant(acesso);
   const x = await versaoAcessivel(a, versaoId);
   if (!x) return { erro: "documentos.erros.naoEncontrado" };
@@ -1040,6 +1049,10 @@ export async function excluirVersao(acesso: Acesso | null, versaoId: string): Pr
   if (!podeQuem) await negar(a, "excluir", x.dealId);
   if (x.v.baixadaPorOutros || Date.now() - x.v.criadoEm.getTime() >= (await prazoDeExclusaoMs(a.tenant.id)))
     return { erro: "documentos.erros.naoExcluivel" };
+  if (!semConfirmacao) {
+    const confirmacao = await exigirConfirmacaoRecente(a);
+    if (confirmacao) return confirmacao;
+  }
   await apagarArquivo(x.v.chave).catch(() => null);
   await comTenant(a.tenant.id, (tx) => removerVersaoEDocumentoVazio(tx, versaoId, x.v.documentoId));
   await auditar(a, "documento.versao_excluida", "deal", x.dealId, {

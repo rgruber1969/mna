@@ -28,6 +28,7 @@ import { auditar } from "./empresas";
 import { hojeEmSaoPaulo, somarDias } from "./negocios-andamento";
 import { exigirPermissao, pode } from "./permissoes/verificador";
 import type { Tx } from "./situacao-de-acesso";
+import { exigirConfirmacaoRecente } from "./confirmacao-recente";
 
 /**
  * Pedido do titular de dados (LGPD art. 18 e 19; decisão de 2026-12-02, alternativa A: anonimizar no
@@ -364,6 +365,8 @@ export async function atenderPedidoDoTitular(
 ): Promise<ResultadoDoAtendimento | ErroDeServico> {
   const a = await exigirPermissao(acesso, "empresas", "atenderTitular");
   if (!uuidValido(pedidoId)) return { erro: "titulares.erros.naoEncontrado" };
+  const confirmacao = await exigirConfirmacaoRecente(a);
+  if (confirmacao) return confirmacao;
   const feito = await comTenant(
     a.tenant.id,
     async (tx): Promise<{ resultado: ResultadoDoAtendimento; chaves: string[] } | ErroDeServico> => {

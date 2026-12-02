@@ -6,6 +6,7 @@ import { auditar } from "./empresas";
 import { etapasDoNegocio } from "./etapas";
 import { mensagensParaExportacao, type ConversaExportada } from "./mensagens";
 import { obterNegocio } from "./negocios";
+import { exigirConfirmacaoRecente } from "./confirmacao-recente";
 
 const LINHAS_POR_PAGINA = 50;
 const COLUNAS = 95;
@@ -64,6 +65,8 @@ export async function exportarNegocio(
 ): Promise<{ nome: string; conteudo: string } | ErroDeServico> {
   const a = exigirAdministrador(acesso);
   if (!estaLigada("exportacaoDoNegocio")) return { erro: "negocios.erros.funcionalidadeDesligada" };
+  const confirmacao = await exigirConfirmacaoRecente(a);
+  if (confirmacao) return confirmacao;
   const [n, etapas, conversas] = await Promise.all([
     obterNegocio(a, dealId),
     etapasDoNegocio(a, dealId),

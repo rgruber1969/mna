@@ -29,6 +29,7 @@ import { avisarPorEmail } from "./negocios-avisos";
 import { contextoDeEtapas, copiarEtapasParaNegocio, etapaPrincipal } from "./etapas";
 import { exigirPermissao, permissoesNoDeal, pode } from "./permissoes/verificador";
 import { concede, type Matriz } from "./permissoes/catalogo";
+import { exigirConfirmacaoRecente } from "./confirmacao-recente";
 
 /**
  * Negócios (deals; dominio.md, "Deal (Negócio)", item 8). Nas telas e
@@ -985,6 +986,8 @@ export async function excluirNegocio(acesso: Acesso | null, id: string): Promise
   const a = await exigirPermissao(acesso, "deals", "excluir");
   if (!uuidValido(id)) return { erro: "negocios.erros.naoEncontrado" };
   await visaoDoNegocio(a, id);
+  const confirmacao = await exigirConfirmacaoRecente(a);
+  if (confirmacao) return confirmacao;
   const temConteudo = await comTenant(a.tenant.id, async (tx) => {
     for (const tabela of [documento, tarefa, mensagem]) {
       const l = await tx.select({ id: tabela.id }).from(tabela).where(eq(tabela.dealId, id)).limit(1);

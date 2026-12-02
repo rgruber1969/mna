@@ -28,6 +28,7 @@ import {
   removerPasskeyDaConta,
   type FatoresDaConta,
 } from "./fatores-da-conta";
+import { exigirConfirmacaoRecente } from "./confirmacao-recente";
 
 /**
  * Usuários do tenant, administrados pelos administradores do tenant
@@ -293,6 +294,8 @@ export async function definirAdministrador(
   administrador: boolean,
 ): Promise<Resultado> {
   const a = exigirAdministrador(acesso);
+  const confirmacao = await exigirConfirmacaoRecente(a);
+  if (confirmacao) return confirmacao;
   const v = await vinculoAtivo(a, usuarioId);
   if (!v) return { erro: "administracao.erros.usuarioNaoEncontrado" };
   if (!administrador && v.administrador && (await quantosAdministradores(a)) <= 1)

@@ -8,6 +8,7 @@ import type { Acesso, AcessoTenant } from "./acesso";
 import { criptografar, descriptografar } from "./cripto/cripto";
 import { auditar } from "./empresas";
 import { exigirPermissao } from "./permissoes/verificador";
+import { exigirConfirmacaoRecente } from "./confirmacao-recente";
 
 /**
  * Contas bancárias e chaves Pix de empresas e pessoas (aba "Dados bancários").
@@ -117,9 +118,11 @@ export async function revelarContaBancaria(
   acesso: Acesso | null,
   alvo: AlvoDaConta,
   id: string,
-): Promise<{ agencia: string | null; conta: string | null; chavePix: string | null } | null> {
+): Promise<{ agencia: string | null; conta: string | null; chavePix: string | null } | ErroDeServico | null> {
   const a = await exigirPermissao(acesso, "empresas", permissao(alvo, "revelar"));
   if (!uuidValido(id) || !uuidValido(alvo.id)) return null;
+  const confirmacao = await exigirConfirmacaoRecente(a);
+  if (confirmacao) return confirmacao;
   const [c] = await comTenant(a.tenant.id, (tx) =>
     tx
       .select()

@@ -21,6 +21,7 @@ import type { Acesso, AcessoTenant } from "./acesso";
 import { exigirPermissao } from "./permissoes/verificador";
 import { situacoes } from "./situacao-de-acesso";
 import { enderecoDaFoto } from "./foto-da-conta";
+import { exigirConfirmacaoRecente } from "./confirmacao-recente";
 
 /**
  * Empresas e grupos econômicos do tenant (dominio.md, "Empresa"). Toda
@@ -537,6 +538,8 @@ export async function definirEmpresaInativa(
 export async function excluirEmpresa(acesso: Acesso | null, id: string): Promise<Resultado> {
   const a = await exigirPermissao(acesso, "empresas", "excluir");
   if (!uuidValido(id)) return { erro: "cadastros.erros.empresaNaoEncontrada" };
+  const confirmacao = await exigirConfirmacaoRecente(a);
+  if (confirmacao) return confirmacao;
   const [e] = await comTenant(a.tenant.id, (tx) =>
     tx.select({ doContratante: empresa.doContratante }).from(empresa).where(eq(empresa.id, id)),
   );
