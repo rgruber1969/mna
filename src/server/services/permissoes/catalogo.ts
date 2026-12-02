@@ -24,6 +24,12 @@ export const ACOES = [
    * regras de quem escreve na conversa; desmarcada por padrão, salvo no Coordenador.
    */
   "enviarEmail",
+  /**
+   * Documentos: "Enviar para fora" (decidido em 2026-12-02): montar o envio de versões do data room a
+   * quem não usa o sistema (link com prazo). Só vale no lado vendedor; desmarcada por padrão, salvo
+   * no Coordenador do negócio.
+   */
+  "enviarFora",
 ] as const;
 export type Acao = (typeof ACOES)[number];
 
@@ -64,7 +70,7 @@ export const RECURSOS = {
   etapas: { camada: "deal", acoes: [...VCEX, "alterarComprador"], nota: true },
   documentos: {
     camada: "deal",
-    acoes: VCEXB,
+    acoes: [...VCEXB, "enviarFora"],
     nota: true,
   },
   tarefas: { camada: "deal", acoes: VCEX },

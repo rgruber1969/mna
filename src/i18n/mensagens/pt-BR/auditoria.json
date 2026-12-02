@@ -66,7 +66,8 @@
       "conta": "Conta",
       "fonte_de_documento": "Fontes de documentos",
       "template": "Templates de documentos",
-      "conexao_mcp": "Assistentes de IA (MCP)"
+      "conexao_mcp": "Assistentes de IA (MCP)",
+      "envio_externo": "Envios para fora"
     },
     "tipos": {
       "negocio_exportado": "Negócio exportado (PDF)",
@@ -114,6 +115,15 @@
       "ebook_link_criado": "Link privado do material criado",
       "ebook_link_revogado": "Link privado do material revogado",
       "ebook_link_aberto": "Material aberto pelo link privado",
+      "envio_externo_criado": "Envio para fora montado (aguarda aprovação)",
+      "envio_externo_aprovado": "Envio para fora aprovado e e-mail enviado",
+      "envio_externo_recusado": "Envio para fora recusado",
+      "envio_externo_revogado": "Envio para fora revogado",
+      "envio_externo_codigo_enviado": "Código de acesso do envio para fora mandado ao destinatário",
+      "envio_externo_codigo_errado": "Código de acesso do envio para fora errado",
+      "envio_externo_codigo_bloqueado": "Envio para fora: tentativas de código bloqueadas pelo limite",
+      "envio_externo_acesso_liberado": "Destinatário abriu o envio para fora com o código",
+      "envio_externo_baixado": "Arquivo baixado pelo destinatário do envio para fora",
       "valuation_planilha_importada": "Planilha do valuation importada",
       "nota_interna_criada": "Nota interna criada",
       "nota_interna_editada": "Nota interna editada",

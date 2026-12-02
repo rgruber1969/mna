@@ -2488,3 +2488,88 @@ export const usoDaIa = pgTable(
   },
   (t) => [index("uso_da_ia_tenant_data_idx").on(t.tenantId, t.criadoEm), isolamento()],
 ).enableRLS();
+
+// --- Envio de materiais para fora do sistema (2026-12-02; dominio.md, "Envio para fora") ------------
+
+export type SituacaoDoEnvioExterno = "aguardando_aprovacao" | "enviado" | "recusado" | "revogado";
+
+/**
+ * Envio de documentos a quem não usa o sistema: link com prazo para uma página pública de download,
+ * liberada por código de 6 dígitos enviado ao mesmo e-mail. Nenhum arquivo vai anexado. Nome e e-mail
+ * do destinatário são dados pessoais (dados-pessoais.md); o token do link, o código e a sessão do
+ * destinatário ficam só como hash. "Expirado" não é gravado: vem de `expira_em`.
+ */
+export const envioExterno = pgTable(
+  "envio_externo",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: doTenant(),
+    dealId: uuid("deal_id")
+      .notNull()
+      .references(() => deal.id, { onDelete: "cascade" }),
+    criadoPor: uuid("criado_por").references(() => usuario.id, { onDelete: "set null" }),
+    destinatarioNome: text("destinatario_nome").notNull(),
+    destinatarioEmail: text("destinatario_email").notNull(),
+    mensagem: text("mensagem"),
+    /** Dias de validade do link, contados da aprovação (1 a 30). */
+    prazoDias: integer("prazo_dias").notNull().default(7),
+    situacao: text("situacao").$type<SituacaoDoEnvioExterno>().notNull().default("aguardando_aprovacao"),
+    criadoEm: criadoEm(),
+    /** Quem aprovou ou recusou, e quando. */
+    decididoPor: uuid("decidido_por").references(() => usuario.id, { onDelete: "set null" }),
+    decididoEm: timestamp("decidido_em", { withTimezone: true }),
+    expiraEm: timestamp("expira_em", { withTimezone: true }),
+    /** SHA-256 do token do link (o token em si só vai no e-mail). */
+    tokenHash: text("token_hash"),
+    revogadoPor: uuid("revogado_por").references(() => usuario.id, { onDelete: "set null" }),
+    revogadoEm: timestamp("revogado_em", { withTimezone: true }),
+    /** Código de 6 dígitos pedido na página pública (hash, validade curta, uso único). */
+    codigoHash: text("codigo_hash"),
+    codigoExpiraEm: timestamp("codigo_expira_em", { withTimezone: true }),
+    /** Sessão aberta depois do código certo (hash do valor do cookie, validade curta). */
+    sessaoHash: text("sessao_hash"),
+    sessaoExpiraEm: timestamp("sessao_expira_em", { withTimezone: true }),
+  },
+  (t) => [
+    index("envio_externo_deal_idx").on(t.tenantId, t.dealId),
+    uniqueIndex("envio_externo_token_uq").on(t.tenantId, t.tokenHash),
+    isolamento(),
+  ],
+).enableRLS();
+
+/** Versão do data room incluída no envio (e-book e OnePager também são versões do data room). */
+export const envioExternoItem = pgTable(
+  "envio_externo_item",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: doTenant(),
+    envioId: uuid("envio_id")
+      .notNull()
+      .references(() => envioExterno.id, { onDelete: "cascade" }),
+    versaoId: uuid("versao_id")
+      .notNull()
+      .references(() => documentoVersao.id, { onDelete: "cascade" }),
+  },
+  (t) => [
+    uniqueIndex("envio_externo_item_uq").on(t.tenantId, t.envioId, t.versaoId),
+    index("envio_externo_item_envio_idx").on(t.tenantId, t.envioId),
+    isolamento(),
+  ],
+).enableRLS();
+
+/** Cada download feito pela página pública (data e item; nada de IP nem de dado de quem baixou). */
+export const envioExternoDownload = pgTable(
+  "envio_externo_download",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: doTenant(),
+    envioId: uuid("envio_id")
+      .notNull()
+      .references(() => envioExterno.id, { onDelete: "cascade" }),
+    itemId: uuid("item_id")
+      .notNull()
+      .references(() => envioExternoItem.id, { onDelete: "cascade" }),
+    em: timestamp("em", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("envio_externo_download_envio_idx").on(t.tenantId, t.envioId), isolamento()],
+).enableRLS();

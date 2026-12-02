@@ -234,7 +234,8 @@
         "aprovar": "Aprovar",
         "liberar": "Liberar ao comprador",
         "alterarComprador": "Alterar (lado comprador)",
-        "enviarEmail": "Enviar por e-mail"
+        "enviarEmail": "Enviar por e-mail",
+        "enviarFora": "Enviar para fora"
       },
       "recursos": {
         "painel": "Painel",
@@ -259,7 +260,7 @@
         "deals": "A lista mostra só os negócios em que a pessoa participa.",
         "anonimizacoes": "Cada anonimização só aparece para quem a criou, para quem recebeu acesso nela e para os administradores.",
         "cadastros": "Etapas padrão, catálogo de documentos, templates e papéis de empresa.",
-        "documentos": "Só nas versões a que a pessoa recebeu acesso de quem as enviou.",
+        "documentos": "Só nas versões a que a pessoa recebeu acesso de quem as enviou. \"Enviar para fora\" monta o envio de versões a quem não usa o sistema (link com prazo, com a aprovação de um coordenador do vendedor) e só vale no lado vendedor.",
         "mensagens": "Mensagens são imutáveis. \"Enviar por e-mail\" manda aos participantes da conversa só um aviso com o link (sem o texto) e vale junto com as regras de quem escreve na conversa.",
         "pedidos": "Do lado comprador, só os pedidos da própria compradora. \"Baixar\" exporta a planilha respondida.",
         "funil": "Só para quem está do lado vendedor do negócio.",

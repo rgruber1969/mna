@@ -74,7 +74,8 @@ export const PERFIS_PADRAO: PerfilPadrao[] = [
       deal: VE,
       funil: VE,
       etapas: VCEX,
-      documentos: VCEXB,
+      // "Enviar para fora" (link com prazo a quem não usa o sistema): só quem conduz o negócio (2026-12-02).
+      documentos: [...VCEXB, "enviarFora"],
       pedidos: VCEXB,
       tarefas: VCEX,
       // "Enviar também por e-mail" só para quem conduz o negócio (2026-11-30).
