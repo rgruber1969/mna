@@ -30,6 +30,12 @@ export const ACOES = [
    * no Coordenador do negócio.
    */
   "enviarFora",
+  /**
+   * Empresas e pessoas: "Atender titular" (decidido em 2026-12-02): registrar e atender o pedido de um
+   * titular de dados (LGPD), que anonimiza a pessoa de forma irreversível. Desmarcada em todos os perfis
+   * padrão: só administradores, ou quem receber esta permissão.
+   */
+  "atenderTitular",
 ] as const;
 export type Acao = (typeof ACOES)[number];
 
@@ -54,7 +60,7 @@ export const RECURSOS = {
     nota: true,
   },
   valuations: { camada: "tenant", acoes: VCEXB },
-  empresas: { camada: "tenant", acoes: VCEXB },
+  empresas: { camada: "tenant", acoes: [...VCEXB, "atenderTitular"], nota: true },
   /** Anonimização de clientes; a tabela de correspondência só para quem criou e quem recebeu acesso. */
   anonimizacoes: { camada: "tenant", acoes: VCEX, nota: true },
   cadastros: {

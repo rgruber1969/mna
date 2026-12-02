@@ -1,0 +1,100 @@
+{
+  "titulares": {
+    "aba": "Pedidos de titulares (LGPD)",
+    "abaComAlerta": "Pedidos de titulares (LGPD) ({n})",
+    "titulo": "Pedidos de titulares de dados (LGPD)",
+    "ajuda": "Registro dos pedidos de pessoas que querem ter os dados apagados. O prazo legal para responder é de 15 dias (LGPD, art. 19, II). Atender anonimiza o cadastro no lugar e não tem volta; os registros de negócio continuam, sem identificar a pessoa. Só administradores e quem tem \"Empresas e pessoas × atender titular\" veem esta lista e atendem os pedidos.",
+    "vazio": "Nenhum pedido de titular registrado.",
+    "botao": "Pedido do titular (LGPD)",
+    "colTitular": "Titular",
+    "colRecebido": "Recebido em",
+    "colCanal": "Canal",
+    "colPrazo": "Prazo",
+    "colSituacao": "Situação",
+    "colAcoes": "Ações",
+    "naoAnonimizado": "Ainda não anonimizado",
+    "numero": "Titular anonimizado nº {n}",
+    "alertaAbertos": "{n, plural, one {# pedido aberto} other {# pedidos abertos}}; {alerta, plural, =0 {nenhum perto do prazo} one {# perto do prazo ou vencido} other {# perto do prazo ou vencidos}}.",
+    "situacoes": {
+      "recebido": "Recebido",
+      "atendido": "Atendido",
+      "atendido_com_excecoes": "Atendido com exceções",
+      "recusado": "Recusado"
+    },
+    "canais": {
+      "email": "E-mail",
+      "telefone": "Telefone",
+      "carta": "Carta",
+      "presencial": "Presencial",
+      "formulario": "Formulário do site",
+      "outro": "Outro"
+    },
+    "prazo": {
+      "ate": "até {data}",
+      "hoje": "vence hoje",
+      "faltam": "{dias, plural, one {falta # dia} other {faltam # dias}}",
+      "vencido": "vencido há {dias, plural, one {# dia} other {# dias}}"
+    },
+    "novo": {
+      "titulo": "Registrar o pedido do titular",
+      "ajuda": "Anote quando e por onde o pedido chegou. O prazo de 15 dias conta da data do pedido.",
+      "data": "Data do pedido",
+      "canal": "Canal",
+      "registrar": "Registrar pedido",
+      "registrando": "Registrando...",
+      "registrado": "Pedido registrado. O prazo legal termina em 15 dias."
+    },
+    "pessoa": {
+      "titulo": "Pedido do titular (LGPD)",
+      "jaAnonimizada": "Este cadastro já foi anonimizado a pedido do titular.",
+      "historico": "Pedidos deste titular"
+    },
+    "atender": {
+      "botao": "Atender (anonimizar)",
+      "carregando": "Verificando o que será feito...",
+      "titulo": "Anonimizar este cadastro",
+      "irreversivel": "Esta ação não tem volta. O nome vira \"Titular anonimizado nº {n}\" e todos os dados pessoais do cadastro ficam vazios, inclusive os criptografados.",
+      "apagados": "Serão apagados: {anexos, plural, =0 {nenhum anexo} one {# anexo (o arquivo também sai do armazenamento)} other {# anexos (os arquivos também saem do armazenamento)}}, {contas, plural, =0 {nenhuma conta bancária} one {# conta bancária} other {# contas bancárias}} e {vinculos, plural, =0 {nenhum vínculo com empresa} one {# vínculo com empresa} other {# vínculos com empresas}}.",
+      "mantidos": "Ficam, por obrigação legal:",
+      "nenhumaExcecao": "Nenhuma exceção: não há contrato assinado nem negócio ligado a esta pessoa.",
+      "confirmar": "Para confirmar, digite o nome do titular exatamente como está no cadastro:",
+      "nome": "Nome do titular",
+      "executar": "Anonimizar definitivamente",
+      "executando": "Anonimizando...",
+      "cancelar": "Cancelar",
+      "feito": "Cadastro anonimizado como titular nº {n}."
+    },
+    "recusar": {
+      "botao": "Recusar",
+      "titulo": "Recusar o pedido",
+      "ajuda": "Explique o motivo, sem escrever dados pessoais do titular. Nada é alterado no cadastro.",
+      "motivo": "Motivo da recusa",
+      "executar": "Registrar recusa",
+      "feito": "Pedido recusado e registrado."
+    },
+    "motivoRecusa": "Motivo: {motivo}",
+    "excecoes": {
+      "contratos": "{quantidade, plural, one {# vínculo com empresa mantido} other {# vínculos com empresas mantidos}}: a empresa é parte de contrato assinado ou com arquivo de contrato, e o contrato precisa ser guardado por obrigação legal (LGPD, art. 16, I). O nome continua dentro do arquivo do contrato.",
+      "contas_de_contrato": "{quantidade, plural, one {# conta bancária mantida} other {# contas bancárias mantidas}}: usada para pagamento em contrato assinado.",
+      "assinaturas": "{quantidade, plural, one {# registro de assinatura eletrônica mantido} other {# registros de assinatura eletrônica mantidos}}, com nome e e-mail do signatário, como prova da assinatura (LGPD, art. 16, I, e art. 7º, VI). A plataforma de assinatura guarda o documento assinado.",
+      "documentos_do_negocio": "A pessoa participou de {quantidade, plural, one {# negócio} other {# negócios}}: os arquivos do data room, as mensagens e as notas internas desses negócios não foram reescritos e podem conter o nome. Anonimizar arquivos é um trabalho à parte."
+    },
+    "avisos": {
+      "conta_de_usuario": "Esta pessoa tem conta de usuário. A conta (nome e e-mail de login) não foi apagada: revogue o acesso e exclua a conta em Usuários, se o pedido incluir isso."
+    },
+    "erros": {
+      "naoEncontrado": "Pedido não encontrado.",
+      "naoEncontradoOuDecidido": "Pedido não encontrado ou já decidido.",
+      "pessoaInvalida": "Escolha uma pessoa válida.",
+      "pessoaNaoEncontrada": "Pessoa não encontrada.",
+      "dataInvalida": "Informe a data do pedido (não pode ser futura).",
+      "canalInvalido": "Escolha o canal por onde o pedido chegou.",
+      "dadosInvalidos": "Dados inválidos.",
+      "jaAnonimizada": "Este cadastro já foi anonimizado.",
+      "jaTemPedidoAberto": "Esta pessoa já tem um pedido aberto.",
+      "motivoCurto": "Explique o motivo da recusa (pelo menos 10 caracteres).",
+      "motivoLongo": "O motivo pode ter no máximo 1000 caracteres.",
+      "confirmacaoNaoConfere": "O nome digitado não confere com o do cadastro."
+    }
+  }
+}

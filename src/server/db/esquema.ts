@@ -2573,3 +2573,46 @@ export const envioExternoDownload = pgTable(
   },
   (t) => [index("envio_externo_download_envio_idx").on(t.tenantId, t.envioId), isolamento()],
 ).enableRLS();
+
+// --- Pedido do titular de dados (LGPD art. 18 e 19; dados-pessoais.md, "Pedido do titular") ---
+
+export type CanalDoPedidoDoTitular = "email" | "telefone" | "carta" | "presencial" | "formulario" | "outro";
+export type SituacaoDoPedidoDoTitular = "recebido" | "atendido" | "atendido_com_excecoes" | "recusado";
+/** Exceção por obrigação legal: o tipo (texto nas mensagens) e quantos itens foram mantidos. */
+export type ExcecaoDoPedidoDoTitular = { tipo: string; quantidade: number };
+
+/**
+ * Pedido de um titular (pessoa do cadastro) para anonimizar os seus dados. O prazo legal é de 15 dias
+ * (`prazo_em`, LGPD art. 19, II). Atender = anonimizar no lugar: `numero_titular` é o sequencial por
+ * tenant do "Titular anonimizado nº X". Não guarda nome nem outro dado pessoal: só a ligação com a
+ * pessoa (que passa a anônima) e o motivo da recusa, que deve ser escrito sem dados pessoais.
+ */
+export const pedidoTitular = pgTable(
+  "pedido_titular",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: doTenant(),
+    pessoaId: uuid("pessoa_id").references(() => pessoa.id, { onDelete: "set null" }),
+    recebidoEm: date("recebido_em").notNull(),
+    canal: text("canal").$type<CanalDoPedidoDoTitular>().notNull(),
+    registradoPor: uuid("registrado_por").references(() => usuario.id, { onDelete: "set null" }),
+    situacao: text("situacao").$type<SituacaoDoPedidoDoTitular>().notNull().default("recebido"),
+    /** recebido_em + 15 dias. */
+    prazoEm: date("prazo_em").notNull(),
+    motivoRecusa: text("motivo_recusa"),
+    decididoPor: uuid("decidido_por").references(() => usuario.id, { onDelete: "set null" }),
+    decididoEm: timestamp("decidido_em", { withTimezone: true }),
+    numeroTitular: integer("numero_titular"),
+    excecoes: jsonb("excecoes").$type<ExcecaoDoPedidoDoTitular[]>().notNull().default([]),
+    /** Avisos do atendimento (ex.: "conta_de_usuario"), traduzidos onde são exibidos. */
+    avisos: jsonb("avisos").$type<string[]>().notNull().default([]),
+    criadoEm: criadoEm(),
+  },
+  (t) => [
+    index("pedido_titular_pessoa_idx").on(t.tenantId, t.pessoaId),
+    uniqueIndex("pedido_titular_numero_uq")
+      .on(t.tenantId, t.numeroTitular)
+      .where(sql`numero_titular is not null`),
+    isolamento(),
+  ],
+).enableRLS();

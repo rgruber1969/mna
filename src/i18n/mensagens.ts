@@ -35,6 +35,7 @@ export const AREAS = [
   "administracao",
   "emails",
   "envios",
+  "titulares",
 ] as const;
 
 export type Mensagens = Record<string, unknown>;
