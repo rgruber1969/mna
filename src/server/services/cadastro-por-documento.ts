@@ -6,11 +6,12 @@ import { comTenant } from "@/server/db/cliente";
 import { empresa, pessoa, tipoVinculo, vinculoPessoaEmpresa } from "@/server/db/esquema";
 import type { Acesso, AcessoTenant } from "./acesso";
 import { anexarArquivo, CATEGORIAS_DE_EMPRESA, CATEGORIAS_DE_PESSOA } from "./anexos";
-import { verificarArquivo } from "./antivirus";
+import { tipoRealDoArquivo, verificarArquivo } from "./antivirus";
 import { consultarCnpj } from "./consultas-publicas";
 import { indiceCego } from "./cripto/cripto";
 import { auditar, completarEmpresa, criarEmpresa, empresaParecidaSemCnpj } from "./empresas";
-import { lerDocumento, normalizarNome } from "./leitor-de-documentos";
+import { lerDocumento, lerTexto, normalizarNome } from "./leitor-de-documentos";
+import { textoDoDocumento } from "./texto-de-documento";
 import { adicionarVinculo, criarPessoa, nomeProprio, pessoaVazia, vinculoDaQualificacao } from "./pessoas";
 import { cadastrarEmpresaSocia } from "./participacoes";
 import { exigirPermissao } from "./permissoes/verificador";
@@ -18,7 +19,7 @@ import { exigirPermissao } from "./permissoes/verificador";
 /**
  * Cadastro de empresas, pessoas e vínculos a partir de um documento
  * (ADR-0021, escopo-v1.md item 34). Duas etapas:
- * 1. `proporCadastro`: lê o PDF no servidor e devolve uma PROPOSTA (nada é
+ * 1. `proporCadastro`: lê o PDF ou DOCX no servidor e devolve uma PROPOSTA (nada é
  *    gravado), indicando o que já existe no cadastro;
  * 2. `confirmarCadastro`: grava só o que o usuário conferiu e marcou, pelos
  *    serviços de sempre (mesmas validações, permissões e auditoria).
@@ -107,12 +108,17 @@ export async function proporCadastro(
   const a = await exigirPermissao(acesso, "empresas", "criar");
   if (arquivo.conteudo.length === 0) return { erro: "cadastros.porDocumento.erros.escolhaArquivo" };
   if (arquivo.conteudo.length > TAMANHO_MAXIMO_DOCUMENTO) return { erro: "cadastros.anexos.erros.grande" };
-  if (Buffer.from(arquivo.conteudo.subarray(0, 4)).toString("latin1") !== "%PDF")
-    return { erro: "cadastros.porDocumento.erros.soPdf" };
+  const tipo = tipoRealDoArquivo(arquivo.conteudo, arquivo.nome);
+  const ehPdf = tipo === "application/pdf";
+  const ehDocx = tipo?.includes("wordprocessingml") ?? false;
+  if (!ehPdf && !ehDocx) return { erro: "cadastros.porDocumento.erros.formatoNaoLido" };
   if ((await verificarArquivo(arquivo.conteudo)) === "bloqueado")
     return { erro: "cadastros.anexos.erros.bloqueado" };
 
-  const leitura = await lerDocumento(arquivo.conteudo);
+  // DOCX: texto do XML de dentro do arquivo (leitor seguro de ZIP); arquivo corrompido = sem texto.
+  const leitura = ehPdf
+    ? await lerDocumento(arquivo.conteudo)
+    : lerTexto((await textoDoDocumento(arquivo.conteudo, tipo!).catch(() => null)) ?? "");
   const [porCpf, porNome] = await Promise.all([
     pessoasExistentes(
       a,

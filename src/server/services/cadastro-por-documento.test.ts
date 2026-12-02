@@ -1,5 +1,6 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import pg from "pg";
+import { strToU8, zipSync } from "fflate";
 import { auth } from "@/server/auth/auth";
 import type { AcessoTenant } from "./acesso";
 import { listarAnexos } from "./anexos";
@@ -231,12 +232,41 @@ describe("proposta e confirmação", () => {
     expect(r2).toMatchObject({ empresasCriadas: 0, pessoasCriadas: 0, vinculosCriados: 0 });
   });
 
-  it("recusa o que não é PDF e seleção inválida", async () => {
+  it("lê DOCX fictício pelo mesmo fluxo de proposta; DOCX corrompido vira sem texto", async () => {
+    simularReceita();
+    const a = acesso();
+    const par = (t: string) => `<w:p><w:r><w:t>${t}</w:t></w:r></w:p>`;
+    const docx = zipSync({
+      "[Content_Types].xml": strToU8("<Types/>"),
+      "word/document.xml": strToU8(
+        `<w:document><w:body>${par("CONTRATO SOCIAL DA EMPRESA EXEMPLO LTDA")}${par(`CNPJ ${CNPJ}`)}${par(
+          `FULANA DE TAL, brasileira, casada, empresaria, inscrita no CPF sob o n. ${CPF_SOCIA};`,
+        )}${par(`BELTRANO SOUZA, brasileiro, solteiro, contador, CPF ${CPF_OUTRO};`)}</w:body></w:document>`,
+      ),
+    });
+    const p = (await proporCadastro(a, { nome: "contrato.docx", conteudo: docx })) as Proposta;
+    expect(p.temTexto).toBe(true);
+    expect(p.categoriaSugerida).toBe("contrato-social");
+    // (o teste anterior já cadastrou a empresa e as pessoas: aqui vêm como já cadastradas)
+    expect(p.empresas[0]).toMatchObject({ razaoSocial: "EMPRESA EXEMPLO LTDA" });
+    expect(p.empresas[0].socios[0]).toMatchObject({ nome: "Fulana de Tal", cpf: "52998224725" });
+    expect(p.pessoas.map((x) => x.cpf)).toEqual(["11144477735"]);
+
+    // Pacote ZIP sem a extensão .docx não é aceito; .docx corrompido não quebra.
+    expect(await proporCadastro(a, { nome: "contrato.zip", conteudo: docx })).toEqual({
+      erro: "cadastros.porDocumento.erros.formatoNaoLido",
+    });
+    const quebrado = new Uint8Array([0x50, 0x4b, 0x03, 0x04, 1, 2, 3, 4]);
+    const q = (await proporCadastro(a, { nome: "x.docx", conteudo: quebrado })) as Proposta;
+    expect(q.temTexto).toBe(false);
+  });
+
+  it("recusa formato que não é lido (imagem) e seleção inválida", async () => {
     const a = acesso();
     expect(
       await proporCadastro(a, { nome: "x.png", conteudo: new Uint8Array([0x89, 0x50, 0x4e, 0x47]) }),
     ).toEqual({
-      erro: "cadastros.porDocumento.erros.soPdf",
+      erro: "cadastros.porDocumento.erros.formatoNaoLido",
     });
     expect(await confirmarCadastro(a, { empresas: "x" }, null)).toEqual({
       erro: "cadastros.porDocumento.erros.selecaoInvalida",
