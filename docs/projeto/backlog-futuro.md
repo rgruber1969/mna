@@ -53,7 +53,9 @@ e-book teaser (etapa 1,5, adendo de 2026-12-01 ao ADR-0023: nomes trocados
 por apelidos, confirmação de quem gera, proposta local se a IA falhar) e
 consumo da IA (tokens e custo estimado por escritório, ícone de consumo nas
 telas com IA); cadastro por documento também lê DOCX (adendo de 2026-12-02
-ao ADR-0021); auditoria com campos legíveis (negócio, empresa, pessoa,
+ao ADR-0021); confirmar operações sensíveis com rosto, digital ou PIN
+(passkey), código do autenticador ou senha (ver `autenticacao-e-sessao.md`);
+auditoria com campos legíveis (negócio, empresa, pessoa,
 documento, versão, oferta, contrato, valuation, perfil etc. aparecem pelo
 nome atual, ou "registro excluído" / "registro sem acesso", resolvidos em
 lote na hora de exibir; o identificador fica no evento e no tooltip); selo
@@ -158,10 +160,6 @@ Detalhes em `dominio.md`.
       "Pular tour", apontando as áreas principais (painel, menu, negócios,
       documentos, mensagens). Aparece uma vez por pessoa; "Ver o tour de
       novo" nas preferências da conta o reapresenta.
-- [ ] [Autenticação] **Confirmar operações sensíveis com rosto, digital
-      ou PIN (passkey):** antes de excluir, baixar ou mostrar dados
-      sensíveis e trocar permissões, pedir a passkey de novo (confirmação
-      recente), com auditoria.
 - [ ] [Materiais] **Envio para fora, o que sobrou:** o envio por link com
       prazo já cobre versões do data room, e-book e OnePager (concluído em
       2026-12-02). Faltam o **pedido de documentos** (planilha respondida) como

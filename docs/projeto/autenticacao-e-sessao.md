@@ -180,6 +180,7 @@ As chaves são hashes; nenhum e-mail ou IP em claro.
 | Pedir link mágico | 3 / 15 min | 6 / 1 h | 30 / 15 min |
 | Esqueci minha senha | 3 / 15 min | 6 / 1 h | 30 / 15 min |
 | Usar link mágico | — | — | 20 / 15 min |
+| Confirmar operação sensível (só falhas) | 5 / 15 min | 10 / 1 h | 50 / 15 min |
 
 * Na senha, a tentativa certa não conta (só as falhas). A contagem é feita
   antes de tentar: pedidos em paralelo não furam o limite.
@@ -269,6 +270,51 @@ Só para agilizar testes locais: entrar informando apenas o e-mail.
   sessões em outros tenants e no console continuam (ADR-0019).
 * Sessão válida só no endereço onde foi criada (tenant ou console;
   ADR-0011).
+
+## Confirmar que é você (operações sensíveis; construído em 2026-12-02)
+
+Antes de certas operações, mesmo com a sessão aberta, o sistema pede para a
+pessoa provar quem é de novo ("confirmação recente"). Quem exige é a camada
+de serviços (`services/confirmacao-recente.ts`), então vale para todas as
+telas; o diálogo "Confirme que é você" só pergunta e repete a ação.
+
+* **Operações:** excluir negócio, versão de documento, valuation, empresa,
+  pessoa ou contrato; baixar em lote (ZIP do data room e exportação do
+  negócio; o download de um documento só **não** pede); revelar dados
+  sensíveis (CPF, RG, cônjuge, salário e conta bancária); trocar permissões
+  (matriz do perfil e individual, modo de permissões, "exige 2FA" do perfil),
+  perfil e administrador de um usuário; excluir perfil; atender pedido de
+  titular (LGPD). A conferência de permissão vem antes: quem não pode nunca
+  vê o pedido de confirmação.
+* **Janela:** 5 minutos, por sessão. A confirmação fica gravada na sessão
+  (coluna `confirmado_em`), nunca no navegador; sessão nova (novo login)
+  começa sem confirmação. Passada a janela, volta a pedir.
+* **Como confirmar (um só método, o mais forte que a pessoa tem):** passkey
+  (rosto, digital ou PIN; desafio de uso único guardado na sessão, resposta
+  conferida contra as chaves da própria pessoa); sem passkey, o código do
+  aplicativo autenticador (TOTP); sem nenhum dos dois, a senha. Quem só entra
+  por Google ou Microsoft e não tem senha nem fator não consegue confirmar:
+  precisa cadastrar uma passkey ou o autenticador em Segurança. A
+  confirmação não troca nem renova a sessão.
+* **Tentativas:** falhas contam no limite de tentativas (motivo
+  "confirmacao" em `limite-de-uso.ts`: 5 falhas por IP + conta em 15 min, 10
+  pela conta em 1 h, 50 por IP em 15 min); a certa não conta. Bloqueado, vale
+  até para o código certo, com a mesma mensagem de "muitas tentativas".
+* **Auditoria:** "confirmacao.confirmada" e "confirmacao.recusada", só com o
+  método (ou o motivo "limite"); nenhum código, senha ou dado pessoal.
+* **API com chave e MCP:** não pedem confirmação interativa, porque não há
+  pessoa para perguntar. A chave de API só existe por decisão de um
+  administrador e segue as permissões do perfil; o MCP é só leitura e mostra
+  dados sensíveis mascarados. Para o serviço, essas credenciais não têm
+  sessão de navegador (`sessaoId` sem formato de sessão) e passam direto; o
+  editor de documentos também.
+* **Na tela:** o serviço devolve o erro `confirmacao.erros.necessaria`; a
+  ação o traduz com uma marca invisível no início do texto, que
+  `useAcaoComAtualizacao` e `comConfirmacao` (`components/acesso/confirmacao-recente.tsx`)
+  reconhecem para abrir o diálogo e repetir a ação uma vez. O ZIP do data
+  room (rota da API) devolve o mesmo código e a tela repete o pedido.
+* **Testes:** `confirmacao-recente.test.ts` liga a exigência (nos demais
+  testes ela é desligada pelo ambiente de testes, só com `NODE_ENV=test`).
 
 ## Conta e vínculo (ADR-0019)
 

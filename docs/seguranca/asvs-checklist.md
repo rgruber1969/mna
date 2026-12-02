@@ -408,7 +408,17 @@ licença.
 
 ### V7.5 Defenses Against Session Abuse
 
-**Como atendemos:** Reautenticação para ações sensíveis
+**Como atendemos:** Reautenticação para ações sensíveis. Construído em
+2026-12-02: antes de excluir (negócio, versão de documento, valuation,
+empresa, pessoa, contrato), baixar em lote (ZIP, exportação do negócio),
+revelar dados sensíveis (CPF, RG, cônjuge, salário, conta bancária), trocar
+permissões, perfis e administradores e atender titular (LGPD), o serviço
+exige confirmação recente (5 minutos, guardada na sessão): passkey; sem
+passkey, código do autenticador; sem nenhum dos dois, a senha. Falhas contam
+no limite de tentativas; auditoria "confirmação" confirmada ou recusada. Ver
+`docs/projeto/autenticacao-e-sessao.md`, "Confirmar que é você". A troca
+dos próprios fatores (cadastrar autenticador, remover passkey) segue com a
+regra anterior (senha ou sessão de dois fatores).
 
 | ID | Nível | Situação | Verificado | Requisito (texto oficial) |
 |---|---|---|---|---|
