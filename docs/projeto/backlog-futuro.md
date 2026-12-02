@@ -60,7 +60,7 @@ lote na hora de exibir; o identificador fica no evento e no tooltip); selo
 "Gerado do template X" nas versões do data room e nos arquivos do contrato
 gerados de template (origem guardada na versão, com o nome da hora de gerar);
 lançamento das apurações mensais dos honorários variáveis no contrato (aba
-"Apurações": horas ou base do mês, limite mensal, aviso ao financeiro); CPF nos modelos de contrato (adendo de 2026-12-02 ao
+"Apurações": horas ou base do mês, limite mensal, aviso ao financeiro); anonimização a pedido do titular, LGPD (decisão de 2026-12-02, alternativa A, anonimizar no lugar: registro do pedido com prazo de 15 dias e alerta, atendimento irreversível com confirmação do nome, exceções por obrigação legal; em Pessoas e em Configurações; ver `dados-pessoais.md`); CPF nos modelos de contrato (adendo de 2026-12-02 ao
 ADR-0007: tag de CPF só em template de contrato, preenchida só para quem vê
 dado sensível, auditada e com o documento gerado de acesso restrito a quem
 gerou); envio para fora do sistema por link com prazo (documentos do data
@@ -183,9 +183,6 @@ Detalhes em `dominio.md`.
       páginas.
 - [ ] [Integrações] Sistemas externos consumindo a API (a identificar; o
       esforço depende de quais forem).
-- [ ] [LGPD] Anonimização a pedido do titular (escopo-v1.md, item 23):
-      apagar ou tornar irreconhecíveis os dados pessoais de quem pede, com
-      registro do pedido; até lá, atendimento manual.
 - [ ] [Assinatura] **Atualização automática das assinaturas:** em Configurações → Prazos, campo com a frequência (ex.: a cada 1, 4 ou 24 horas) e o horário permitido para o sistema consultar sozinho a situação dos envios pendentes (o mesmo que o botão "Atualizar situação"), por tarefa em segundo plano (ADR-0015); para de consultar quando o envio termina ou expira.
 - [ ] [Templates] Versão de material "em preparação" só em Word, se pedirem (hoje o material gerado de template grava o PDF; "Converter em PDF" continua valendo para qualquer Word).
 - [ ] [Ofertas] "Editar no navegador" direto no aviso de documento gerado a partir da oferta (hoje: baixar; a edição fica no data room).

@@ -29,6 +29,7 @@ novo com dado pessoal é registrado aqui no mesmo commit.
 | Participantes dos negócios | Texto das mensagens (livre; pode conter dados pessoais digitados) | Pessoal | Contrato | Tabela `mensagem`, imutável; visível só a quem está no canal e vê o item; avisos e resumos por e-mail **sem o texto**; nada do texto em logs ou auditoria (só tipo de conversa, canal e número de menções) |
 | Pessoas do tenant | CPF dentro de **documento gerado de template de contrato** | **Sensível** | Contrato | Desde 2026-12-02 (ADR-0007, adendo): só em templates de destino Contrato, só para quem vê dado sensível ("Empresas e pessoas × editar" ou administrador; sem a permissão o campo sai em branco e a tela avisa); cada geração audita "dados sensíveis vistos" de cada pessoa, sem o valor; o arquivo gerado fica com acesso restrito a quem o gerou (e as versões derivadas herdam); o CPF só é decifrado na hora de gerar e nunca vai para log |
 | Destinatários de envios para fora do sistema | Nome e e-mail | Pessoal | Contrato (a validar) | Tabela `envio_externo` (2026-12-02): quem recebe, por e-mail, o link com prazo para baixar documentos do data room; visíveis só a quem pode montar o envio, aos coordenadores do vendedor e aos administradores; nunca em logs nem na auditoria (só o código do envio e contagens); token do link, código de 6 dígitos e sessão ficam só como hash; cada download guarda apenas data e item, sem IP |
+| Titulares que pedem anonimização | Ligação com a pessoa do cadastro, data, canal e situação do pedido; motivo da recusa (texto livre, deve ser escrito sem dados pessoais) | Pessoal (administrativo) | Obrigação legal (LGPD, art. 18 e 19) | Tabela `pedido_titular` (2026-12-02): sem nome nem outro dado pessoal; depois de atendido, a pessoa só aparece como "Titular anonimizado nº X" |
 | Cônjuges das pessoas | Nome e e-mail | Pessoal | Contrato | E-mail para futuras assinaturas eletrônicas e avisos |
 | Cônjuges das pessoas | CPF, RG e regime de bens | **Sensível** | Contrato | Criptografados com a chave do tenant |
 | Clientes das empresas (quando pessoa física) | Nome e variações de grafia | Pessoal | Contrato (a validar) | Clientes das anonimizações (dominio.md); razão social de pessoa jurídica não é dado pessoal. Desde 2026-11-29: razão social, nome fantasia, variações e grupo criptografados com a chave do tenant (tabela `anonimizacao_cliente`; só o código e o índice cego do grupo ficam legíveis); vistos só por quem criou a anonimização, quem recebeu acesso e os administradores, com auditoria da visualização; nunca na auditoria nem em logs (só os códigos) |
@@ -55,7 +56,50 @@ auditado. Sem marca d'água ou bloqueio de download.
   em PDF** das informações do deal.
 * **Pedido de exclusão do titular:** se não houver base legal para recusar,
   **anonimizar** os dados pessoais do solicitante (preservando o histórico
-  do processo).
+  do processo). Procedimento construído em 2026-12-02 (próxima seção).
+
+## Pedido do titular (LGPD): procedimento
+
+Decisão de 2026-12-02: **anonimizar no lugar** (e não excluir o cadastro, o
+que quebraria os registros de negócio). Quem atende: administradores e quem
+tem "Empresas e pessoas × atender titular". Tela: Pessoas, detalhe, aba
+"Pedido do titular (LGPD)"; a lista de todos os pedidos fica em
+Configurações, aba "Pedidos de titulares (LGPD)".
+
+1. **Registrar** o pedido: pessoa, data do pedido, canal (e-mail, telefone,
+   carta, presencial, formulário, outro) e quem registrou. O **prazo legal é
+   de 15 dias** (art. 19, II) contados da data do pedido; a tela mostra os
+   dias que faltam e alerta quando faltam 5 ou menos e quando vence.
+2. **Decidir:** *recusar* (com o motivo, escrito sem dados pessoais; nada muda
+   no cadastro) ou *atender*. Situações: recebido, atendido, atendido com
+   exceções, recusado.
+3. **Atender = anonimizar no lugar**, irreversível, só depois de a pessoa
+   digitar o nome do titular (a tela mostra antes o que será apagado e o que
+   fica):
+   * o nome vira "Titular anonimizado nº X" (sequencial por tenant) e ficam
+     vazios e-mail, telefone, nacionalidade, estado civil, profissão, data de
+     nascimento, endereço, CPF (e o índice cego), RG, documento estrangeiro e
+     os dados do cônjuge (nome, e-mail, CPF, RG, regime), **inclusive os
+     criptografados**; a pessoa é inativada (salvo quem tem conta);
+   * **apagados:** anexos do cadastro (registro e arquivo no armazenamento),
+     contas bancárias e chaves Pix, e os vínculos com empresas;
+   * o destinatário de envios para fora com o mesmo e-mail também vira o
+     titular anonimizado;
+   * **continuam:** negócios, participações, tarefas, ofertas etc., agora sem
+     identificar a pessoa pelo cadastro.
+4. **Exceções por obrigação legal** (LGPD, art. 16, I), gravadas no pedido com
+   o que foi mantido: vínculos com empresas que são parte de contrato
+   assinado ou com arquivo de contrato; contas bancárias usadas num contrato
+   assinado; registros de assinatura eletrônica com o e-mail do titular.
+   **Aviso fixo** quando a pessoa participou de negócios: arquivos do data
+   room, mensagens e notas internas **não são reescritos** e podem conter o
+   nome (anonimizar arquivos é outro assunto, ligado ao OCR e à anonimização
+   de documentos).
+5. **Conta de usuário:** não é apagada automaticamente; o resultado avisa, e
+   o administrador revoga o acesso e exclui a conta em Usuários.
+6. **Auditoria:** `pedido_titular.registrado` (canal), `.atendido` (número do
+   titular, situação, quantidade de exceções) e `.recusado`; nunca o nome,
+   o e-mail ou outro dado pessoal (só ids e o número do titular).
 
 ## Auditoria
 
