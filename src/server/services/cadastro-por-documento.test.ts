@@ -11,6 +11,7 @@ import { completarEmpresa, criarEmpresa, nomesParecidos, obterEmpresa } from "./
 import { encontrarDocumentos, lerDocumento } from "./leitor-de-documentos";
 import { pdfComTexto } from "@/testes/pdf-de-teste";
 import { cnpjDoSocio } from "@/config/documentos";
+import { imagemComTexto, pdfEscaneado } from "@/server/arquivos/ocr.fixture";
 
 /** Cadastro a partir de documento (ADR-0021): leitura local, proposta e confirmação. */
 const dono = new pg.Pool({ connectionString: process.env.DATABASE_URL_MIGRACAO_TESTE });
@@ -261,10 +262,39 @@ describe("proposta e confirmação", () => {
     expect(q.temTexto).toBe(false);
   });
 
-  it("recusa formato que não é lido (imagem) e seleção inválida", async () => {
+  it("imagem e PDF escaneado são lidos por OCR (ADR-0029), sempre como proposta a conferir", async () => {
+    simularReceita();
+    const a = acesso();
+    const linhas = ["CONTRATO SOCIAL", `CNPJ ${CNPJ}`];
+    const png = (await proporCadastro(a, {
+      nome: "contrato.png",
+      conteudo: await imagemComTexto(linhas),
+    })) as Proposta;
+    expect(png).toMatchObject({ temTexto: true, viaOcr: true, ocrParcial: false });
+    expect(png.empresas.map((e) => e.cnpj)).toEqual(["11222333000181"]);
+    expect(png.categoriaSugerida).toBe("contrato-social");
+
+    const pdf = (await proporCadastro(a, {
+      nome: "escaneado.pdf",
+      conteudo: await pdfEscaneado([linhas]),
+    })) as Proposta;
+    expect(pdf).toMatchObject({ temTexto: true, viaOcr: true });
+    expect(pdf.empresas.map((e) => e.cnpj)).toEqual(["11222333000181"]);
+
+    // PDF com texto não passa por OCR; imagem ilegível vira "sem texto", sem quebrar.
+    const digital = (await proporCadastro(a, { nome: "contrato.pdf", conteudo: CONTRATO })) as Proposta;
+    expect(digital.viaOcr).toBe(false);
+    const ilegivel = (await proporCadastro(a, {
+      nome: "x.png",
+      conteudo: new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]),
+    })) as Proposta;
+    expect(ilegivel).toMatchObject({ temTexto: false, viaOcr: false });
+  }, 90_000);
+
+  it("recusa formato que não é lido e seleção inválida", async () => {
     const a = acesso();
     expect(
-      await proporCadastro(a, { nome: "x.png", conteudo: new Uint8Array([0x89, 0x50, 0x4e, 0x47]) }),
+      await proporCadastro(a, { nome: "x.gif", conteudo: new TextEncoder().encode("GIF89a....") }),
     ).toEqual({
       erro: "cadastros.porDocumento.erros.formatoNaoLido",
     });

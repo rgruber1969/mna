@@ -43,7 +43,7 @@ export function CadastroPorDocumento() {
   const form = useRef<HTMLFormElement>(null);
   const [pendente, iniciar] = useTransition();
   const [erro, setErro] = useState<string | null>(null);
-  const [lida, setLida] = useState<{ temTexto: boolean } | null>(null);
+  const [lida, setLida] = useState<{ temTexto: boolean; viaOcr: boolean; ocrParcial: boolean } | null>(null);
   const [empresas, setEmpresas] = useState<EmpresaSel[]>([]);
   const [pessoas, setPessoas] = useState<PessoaSel[]>([]);
   const [guardar, setGuardar] = useState(true);
@@ -61,7 +61,7 @@ export function CadastroPorDocumento() {
         return;
       }
       const p = r.proposta;
-      setLida({ temTexto: p.temTexto });
+      setLida({ temTexto: p.temTexto, viaOcr: p.viaOcr, ocrParcial: p.ocrParcial });
       setCategoria(p.categoriaSugerida);
       setEmpresas(
         p.empresas.map((e) => ({
@@ -136,7 +136,7 @@ export function CadastroPorDocumento() {
         type="file"
         name="arquivo"
         required
-        accept="application/pdf,.pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.docx"
+        accept="application/pdf,.pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.docx,image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp"
         aria-label={t("arquivo")}
         onChange={() => setLida(null)}
         className="text-muted file:border-border file:bg-background file:text-primary mb-4 block text-xs file:mr-4 file:rounded-md file:border file:px-3 file:py-1.5 file:text-sm file:font-medium"
@@ -148,6 +148,7 @@ export function CadastroPorDocumento() {
       {lida && (
         <section aria-label={t("proposta")} className="border-border mt-6 border-t pt-4">
           {!lida.temTexto && <Aviso>{t("semTexto")}</Aviso>}
+          {lida.viaOcr && <Aviso>{t(lida.ocrParcial ? "viaOcrParcial" : "viaOcr")}</Aviso>}
           {lida.temTexto && nada && <p className="text-muted text-sm">{t("nadaEncontrado")}</p>}
 
           {empresas.map((e, i) => (
