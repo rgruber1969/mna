@@ -67,7 +67,8 @@
       "fonte_de_documento": "Fontes de documentos",
       "template": "Templates de documentos",
       "conexao_mcp": "Assistentes de IA (MCP)",
-      "envio_externo": "Envios para fora"
+      "envio_externo": "Envios para fora",
+      "pedido_titular": "Pedidos de titulares (LGPD)"
     },
     "tipos": {
       "negocio_exportado": "Negócio exportado (PDF)",
@@ -115,6 +116,9 @@
       "ebook_link_criado": "Link privado do material criado",
       "ebook_link_revogado": "Link privado do material revogado",
       "ebook_link_aberto": "Material aberto pelo link privado",
+      "pedido_titular_registrado": "Pedido de titular de dados registrado (LGPD)",
+      "pedido_titular_atendido": "Pedido de titular atendido: cadastro anonimizado",
+      "pedido_titular_recusado": "Pedido de titular de dados recusado",
       "envio_externo_criado": "Envio para fora montado (aguarda aprovação)",
       "envio_externo_aprovado": "Envio para fora aprovado e e-mail enviado",
       "envio_externo_recusado": "Envio para fora recusado",

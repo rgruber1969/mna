@@ -235,7 +235,8 @@
         "liberar": "Liberar ao comprador",
         "alterarComprador": "Alterar (lado comprador)",
         "enviarEmail": "Enviar por e-mail",
-        "enviarFora": "Enviar para fora"
+        "enviarFora": "Enviar para fora",
+        "atenderTitular": "Atender titular (LGPD)"
       },
       "recursos": {
         "painel": "Painel",
@@ -257,6 +258,7 @@
         "ofertas": "Ofertas"
       },
       "notas": {
+        "empresas": "\"Atender titular (LGPD)\" registra e atende o pedido de uma pessoa para ter os dados apagados (anonimização irreversível). Fica desmarcada em todos os perfis padrão; os administradores sempre podem.",
         "deals": "A lista mostra só os negócios em que a pessoa participa.",
         "anonimizacoes": "Cada anonimização só aparece para quem a criou, para quem recebeu acesso nela e para os administradores.",
         "cadastros": "Etapas padrão, catálogo de documentos, templates e papéis de empresa.",
