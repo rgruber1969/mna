@@ -57,6 +57,7 @@ type Versao = {
   podeBaixarOriginal: boolean;
   podeVerEmRevisao?: boolean;
   podeRevisarAnonimizacao: boolean;
+  templateOrigem?: string | null;
 };
 type Documento = {
   id: string;
@@ -1033,6 +1034,11 @@ export function DataRoomDoNegocio({
                               {t("anonimizacao.selo")}
                             </span>
                           )}
+                          {ultima.templateOrigem && (
+                            <span className="bg-primary-soft text-primary ml-2 rounded px-2 py-0.5 text-xs font-medium">
+                              {t("origemTemplate", { nome: ultima.templateOrigem })}
+                            </span>
+                          )}
                         </span>
                       </td>
                       <td className={`${estiloTabela.td} text-muted text-xs`}>{d.categoria ?? "—"}</td>
@@ -1133,6 +1139,11 @@ export function DataRoomDoNegocio({
                                 <span className="min-w-0 flex-1">
                                   <span className="text-text font-medium">
                                     {t("versaoN", { n: v.numero })} · {v.nomeArquivo} · {tamanho(v.tamanho)}
+                                    {v.templateOrigem && (
+                                      <span className="bg-primary-soft text-primary ml-2 rounded px-2 py-0.5 text-xs font-medium">
+                                        {t("origemTemplate", { nome: v.templateOrigem })}
+                                      </span>
+                                    )}
                                   </span>
                                   <span className="text-muted block">
                                     {[v.enviadoPor, data(v.criadoEm)].filter(Boolean).join(" · ")}

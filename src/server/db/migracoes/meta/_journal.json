@@ -554,6 +554,13 @@
       "when": 1796222390865,
       "tag": "0078_apuracoes_do_contrato",
       "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "7",
+      "when": 1796222793494,
+      "tag": "0079_origem_de_template",
+      "breakpoints": true
     }
   ]
 }

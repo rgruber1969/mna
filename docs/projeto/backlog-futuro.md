@@ -56,7 +56,9 @@ telas com IA); cadastro por documento também lê DOCX (adendo de 2026-12-02
 ao ADR-0021); auditoria com campos legíveis (negócio, empresa, pessoa,
 documento, versão, oferta, contrato, valuation, perfil etc. aparecem pelo
 nome atual, ou "registro excluído" / "registro sem acesso", resolvidos em
-lote na hora de exibir; o identificador fica no evento e no tooltip);
+lote na hora de exibir; o identificador fica no evento e no tooltip); selo
+"Gerado do template X" nas versões do data room e nos arquivos do contrato
+gerados de template (origem guardada na versão, com o nome da hora de gerar);
 lançamento das apurações mensais dos honorários variáveis no contrato (aba
 "Apurações": horas ou base do mês, limite mensal, aviso ao financeiro).
 Detalhes em `dominio.md`.
@@ -173,7 +175,7 @@ Detalhes em `dominio.md`.
       apagar ou tornar irreconhecíveis os dados pessoais de quem pede, com
       registro do pedido; até lá, atendimento manual.
 - [ ] [Assinatura] **Atualização automática das assinaturas:** em Configurações → Prazos, campo com a frequência (ex.: a cada 1, 4 ou 24 horas) e o horário permitido para o sistema consultar sozinho a situação dos envios pendentes (o mesmo que o botão "Atualizar situação"), por tarefa em segundo plano (ADR-0015); para de consultar quando o envio termina ou expira.
-- [ ] [Templates] Marcar a origem "gerado de template" nas versões e arquivos (hoje "Converter em PDF" vale para qualquer Word); versão de material "em preparação" só em Word, se pedirem.
+- [ ] [Templates] Versão de material "em preparação" só em Word, se pedirem (hoje o material gerado de template grava o PDF; "Converter em PDF" continua valendo para qualquer Word).
 - [ ] [Ofertas] "Editar no navegador" direto no aviso de documento gerado a partir da oferta (hoje: baixar; a edição fica no data room).
 - [ ] [Documentos] Templates ligados aos documentos padrão das etapas e endereços das partes no catálogo de tags.
 

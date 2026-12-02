@@ -1,4 +1,7 @@
+import { eq } from "drizzle-orm";
 import { chaveDoArquivo, gravarArquivo } from "@/server/arquivos/armazenamento";
+import { comTenant } from "@/server/db/cliente";
+import { documentoVersao } from "@/server/db/esquema";
 import type { ErroDeServico } from "@/i18n/servidor";
 import { AcessoNegado, type AcessoTenant } from "./acesso";
 import { concluirEnvio, dataRoomDoNegocio, iniciarEnvio } from "./documentos";
@@ -24,6 +27,8 @@ export async function gravarDocumentoNoDataRoom(
     categoria?: RegExp;
     perfis?: string[];
     usuarios?: string[];
+    /** Documento gerado de template (ADR-0027): guardado na versão, para o selo "Gerado do template". */
+    templateOrigem?: { id: string; nome: string };
   },
 ): Promise<{ versaoId: string } | ErroDeServico> {
   const dr = await dataRoomDoNegocio(a, dealId).catch(() => null);
@@ -48,6 +53,15 @@ export async function gravarDocumentoNoDataRoom(
     throw e;
   }
   if ("erro" in envio) return envio;
+  if (dados.templateOrigem) {
+    const origem = dados.templateOrigem;
+    await comTenant(a.tenant.id, (tx) =>
+      tx
+        .update(documentoVersao)
+        .set({ templateOrigemId: origem.id, templateOrigemNome: origem.nome.slice(0, 200) })
+        .where(eq(documentoVersao.id, envio.versaoId)),
+    );
+  }
   await gravarArquivo(
     chaveDoArquivo(a.tenant.id, "documentos", dealId, envio.versaoId),
     dados.conteudo,

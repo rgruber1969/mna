@@ -594,6 +594,7 @@ export async function gerarDoTemplate(
       conteudo,
       tipo,
       comentario,
+      templateOrigem: { id: t.id, nome: t.nome },
     });
     if ("erro" in r) return r;
     await auditar(a, "template.gerado", "deal", alvoId, { templateId: t.id, versaoId: r.versaoId, formato });
@@ -613,6 +614,7 @@ export async function gerarDoTemplate(
       comentario,
       perfis: o.perfis,
       usuarios: o.usuarios,
+      templateOrigem: { id: t.id, nome: t.nome },
     });
     if ("erro" in r) return r;
     const ligado = await ligarDocumentoAOferta(a, alvoId, r.versaoId);
@@ -631,6 +633,12 @@ export async function gerarDoTemplate(
     comentario,
   });
   if ("erro" in inicio) return inicio;
+  await comTenant(a.tenant.id, (tx) =>
+    tx
+      .update(contratoArquivo)
+      .set({ templateOrigemId: t.id, templateOrigemNome: t.nome.slice(0, 200) })
+      .where(eq(contratoArquivo.id, inicio.arquivoId)),
+  );
   await gravarArquivo(chaveDoArquivo(a.tenant.id, "contratos", alvoId, inicio.arquivoId), conteudo, tipo);
   const fim = await concluirArquivoDoContrato(a, inicio.arquivoId);
   if ("erro" in fim) return fim;

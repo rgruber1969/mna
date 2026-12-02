@@ -423,6 +423,8 @@ export type VersaoNaTela = {
   podeVerEmRevisao: boolean;
   /** Espera a decisão de quem enviou sobre trocar os nomes dos clientes. */
   podeRevisarAnonimizacao: boolean;
+  /** Nome do template de origem, quando o arquivo foi gerado de um template (ADR-0027). */
+  templateOrigem: string | null;
 };
 
 export type DocumentoNaTela = {
@@ -603,6 +605,7 @@ async function dataRoomDoNegocioSemCache(acesso: Acesso | null, dealId: string):
         podeEditarComentario: !fechado && (v.enviadoPor === a.usuario.id || a.administrador),
         podeBaixar: v.situacao === "disponivel" && ctx.podeDoc(d.etapaId, "baixar"),
         anonimizada: v.anonimizada,
+        templateOrigem: v.templateOrigemNome,
         podeBaixarOriginal:
           v.anonimizada &&
           Boolean(v.chaveOriginal) &&
