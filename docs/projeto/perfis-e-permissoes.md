@@ -183,7 +183,8 @@ cria e exclui à vontade.
 
 **Ações:** V = ver · C = criar · E = editar · X = excluir · B = baixar ·
 Co = comentar (sem editar) · Ap = aprovar uma versão · Li = liberar ao
-comprador · Em = enviar por e-mail (Mensagens) · — = sem acesso.
+comprador · Em = enviar por e-mail (Mensagens) · Fo = enviar para fora
+(Documentos) · — = sem acesso.
 
 ### Perfis do tenant (fora dos deals)
 
@@ -205,7 +206,7 @@ tipos de vínculo entre pessoa e empresa.
 
 | Perfil | Deal e participantes | Etapas | Documentos² | Tarefas | Mensagens | Contratos | E-book / OnePager | Ofertas |
 |---|---|---|---|---|---|---|---|---|
-| **Coordenador do deal** | V E | V C E X | V C E X B | V C E X | V C Em | V C E X B | V C E X B Li | V C E X |
+| **Coordenador do deal** | V E | V C E X | V C E X B Fo | V C E X | V C Em | V C E X B | V C E X B Li | V C E X |
 | **Advogado** | V | V E | V C E B | V C E | V C | V C E B | V Co | V C E |
 | **Advisor** | V | V E | V C E B | V C E | V C | V C E B | V C E B Li | V C E |
 | **Contador** | V | V | V C E B | V C E | V C | — | — | — |
@@ -226,6 +227,19 @@ enviar documento ou nova versão.
   rodar `pnpm tenants:completar-padrao` (recurso que o tenant já ajustou
   fica como está).
 
+* **Documentos: "Enviar para fora"** (decidido em 2026-12-02): monta o envio
+  de versões do data room (e de e-book e OnePager liberados) a quem não usa o
+  sistema, por link com prazo (ver `dominio.md`, "Envio para fora do
+  sistema"). Só vale no **lado vendedor** (o lado comprador nunca envia, mesmo
+  com a ação marcada no perfil), vale por etapa como as demais ações de
+  Documentos e exige também "baixar" e a lista de acesso da versão: cada item
+  passa pelas mesmas regras do download. **Padrão:** só o **Coordenador do
+  negócio** (Fo); tenants já existentes não recebem a ação nos perfis
+  copiados, o administrador marca em Perfis. A **aprovação** do envio é de um
+  Coordenador do negócio do lado vendedor (perfil padrão "coordenador-deal")
+  ou de administrador; quem montou o envio não o aprova, salvo administrador.
+  A lista de envios é vista por quem pode montar, pelos coordenadores do
+  vendedor e pelos administradores.
 * **Etapas: "Alterar (lado comprador)"** (2026-11-19): do lado comprador,
   criar, editar, mover ou excluir etapas exige também esta permissão,
   desmarcada por padrão em todos os perfis (o tenant marca em Perfis, se
