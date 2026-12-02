@@ -15,7 +15,7 @@ responsável.
     componentes das telas reais, para ser aproveitada quando a função real
     for construída.
 
-Resumo: **26 reais e 9 simuladas** (o item 33 ficou real em 2026-11-29; o item 3, em 2026-11-30); item 35 (busca) real (ADR-0022); item 23 passou para o backlog. A ordem de tornar reais as simuladas
+Resumo: **26 reais e 9 simuladas** (o item 33 ficou real em 2026-11-29; o item 3, em 2026-11-30); item 35 (busca) real (ADR-0022); item 23 (anonimização a pedido do titular) voltou como real em 2026-12-02. A ordem de tornar reais as simuladas
 será definida depois da demonstração, conforme a reação do cliente.
 
 | # | Funcionalidade | Valor | Esforço | Depende de | Demonstração |
@@ -42,7 +42,7 @@ será definida depois da demonstração, conforme a reação do cliente.
 | 20 | Auditoria de tudo + tela de consulta | Essencial | M | 2 | Real |
 | 21 | Limpeza de auditoria com exportação PDF/XLSX | Baixo no início | M | 20 | Simulado |
 | 22 | Exportação completa do deal em PDF (fim da retenção) | Baixo no início | M | 8, 11 | Simulado |
-| 23 | Anonimização a pedido do titular (LGPD) | Médio | M | 7 | Fora da V1 (backlog, decisão de 2026-11-20) |
+| 23 | Anonimização a pedido do titular (LGPD) | Médio | M | 7 | Real (2026-12-02): estava fora da V1 (decisão de 2026-11-20); anonimizar no lugar, decidido em 2026-12-02 |
 | 24 | Criptografia de campos sensíveis | Essencial | P | Gestão de chaves | Real |
 | 25 | API REST com Swagger (cresce junto com cada funcionalidade) | Essencial | M | 5 | Real |
 | 26 | Chaves de API geradas por administradores | Médio | P | 25 | Real |

@@ -184,7 +184,7 @@ cria e exclui à vontade.
 **Ações:** V = ver · C = criar · E = editar · X = excluir · B = baixar ·
 Co = comentar (sem editar) · Ap = aprovar uma versão · Li = liberar ao
 comprador · Em = enviar por e-mail (Mensagens) · Fo = enviar para fora
-(Documentos) · — = sem acesso.
+(Documentos) · At = atender titular (Empresas e pessoas) · — = sem acesso.
 
 ### Perfis do tenant (fora dos deals)
 
@@ -227,6 +227,14 @@ enviar documento ou nova versão.
   rodar `pnpm tenants:completar-padrao` (recurso que o tenant já ajustou
   fica como está).
 
+* **Empresas e pessoas: "Atender titular (LGPD)"** (decidido em 2026-12-02):
+  registrar, recusar e atender o pedido de um titular de dados, que
+  **anonimiza a pessoa de forma irreversível** (ver `dados-pessoais.md`,
+  "Pedido do titular"). Dá acesso também à lista "Pedidos de titulares
+  (LGPD)" em Configurações. **Padrão:** nenhum perfil recebe (nem o Gestor do
+  contratante); só os administradores do tenant, que têm tudo, e quem o
+  administrador marcar em Perfis. A confirmação na tela exige digitar o nome do
+  titular; toda negação e todo atendimento vão para a auditoria.
 * **Documentos: "Enviar para fora"** (decidido em 2026-12-02): monta o envio
   de versões do data room (e de e-book e OnePager liberados) a quem não usa o
   sistema, por link com prazo (ver `dominio.md`, "Envio para fora do
