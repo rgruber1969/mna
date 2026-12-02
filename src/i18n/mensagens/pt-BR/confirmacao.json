@@ -1,0 +1,26 @@
+{
+  "confirmacao": {
+    "titulo": "Confirme que é você",
+    "fechar": "Fechar",
+    "cancelar": "Cancelar",
+    "confirmar": "Confirmar",
+    "conferindo": "Conferindo…",
+    "preparando": "Preparando…",
+    "introPasskey": "Esta operação é sensível. Use o rosto, a digital ou o PIN do aparelho (passkey) para continuar. O rosto e a digital nunca saem do aparelho.",
+    "introTotp": "Esta operação é sensível. Digite o código de 6 dígitos do seu aplicativo autenticador para continuar.",
+    "introSenha": "Esta operação é sensível. Digite a sua senha para continuar.",
+    "usarPasskey": "Confirmar com rosto, digital ou PIN (passkey)",
+    "aguardandoPasskey": "Aguardando a passkey…",
+    "rotuloCodigo": "Código do aplicativo autenticador",
+    "rotuloSenha": "Sua senha",
+    "validade": "A confirmação vale por {minutos} minutos nesta sessão.",
+    "passkeyCancelada": "A confirmação com a passkey foi cancelada ou o tempo acabou. Tente de novo.",
+    "erros": {
+      "necessaria": "Confirme que é você para continuar.",
+      "semMetodo": "Não há como confirmar a sua identidade: cadastre uma passkey ou o aplicativo autenticador em Segurança e tente de novo.",
+      "passkeyNaoReconhecida": "A passkey não foi reconhecida. Tente de novo.",
+      "codigoInvalido": "Código inválido ou vencido. Confira o aplicativo autenticador e tente de novo.",
+      "senhaIncorreta": "Senha incorreta."
+    }
+  }
+}

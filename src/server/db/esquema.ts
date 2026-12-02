@@ -136,6 +136,11 @@ export const sessao = pgTable(
     area: text("area").notNull(),
     /** Entrou com dois fatores (senha/link + código, ou passkey). */
     segundoFator: boolean("segundo_fator").notNull().default(false),
+    /** Última confirmação recente de operação sensível (confirmacao-recente.ts); vale na sessão, não no navegador. */
+    confirmadoEm: timestamp("confirmado_em", { withTimezone: true }),
+    /** Desafio da passkey da confirmação (uso único, curto), guardado só aqui. */
+    desafioDeConfirmacao: text("desafio_confirmacao"),
+    desafioDeConfirmacaoExpiraEm: timestamp("desafio_confirmacao_expira_em", { withTimezone: true }),
     expiresAt: timestamp("expira_em", { withTimezone: true }).notNull(),
     ipAddress: text("endereco_ip"),
     userAgent: text("navegador"),

@@ -589,6 +589,13 @@
       "when": 1796225553117,
       "tag": "0083_pedidos_do_titular",
       "breakpoints": true
+    },
+    {
+      "idx": 84,
+      "version": "7",
+      "when": 1796226525884,
+      "tag": "0084_confirmacao_recente",
+      "breakpoints": true
     }
   ]
 }

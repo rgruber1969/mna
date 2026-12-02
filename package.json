@@ -43,6 +43,7 @@
     "@hono/zod-openapi": "^1.6.3",
     "@scalar/api-reference": "^1.84.0",
     "@simplewebauthn/browser": "^13.3.0",
+    "@simplewebauthn/server": "13.3.3",
     "@tesseract.js-data/por": "^1.0.0",
     "better-auth": "1.7.25",
     "docxtemplater": "^3.71.1",

@@ -16,7 +16,11 @@ export default defineConfig({
     exclude: ["e2e/**", "node_modules/**"],
     environment: "node",
     // Testes de banco usam o banco de testes, nunca o da aplicação.
-    env: { DATABASE_URL: process.env.DATABASE_URL_TESTE ?? "" },
+    env: {
+      DATABASE_URL: process.env.DATABASE_URL_TESTE ?? "",
+      // Os testes de cada serviço não repetem a confirmação recente; confirmacao-recente.test.ts a liga de volta.
+      CONFIRMACAO_RECENTE_DESLIGADA: "sim",
+    },
     fileParallelism: false,
   },
 });

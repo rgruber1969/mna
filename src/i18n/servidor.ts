@@ -1,4 +1,5 @@
 import { createTranslator } from "next-intl";
+import { CONFIRMACAO_NECESSARIA, MARCA_DE_CONFIRMACAO } from "@/config/confirmacao";
 import { FUSO_PADRAO, IDIOMA_PADRAO, type Idioma } from "./idiomas";
 import { carregarMensagens } from "./mensagens";
 
@@ -36,5 +37,7 @@ export async function traduzirErro(e: ErroDeServico, idioma: Idioma = IDIOMA_PAD
     has(k: string): boolean;
     (k: string, p?: ErroDeServico["parametros"]): string;
   };
-  return traduzir.has(e.erro) ? traduzir(e.erro, e.parametros) : e.erro;
+  const frase = traduzir.has(e.erro) ? traduzir(e.erro, e.parametros) : e.erro;
+  // O pedido de confirmação recente leva a marca que faz a tela abrir o diálogo (config/confirmacao.ts).
+  return e.erro === CONFIRMACAO_NECESSARIA ? `${MARCA_DE_CONFIRMACAO}${frase}` : frase;
 }
