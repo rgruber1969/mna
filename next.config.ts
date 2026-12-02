@@ -12,7 +12,18 @@ const nextConfig: NextConfig = {
   // vazar para outros sites pelo cabeçalho Referer, o endereço completo só vai a páginas da
   // própria aplicação (ASVS V3.4.5).
   async headers() {
-    return [{ source: "/:caminho*", headers: [{ key: "Referrer-Policy", value: "same-origin" }] }];
+    return [
+      { source: "/:caminho*", headers: [{ key: "Referrer-Policy", value: "same-origin" }] },
+      // Envio para fora (página pública com token no endereço): sem cache, sem referenciador, sem indexação.
+      {
+        source: "/e/:caminho*",
+        headers: [
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "Cache-Control", value: "no-store" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        ],
+      },
+    ];
   },
   // OCR local (ADR-0029): o tesseract.js abre processos de trabalho (worker_threads) com arquivos do
   // próprio pacote; empacotado, ele não os acha. O pacote de português (.traineddata) é lido do disco.

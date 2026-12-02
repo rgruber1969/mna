@@ -198,6 +198,7 @@
     "versaoEditada": "Versão {numero} (editada)",
     "editarComoNova": "Editar como nova versão",
     "gaveta": {
+      "enviarParaFora": "Enviar para fora",
       "versao": "Versão",
       "situacao": "Situação",
       "criada": "Criada",

@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
   aprovarVersaoDoEbookAcao,
@@ -183,6 +184,7 @@ function LinhaDaVersao({
   const t = useTranslations("ebook");
   const tg = useTranslations("ebook.gaveta");
   const editorDocx = Boolean(useConfiguracaoDeTemplates()?.editorDocx);
+  const router = useRouter();
   const [erro, setErro] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [pendente, iniciar] = useTransition();
@@ -248,7 +250,7 @@ function LinhaDaVersao({
     });
   };
   const podeEditarComoNova = Boolean(v.conteudo) && !v.podeEditar;
-  const temMenu = v.temConteudo || v.podeCriarLink || v.podeExcluir || podeEditarComoNova;
+  const temMenu = v.temConteudo || v.podeCriarLink || v.podeEnviarFora || v.podeExcluir || podeEditarComoNova;
   const alerta = vendedor && v.arquivo === "anonimizacao";
   const previa = enderecoDaPrevia(v, vendedor);
   return (
@@ -383,6 +385,15 @@ function LinhaDaVersao({
                       </ItemDoMenu>
                     )}
                     {v.temConteudo && <ItemDoMenu onClick={pptx}>{t("baixarPptx")}</ItemDoMenu>}
+                    {v.podeEnviarFora && v.documentoVersaoId && (
+                      <ItemDoMenu
+                        onClick={() =>
+                          router.push(`/negocios/${dealId}?aba=envios&incluir=${v.documentoVersaoId}`)
+                        }
+                      >
+                        {tg("enviarParaFora")}
+                      </ItemDoMenu>
+                    )}
                     {v.podeCriarLink && (
                       <ItemDoMenu onClick={link}>
                         {v.linkAtivoAte ? t("renovarLink") : t("criarLink")}

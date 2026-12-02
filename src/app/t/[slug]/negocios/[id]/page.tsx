@@ -66,6 +66,8 @@ import { obterPedido, pedidosDoNegocio } from "@/server/services/pedidos";
 import { AbaDePedidos } from "@/components/pedidos/aba";
 import { notasDoNegocio } from "@/server/services/notas-internas";
 import { NotasInternas } from "@/components/negocios/notas";
+import { enviosDoNegocio } from "@/server/services/envios-externos";
+import { AbaDeEnviosExternos } from "@/components/envios/aba";
 import { Ajuda, Cartao, Titulo } from "@/components/ui/basicos";
 
 /** Abas antigas (links já enviados, e-mails, avisos) → aba nova que as reúne. */
@@ -102,8 +104,10 @@ async function Painel({
   conversa,
   pedido,
   vista,
+  incluir,
 }: {
   id: Promise<string>;
+  incluir: Promise<string | undefined>;
   pedido: Promise<string | undefined>;
   vista: Promise<string | undefined>;
   aba: Promise<string | undefined>;
@@ -148,7 +152,7 @@ async function Painel({
       podeCriarEmpresa,
       grupos,
     ],
-    [etapas, alcances, dataRoom, tarefas, ebook, tb, notas, tn],
+    [etapas, alcances, dataRoom, tarefas, ebook, tb, notas, tn, envios, tev],
   ] = await Promise.all([
     Promise.all([
       listarTiposDeOperacao(acesso),
@@ -185,6 +189,8 @@ async function Painel({
       getTranslations("ebook"),
       notasDoNegocio(acesso, n.id),
       getTranslations("notas"),
+      enviosDoNegocio(acesso, n.id),
+      getTranslations("envios"),
     ]),
   ]);
   const mostraContratos = contratos.length > 0 || opcoesContrato.podeCriar;
@@ -322,6 +328,15 @@ async function Painel({
                 : []),
               ...(notas
                 ? [{ id: "notas", rotulo: `${tn("aba")} (${notas.notas.length})`, grupo: t("grupoTrabalho") }]
+                : []),
+              ...(envios
+                ? [
+                    {
+                      id: "envios",
+                      rotulo: `${tev("aba")} (${envios.envios.length})`,
+                      grupo: t("grupoTrabalho"),
+                    },
+                  ]
                 : []),
               ...(funil || ofertas || ebook
                 ? [
@@ -606,12 +621,27 @@ async function Painel({
                     <GerarDoTemplate alvo="negocio" alvoId={n.id} destinos={dataRoom.destinos} />
                   </div>
                 )}
-                <DataRoomDoNegocio dealId={n.id} dr={dataRoom} etapaFiltro={(await etapa) ?? ""} noEndereco />
+                <DataRoomDoNegocio
+                  dealId={n.id}
+                  dr={dataRoom}
+                  etapaFiltro={(await etapa) ?? ""}
+                  noEndereco
+                  podeEnviarFora={Boolean(envios?.podeMontar)}
+                />
               </PainelDeAba>
             )}
             {notas && (
               <PainelDeAba id="notas">
                 <NotasInternas dealId={n.id} dados={notas} />
+              </PainelDeAba>
+            )}
+            {envios && (
+              <PainelDeAba id="envios">
+                <AbaDeEnviosExternos
+                  dealId={n.id}
+                  dados={envios}
+                  preSelecionadas={((await incluir) ?? "").split(",").filter(Boolean).slice(0, 50)}
+                />
               </PainelDeAba>
             )}
             {pedidos && (
@@ -676,6 +706,7 @@ export default function Page({ params, searchParams }: PageProps<"/t/[slug]/nego
         aba={searchParams.then((q) => (typeof q.aba === "string" ? q.aba : undefined))}
         etapa={searchParams.then((q) => (typeof q.etapa === "string" ? q.etapa : undefined))}
         pedido={searchParams.then((q) => (typeof q.pedido === "string" ? q.pedido : undefined))}
+        incluir={searchParams.then((q) => (typeof q.incluir === "string" ? q.incluir : undefined))}
         vista={searchParams.then((q) => (typeof q.vista === "string" ? q.vista : undefined))}
         conversa={searchParams.then((q) => ({
           alvo: typeof q.conversa === "string" ? q.conversa : undefined,
