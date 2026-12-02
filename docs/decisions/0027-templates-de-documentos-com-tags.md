@@ -206,3 +206,11 @@ A carta de intenções (LOI) é a forma típica de uma oferta. Regras:
 7. **Converter em PDF** vale para qualquer Word do data room: nova versão
    com a mesma lista de acesso, só para quem pode criar nova versão, só
    versão disponível, sem duplicar a conversão.
+
+### Adendo de 2026-12-02: CPF em template de contrato
+
+A regra 5 do adendo de 2026-11-29 ("CPF nunca vira tag") passa a ter uma
+exceção, decidida no adendo de 2026-12-02 ao ADR-0007: o destino Contrato
+tem listas de representantes das partes com o campo `cpf`, preenchido só
+para quem pode ver dado sensível, auditado e com o documento gerado de
+acesso restrito. Em qualquer outro destino o CPF continua proibido.

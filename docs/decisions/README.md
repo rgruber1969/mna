@@ -15,7 +15,7 @@ projeto e em `docs/projeto/`.
 | [0004](0004-linguagem-e-framework-typescript-nextjs-hono.md) | Stack | TypeScript; Next.js + Hono com OpenAPI via Zod; camada de serviços |
 | [0005](0005-autenticacao-better-auth.md) | Autenticação | Better Auth, dados no nosso banco |
 | [0006](0006-baseline-de-seguranca-asvs-nist-lgpd.md) | Segurança | ASVS 5.0 nível 2 + NIST 800-63B + LGPD |
-| [0007](0007-protecao-de-dados-pessoais.md) | Dados pessoais | Classificação; sensíveis criptografados; logs sem dados pessoais |
+| [0007](0007-protecao-de-dados-pessoais.md) | Dados pessoais | Classificação; sensíveis criptografados; logs sem dados pessoais; CPF só em documento gerado de template de contrato, para quem vê dado sensível, auditado e com acesso restrito (adendo) |
 | [0008](0008-organizacao-das-instrucoes-do-claude-code.md) | Instruções do Claude | CLAUDE.md como índice; `docs/projeto/`; rules; skills |
 | [0009](0009-multi-tenant-banco-unico-com-rls.md) | Multi-tenant | Banco único, `tenant_id` + RLS |
 | [0010](0010-white-label-tokens-por-tenant.md) | White label | Tokens limitados por tenant; tokens semânticos obrigatórios; logos PNG/JPG/WebP e e-mail com logo; paleta 2 + 1 com cor de destaque por tenant e cores de situação fixas (adendos) |

@@ -130,3 +130,54 @@ Regras:
   (registro das operações) e 46 (medidas de segurança).
 * Pendente: decisão sobre armazenamento de arquivos, que deve seguir as
   mesmas regras para documentos com dados pessoais.
+
+### Adendo de 2026-12-02: CPF em documento gerado de template de contrato
+
+**Contexto.** O ADR-0027 proibia CPF em tags de template (regra 5 do adendo
+de 2026-11-29). Contratos reais (compra e venda, procuração) exigem a
+qualificação das partes com CPF, então a proibição total impedia o uso do
+recurso nesses documentos. O CPF continua sensível (criptografado por campo,
+nunca em log); a decisão trata só de onde ele pode aparecer em um arquivo
+gerado.
+
+**Alternativas apresentadas ao responsável:**
+
+* (A) **Tag de CPF restrita (escolhida):** CPF só em templates de destino
+  Contrato, só para quem pode ver dados sensíveis, auditado e com o
+  documento gerado de acesso restrito.
+  * Prós: atende ao uso real; cada passo de risco tem um controle
+    (permissão, auditoria, acesso restrito); sem permissão o documento sai
+    sem o dado.
+  * Contras: o arquivo gerado contém dado sensível legível, fora da
+    criptografia por campo; exige disciplina de quem gera e guarda.
+* (B) **CPF digitado ao gerar (campo livre):** descartada. O CPF seria
+  redigitado a cada geração, com risco de erro e sem usar o cadastro; o
+  valor passaria pela tela e por campos livres sem os controles acima.
+* (C) **Manter CPF fora dos modelos:** descartada. Mais segura, mas inviável
+  para os contratos que o produto quer gerar.
+
+**Regras (opção A):**
+
+1. A tag de CPF (`cpf` nas listas de representantes das partes do contrato,
+   também por posição, ex.: `{{representantesContratantes.0.cpf}}`) existe
+   **só no catálogo do destino Contrato**. Template de outro destino que a
+   contenha é recusado ao cadastrar ou ao trocar o destino; o
+   reconhecimento automático de tags ao subir um modelo **nunca propõe**
+   tag de CPF fora de Contrato (o CPF achado no texto segue marcado como
+   ignorado, e a troca de um CPF por tag em outro destino segue recusada).
+2. O CPF só é preenchido para quem pode ver dado sensível (a mesma permissão
+   de revelar dados sensíveis do cadastro: "Empresas e pessoas × editar", ou
+   administrador). Sem ela o campo fica **em branco** e a tela avisa antes
+   de gerar.
+3. Cada geração que preenche CPF grava auditoria "dados sensíveis vistos" de
+   cada pessoa envolvida (origem "template"), **sem o valor**.
+4. O documento gerado com CPF fica com **acesso restrito a quem o gerou**:
+   não herda o acesso amplo do contrato, e as versões criadas a partir dele
+   (edição no navegador, conversão em PDF) herdam a restrição.
+5. O CPF segue criptografado por campo no banco e nunca vai para log,
+   auditoria ou mensagem de erro; ele só é decifrado no momento de gerar.
+
+**Consequência aceita:** o arquivo gerado (Word ou PDF) tem o CPF em texto
+legível; protegê-lo depois de baixado passa a ser responsabilidade de quem
+baixou. Ampliar o acesso do documento restrito a outras pessoas não existe
+na versão atual.
