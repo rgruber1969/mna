@@ -1,5 +1,7 @@
 # Roteiro de testes manuais (alterações de 30/11 a 02/12/2026)
 
+O que sobrou para depois está em `backlog-futuro.md` (versão cliente e versão futura).
+
 Antes de começar:
 
 - Serviços: `docker compose up -d`.
@@ -95,3 +97,47 @@ Use dois compradores fictícios de compradoras diferentes (A e B) no mesmo negó
 - [ ] **Ofertas e contratos:** o envio de arquivos continua funcionando no data room, nos anexos de mensagens, nas ofertas e nos contratos.
 - [ ] **Editor de Word e prévias de PDF** (OnlyOffice ligado): continuam abrindo, sem erro no console do navegador (F12). As novas regras de segurança da página podem bloquear algo.
 - [ ] **Templates:** enviar um DOCX normal continua funcionando.
+
+## 9. Novidades de 02/12 (lista retomada)
+
+Antes: nos escritórios que já existem (BT e "exemplo"), marque à mão em **Usuários e acesso → Perfis** as ações novas "Documentos × enviar para fora" e "Empresas e pessoas × atender titular (LGPD)". Elas não entram sozinhas nos perfis antigos.
+
+- [ ] **Auditoria legível:**
+  - [ ] os eventos mostram o nome atual do negócio, empresa, pessoa, documento, oferta, contrato, valuation ou perfil;
+  - [ ] um registro apagado aparece como "registro excluído", e um que você não pode ver, como "registro sem acesso";
+  - [ ] o identificador continua no tooltip.
+- [ ] **Selo "Gerado do template X":** gere um documento de template no data room e no contrato; o selo aparece na versão e no arquivo do contrato.
+- [ ] **Cadastro por documento:**
+  - [ ] lê um DOCX (ex.: contrato social em Word) e propõe os campos para conferência;
+  - [ ] lê uma imagem ou PDF escaneado (por OCR; pode levar alguns segundos).
+- [ ] **OCR no data room:**
+  - [ ] envie um PDF escaneado; depois de alguns instantes, a busca por uma palavra dele encontra o documento;
+  - [ ] num escaneado que cita um cliente, quem enviou recebe o aviso da anonimização (só aviso; a imagem não é coberta).
+- [ ] **Apurações mensais** (contrato com honorário variável → aba "Apurações"):
+  - [ ] lançar horas ou a base do mês mostra o valor calculado;
+  - [ ] o limite mensal é respeitado;
+  - [ ] o financeiro recebe o aviso.
+- [ ] **CPF nos templates de contrato:**
+  - [ ] a tag de CPF só aparece em template de contrato;
+  - [ ] quem vê dados sensíveis gera com o CPF preenchido, e o evento fica na auditoria;
+  - [ ] o arquivo gerado com CPF só é visível para quem gerou;
+  - [ ] quem não vê dados sensíveis gera sem o CPF.
+- [ ] **Envio para fora do sistema** (documento do data room, e-book ou OnePager):
+  - [ ] o pedido de envio fica aguardando a aprovação de um coordenador do vendedor (aviso no sino);
+  - [ ] depois de aprovado, o destinatário recebe o link no Mailpit; a página `/e/...` pede o código de 6 dígitos, que chega em outro e-mail;
+  - [ ] o download fica registrado e aparece na auditoria;
+  - [ ] depois de revogar, ou passado o prazo, o link não abre mais.
+- [ ] **Anonimização a pedido do titular (LGPD)** (Pessoas, e Configurações → aba do titular), numa pessoa fictícia:
+  - [ ] o pedido é registrado com o prazo de 15 dias;
+  - [ ] para atender, é preciso digitar o nome do titular; depois disso, os dados aparecem anonimizados;
+  - [ ] os vínculos com contratos assinados continuam, marcados como exceção.
+- [ ] **"Confirme que é você":**
+  - [ ] aparece ao excluir, baixar ZIP, ver dados sensíveis, salvar permissões ou excluir perfil e atender titular;
+  - [ ] aceita passkey, código do autenticador ou senha;
+  - [ ] não pede de novo por 5 minutos;
+  - [ ] quem entra só com Google ou Microsoft, sem senha nem 2FA, recebe a orientação de cadastrar uma passkey ou um autenticador.
+- [ ] **Templates nas etapas:**
+  - [ ] em Configurações, ligue um template a um documento padrão de etapa;
+  - [ ] na etapa do negócio, "Gerar" cria o documento no data room.
+- [ ] **Endereços nas tags:** sócios, signatários e representantes saem com o endereço no documento gerado.
+- [ ] **Pergunte ao sistema:** a resposta local vem primeiro, e a IA só é usada ao clicar "Melhorar resposta com IA" (ver bloco 6).

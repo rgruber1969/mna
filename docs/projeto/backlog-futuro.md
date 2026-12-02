@@ -1,4 +1,4 @@
-# MNA: backlog da versão cliente e da versão futura (versão 4 do arquivo, 2026-11-30)
+# MNA: backlog da versão cliente e da versão futura (versão 5 do arquivo, 2026-12-02)
 
 Checklist do que ficou fora da versão 1. Todo item declarado "fora da
 versão 1" é anotado aqui. Duas listas: a **versão cliente** (a que vai
@@ -68,8 +68,14 @@ dado sensível, auditada e com o documento gerado de acesso restrito a quem
 gerou); envio para fora do sistema por link com prazo (documentos do data
 room, e-book e OnePager a quem não usa o sistema: aprovação de um coordenador
 do vendedor, página pública com código de 6 dígitos por e-mail, revogação,
-downloads registrados e auditados; permissão "Documentos × enviar para fora").
-Detalhes em `dominio.md`.
+downloads registrados e auditados; permissão "Documentos × enviar para fora");
+OCR local de imagens e PDFs escaneados em segundo plano (ADR-0029), para a
+busca, o cadastro por documento e o aviso da anonimização; templates ligados
+aos documentos padrão das etapas ("Gerar" na etapa) e endereço de sócios,
+signatários e representantes nas tags; "Pergunte ao sistema" com resposta
+local primeiro e "Melhorar resposta com IA" sob demanda.
+Detalhes em `dominio.md`. Roteiro de testes manuais em
+`testes-manuais-2026-12.md`.
 
 ## Decisões tomadas (a implementar)
 
@@ -142,6 +148,18 @@ Detalhes em `dominio.md`.
       chave-mestra, antivírus real (GuardDuty), e-mail com autenticação
       (SES/Resend), envio de anexos acima de ~4,5 MB direto ao
       armazenamento; ver `producao.md`.
+- [ ] [Testes] Ajustar o teste de navegador `e2e/console-e-tenant.spec.ts`:
+      "Salvar permissões" e "Excluir perfil" agora abrem o "Confirme que é
+      você" (2026-12-02).
+- [ ] [Acesso] Ações novas nos perfis dos escritórios que já existem:
+      "Documentos × enviar para fora" e "Empresas e pessoas × atender
+      titular (LGPD)" não entram sozinhas nos perfis antigos; hoje o
+      administrador marca à mão. Avaliar marcar no perfil Coordenador pelo
+      `tenants:completar-padrao`.
+- [ ] [Acesso] "Confirme que é você" para quem entra só com Google ou
+      Microsoft (sem senha nem 2FA): hoje a tela pede para cadastrar uma
+      passkey ou um autenticador; avaliar confirmar entrando de novo pelo
+      provedor.
 
 ### Esforço M
 
@@ -159,7 +177,9 @@ Detalhes em `dominio.md`.
       passos ("Passo 1 de 7"), com título, explicação curta, "Próximo" e
       "Pular tour", apontando as áreas principais (painel, menu, negócios,
       documentos, mensagens). Aparece uma vez por pessoa; "Ver o tour de
-      novo" nas preferências da conta o reapresenta.
+      novo" nas preferências da conta o reapresenta. **Protótipo pronto**
+      (`docs/design/tour-guiado-v1.html` e `.pdf`, 2026-12-02), com 14
+      perguntas abertas; implementar só depois da aprovação.
 - [ ] [Materiais] **Envio para fora, o que sobrou:** o envio por link com
       prazo já cobre versões do data room, e-book e OnePager (concluído em
       2026-12-02). Faltam o **pedido de documentos** (planilha respondida) como
@@ -205,7 +225,8 @@ Detalhes em `dominio.md`.
 - [ ] [Acesso] Modelos de perfis mantidos pela RGRUBER no console, que os
       tenants existentes podem importar ou atualizar.
 - [ ] [White label] Envio de e-mails pelo domínio do próprio cliente (DNS
-      do lado dele).
+      do lado dele). Estava na lista de 2026-12-02 e não foi feito (limite
+      de uso); retomar quando pedido.
 - [ ] [Idiomas] Traduções para inglês e espanhol (base pronta, ADR-0020).
 - [ ] [White label] Domínio próprio do cliente (ex.: `mna.cliente.com.br`).
 - [ ] [Assinatura] **Assinatura pelo GOV.BR:** acompanhar a abertura da API do assinador do ITI para empresas privadas (anunciada, ainda sem regras publicadas); quando houver, entra como outra plataforma do módulo único (ADR-0024).
