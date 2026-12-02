@@ -100,6 +100,8 @@ const PESSOA: [string, TipoDaTag][] = [
   ["cargo", "texto"],
   ["email", "texto"],
   ["empresa", "texto"],
+  // Endereço da pessoa (dado pessoal comum; dados-pessoais.md), só com "Empresas × ver".
+  ...ENDERECO,
 ];
 /** Pessoa com CPF: só no destino Contrato (ADR-0007, adendo de 2026-12-02). */
 const PESSOA_COM_CPF: [string, TipoDaTag][] = [...PESSOA, ["cpf", "cpf"]];
