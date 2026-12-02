@@ -576,7 +576,7 @@ export async function editarVersaoDoEbook(
       .where(eq(ebookVersao.id, versaoId)),
   );
   // A versão anterior do arquivo sai do data room quando ninguém mais a baixou (regra de exclusão de sempre).
-  if (anterior) await excluirVersao(a, anterior).catch(() => null);
+  if (anterior) await excluirVersao(a, anterior, true).catch(() => null);
   await auditar(a, "ebook.versao_editada", "deal", v.dealId, { material: v.material, numero: v.numero });
   return { ok: true };
 }
@@ -771,7 +771,7 @@ export async function excluirVersaoDoEbook(acesso: Acesso | null, versaoId: stri
   const a = exigirTenant(acesso);
   const r = await exigirVersao(a, versaoId, "excluir", "em_revisao");
   if ("erro" in r) return r;
-  if (r.v.documentoVersaoId) await excluirVersao(a, r.v.documentoVersaoId).catch(() => null);
+  if (r.v.documentoVersaoId) await excluirVersao(a, r.v.documentoVersaoId, true).catch(() => null);
   await comTenant(a.tenant.id, (tx) => tx.delete(ebookVersao).where(eq(ebookVersao.id, versaoId)));
   await auditar(a, "ebook.excluido", "deal", r.v.dealId, { material: r.v.material, numero: r.v.numero });
   return { ok: true };
@@ -1325,7 +1325,7 @@ export async function substituirPdfDaVersaoDoEbook(
   await comTenant(a.tenant.id, (tx) =>
     tx.update(ebookVersao).set({ documentoVersaoId: envio.versaoId }).where(eq(ebookVersao.id, versaoId)),
   );
-  if (anterior) await excluirVersao(a, anterior).catch(() => null);
+  if (anterior) await excluirVersao(a, anterior, true).catch(() => null);
   await auditar(a, "ebook.versao_editada", "deal", v.dealId, { material: v.material, numero: v.numero });
   return { ok: true };
 }

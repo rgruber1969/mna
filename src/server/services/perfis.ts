@@ -17,6 +17,7 @@ import { normalizarMatriz, type Camada, type Matriz } from "./permissoes/catalog
 import { PERFIS_PADRAO } from "./permissoes/perfis-padrao";
 import { matrizDoUsuarioNoTenant } from "./permissoes/verificador";
 import { enderecoDaFoto } from "./foto-da-conta";
+import { exigirConfirmacaoRecente } from "./confirmacao-recente";
 
 /**
  * Perfis e permissões do tenant, administrados pelos administradores do
@@ -273,6 +274,8 @@ export async function salvarMatrizDoPerfil(
   matrizBruta: unknown,
 ): Promise<Resultado> {
   const a = exigirAdministrador(acesso);
+  const confirmacao = await exigirConfirmacaoRecente(a);
+  if (confirmacao) return confirmacao;
   const r = await comTenant(a.tenant.id, async (tx): Promise<Resultado> => {
     const p = await perfilDoTenant(tx, perfilId);
     if (!p) return { erro: "administracao.erros.perfilNaoEncontrado" };
@@ -291,6 +294,8 @@ export async function definirExigenciaDoPerfil(
   exige: boolean,
 ): Promise<Resultado> {
   const a = exigirAdministrador(acesso);
+  const confirmacao = await exigirConfirmacaoRecente(a);
+  if (confirmacao) return confirmacao;
   const r = await comTenant(a.tenant.id, async (tx): Promise<Resultado> => {
     const p = await perfilDoTenant(tx, perfilId);
     if (!p) return { erro: "administracao.erros.perfilNaoEncontrado" };
@@ -308,6 +313,8 @@ export async function definirExigenciaDoPerfil(
 /** Perfil em uso não pode ser excluído (adendo de 2026-11-18 ao ADR-0013). */
 export async function excluirPerfil(acesso: Acesso | null, perfilId: string): Promise<Resultado> {
   const a = exigirAdministrador(acesso);
+  const confirmacao = await exigirConfirmacaoRecente(a);
+  if (confirmacao) return confirmacao;
   const r = await comTenant(a.tenant.id, async (tx): Promise<Resultado> => {
     const p = await perfilDoTenant(tx, perfilId);
     if (!p) return { erro: "administracao.erros.perfilNaoEncontrado" };
@@ -328,6 +335,8 @@ export async function excluirPerfil(acesso: Acesso | null, perfilId: string): Pr
 /** Trocar o modo não apaga matrizes individuais: elas voltam se o modo voltar. */
 export async function definirModoPermissoes(acesso: Acesso | null, modo: string): Promise<Resultado> {
   const a = exigirAdministrador(acesso);
+  const confirmacao = await exigirConfirmacaoRecente(a);
+  if (confirmacao) return confirmacao;
   if (modo !== "perfil" && modo !== "usuario") return { erro: "administracao.erros.modoInvalido" };
   await banco().update(tenant).set({ modoPermissoes: modo }).where(eq(tenant.id, a.tenant.id));
   await auditar(a, "tenant.permissoes.modo", "tenant", a.tenant.id, { modo });
@@ -408,6 +417,8 @@ export async function definirPerfisDoUsuario(
   perfilIds: string[],
 ): Promise<Resultado> {
   const a = exigirAdministrador(acesso);
+  const confirmacao = await exigirConfirmacaoRecente(a);
+  if (confirmacao) return confirmacao;
   perfilIds = perfilIds.filter(Boolean);
   if (perfilIds.length > 1) return { erro: UM_PERFIL_SO };
   const r = await comTenant(a.tenant.id, async (tx): Promise<Resultado> => {
@@ -515,6 +526,8 @@ export async function salvarMatrizIndividual(
   matrizBruta: unknown,
 ): Promise<Resultado> {
   const a = exigirAdministrador(acesso);
+  const confirmacao = await exigirConfirmacaoRecente(a);
+  if (confirmacao) return confirmacao;
   const r = await comTenant(a.tenant.id, async (tx): Promise<Resultado> => {
     const at = await atribuicao(tx, usuarioId, perfilId);
     if (!at) return { erro: "administracao.erros.perfilNaoAtribuido" };
@@ -536,6 +549,8 @@ export async function copiarMatrizIndividual(
   origem: string,
 ): Promise<Resultado> {
   const a = exigirAdministrador(acesso);
+  const confirmacao = await exigirConfirmacaoRecente(a);
+  if (confirmacao) return confirmacao;
   const r = await comTenant(a.tenant.id, async (tx): Promise<Resultado> => {
     const at = await atribuicao(tx, usuarioId, perfilId);
     if (!at) return { erro: "administracao.erros.perfilNaoAtribuido" };

@@ -50,6 +50,7 @@ import {
 } from "./negocios";
 import type { Acao } from "./permissoes/catalogo";
 import { pode } from "./permissoes/verificador";
+import { exigirConfirmacaoRecente } from "./confirmacao-recente";
 
 /**
  * Contratos de serviço (item 17; dominio.md, "Contrato de serviço"; C1–C4).
@@ -873,6 +874,8 @@ export async function excluirContrato(acesso: Acesso | null, id: string): Promis
   const v = await linhaVisivel(a, id);
   if (!v) return { erro: "contratos.erros.naoEncontrado" };
   if (!v.pode.excluir) return { erro: "erros.acessoNegado" };
+  const confirmacao = await exigirConfirmacaoRecente(a);
+  if (confirmacao) return confirmacao;
   await comTenant(a.tenant.id, (tx) => tx.delete(contrato).where(eq(contrato.id, id)));
   await auditar(a, "contrato.excluido", "contrato", id, v.c.dealId ? { dealId: v.c.dealId } : undefined);
   return { ok: true };

@@ -22,6 +22,7 @@ import { situacoes, type SituacaoDeAcesso, type Tx } from "./situacao-de-acesso"
 
 export type { SituacaoDeAcesso };
 import { exigirPermissao } from "./permissoes/verificador";
+import { exigirConfirmacaoRecente } from "./confirmacao-recente";
 
 /**
  * Pessoas do tenant (dominio.md, "Pessoa e usuário"; dados-pessoais.md).
@@ -377,9 +378,11 @@ export async function obterPessoa(acesso: Acesso | null, id: string): Promise<Pe
 export async function revelarDadosSensiveis(
   acesso: Acesso | null,
   id: string,
-): Promise<Record<CampoSensivel, string | null> | null> {
+): Promise<Record<CampoSensivel, string | null> | ErroDeServico | null> {
   const a = await exigirPermissao(acesso, "empresas", "editar");
   if (!uuidValido(id)) return null;
+  const confirmacao = await exigirConfirmacaoRecente(a);
+  if (confirmacao) return confirmacao;
   const [p] = await comTenant(a.tenant.id, (tx) => tx.select().from(pessoa).where(eq(pessoa.id, id)));
   if (!p) return null;
   const legiveis = {} as Record<CampoSensivel, string | null>;
@@ -488,6 +491,8 @@ export async function definirPessoaInativa(
 export async function excluirPessoa(acesso: Acesso | null, id: string): Promise<Resultado> {
   const a = await exigirPermissao(acesso, "empresas", "excluir");
   if (!uuidValido(id)) return { erro: "cadastros.erros.pessoaNaoEncontrada" };
+  const confirmacao = await exigirConfirmacaoRecente(a);
+  if (confirmacao) return confirmacao;
   const [p] = await comTenant(a.tenant.id, (tx) =>
     tx.select({ usuarioId: pessoa.usuarioId }).from(pessoa).where(eq(pessoa.id, id)),
   );
