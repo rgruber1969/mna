@@ -693,6 +693,7 @@ export function DataRoomDoNegocio({
   etapaFiltro,
   aoMudar,
   noEndereco = false,
+  podeEnviarFora = false,
 }: {
   dealId: string;
   dr: DataRoom;
@@ -701,6 +702,8 @@ export function DataRoomDoNegocio({
   aoMudar?: () => void;
   /** Filtro de etapa e ordem no endereço (tela do negócio; o painel do kanban não usa). */
   noEndereco?: boolean;
+  /** "Documentos × enviar para fora" no negócio (lado vendedor): mostra o botão de envio externo. */
+  podeEnviarFora?: boolean;
 }) {
   const t = useTranslations("documentos");
   const tb = useTranslations("busca");
@@ -905,6 +908,17 @@ export function DataRoomDoNegocio({
             className="border-primary text-primary rounded-md border px-3 py-1.5 text-sm font-medium"
           >
             {zipando ? t("preparandoZip") : `${t("baixarSelecionados")} (${selecionados.size})`}
+          </button>
+        )}
+        {podeEnviarFora && !dr.fechado && selecionados.size > 0 && (
+          <button
+            type="button"
+            onClick={() =>
+              router.push(`/negocios/${dealId}?aba=envios&incluir=${[...selecionados].join(",")}`)
+            }
+            className="border-primary text-primary rounded-md border px-3 py-1.5 text-sm font-medium"
+          >
+            {t("enviarParaFora", { n: selecionados.size })}
           </button>
         )}
         {!dr.fechado && dr.destinos.length > 0 && !envio && (

@@ -49,6 +49,7 @@ import { AcessoNegado } from "./acesso";
 import type { Acao } from "./permissoes/catalogo";
 import { pode } from "./permissoes/verificador";
 import { valuationsDoNegocio } from "./valuations";
+import { itensEnviaveis } from "./envios-externos";
 
 /**
  * E-book e OnePager (item 19; dominio.md, "E-book e OnePager"): o fluxo de
@@ -160,6 +161,8 @@ export type VersaoDoEbook = {
   /** Link privado da página web ativo até esta data (lado vendedor). */
   linkAtivoAte: string | null;
   podeCriarLink: boolean;
+  /** Liberada e com arquivo no data room: pode ir num envio para fora (documentos × enviar para fora). */
+  podeEnviarFora: boolean;
   /** Pode baixar (e visualizar na tela) o PDF: lado vendedor com "baixar"; comprador, o que vê. */
   podeBaixar: boolean;
 };
@@ -280,6 +283,11 @@ export async function ebookDoNegocio(acesso: Acesso | null, dealId: string): Pro
   const nomesDasCompradoras = ctx.vendedor
     ? await nomesDeCompradoras(a, ctx.empresas)
     : new Map<string, string>();
+  // Envio para fora (2026-12-02): só o lado vendedor, só versão liberada e com arquivo disponível.
+  const enviaveis =
+    aberto && ctx.vendedor && linhas.some((v) => v.situacao === "disponivel" && v.documentoVersaoId)
+      ? new Set((await itensEnviaveis(a, dealId)).map((i) => i.versaoId))
+      : new Set<string>();
   const versoes: VersaoDoEbook[] = linhas.map((v) => ({
     id: v.id,
     material: v.material,
@@ -336,6 +344,7 @@ export async function ebookDoNegocio(acesso: Acesso | null, dealId: string): Pro
     linkAtivoAte:
       ctx.vendedor && v.linkExpiraEm && v.linkExpiraEm > new Date() ? v.linkExpiraEm.toISOString() : null,
     podeCriarLink: aberto && v.situacao === "disponivel" && Boolean(v.conteudo) && ctx.pode("liberar"),
+    podeEnviarFora: Boolean(v.documentoVersaoId && enviaveis.has(v.documentoVersaoId)),
     podeBaixar: !ctx.vendedor || ctx.pode("baixar"),
   }));
   return {
