@@ -97,6 +97,10 @@ de ZIP; o restante do fluxo (CNPJ/CPF válidos, base pública, proposta e
 conferência, antivírus, anexo, auditoria) não muda. Imagens e PDFs
 escaneados continuam fora, até existir OCR.
 
+Adendo de 2026-12-02 (ADR-0029): imagens (PNG, JPG, WebP) e PDFs
+escaneados passam a ser lidos por OCR local, na hora (até 8 páginas); a
+proposta avisa que o texto veio de OCR e segue sempre conferida.
+
 ## Prós e contras das alternativas
 
 ### (A) Leitura local sem IA, com conferência

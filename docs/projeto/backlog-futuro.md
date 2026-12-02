@@ -163,15 +163,20 @@ Detalhes em `dominio.md`.
       pedidos de documentos, e-book e OnePager por e-mail a quem não usa o
       sistema, com aprovação antes do envio, registro do que foi enviado e
       a quem, e auditoria.
-- [ ] [Cadastro por documento, ADR-0021] Leitura de imagens (depende do OCR,
-      abaixo).
 - [ ] [Cadastro por documento, ADR-0021] Leitura por IA (contratos sociais,
       documentos de identidade, nomes, cargos e participações), quando
       houver provedor aprovado para dados pessoais (etapa 2 da IA externa).
-- [ ] [OCR] **Leitura de PDFs escaneados e imagens (OCR local)**, feita uma
-      vez e aproveitada por três funções: cadastro por documento
-      (ADR-0021), busca por conteúdo dos escaneados (ADR-0022) e
-      anonimização de imagens e escaneados.
+- [ ] [OCR, ADR-0029] **Anonimização de imagens e PDFs escaneados:** hoje o
+      sistema só detecta nomes de clientes depois do OCR e avisa quem
+      enviou; falta gerar a imagem anonimizada (cobrir os nomes no arquivo)
+      e, de preferência, segurar a versão até a decisão (hoje a imagem
+      fica disponível enquanto o OCR roda).
+- [ ] [OCR, ADR-0029] Páginas de PDF sem imagem única (escaneadas em
+      pedaços ou vetoriais com texto convertido em curvas) não são lidas;
+      rasterizar a página exigiria biblioteca nativa. Também: idiomas além
+      do português, motor de melhor qualidade como segunda opção
+      (AWS Textract, após avaliar a LGPD) e OCR no cadastro com mais de 8
+      páginas.
 - [ ] [Integrações] Sistemas externos consumindo a API (a identificar; o
       esforço depende de quais forem).
 - [ ] [LGPD] Anonimização a pedido do titular (escopo-v1.md, item 23):
@@ -207,7 +212,7 @@ Detalhes em `dominio.md`.
 - [ ] [Assinatura] **Assinatura pelo GOV.BR:** acompanhar a abertura da API do assinador do ITI para empresas privadas (anunciada, ainda sem regras publicadas); quando houver, entra como outra plataforma do módulo único (ADR-0024).
 - [ ] [Assinatura] Guardar o PDF assinado como nova versão no data room
       (hoje é baixado da plataforma sob pedido).
-- [ ] [Ofertas] Importar a carta pela API v1 e pelo MCP (hoje só pela tela); PDF escaneado (sem texto) exige OCR.
+- [ ] [Ofertas] Importar a carta pela API v1 e pelo MCP (hoje só pela tela); PDF escaneado (sem texto) ainda não passa pelo OCR nesse fluxo (o OCR do ADR-0029 cobre data room e cadastro por documento).
 - [ ] [Valuation] Integração direta com sistemas contábeis para importar
       números.
 - [ ] [Valuation] Provedor pago de dados de mercado (opção B do WACC, com o

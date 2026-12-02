@@ -161,13 +161,16 @@ comprador) consegue **não revelar quem são os clientes**.
     por cima; o arquivo é regravado sem o conteúdo antigo, sem metadados e
     sem anexos. No fim, o sistema lê o arquivo novo de novo e, se sobrar algum
     nome, **recusa** (não libera um arquivo que parece anonimizado e não está).
-    PDF protegido por senha e PDF escaneado (sem texto) não são tratados.
+    PDF protegido por senha não é tratado; PDF escaneado e imagem (PNG, JPG,
+    WebP) são lidos por OCR na hora (até 8 páginas), sempre como proposta
+    a conferir (ADR-0029).
   * O original fica guardado à parte e só quem enviou, os administradores e
     quem vê a tabela podem baixá-lo ("Baixar original", auditado). A versão
     anonimizada ganha o selo "Anonimizado".
   * Formatos antigos do Office (DOC, XLS, PPT) e imagens não são lidos: a
-    pergunta não aparece para eles (imagens e escaneados dependem do OCR, no
-    backlog).
+    pergunta não aparece para eles (imagens e PDFs escaneados são lidos por OCR em
+    segundo plano e, depois da leitura, só geram um aviso a quem enviou
+    quando citam clientes; a imagem anonimizada está no backlog; ADR-0029).
 
 ### Pessoa e usuário
 
@@ -1008,8 +1011,9 @@ Ajustes de 2026-11-24:
   (mesmas regras: lista de acesso, perfil no grupo de quem enviou, todos os
   participantes, etapas da participação, administradores).
 * **Texto:** extraído no servidor quando a versão fica disponível (depois do
-  antivírus), até 50 MB por arquivo e 1 milhão de caracteres; escaneados só
-  pelo nome até existir OCR. Documentos enviados antes de 2026-11-22 só
+  antivírus), até 50 MB por arquivo e 1 milhão de caracteres; imagens e PDFs
+  escaneados passam por OCR local em segundo plano (ADR-0029: até 30
+  páginas, 30 MB; texto guardado junto com o dos demais). Documentos enviados antes de 2026-11-22 só
   entram na busca por conteúdo se forem enviados de novo.
 * **Auditoria:** cada busca registra só a quantidade de resultados, sem o
   termo.
