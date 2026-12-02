@@ -90,6 +90,14 @@
       "conta": "Conta para pagamento: {conta}",
       "botao": "Abrir o contrato"
     },
+    "apuracao": {
+      "assunto": "Apuração de {mes}: {titulo}",
+      "assuntoAtualizada": "Apuração de {mes} atualizada: {titulo}",
+      "intro": "{nome} lançou a apuração dos honorários variáveis de {mes} do contrato {titulo}, para emissão da nota fiscal e cobrança.",
+      "valor": "Valor a cobrar no mês: {valor}",
+      "teto": "O valor apurado ({calculado}) passou do limite mensal do contrato ({teto}); vale o limite.",
+      "botao": "Abrir o contrato"
+    },
     "redefinirSenha": {
       "assunto": "Criar senha nova no {produto}",
       "paragrafo": "Recebemos um pedido para criar uma senha nova na sua conta. Use o link abaixo; ele vale por 15 minutos e só uma vez:",
