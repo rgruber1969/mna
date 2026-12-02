@@ -1,5 +1,6 @@
 "use client";
 
+import { comConfirmacao } from "@/components/acesso/confirmacao-recente";
 import { BotaoDeIcone, LinkDeIcone } from "@/components/ui/icone-de-acao";
 import { converterEmPdfAcao } from "@/app/acoes/templates";
 import {
@@ -303,7 +304,7 @@ export function AcoesDoContrato({
             className="border-danger text-danger rounded-md border px-3 py-1.5 text-sm font-medium"
             onClick={async () => {
               if (!confirm(t("confirmarExcluir", { titulo }))) return;
-              const r = await excluirContratoAcao(id);
+              const r = await comConfirmacao(() => excluirContratoAcao(id));
               if (r.erro) return setErro(r.erro);
               router.push(voltar);
               router.refresh();

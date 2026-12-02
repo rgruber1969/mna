@@ -10,6 +10,7 @@ import {
   recusarPedidoDoTitularAcao,
   registrarPedidoDoTitularAcao,
 } from "@/app/acoes/titulares";
+import { comConfirmacao } from "@/components/acesso/confirmacao-recente";
 import { Aviso, Etiqueta, estiloTabela } from "@/components/ui/basicos";
 import { CANAIS_DO_TITULAR } from "@/config/titulares";
 import type { PreviaDoAtendimento, PedidoDoTitular } from "@/server/services/titulares";
@@ -164,7 +165,7 @@ function PainelDeAtendimento({ pedido, aoFechar }: { pedido: PedidoDoTitular; ao
             onSubmit={(e) => {
               e.preventDefault();
               iniciar(async () => {
-                const r = await atenderPedidoDoTitularAcao(pedido.id, nome);
+                const r = await comConfirmacao(() => atenderPedidoDoTitularAcao(pedido.id, nome));
                 if ("erro" in r && r.erro) return setErro(r.erro);
                 setErro(null);
                 setFeito(r.numero ?? 0);

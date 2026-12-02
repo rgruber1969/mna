@@ -14,6 +14,7 @@ import {
   salvarPessoaAcao,
   type EstadoEmpresa,
 } from "@/app/acoes/cadastros";
+import { comConfirmacao } from "@/components/acesso/confirmacao-recente";
 import { useAcaoComAtualizacao } from "@/components/usuarios/formularios";
 import { PainelDeAba, SoNasAbas, useAbas } from "@/components/ui/abas";
 import { Aviso, Botao } from "@/components/ui/basicos";
@@ -653,7 +654,12 @@ export function MostrarDadosSensiveis({ pessoaId }: { pessoaId: string }) {
     <button
       type="button"
       disabled={carregando}
-      onClick={() => iniciar(async () => setDados(await revelarDadosSensiveisAcao(pessoaId)))}
+      onClick={() =>
+        iniciar(async () => {
+          const r = await comConfirmacao(() => revelarDadosSensiveisAcao(pessoaId));
+          setDados(r && !("erro" in r) ? r : null);
+        })
+      }
       className="text-primary text-sm font-medium"
     >
       {carregando ? t("abrindo") : t("mostrarDadosSensiveis")}

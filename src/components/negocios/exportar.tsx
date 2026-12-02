@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { exportarNegocioAcao } from "@/app/acoes/negocios";
+import { comConfirmacao } from "@/components/acesso/confirmacao-recente";
 import { AvisoDeSimulacao } from "@/components/ui/aviso-de-simulacao";
 import { Aviso } from "@/components/ui/basicos";
 
@@ -14,7 +15,7 @@ export function ExportarNegocio({ dealId }: { dealId: string }) {
   async function exportar() {
     setGerando(true);
     setErro(null);
-    const r = await exportarNegocioAcao(dealId);
+    const r = await comConfirmacao(() => exportarNegocioAcao(dealId));
     setGerando(false);
     if (r.erro || !r.conteudo || !r.nome) return setErro(r.erro ?? "");
     const bytes = Uint8Array.from(atob(r.conteudo), (c) => c.charCodeAt(0));

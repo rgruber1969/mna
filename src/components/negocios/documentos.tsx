@@ -5,6 +5,8 @@ import { BotaoDeIcone, EspacoDeIcone, LinkDeIcone } from "@/components/ui/icone-
 import { Fragment, useMemo, useState, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { pedirConfirmacao } from "@/components/acesso/confirmacao-recente";
+import { CONFIRMACAO_NECESSARIA } from "@/config/confirmacao";
 import {
   acessoDaUltimaVersaoAcao,
   acessoDoUltimoEnvioAcao,
@@ -706,6 +708,7 @@ export function DataRoomDoNegocio({
   podeEnviarFora?: boolean;
 }) {
   const t = useTranslations("documentos");
+  const tc = useTranslations("confirmacao");
   const tb = useTranslations("busca");
   const tl = useTranslations("comum.lista");
   const parametros = useSearchParams();
@@ -817,14 +820,33 @@ export function DataRoomDoNegocio({
   async function baixarZip(versoes: string[] = [...selecionados]) {
     setZipando(true);
     setErro(null);
-    const r = await fetch("/api/documentos/zip", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ versoes }),
-    });
+    const pedir = () =>
+      fetch("/api/documentos/zip", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ versoes }),
+      });
+    let r = await pedir();
+    let e: { erro?: string } | null = null;
+    if (!r.ok) {
+      e = (await r
+        .clone()
+        .json()
+        .catch(() => null)) as { erro?: string } | null;
+      // Baixar em lote pede a confirmação recente: abre "Confirme que é você" e repete (uma vez).
+      if (e?.erro === CONFIRMACAO_NECESSARIA && (await pedirConfirmacao())) {
+        r = await pedir();
+        e = r.ok
+          ? null
+          : ((await r
+              .clone()
+              .json()
+              .catch(() => null)) as { erro?: string } | null);
+      }
+    }
     setZipando(false);
     if (!r.ok) {
-      const e = (await r.json().catch(() => null)) as { erro?: string } | null;
+      if (e?.erro === CONFIRMACAO_NECESSARIA) return setErro(tc("erros.necessaria"));
       return setErro(e?.erro ? t(`erros.${e.erro.split(".").pop()}` as never) : t("erros.download"));
     }
     const url = URL.createObjectURL(await r.blob());

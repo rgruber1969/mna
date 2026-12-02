@@ -44,5 +44,6 @@ export async function excluirContaBancariaAcao(_: Estado, f: FormData): Promise<
 }
 
 export async function revelarContaBancariaAcao(alvoDaConta: AlvoDaConta, id: string) {
-  return revelarContaBancaria(await acesso(), alvoDaConta, id);
+  const r = await revelarContaBancaria(await acesso(), alvoDaConta, id);
+  return r && "erro" in r ? { erro: await traduzirErro(r) } : r;
 }

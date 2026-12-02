@@ -1,5 +1,6 @@
 "use client";
 
+import { comConfirmacao } from "@/components/acesso/confirmacao-recente";
 import { BotaoDeIcone } from "@/components/ui/icone-de-acao";
 import { useState, useTransition, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
@@ -181,8 +182,8 @@ function ItemDaConta({
   const [buscando, iniciar] = useTransition();
   const revelar = (depois?: () => void) =>
     iniciar(async () => {
-      const r = await revelarContaBancariaAcao(alvo, conta.id);
-      if (r) setLegiveis(r);
+      const r = await comConfirmacao(() => revelarContaBancariaAcao(alvo, conta.id));
+      if (r && !("erro" in r)) setLegiveis(r);
       depois?.();
     });
   const ver = legiveis ?? conta;
