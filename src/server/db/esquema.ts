@@ -1842,6 +1842,12 @@ export const contratoArquivo = pgTable(
       onDelete: "set null",
     }),
     templateOrigemNome: text("template_origem_nome"),
+    /**
+     * Acesso restrito a quem enviou (ADR-0007, adendo de 2026-12-02): documento
+     * gerado de template com CPF não herda o acesso amplo do contrato; as
+     * versões feitas a partir dele herdam a restrição.
+     */
+    acessoRestrito: boolean("acesso_restrito").notNull().default(false),
     criadoEm: criadoEm(),
   },
   (t) => [uniqueIndex("contrato_arquivo_uq").on(t.tenantId, t.contratoId, t.numero), isolamento()],
