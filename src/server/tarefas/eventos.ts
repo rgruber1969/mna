@@ -25,3 +25,20 @@ export async function agendarAvisoDeMensagemPorEmail(
     await naHora(dados);
   }
 }
+
+export type OcrDaVersao = { tenantId: string; versaoId: string };
+
+export const EVENTO_OCR_DA_VERSAO = "documentos/ocr-da-versao";
+
+/**
+ * Pede a leitura por OCR de uma versão (ADR-0029). Se o Inngest estiver fora
+ * do ar não há o que fazer na hora (OCR é lento): a versão fica "pendente" no
+ * banco e a tarefa agendada de pendentes a pega depois.
+ */
+export async function agendarOcrDaVersao(dados: OcrDaVersao): Promise<void> {
+  try {
+    await inngest.send({ name: EVENTO_OCR_DA_VERSAO, data: dados });
+  } catch {
+    // Fica pendente; a varredura periódica retoma.
+  }
+}

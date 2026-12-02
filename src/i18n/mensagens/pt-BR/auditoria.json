@@ -141,6 +141,7 @@
       "anonimizacao_acesso_alterado": "Acesso à tabela da anonimização alterado",
       "anonimizacao_importada": "Clientes importados na anonimização",
       "documento_anonimizado": "Documento anonimizado (nomes de clientes trocados pelos códigos)",
+      "documento_ocr_cita_clientes": "Imagem ou PDF escaneado cita clientes da anonimização (detectado pela leitura de texto; nada foi trocado)",
       "documento_anonimizacao_recusada": "Documento liberado sem trocar os nomes de clientes",
       "documento_original_baixado": "Original de documento anonimizado baixado",
       "tarefa_geral_criada": "Tarefa geral criada",

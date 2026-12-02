@@ -106,6 +106,7 @@
       "ebook_liberado": "Negócio {negocio}: {material} disponível para você",
       "tarefa_prazo": "Negócio {negocio}: a tarefa \"{tarefa}\" vence em {prazo}",
       "mensagem_mencao": "{autor} mencionou você numa conversa de {negocio}",
+      "documento_ocr_cita_clientes": "Um documento que você enviou (imagem ou PDF escaneado) parece citar clientes da anonimização; confira antes de compartilhar",
       "contrato_apuracao": "Contrato {contrato}: apuração de {mes} lançada ({valor}); a contratada não tem e-mail do financeiro cadastrado"
     }
   },

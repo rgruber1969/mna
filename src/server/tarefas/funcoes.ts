@@ -2,7 +2,13 @@ import { inngest } from "./cliente";
 import { obterStatusDoSistema } from "@/server/services/sistema";
 import { enviarAvisosDePrazoDeTodos } from "@/server/services/negocios-andamento";
 import { enviarAvisoDeMensagemPorEmail, enviarResumosDeMensagens } from "@/server/services/mensagens";
-import { EVENTO_AVISO_DE_MENSAGEM, type AvisoDeMensagemPorEmail } from "./eventos";
+import { executarOcrDaVersao, processarOcrPendentesDeTodos } from "@/server/services/ocr-de-documentos";
+import {
+  EVENTO_AVISO_DE_MENSAGEM,
+  EVENTO_OCR_DA_VERSAO,
+  type AvisoDeMensagemPorEmail,
+  type OcrDaVersao,
+} from "./eventos";
 
 /**
  * Tarefa de verificação: confirma que o ciclo evento → Inngest → aplicação
@@ -57,5 +63,40 @@ export const avisoDeMensagemPorEmail = inngest.createFunction(
   },
 );
 
+/**
+ * OCR de imagem ou PDF escaneado (ADR-0029): uma vez por versão, só com
+ * identificadores no evento e no retorno. Uma leitura por vez por tarefa
+ * (a leitura é pesada em memória e processador); idempotente.
+ */
+export const ocrDaVersao = inngest.createFunction(
+  {
+    id: "documentos-ocr-da-versao",
+    retries: 1,
+    concurrency: { limit: 2 },
+    triggers: [{ event: EVENTO_OCR_DA_VERSAO }],
+  },
+  async ({ event, step }) => {
+    const d = event.data as OcrDaVersao;
+    const situacao = await step.run("ler", () => executarOcrDaVersao(d.tenantId, d.versaoId));
+    return { situacao };
+  },
+);
+
+/** Retoma versões que ficaram pendentes de OCR (evento perdido ou tarefa interrompida). */
+export const ocrPendentes = inngest.createFunction(
+  { id: "documentos-ocr-pendentes", triggers: [{ cron: "TZ=America/Sao_Paulo */30 * * * *" }] },
+  async ({ step }) => {
+    const lidas = await step.run("ler", () => processarOcrPendentesDeTodos());
+    return { lidas };
+  },
+);
+
 /** Todas as tarefas registradas na aplicação. */
-export const funcoes = [verificarSistema, avisosDePrazo, resumoDeMensagens, avisoDeMensagemPorEmail];
+export const funcoes = [
+  verificarSistema,
+  avisosDePrazo,
+  resumoDeMensagens,
+  avisoDeMensagemPorEmail,
+  ocrDaVersao,
+  ocrPendentes,
+];

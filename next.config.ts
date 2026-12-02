@@ -14,9 +14,18 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:caminho*", headers: [{ key: "Referrer-Policy", value: "same-origin" }] }];
   },
+  // OCR local (ADR-0029): o tesseract.js abre processos de trabalho (worker_threads) com arquivos do
+  // próprio pacote; empacotado, ele não os acha. O pacote de português (.traineddata) é lido do disco.
+  serverExternalPackages: ["tesseract.js"],
   // Página de referência da API (Scalar): o script do navegador é lido do pacote pela rota da API.
+  // OCR: motor WASM e idioma português acompanham todas as rotas (leitura no envio e na tarefa).
   outputFileTracingIncludes: {
     "/api/[[...rota]]": ["./node_modules/@scalar/api-reference/dist/browser/standalone.js"],
+    "/**": [
+      "./node_modules/@tesseract.js-data/por/4.0.0_best_int/**",
+      "./node_modules/tesseract.js/**",
+      "./node_modules/.pnpm/tesseract.js-core@*/node_modules/tesseract.js-core/**",
+    ],
   },
   // Envios por server action: foto da conta (até 2 MB) e anexos do cadastro (até 10 MB).
   experimental: {
