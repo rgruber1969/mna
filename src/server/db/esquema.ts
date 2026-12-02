@@ -1805,6 +1805,36 @@ export const contratoArquivo = pgTable(
   (t) => [uniqueIndex("contrato_arquivo_uq").on(t.tenantId, t.contratoId, t.numero), isolamento()],
 ).enableRLS();
 
+/**
+ * Apuração mensal dos honorários variáveis do contrato: uma por competência
+ * (AAAA-MM). Guarda o que foi lançado (horas ou base do mês), o valor pela
+ * regra do contrato e o valor final depois do limite mensal.
+ */
+export const contratoApuracao = pgTable(
+  "contrato_apuracao",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: doTenant(),
+    contratoId: uuid("contrato_id")
+      .notNull()
+      .references(() => contrato.id, { onDelete: "cascade" }),
+    competencia: text("competencia").notNull(),
+    /** Horas trabalhadas (critério "horas"). */
+    horas: numeric("horas", { precision: 10, scale: 2 }),
+    /** Base do mês (critério "percentual") ou valor apurado direto (critério "outro"). */
+    base: numeric("base", { precision: 18, scale: 2 }),
+    valorCalculado: numeric("valor_calculado", { precision: 18, scale: 2 }).notNull(),
+    valorFinal: numeric("valor_final", { precision: 18, scale: 2 }).notNull(),
+    tetoAplicado: boolean("teto_aplicado").notNull().default(false),
+    observacao: text("observacao"),
+    lancadoPor: uuid("lancado_por").references(() => usuario.id, { onDelete: "set null" }),
+    financeiroAvisadoEm: timestamp("financeiro_avisado_em", { withTimezone: true }),
+    criadoEm: criadoEm(),
+    atualizadoEm: atualizadoEm(),
+  },
+  (t) => [uniqueIndex("contrato_apuracao_uq").on(t.tenantId, t.contratoId, t.competencia), isolamento()],
+).enableRLS();
+
 // --- Ofertas recebidas (item 32; dominio.md, "Ofertas"; O1–O4) ---
 
 /** Parcela a prazo de uma oferta. */

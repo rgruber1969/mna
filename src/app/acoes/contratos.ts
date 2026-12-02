@@ -15,6 +15,7 @@ import {
   linkDoArquivoDoContrato,
   type DadosContrato,
 } from "@/server/services/contratos";
+import { lancarApuracao, type EntradaDeApuracao } from "@/server/services/contratos-apuracoes";
 
 /** Contratos de serviço: só repassam para a camada de serviços (ADR-0004). */
 
@@ -59,6 +60,14 @@ export async function linkDoArquivoDoContratoAcao(
   arquivoId: string,
 ): Promise<{ url?: string; erro?: string }> {
   const r = await linkDoArquivoDoContrato(await acesso(), arquivoId);
+  return "erro" in r ? { erro: await traduzirErro(r) } : r;
+}
+
+export async function lancarApuracaoAcao(
+  id: string,
+  dados: EntradaDeApuracao,
+): Promise<{ valorFinal?: string; substituiu?: boolean; aviso?: "email" | "interno"; erro?: string }> {
+  const r = await lancarApuracao(await acesso(), id, dados);
   return "erro" in r ? { erro: await traduzirErro(r) } : r;
 }
 

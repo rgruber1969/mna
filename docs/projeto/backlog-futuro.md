@@ -56,7 +56,9 @@ telas com IA); cadastro por documento também lê DOCX (adendo de 2026-12-02
 ao ADR-0021); auditoria com campos legíveis (negócio, empresa, pessoa,
 documento, versão, oferta, contrato, valuation, perfil etc. aparecem pelo
 nome atual, ou "registro excluído" / "registro sem acesso", resolvidos em
-lote na hora de exibir; o identificador fica no evento e no tooltip).
+lote na hora de exibir; o identificador fica no evento e no tooltip);
+lançamento das apurações mensais dos honorários variáveis no contrato (aba
+"Apurações": horas ou base do mês, limite mensal, aviso ao financeiro).
 Detalhes em `dominio.md`.
 
 ## Decisões tomadas (a implementar)
@@ -167,8 +169,6 @@ Detalhes em `dominio.md`.
       anonimização de imagens e escaneados.
 - [ ] [Integrações] Sistemas externos consumindo a API (a identificar; o
       esforço depende de quais forem).
-- [ ] [Contratos] Lançamento das apurações mensais dos honorários
-      variáveis (horas ou base do mês, limite mensal, aviso ao financeiro).
 - [ ] [LGPD] Anonimização a pedido do titular (escopo-v1.md, item 23):
       apagar ou tornar irreconhecíveis os dados pessoais de quem pede, com
       registro do pedido; até lá, atendimento manual.

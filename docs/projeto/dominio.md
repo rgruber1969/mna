@@ -676,7 +676,24 @@ Regras construídas (item 17, respostas C1–C3, 2026-11-22):
   por mês**, junto com o success fee. Os variáveis têm critério (horas
   trabalhadas × valor-hora; percentual sobre uma base descrita; ou outro
   critério descrito), limite mensal opcional e dia do fechamento (1 a 28).
-  Ainda não: o lançamento de cada apuração mensal (backlog).
+* **Apurações mensais (2026-12-02):** aba "Apurações" do contrato com
+  honorários variáveis. Quem pode editar o contrato lança, por competência
+  (AAAA-MM, nunca de mês futuro), as **horas** (critério "horas"), a **base
+  do mês** (critério "percentual") ou o **valor apurado** (critério "outro",
+  em que não há fórmula e o valor é digitado). Cálculo: horas × valor-hora;
+  base × percentual; valor direto. Se houver **limite mensal**, o valor final
+  é o menor entre o calculado e o limite (guarda os dois e marca "limite
+  aplicado"). Interpretações simples adotadas: uma apuração por competência;
+  lançar de novo a mesma competência **substitui** a anterior (auditoria
+  `contrato.apuracao_lancada` ou `contrato.apuracao_substituida`, sem
+  observação nem dados pessoais); lançar já é confirmar (não há rascunho);
+  o "dia do fechamento" continua só informativo; a apuração não muda o valor
+  do retainer nem do success fee. **Aviso ao financeiro:** a cada lançamento,
+  e-mail ao financeiro de cada contratada (mesmo cadastro do "Enviar ao
+  financeiro") com competência e valor; sem e-mail cadastrado (ou se o
+  envio falhar), notificação interna a quem criou o contrato. Negócio
+  concluído ou encerrado: só consulta. Ainda não: excluir uma apuração,
+  API e MCP para as apurações.
 * **Recebimento (2026-11-23):** a contratada recebe na conta bancária ou
   pela **chave PIX** de uma conta do cadastro dela (a chave aparece
   mascarada); PIX só com conta que tenha chave cadastrada.

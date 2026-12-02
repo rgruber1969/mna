@@ -105,7 +105,8 @@
       "negocio_etapa": "Negócio {negocio}: agora na etapa \"{etapa}\"",
       "ebook_liberado": "Negócio {negocio}: {material} disponível para você",
       "tarefa_prazo": "Negócio {negocio}: a tarefa \"{tarefa}\" vence em {prazo}",
-      "mensagem_mencao": "{autor} mencionou você numa conversa de {negocio}"
+      "mensagem_mencao": "{autor} mencionou você numa conversa de {negocio}",
+      "contrato_apuracao": "Contrato {contrato}: apuração de {mes} lançada ({valor}); a contratada não tem e-mail do financeiro cadastrado"
     }
   },
   "rodape": {

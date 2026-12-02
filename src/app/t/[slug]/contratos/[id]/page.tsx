@@ -8,6 +8,9 @@ import { Suspense, type ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import { obterAcesso } from "@/server/services/acesso";
 import { negociosParaLigar, obterContrato, opcoesDoContrato } from "@/server/services/contratos";
+import { listarApuracoes } from "@/server/services/contratos-apuracoes";
+import { ApuracoesDoContrato } from "@/components/contratos/apuracoes";
+import { hojeNoBrasil } from "@/config/prazos";
 import { EstruturaDoTenant } from "@/components/acesso/cabecalho";
 import { portaoDeDoisFatores } from "@/components/acesso/telas";
 import { AcoesDoContrato, ArquivosDoContrato, SimulacaoDeSuccessFee } from "@/components/contratos/detalhe";
@@ -54,6 +57,7 @@ async function Painel({
   const c = await obterContrato(acesso, await id);
   if (!c) notFound();
   const t = await getTranslations("contratos");
+  const apuracoes = await listarApuracoes(acesso, c.id);
   const voltar = c.dealId ? `/negocios/${c.dealId}?aba=contratos` : "/contratos";
   const editando = (await editar) && c.podeEditar;
   const opcoes = editando ? await opcoesDoContrato(acesso, c.dealId) : null;
@@ -158,6 +162,7 @@ async function Painel({
                     { id: "partes", rotulo: t("abas.partes") },
                     { id: "vigencia", rotulo: t("abas.vigencia") },
                     { id: "honorarios", rotulo: t("abas.honorarios") },
+                    ...(apuracoes ? [{ id: "apuracoes", rotulo: t("apuracoes.aba") }] : []),
                     { id: "pagamento", rotulo: t("abas.pagamento") },
                     { id: "acesso", rotulo: t("abas.acesso") },
                     { id: "arquivos", rotulo: `${t("abas.arquivos")} (${c.arquivosLista.length})` },
@@ -197,6 +202,24 @@ async function Painel({
                       <SimulacaoDeSuccessFee contrato={c} />
                     </div>
                   </PainelDeAba>
+                  {apuracoes && (
+                    <PainelDeAba id="apuracoes">
+                      <ApuracoesDoContrato
+                        contratoId={c.id}
+                        regra={{
+                          variavelCriterio: c.variavelCriterio,
+                          variavelValorHora: c.variavelValorHora,
+                          variavelPercentual: c.variavelPercentual,
+                          variavelTeto: c.variavelTeto,
+                        }}
+                        criterio={apuracoes.criterio}
+                        podeLancar={apuracoes.podeLancar}
+                        total={apuracoes.total}
+                        itens={apuracoes.itens}
+                        mesAtual={hojeNoBrasil().slice(0, 7)}
+                      />
+                    </PainelDeAba>
+                  )}
                   <PainelDeAba id="pagamento">
                     <dl>
                       <Linha rotulo={t("formaPagamento")}>{c.formaPagamento}</Linha>

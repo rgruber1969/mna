@@ -345,7 +345,7 @@ export async function listarContratos(
   return visiveis;
 }
 
-async function linhaVisivel(a: AcessoTenant, id: string) {
+export async function linhaVisivel(a: AcessoTenant, id: string) {
   if (!uuidValido(id)) return null;
   const [c] = await comTenant(a.tenant.id, (tx) => tx.select().from(contrato).where(eq(contrato.id, id)));
   if (!c) return null;

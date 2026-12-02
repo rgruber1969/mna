@@ -547,6 +547,13 @@
       "when": 1796162370735,
       "tag": "0077_sigilo_comprador",
       "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1796222390865,
+      "tag": "0078_apuracoes_do_contrato",
+      "breakpoints": true
     }
   ]
 }
