@@ -1,0 +1,97 @@
+# Roteiro de testes manuais (alterações de 30/11 a 02/12/2026)
+
+Antes de começar:
+
+- Serviços: `docker compose up -d`.
+- Aplicação: `pnpm dev`, ou `pnpm dev:reiniciar` se já estiver rodando.
+- Lado vendedor: entre com o seu usuário em `bt.localhost:3000`.
+- Lado comprador e usuário comum: use o tenant fictício `exemplo.localhost:3000`, com `demo@exemplo.test`, ou crie um usuário comprador fictício (`@exemplo.test`).
+- Marque ☑ o que passou. Anote o que falhou, com print.
+
+## 1. Telas e textos
+
+- [ ] **Painel:** sem prazos próximos, não aparece a frase "Tudo em dia…" nem uma caixa vazia.
+- [ ] **Negócio → Empresas e pessoas:** o "?" ao lado de "Encerrar acessos externos" explica o que a ação faz.
+- [ ] **Bandeirinhas "Próximas versões":** em Valuation, Assinatura, Anonimização, Templates, Ofertas, Identidade, Usuários e na seção de MCP, mostram só os itens, sem "(versão cliente)" ou "(versão futura)".
+- [ ] **Bandeirinha do valuation:** inclui "Tabela de beta e prêmios própria do escritório".
+- [ ] **Sobre → Funcionalidades:**
+  - [ ] a coluna Situação está real;
+  - [ ] a exportação do negócio aparece como "Versão futura";
+  - [ ] estão listados o editor de Word, a IA externa e a assinatura.
+
+## 2. Teasers (gaveta do negócio)
+
+- [ ] A gaveta abre larga, sem rolagem horizontal.
+- [ ] A pílula da Situação ("Em revisão", "Aprovada") fica numa linha só.
+- [ ] A lupa abre o PDF em qualquer versão que você pode baixar, inclusive a Aprovada. Já confirmado em 01/12.
+
+## 3. Valuation
+
+- [ ] **Métodos e ponderação → "Editar os pesos dos métodos":**
+  - [ ] a soma aparece ao vivo;
+  - [ ] o botão Salvar só funciona com 100%;
+  - [ ] depois de salvar, o valuation volta a rascunho.
+- [ ] **Sem transações comparáveis:**
+  - [ ] aparece "Sem transações comparáveis cadastradas" e "—", nunca "NaN";
+  - [ ] o peso é redistribuído entre os outros métodos (coluna "usado: X%"), com aviso.
+- [ ] **PDF e Excel do mesmo valuation:** aparece "sem dados (fora do ponderado)", sem NaN.
+- [ ] **WACC e ponte:** o "?" no bloco WACC explica beta, prêmios e de onde vêm os números.
+- [ ] **Remover valuation:**
+  - [ ] pela lixeira na lista e pelo botão "Remover valuation" no detalhe;
+  - [ ] a janela de confirmação diz o que será apagado e que não dá para desfazer.
+  - Teste num valuation de teste.
+
+## 4. Login Google e Microsoft
+
+- [ ] **Usuários e acesso → aba "Login Google e Microsoft"** (só administrador): mostra só as regras, o que o escritório faz e a situação, sem passo a passo técnico.
+- [ ] **Usuário que não é administrador:** não vê a aba.
+- [ ] **Console `admin.localhost:3000/login-google-microsoft`:**
+  - [ ] mostra a situação, a frequência de cada tarefa e o passo a passo técnico;
+  - [ ] lista os endereços de retorno de todos os escritórios.
+- [ ] **Convite (escritório "exemplo"):**
+  - [ ] o link do convite mostra "Aceitar com Google" e "Aceitar com Microsoft";
+  - [ ] sem as credenciais reais, os botões ficam em modo simulado.
+
+## 5. Enviar mensagem por e-mail
+
+- [ ] **Usuários e acesso → Perfis → Perfis de negócio → Coordenador do negócio → Mensagens:** marcar "Enviar por e-mail" e salvar.
+- [ ] **Negócio → Atividade → conversa:**
+  - [ ] a caixa "Enviar também por e-mail" aparece;
+  - [ ] ao enviar, o aviso com o link chega no Mailpit (`http://localhost:8025`), sem o texto da mensagem.
+
+## 6. Pergunte ao sistema (IA sob demanda)
+
+- [ ] **Sem chave configurada:** a pergunta responde sem IA e não aparece o botão "Melhorar resposta com IA".
+- [ ] **Com chave no `.env` e a IA ligada em Configurações → IA:**
+  - [ ] o botão aparece com "restam N usos da IA hoje";
+  - [ ] ao clicar, a resposta da IA substitui a local.
+- [ ] **Ícone de consumo:**
+  - [ ] o administrador vê tokens e custo do dia e do mês;
+  - [ ] o usuário comum vê só os usos restantes.
+- [ ] **OnePager teaser → "Gerar com IA"** (só com chave):
+  - [ ] pede confirmação;
+  - [ ] traz a proposta com os nomes reais de volta;
+  - [ ] o e-book completo nunca aparece como opção.
+
+## 7. Lado comprador (sigilo)
+
+Use dois compradores fictícios de compradoras diferentes (A e B) no mesmo negócio do escritório "exemplo".
+
+- [ ] **Entre compradoras:** A não vê pedidos, documentos, ofertas, mensagens nem tarefas de B.
+- [ ] **Dados do negócio:** o comprador não vê valor estimado, previsão de fechamento, percentual nem objeto.
+- [ ] **Etapas:** o comprador vê só o nome das etapas, sem observações nem responsáveis.
+- [ ] **Nomes do vendedor:**
+  - [ ] no histórico, em "enviado por" e no e-book, o comprador vê "Lado vendedor" no lugar do nome;
+  - [ ] nas menções do canal, só os coordenadores do vendedor aparecem.
+- [ ] **E-book:**
+  - [ ] ao liberar, o vendedor escolhe as compradoras (com o atalho "Todas");
+  - [ ] uma compradora não liberada não vê a versão.
+- [ ] **Documento "Todos os participantes" enviado por A:** só a equipe de A e o vendedor veem.
+- [ ] **Lista "quem vê" e assinaturas:** não aparecem pessoas de outra compradora.
+
+## 8. Segurança (o que dá para sentir na tela)
+
+- [ ] **Login:** errar a senha muitas vezes seguidas gera a mensagem "Muitas tentativas seguidas…". Teste com usuário fictício.
+- [ ] **Ofertas e contratos:** o envio de arquivos continua funcionando no data room, nos anexos de mensagens, nas ofertas e nos contratos.
+- [ ] **Editor de Word e prévias de PDF** (OnlyOffice ligado): continuam abrindo, sem erro no console do navegador (F12). As novas regras de segurança da página podem bloquear algo.
+- [ ] **Templates:** enviar um DOCX normal continua funcionando.
