@@ -1187,6 +1187,206 @@
       "material_incluiValuation": {
         "descricao": "Se o material inclui o valuation",
         "exemplo": "Sim"
+      },
+      "socios_logradouro": {
+        "descricao": "Logradouro de cada sócio ou representante da vendedora (destinatários)",
+        "exemplo": "Rua das Palmeiras"
+      },
+      "socios_numero": {
+        "descricao": "Número do endereço de cada sócio ou representante da vendedora (destinatários)",
+        "exemplo": "100"
+      },
+      "socios_complemento": {
+        "descricao": "Complemento do endereço de cada sócio ou representante da vendedora (destinatários)",
+        "exemplo": "Sala 12"
+      },
+      "socios_bairro": {
+        "descricao": "Bairro de cada sócio ou representante da vendedora (destinatários)",
+        "exemplo": "Centro"
+      },
+      "socios_cidade": {
+        "descricao": "Cidade de cada sócio ou representante da vendedora (destinatários)",
+        "exemplo": "Cidade Exemplo"
+      },
+      "socios_uf": {
+        "descricao": "UF de cada sócio ou representante da vendedora (destinatários)",
+        "exemplo": "SC"
+      },
+      "socios_estado": {
+        "descricao": "Estado por extenso de cada sócio ou representante da vendedora (destinatários)",
+        "exemplo": "Santa Catarina"
+      },
+      "socios_cep": {
+        "descricao": "CEP de cada sócio ou representante da vendedora (destinatários)",
+        "exemplo": "89000-000"
+      },
+      "socios_cidadeUf": {
+        "descricao": "Cidade/UF de cada sócio ou representante da vendedora (destinatários)",
+        "exemplo": "Cidade Exemplo/SC"
+      },
+      "socios_endereco": {
+        "descricao": "Endereço completo numa linha de cada sócio ou representante da vendedora (destinatários)",
+        "exemplo": "Rua das Palmeiras, 100, Sala 12, Centro, Cidade Exemplo/SC, CEP 89000-000"
+      },
+      "signatariosVendedor_logradouro": {
+        "descricao": "Logradouro de cada participante do lado vendedor",
+        "exemplo": "Rua das Palmeiras"
+      },
+      "signatariosVendedor_numero": {
+        "descricao": "Número do endereço de cada participante do lado vendedor",
+        "exemplo": "100"
+      },
+      "signatariosVendedor_complemento": {
+        "descricao": "Complemento do endereço de cada participante do lado vendedor",
+        "exemplo": "Sala 12"
+      },
+      "signatariosVendedor_bairro": {
+        "descricao": "Bairro de cada participante do lado vendedor",
+        "exemplo": "Centro"
+      },
+      "signatariosVendedor_cidade": {
+        "descricao": "Cidade de cada participante do lado vendedor",
+        "exemplo": "Cidade Exemplo"
+      },
+      "signatariosVendedor_uf": {
+        "descricao": "UF de cada participante do lado vendedor",
+        "exemplo": "SC"
+      },
+      "signatariosVendedor_estado": {
+        "descricao": "Estado por extenso de cada participante do lado vendedor",
+        "exemplo": "Santa Catarina"
+      },
+      "signatariosVendedor_cep": {
+        "descricao": "CEP de cada participante do lado vendedor",
+        "exemplo": "89000-000"
+      },
+      "signatariosVendedor_cidadeUf": {
+        "descricao": "Cidade/UF de cada participante do lado vendedor",
+        "exemplo": "Cidade Exemplo/SC"
+      },
+      "signatariosVendedor_endereco": {
+        "descricao": "Endereço completo numa linha de cada participante do lado vendedor",
+        "exemplo": "Rua das Palmeiras, 100, Sala 12, Centro, Cidade Exemplo/SC, CEP 89000-000"
+      },
+      "signatariosComprador_logradouro": {
+        "descricao": "Logradouro de cada participante do lado comprador",
+        "exemplo": "Rua das Palmeiras"
+      },
+      "signatariosComprador_numero": {
+        "descricao": "Número do endereço de cada participante do lado comprador",
+        "exemplo": "100"
+      },
+      "signatariosComprador_complemento": {
+        "descricao": "Complemento do endereço de cada participante do lado comprador",
+        "exemplo": "Sala 12"
+      },
+      "signatariosComprador_bairro": {
+        "descricao": "Bairro de cada participante do lado comprador",
+        "exemplo": "Centro"
+      },
+      "signatariosComprador_cidade": {
+        "descricao": "Cidade de cada participante do lado comprador",
+        "exemplo": "Cidade Exemplo"
+      },
+      "signatariosComprador_uf": {
+        "descricao": "UF de cada participante do lado comprador",
+        "exemplo": "SC"
+      },
+      "signatariosComprador_estado": {
+        "descricao": "Estado por extenso de cada participante do lado comprador",
+        "exemplo": "Santa Catarina"
+      },
+      "signatariosComprador_cep": {
+        "descricao": "CEP de cada participante do lado comprador",
+        "exemplo": "89000-000"
+      },
+      "signatariosComprador_cidadeUf": {
+        "descricao": "Cidade/UF de cada participante do lado comprador",
+        "exemplo": "Cidade Exemplo/SC"
+      },
+      "signatariosComprador_endereco": {
+        "descricao": "Endereço completo numa linha de cada participante do lado comprador",
+        "exemplo": "Rua das Palmeiras, 100, Sala 12, Centro, Cidade Exemplo/SC, CEP 89000-000"
+      },
+      "representantesContratantes_logradouro": {
+        "descricao": "Logradouro de cada representante das contratantes",
+        "exemplo": "Rua das Palmeiras"
+      },
+      "representantesContratantes_numero": {
+        "descricao": "Número do endereço de cada representante das contratantes",
+        "exemplo": "100"
+      },
+      "representantesContratantes_complemento": {
+        "descricao": "Complemento do endereço de cada representante das contratantes",
+        "exemplo": "Sala 12"
+      },
+      "representantesContratantes_bairro": {
+        "descricao": "Bairro de cada representante das contratantes",
+        "exemplo": "Centro"
+      },
+      "representantesContratantes_cidade": {
+        "descricao": "Cidade de cada representante das contratantes",
+        "exemplo": "Cidade Exemplo"
+      },
+      "representantesContratantes_uf": {
+        "descricao": "UF de cada representante das contratantes",
+        "exemplo": "SC"
+      },
+      "representantesContratantes_estado": {
+        "descricao": "Estado por extenso de cada representante das contratantes",
+        "exemplo": "Santa Catarina"
+      },
+      "representantesContratantes_cep": {
+        "descricao": "CEP de cada representante das contratantes",
+        "exemplo": "89000-000"
+      },
+      "representantesContratantes_cidadeUf": {
+        "descricao": "Cidade/UF de cada representante das contratantes",
+        "exemplo": "Cidade Exemplo/SC"
+      },
+      "representantesContratantes_endereco": {
+        "descricao": "Endereço completo numa linha de cada representante das contratantes",
+        "exemplo": "Rua das Palmeiras, 100, Sala 12, Centro, Cidade Exemplo/SC, CEP 89000-000"
+      },
+      "representantesContratadas_logradouro": {
+        "descricao": "Logradouro de cada representante das contratadas",
+        "exemplo": "Rua das Palmeiras"
+      },
+      "representantesContratadas_numero": {
+        "descricao": "Número do endereço de cada representante das contratadas",
+        "exemplo": "100"
+      },
+      "representantesContratadas_complemento": {
+        "descricao": "Complemento do endereço de cada representante das contratadas",
+        "exemplo": "Sala 12"
+      },
+      "representantesContratadas_bairro": {
+        "descricao": "Bairro de cada representante das contratadas",
+        "exemplo": "Centro"
+      },
+      "representantesContratadas_cidade": {
+        "descricao": "Cidade de cada representante das contratadas",
+        "exemplo": "Cidade Exemplo"
+      },
+      "representantesContratadas_uf": {
+        "descricao": "UF de cada representante das contratadas",
+        "exemplo": "SC"
+      },
+      "representantesContratadas_estado": {
+        "descricao": "Estado por extenso de cada representante das contratadas",
+        "exemplo": "Santa Catarina"
+      },
+      "representantesContratadas_cep": {
+        "descricao": "CEP de cada representante das contratadas",
+        "exemplo": "89000-000"
+      },
+      "representantesContratadas_cidadeUf": {
+        "descricao": "Cidade/UF de cada representante das contratadas",
+        "exemplo": "Cidade Exemplo/SC"
+      },
+      "representantesContratadas_endereco": {
+        "descricao": "Endereço completo numa linha de cada representante das contratadas",
+        "exemplo": "Rua das Palmeiras, 100, Sala 12, Centro, Cidade Exemplo/SC, CEP 89000-000"
       }
     },
     "gerar": {

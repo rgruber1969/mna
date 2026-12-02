@@ -88,7 +88,10 @@ function datasDeHoje(cidade: string) {
   };
 }
 
-type DadosDaEmpresa = typeof empresa.$inferSelect;
+type DadosDaEmpresa = Pick<
+  typeof empresa.$inferSelect,
+  "logradouro" | "numero" | "complemento" | "bairro" | "cidade" | "uf" | "cep"
+>;
 
 /** Endereço em campos e numa linha ("Rua X, 100, Sala 2, Centro, Cidade/UF, CEP 00000-000"). */
 function endereco(e: DadosDaEmpresa | undefined, ver: boolean): Linha {
@@ -238,7 +241,17 @@ export async function dadosDoNegocio(
         Promise.all([
           pessoaIds.length
             ? tx
-                .select({ id: pessoa.id, email: pessoa.email })
+                .select({
+                  id: pessoa.id,
+                  email: pessoa.email,
+                  logradouro: pessoa.logradouro,
+                  numero: pessoa.numero,
+                  complemento: pessoa.complemento,
+                  bairro: pessoa.bairro,
+                  cidade: pessoa.cidade,
+                  uf: pessoa.uf,
+                  cep: pessoa.cep,
+                })
                 .from(pessoa)
                 .where(inArray(pessoa.id, pessoaIds))
             : [],
@@ -260,6 +273,13 @@ export async function dadosDoNegocio(
                 .select({
                   nome: pessoa.nome,
                   email: pessoa.email,
+                  logradouro: pessoa.logradouro,
+                  numero: pessoa.numero,
+                  complemento: pessoa.complemento,
+                  bairro: pessoa.bairro,
+                  cidade: pessoa.cidade,
+                  uf: pessoa.uf,
+                  cep: pessoa.cep,
                   cargo: vinculoPessoaEmpresa.cargo,
                   tipo: tipoVinculo.nome,
                   padrao: tipoVinculo.padrao,
@@ -275,6 +295,8 @@ export async function dadosDoNegocio(
       )
     : [[], [], []];
   const emailDe = new Map(emails.map((e) => [e.id, e.email ?? ""]));
+  const enderecoDe = new Map(emails.map((e) => [e.id, endereco(e, verEmpresas)]));
+  const semEndereco = endereco(undefined, false);
   const cargoDe = (pessoaId: string, empresaNome: string | null) => {
     const vs = vinculos.filter((v) => v.pessoaId === pessoaId);
     const v = vs.find((x) => x.empresa === empresaNome) ?? vs[0];
@@ -289,6 +311,7 @@ export async function dadosDoNegocio(
         email: emailDe.get(p.pessoaId) ?? "",
         empresa: p.empresa ?? "",
         perfil: p.perfil ?? "",
+        ...(enderecoDe.get(p.pessoaId) ?? semEndereco),
       }));
 
   // Preço e estrutura: condições da oferta escolhida (só para quem vê aquela oferta).
@@ -343,7 +366,13 @@ export async function dadosDoNegocio(
 
   const listaDeSocios = socios
     .filter((x) => x.padrao === null || VINCULOS_DE_SOCIOS.has(x.padrao))
-    .map((x) => ({ nome: x.nome, email: x.email ?? "", cargo: x.cargo || x.tipo, empresa: x.empresa }));
+    .map((x) => ({
+      nome: x.nome,
+      email: x.email ?? "",
+      cargo: x.cargo || x.tipo,
+      empresa: x.empresa,
+      ...endereco(x, verEmpresas),
+    }));
   const v = valuations[0];
   const exc = andamento?.exclusividade;
   const dias = exc ? Math.round((Date.parse(exc.fim) - Date.parse(exc.inicio)) / 86_400_000) : null;
@@ -526,6 +555,13 @@ export async function dadosDoContrato(
               pessoaId: pessoa.id,
               nome: pessoa.nome,
               email: pessoa.email,
+              logradouro: pessoa.logradouro,
+              numero: pessoa.numero,
+              complemento: pessoa.complemento,
+              bairro: pessoa.bairro,
+              cidade: pessoa.cidade,
+              uf: pessoa.uf,
+              cep: pessoa.cep,
               cpfCifrado: pessoa.cpfCifrado,
               cargo: vinculoPessoaEmpresa.cargo,
               tipo: tipoVinculo.nome,
@@ -553,7 +589,14 @@ export async function dadosDoContrato(
             cpf = formatarCpf(await descriptografar(a.tenant.id, r.cpfCifrado));
             cpfDePessoas.add(r.pessoaId);
           }
-          return { nome: r.nome, cargo: r.cargo || r.tipo, email: r.email ?? "", empresa: r.empresa, cpf };
+          return {
+            nome: r.nome,
+            cargo: r.cargo || r.tipo,
+            email: r.email ?? "",
+            empresa: r.empresa,
+            cpf,
+            ...endereco(r, verEmpresas),
+          };
         }),
     );
   };
