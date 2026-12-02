@@ -568,6 +568,13 @@
       "when": 1796223304910,
       "tag": "0080_ocr_de_documentos",
       "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "7",
+      "when": 1796223566274,
+      "tag": "0081_acesso_restrito_do_arquivo_do_contrato",
+      "breakpoints": true
     }
   ]
 }

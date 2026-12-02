@@ -1,0 +1,1 @@
+ALTER TABLE "contrato_arquivo" ADD COLUMN "acesso_restrito" boolean DEFAULT false NOT NULL;
