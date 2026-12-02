@@ -20,6 +20,7 @@ import { Paginacao, TituloOrdenavel } from "@/components/ui/lista";
 import { Cartao, estiloTabela, Titulo } from "@/components/ui/basicos";
 import { EstadoVazio } from "@/components/ui/estado-vazio";
 import { EsqueletoDeListaConteudo, EsqueletoDeTela } from "@/components/ui/esqueletos";
+import type { Referencia } from "@/server/services/auditoria-nomes";
 import { LimpezaDaAuditoria } from "@/components/auditoria/limpeza";
 
 type Parametros = Record<string, string | string[] | undefined>;
@@ -90,6 +91,11 @@ async function Conteudo({ parametros, administrador }: { parametros: Parametros;
   };
   const nomeDoAssunto = (a: string) =>
     th.has(`auditoria.assuntos.${a}`) ? th(`auditoria.assuntos.${a}`) : a;
+  /** Texto de um registro citado: nome atual, "registro excluído" ou "registro sem acesso". */
+  const textoDaReferencia = (r: Referencia) =>
+    r.estado === "nome"
+      ? (r.nome ?? "")
+      : t(r.estado === "excluido" ? "referencias.excluido" : "referencias.semAcesso");
   const filtrado = Object.values(filtro).some(Boolean);
   const campo = "border-border bg-background text-text rounded-md border px-3 py-2 text-sm";
   return (
@@ -220,16 +226,27 @@ async function Conteudo({ parametros, administrador }: { parametros: Parametros;
                         <span className="text-muted block font-mono text-[11px]">{e.tipo}</span>
                       </td>
                       <td className={`${estiloTabela.td} text-xs`}>{e.ator ?? t("sistema")}</td>
-                      <td className={`${estiloTabela.td} text-xs`}>
-                        {e.negocio ??
-                          (e.alvoTipo
+                      <td className={`${estiloTabela.td} text-xs`} title={e.alvoId ?? undefined}>
+                        {e.referencias.alvo
+                          ? `${t(`referencias.tipos.${e.referencias.alvo.tipo}`)} · ${textoDaReferencia(e.referencias.alvo)}`
+                          : e.alvoTipo
                             ? `${nomeDoAssunto(e.alvoTipo)} · ${e.alvoId?.slice(0, 8) ?? ""}`
-                            : "—")}
+                            : "—"}
                       </td>
                       <td className={`${estiloTabela.td} text-muted max-w-xs text-xs`}>
-                        {Object.entries(e.detalhes)
-                          .map(([k, v]) => `${k}: ${String(v)}`)
-                          .join(" · ") || "—"}
+                        {Object.entries(e.detalhes).length
+                          ? Object.entries(e.detalhes).map(([k, v], i) => {
+                              const r = e.referencias[k];
+                              return (
+                                <span key={k} title={r ? r.id : undefined}>
+                                  {i > 0 && " · "}
+                                  {r
+                                    ? `${t(`referencias.tipos.${r.tipo}`)}: ${textoDaReferencia(r)}`
+                                    : `${k}: ${String(v)}`}
+                                </span>
+                              );
+                            })
+                          : "—"}
                       </td>
                     </tr>
                   ))}

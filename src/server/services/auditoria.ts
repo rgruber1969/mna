@@ -11,7 +11,13 @@ import { estaLigada } from "@/config/funcionalidades";
 import { pdfDeTexto } from "@/server/arquivos/pdf-simples";
 import { planilhaSimples } from "@/server/arquivos/planilha-simples";
 import { nomeVisivel } from "./negocios";
-import { exigirPermissao } from "./permissoes/verificador";
+import { exigirPermissao, pode } from "./permissoes/verificador";
+import {
+  chaveDaReferencia,
+  referenciasDoEvento,
+  resolverReferencias,
+  type Referencia,
+} from "./auditoria-nomes";
 
 /**
  * Consulta da auditoria (item 20; dados-pessoais.md, "Auditoria"): quem tem
@@ -34,8 +40,15 @@ export type EventoNaTela = {
   ator: string | null;
   alvoTipo: string | null;
   alvoId: string | null;
-  /** Nome do negócio, quando o evento é de um negócio. */
+  /** Nome do negócio, quando o evento é de um negócio que a pessoa pode ver. */
   negocio: string | null;
+  /**
+   * Registros citados pelo evento, resolvidos na hora de exibir: chave "alvo"
+   * ou a chave dos detalhes (ex.: "documentoId") para nome atual, "registro
+   * excluído" ou "registro sem acesso" (auditoria-nomes.ts). O identificador
+   * continua nos detalhes e no alvo.
+   */
+  referencias: Record<string, Referencia>;
   detalhes: Record<string, string | number | boolean | null>;
 };
 
@@ -106,6 +119,10 @@ export async function paginaDaAuditoria(
 ): Promise<Pagina<EventoNaTela>> {
   const a = await exigirPermissao(acesso, "auditoria", "ver");
   const onde = condicoes(filtro);
+  const [podeEmpresas, podeValuations] = await Promise.all([
+    pode(a, "empresas", "ver"),
+    pode(a, "valuations", "ver"),
+  ]);
   return comTenant(a.tenant.id, async (tx) => {
     const [{ total }] = await tx.select({ total: count() }).from(eventoAuditoria).where(onde);
     const { limite, deslocamento, pagina } = limites(pedido, total);
@@ -117,34 +134,41 @@ export async function paginaDaAuditoria(
       .limit(limite)
       .offset(deslocamento);
     const atores = [...new Set(linhas.flatMap((l) => (l.atorId ? [l.atorId] : [])))];
-    const negocios = [
-      ...new Set(linhas.flatMap((l) => (l.alvoTipo === "deal" && l.alvoId ? [l.alvoId] : []))),
-    ];
-    const [nomes, deals] = await Promise.all([
+    const citadas = linhas.map((l) => referenciasDoEvento(l));
+    const [nomes, resolvidas] = await Promise.all([
       atores.length
         ? tx.select({ id: usuario.id, nome: usuario.name }).from(usuario).where(inArray(usuario.id, atores))
         : [],
-      negocios.length
-        ? tx
-            .select({ id: deal.id, numero: deal.numero, codinome: deal.codinome })
-            .from(deal)
-            .where(inArray(deal.id, negocios))
-        : [],
+      resolverReferencias(
+        tx,
+        a,
+        citadas.flatMap((c) => c.map((x) => x.pedido)),
+        { empresas: podeEmpresas, valuations: podeValuations },
+      ),
     ]);
     const nomeDe = new Map(nomes.map((n) => [n.id, n.nome]));
-    const negocioDe = new Map(deals.map((d) => [d.id, nomeVisivel(d.numero, d.codinome)]));
     return {
-      itens: linhas.map((l) => ({
-        id: l.id,
-        ocorridoEm: l.ocorridoEm.toISOString(),
-        tipo: l.tipo,
-        assunto: l.tipo.split(".")[0],
-        ator: l.atorId ? (nomeDe.get(l.atorId) ?? null) : null,
-        alvoTipo: l.alvoTipo,
-        alvoId: l.alvoId,
-        negocio: l.alvoTipo === "deal" && l.alvoId ? (negocioDe.get(l.alvoId) ?? null) : null,
-        detalhes: l.detalhes ?? {},
-      })),
+      itens: linhas.map((l, i) => {
+        const referencias = Object.fromEntries(
+          citadas[i].flatMap((c) => {
+            const r = resolvidas.get(chaveDaReferencia(c.pedido.tipo, c.pedido.id));
+            return r ? [[c.origem, r]] : [];
+          }),
+        );
+        const alvo = referencias.alvo;
+        return {
+          id: l.id,
+          ocorridoEm: l.ocorridoEm.toISOString(),
+          tipo: l.tipo,
+          assunto: l.tipo.split(".")[0],
+          ator: l.atorId ? (nomeDe.get(l.atorId) ?? null) : null,
+          alvoTipo: l.alvoTipo,
+          alvoId: l.alvoId,
+          negocio: alvo?.tipo === "negocio" ? alvo.nome : null,
+          referencias,
+          detalhes: l.detalhes ?? {},
+        };
+      }),
       total,
       pagina,
       porPagina: limite,

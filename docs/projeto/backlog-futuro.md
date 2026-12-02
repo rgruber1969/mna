@@ -53,7 +53,11 @@ e-book teaser (etapa 1,5, adendo de 2026-12-01 ao ADR-0023: nomes trocados
 por apelidos, confirmação de quem gera, proposta local se a IA falhar) e
 consumo da IA (tokens e custo estimado por escritório, ícone de consumo nas
 telas com IA); cadastro por documento também lê DOCX (adendo de 2026-12-02
-ao ADR-0021). Detalhes em `dominio.md`.
+ao ADR-0021); auditoria com campos legíveis (negócio, empresa, pessoa,
+documento, versão, oferta, contrato, valuation, perfil etc. aparecem pelo
+nome atual, ou "registro excluído" / "registro sem acesso", resolvidos em
+lote na hora de exibir; o identificador fica no evento e no tooltip).
+Detalhes em `dominio.md`.
 
 ## Decisões tomadas (a implementar)
 
@@ -108,11 +112,6 @@ ao ADR-0021). Detalhes em `dominio.md`.
 
 ### Esforço P
 
-- [ ] [Auditoria] **Campos legíveis na auditoria:** onde hoje aparece o
-      identificador (pessoa, empresa, negócio, documento, perfil etc.),
-      mostrar o nome atual do registro (ou "registro excluído"), resolvido
-      na hora de exibir e respeitando o que a pessoa pode ver; o
-      identificador continua guardado no evento.
 - [ ] [Segurança] **Rodar o Strix** (skill `simular-ataque` criada em
       2026-12-01): falta a `ANTHROPIC_API_KEY` no `.env` e o pipx/Strix;
       primeira rodada curta com teto de US$ 5. A Anthropic pode exigir o
