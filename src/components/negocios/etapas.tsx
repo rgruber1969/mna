@@ -17,6 +17,7 @@ import { BotaoDeAcao, useAcaoComAtualizacao } from "@/components/usuarios/formul
 import { Aviso } from "@/components/ui/basicos";
 import { AlcaDeArrastar, useOrdenacao } from "@/components/ui/ordenacao";
 import { DiagramaDeEtapas } from "./diagrama-de-etapas";
+import { DocumentosPadraoDaEtapa } from "./documentos-padrao-da-etapa";
 
 /** Aba Etapas do negócio: lista editável e linha do tempo (itens 9 e 10). */
 
@@ -241,6 +242,7 @@ function LinhaDaEtapa({
           {etapa.observacoes && (
             <span className="text-muted block text-xs whitespace-pre-line">{etapa.observacoes}</span>
           )}
+          {documentos && <DocumentosPadraoDaEtapa dealId={dealId} etapaId={etapa.id} />}
         </div>
         {etapa.podeEditar && (
           <span className="flex flex-wrap items-center gap-4">

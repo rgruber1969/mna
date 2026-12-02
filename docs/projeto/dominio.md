@@ -796,6 +796,18 @@ Etapas padrão:
   pedidos por empresa vendedora.
 * **Lista padrão de documentos por etapa e subetapa**, no cadastro padrão de
   etapas, editável em cada deal.
+  * **Construído em 2026-12-02 (parte):** Configurações › Etapas lista, para cada
+    etapa e subetapa padrão, os documentos padrão (nome + template opcional de
+    destino Negócio; tabela `etapa_padrao_documento`). Na etapa do negócio
+    (aba Etapas › lista), "Documentos padrão" mostra os da etapa de origem e,
+    nos que têm template, "Gerar do template": grava a versão no data room, na
+    etapa, com o nome do documento padrão e a origem de template (mesma geração,
+    permissões e auditoria dos templates). Ainda sem cópia por negócio nem
+    obrigatório/opcional (ver backlog).
+  * **Endereços nas tags (2026-12-02):** empresas das partes já tinham endereço
+    completo e por campos; agora também sócios, signatários e representantes
+    (`{{#socios}}{{endereco}}{{/socios}}` etc.), com o endereço cadastrado em
+    Pessoas (dados-pessoais.md).
 * **Templates** (tipicamente DOCX que depois viram PDF para assinatura)
   podem ser atrelados aos documentos padrão. Na versão 1, por
   **preenchimento de campos** (o sistema gera o DOCX preenchido; a edição

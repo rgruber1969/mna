@@ -184,7 +184,7 @@ Detalhes em `dominio.md`.
 - [ ] [Assinatura] **Atualização automática das assinaturas:** em Configurações → Prazos, campo com a frequência (ex.: a cada 1, 4 ou 24 horas) e o horário permitido para o sistema consultar sozinho a situação dos envios pendentes (o mesmo que o botão "Atualizar situação"), por tarefa em segundo plano (ADR-0015); para de consultar quando o envio termina ou expira.
 - [ ] [Templates] Versão de material "em preparação" só em Word, se pedirem (hoje o material gerado de template grava o PDF; "Converter em PDF" continua valendo para qualquer Word).
 - [ ] [Ofertas] "Editar no navegador" direto no aviso de documento gerado a partir da oferta (hoje: baixar; a edição fica no data room).
-- [ ] [Documentos] Templates ligados aos documentos padrão das etapas e endereços das partes no catálogo de tags.
+- [ ] [Documentos] Documentos padrão das etapas: cópia para cada negócio (editável por deal), obrigatório/opcional e pendência na etapa, API/MCP e escolha de campos livres ao gerar da etapa (hoje usa o exemplo do modelo).
 
 ### Esforço G
 
