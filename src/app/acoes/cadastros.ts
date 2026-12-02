@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
-import { traduzirErro } from "@/i18n/servidor";
+import { traduzirErro, type ErroDeServico } from "@/i18n/servidor";
 import { obterAcesso } from "@/server/services/acesso";
 import {
   completarEmpresa,
@@ -232,8 +232,9 @@ export async function salvarPessoaAcao(_: Estado, f: FormData): Promise<Estado> 
 
 export async function revelarDadosSensiveisAcao(
   id: string,
-): Promise<Record<CampoSensivel, string | null> | null> {
-  return revelarDadosSensiveis(await acesso(), id);
+): Promise<Record<CampoSensivel, string | null> | { erro: string } | null> {
+  const r = await revelarDadosSensiveis(await acesso(), id);
+  return r && "erro" in r ? { erro: await traduzirErro(r as ErroDeServico) } : r;
 }
 
 export async function inativarPessoaAcao(_: Estado, f: FormData): Promise<Estado> {

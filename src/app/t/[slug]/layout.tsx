@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import type { Metadata } from "next";
 import { produto } from "@/config/produto";
+import { DialogoDeConfirmacao } from "@/components/acesso/confirmacao-recente";
 import { marcaPorSlug } from "@/server/services/marca";
 
 /**
@@ -35,6 +36,7 @@ export default function Layout({ children, params }: LayoutProps<"/t/[slug]">) {
         <TemaDoTenant slug={params.then((p) => p.slug)} />
       </Suspense>
       {children}
+      <DialogoDeConfirmacao />
     </>
   );
 }

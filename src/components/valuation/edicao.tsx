@@ -15,6 +15,7 @@ import {
   importarPlanilhaDoValuationAcao,
   planilhaDoValuationAcao,
 } from "@/app/acoes/valuations";
+import { comConfirmacao } from "@/components/acesso/confirmacao-recente";
 import { Janela } from "@/components/ui/janela";
 import { Aviso } from "@/components/ui/basicos";
 import { BotaoDeIcone } from "@/components/ui/icone-de-acao";
@@ -1184,7 +1185,7 @@ export function RemoverValuation({
                 disabled={pendente}
                 onClick={() =>
                   iniciar(async () => {
-                    const r = await excluirValuationAcao(id);
+                    const r = await comConfirmacao(() => excluirValuationAcao(id));
                     if (r.erro) return setErro(r.erro);
                     setAberta(false);
                     router.push("/valuations");

@@ -12,6 +12,7 @@ import {
   definirRetencaoAcao,
   renomearTenantAcao,
 } from "@/app/acoes/usuarios";
+import { comConfirmacao } from "@/components/acesso/confirmacao-recente";
 import { Aviso, Botao, Campo, OpcoesDePerfil } from "@/components/ui/basicos";
 
 type Acao = (estado: Estado, dados: FormData) => Promise<Estado>;
@@ -23,7 +24,8 @@ type Acao = (estado: Estado, dados: FormData) => Promise<Estado>;
 export function useAcaoComAtualizacao(acao: Acao) {
   const router = useRouter();
   return useActionState(async (anterior: Estado, dados: FormData) => {
-    const r = await acao(anterior, dados);
+    // Operação sensível sem confirmação recente: abre "Confirme que é você" e repete (confirmacao-recente.tsx).
+    const r = await comConfirmacao(() => acao(anterior, dados));
     if (r?.destino) window.location.assign(r.destino);
     else if (r?.ok) router.refresh();
     return r;
