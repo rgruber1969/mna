@@ -38,6 +38,8 @@ import { configuracaoDaIa } from "@/server/services/assistente-ia";
 import { PainelDeAssinatura } from "@/components/cadastros/assinatura-eletronica";
 import { configuracaoDaAssinatura } from "@/server/services/assinaturas";
 import { Cartao, Titulo } from "@/components/ui/basicos";
+import { alertasDosPedidosDoTitular, listarPedidosDoTitular } from "@/server/services/titulares";
+import { ListaDePedidosDoTitular } from "@/components/titulares/pedidos";
 
 /**
  * Configurações do tenant: regras gerais (administradores) e cadastros
@@ -56,8 +58,14 @@ async function Painel({
   const portao = portaoDeDoisFatores(acesso);
   if (portao) return portao;
   const verCadastros = await pode(acesso, "cadastros", "ver");
-  if (!acesso.administrador && !verCadastros) notFound();
+  // "Pedidos de titulares (LGPD)": administradores e quem tem "Empresas e pessoas × atender titular".
+  const atenderTitular = await pode(acesso, "empresas", "atenderTitular");
+  if (!acesso.administrador && !verCadastros && !atenderTitular) notFound();
   const t = await getTranslations("configuracoes");
+  const tTitulares = await getTranslations("titulares");
+  const [pedidosDeTitulares, alertaDeTitulares] = atenderTitular
+    ? await Promise.all([listarPedidosDoTitular(acesso), alertasDosPedidosDoTitular(acesso)])
+    : [[], { abertos: 0, comAlerta: 0 }];
   const [podeCriar, podeEditar, podeExcluir] = await Promise.all([
     pode(acesso, "cadastros", "criar"),
     pode(acesso, "cadastros", "editar"),
@@ -104,6 +112,16 @@ async function Painel({
   const comTemplates = templates && !("erro" in templates) ? templates : null;
   // Abas verticais em dois grupos (assunto), em ordem alfabética dentro de cada grupo.
   const porNome = (x: { rotulo: string }, y: { rotulo: string }) => x.rotulo.localeCompare(y.rotulo, "pt-BR");
+  const abaDeTitulares = atenderTitular
+    ? [
+        {
+          id: "titulares",
+          rotulo: alertaDeTitulares.comAlerta
+            ? tTitulares("abaComAlerta", { n: alertaDeTitulares.comAlerta })
+            : tTitulares("aba"),
+        },
+      ]
+    : [];
   const doTenant = acesso.administrador
     ? [
         { id: "geral", rotulo: t("abaGeral") },
@@ -112,8 +130,9 @@ async function Painel({
         { id: "chaves", rotulo: t("abaChaves") },
         { id: "assinatura", rotulo: t("abaAssinatura") },
         ...(estaLigada("gatilhosDeTarefas") ? [{ id: "gatilhos", rotulo: t("abaGatilhos") }] : []),
+        ...abaDeTitulares,
       ].sort(porNome)
-    : [];
+    : abaDeTitulares;
   const cadastros = verCadastros
     ? [
         { id: "papeis", rotulo: t("abaPapeis") },
@@ -140,7 +159,11 @@ async function Painel({
   };
   const pedida = (pedidaOriginal && antigas[pedidaOriginal]) || pedidaOriginal;
   const secaoInicial = pedidaOriginal && antigas[pedidaOriginal] ? pedidaOriginal : await secao;
-  const abaInicial = abas.some((a) => a.id === pedida) ? pedida : doTenant.length ? "geral" : abas[0]?.id;
+  const abaInicial = abas.some((a) => a.id === pedida)
+    ? pedida
+    : acesso.administrador
+      ? "geral"
+      : abas[0]?.id;
   const permissoes = { podeCriar, podeEditar, podeExcluir };
   return (
     <EstruturaDoTenant acesso={acesso}>
@@ -211,6 +234,13 @@ async function Painel({
                   </Abas>
                 </PainelDeAba>
               </>
+            )}
+            {atenderTitular && (
+              <PainelDeAba id="titulares">
+                <h2 className="text-text mb-1 text-base font-semibold">{tTitulares("titulo")}</h2>
+                <p className="text-muted mb-4 max-w-3xl text-sm">{tTitulares("ajuda")}</p>
+                <ListaDePedidosDoTitular pedidos={pedidosDeTitulares} />
+              </PainelDeAba>
             )}
             {acesso.administrador && (
               <>
