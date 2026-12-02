@@ -1322,6 +1322,15 @@ export const documentoVersao = pgTable(
     /** Visível a todos os participantes do negócio (os dois lados, inclusive quem entrar depois). */
     todos: boolean("todos").notNull().default(false),
     enviadoPor: uuid("enviado_por").references(() => usuario.id, { onDelete: "set null" }),
+    /**
+     * Origem "gerado de template" (ADR-0027): o template usado e o nome dele na
+     * hora de gerar (fica legível se o template for excluído). Gravada só pelo
+     * servidor ao gerar; nunca vem do navegador.
+     */
+    templateOrigemId: uuid("template_origem_id").references((): AnyPgColumn => templateDocumento.id, {
+      onDelete: "set null",
+    }),
+    templateOrigemNome: text("template_origem_nome"),
     /** Alguém além de quem enviou já baixou (depois disso a versão não pode ser excluída). */
     baixadaPorOutros: boolean("baixada_por_outros").notNull().default(false),
     criadoEm: criadoEm(),
@@ -1800,6 +1809,11 @@ export const contratoArquivo = pgTable(
     situacao: text("situacao").$type<"enviando" | "disponivel" | "bloqueado">().notNull().default("enviando"),
     comentario: text("comentario"),
     enviadoPor: uuid("enviado_por").references(() => usuario.id, { onDelete: "set null" }),
+    /** Origem "gerado de template" (ver documentoVersao). */
+    templateOrigemId: uuid("template_origem_id").references((): AnyPgColumn => templateDocumento.id, {
+      onDelete: "set null",
+    }),
+    templateOrigemNome: text("template_origem_nome"),
     criadoEm: criadoEm(),
   },
   (t) => [uniqueIndex("contrato_arquivo_uq").on(t.tenantId, t.contratoId, t.numero), isolamento()],

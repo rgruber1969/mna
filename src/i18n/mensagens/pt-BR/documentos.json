@@ -13,6 +13,7 @@
     "acoes": "Ações",
     "versaoResumo": "v{n} · {data} · {autor}",
     "versaoN": "Versão {n}",
+    "origemTemplate": "Gerado do template {nome}",
     "baixar": "Baixar",
     "novaVersao": "Nova versão",
     "excluir": "Excluir",

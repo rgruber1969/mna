@@ -198,6 +198,8 @@ export type ArquivoDoContrato = {
   tipoDeConteudo: string | null;
   comentario: string | null;
   enviadoPor: string | null;
+  /** Nome do template de origem, quando o arquivo foi gerado de um template (ADR-0027). */
+  templateOrigem: string | null;
   criadoEm: string;
 };
 
@@ -410,6 +412,7 @@ export async function obterContrato(acesso: Acesso | null, id: string): Promise<
           tipoDeConteudo: contratoArquivo.tipoDeConteudo,
           comentario: contratoArquivo.comentario,
           enviadoPor: usuario.name,
+          templateOrigem: contratoArquivo.templateOrigemNome,
           criadoEm: contratoArquivo.criadoEm,
         })
         .from(contratoArquivo)

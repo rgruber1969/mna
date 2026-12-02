@@ -32,6 +32,7 @@ type Arquivo = {
   tipoDeConteudo: string | null;
   comentario: string | null;
   enviadoPor: string | null;
+  templateOrigem?: string | null;
   criadoEm: string;
 };
 
@@ -150,6 +151,11 @@ export function ArquivosDoContrato({
               <span>
                 <span className="text-text font-medium">
                   {t("versaoN", { n: x.numero })} · {x.nomeArquivo} · {tamanho(x.tamanho)}
+                  {x.templateOrigem && (
+                    <span className="bg-primary-soft text-primary ml-2 rounded px-2 py-0.5 text-xs font-medium">
+                      {td("origemTemplate", { nome: x.templateOrigem })}
+                    </span>
+                  )}
                 </span>
                 <span className="text-muted block text-xs">
                   {[x.enviadoPor, quando(x.criadoEm)].filter(Boolean).join(" · ")}

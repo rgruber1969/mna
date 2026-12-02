@@ -2566,6 +2566,20 @@ describe("templates de documentos (ADR-0027)", () => {
     });
     if ("erro" in gerado) throw new Error(gerado.erro);
     if (gerado.alvo !== "negocio") throw new Error("destino");
+    // Origem "gerado de template": guardada na versão (id e nome da hora de gerar) e vista no data room.
+    const origemGerada = async () =>
+      (
+        await dono.query(
+          `select template_origem_id as id, template_origem_nome as nome from documento_versao where id = $1`,
+          [gerado.versaoId],
+        )
+      ).rows[0] as { id: string | null; nome: string | null };
+    const nomeNaGeracao = (await origemGerada()).nome;
+    expect(await origemGerada()).toEqual({ id: criado.id, nome: expect.any(String) });
+    const { dataRoomDoNegocio: salaDeDocumentos } = await import("./documentos");
+    const sala = await salaDeDocumentos(g, negocioId);
+    const naSala = sala?.documentos.flatMap((d) => d.versoes).find((v) => v.id === gerado.versaoId);
+    expect(naSala?.templateOrigem).toBe(nomeNaGeracao);
     const [versao] = (
       await dono.query(`select chave, situacao from documento_versao where id = $1`, [gerado.versaoId])
     ).rows as { chave: string; situacao: string }[];
@@ -2587,6 +2601,8 @@ describe("templates de documentos (ADR-0027)", () => {
     expect(await tp.linkDoTemplate(g, criado.id)).toHaveProperty("url");
     expect(await tp.excluirTemplate(acesso("curioso"), criado.id)).toEqual({ erro: "erros.acessoNegado" });
     expect(await tp.excluirTemplate(g, criado.id)).toEqual({ ok: true });
+    // Excluído o template, a versão perde o vínculo mas guarda o nome.
+    expect(await origemGerada()).toEqual({ id: null, nome: nomeNaGeracao });
     expect(await tp.gerarDoTemplate(g, criado.id, negocioId)).toEqual({
       erro: "templates.erros.templateInexistente",
     });
@@ -2617,8 +2633,11 @@ describe("templates de documentos (ADR-0027)", () => {
     if ("erro" in gerado) throw new Error(gerado.erro);
     if (gerado.alvo !== "contrato") throw new Error("destino");
     const [arq] = (
-      await dono.query(`select chave, situacao from contrato_arquivo where id = $1`, [gerado.arquivoId])
-    ).rows as { chave: string; situacao: string }[];
+      await dono.query(`select chave, situacao, template_origem_id from contrato_arquivo where id = $1`, [
+        gerado.arquivoId,
+      ])
+    ).rows as { chave: string; situacao: string; template_origem_id: string }[];
+    expect(arq.template_origem_id).toBe(criado.id);
     expect(arq.situacao).toBe("disponivel");
     const { lerArquivo } = await import("@/server/arquivos/armazenamento");
     const linhas = paragrafosDoModelo((await lerArquivo(arq.chave))!);
@@ -3415,8 +3434,11 @@ describe("ofertas: termos da carta (2026-11-30)", () => {
     if ("erro" in gerado) throw new Error(gerado.erro);
     if (gerado.alvo !== "oferta") throw new Error("destino");
     const [versao] = (
-      await dono.query(`select chave, situacao from documento_versao where id = $1`, [gerado.versaoId])
-    ).rows as { chave: string; situacao: string }[];
+      await dono.query(`select chave, situacao, template_origem_id from documento_versao where id = $1`, [
+        gerado.versaoId,
+      ])
+    ).rows as { chave: string; situacao: string; template_origem_id: string }[];
+    expect(versao.template_origem_id).toBe(modelo.id);
     expect(versao.situacao).toBe("disponivel");
     const { lerArquivo } = await import("@/server/arquivos/armazenamento");
     expect(paragrafosDoModelo((await lerArquivo(versao.chave))!)).toEqual([
@@ -3629,6 +3651,13 @@ describe("templates por tipo, PDF ou Word, editor nas telas (2026-11-30)", () =>
     const convertida = await ed.converterVersaoEmPdf(g, emWord.versaoId, chamar);
     if ("erro" in convertida) throw new Error(convertida.erro);
     expect(await tipo(convertida.versaoId)).toBe("application/pdf");
+    // A origem fica nas versões geradas do template; a conversão do Word vale para qualquer Word.
+    const origemDe = async (id: string) =>
+      (await dono.query("select template_origem_id as o from documento_versao where id = $1", [id])).rows[0]
+        ?.o;
+    expect(await origemDe(emPdf.versaoId)).toBe(doNegocio.id);
+    expect(await origemDe(emWord.versaoId)).toBe(doNegocio.id);
+    expect(await origemDe(convertida.versaoId)).toBeNull();
     const [doc] = (
       await dono.query(
         "select count(distinct documento_id)::int as docs from documento_versao where id = any($1)",
