@@ -22,5 +22,7 @@ export default defineConfig({
       CONFIRMACAO_RECENTE_DESLIGADA: "sim",
     },
     fileParallelism: false,
+    // Fluxos completos com banco levam ~2 s sozinhos e passam de 5 s com a máquina ocupada.
+    testTimeout: 30_000,
   },
 });
