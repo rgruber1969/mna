@@ -721,3 +721,23 @@ quem não distingue cores.
 * **Erros de leitura:** o OCR confunde letras parecidas (0 e O, 1 e l). Por
   isso nunca decide sozinho: o cadastro é sempre conferido por você e a
   anonimização, em imagem, só avisa que achou nomes de clientes.
+
+## Leitura por IA com máscara (ADR-0030)
+
+* **Mascarar:** antes de mandar o texto à IA, o sistema troca cada CPF, RG,
+  telefone etc. por uma etiqueta, como `[CPF_1]`. É como entregar uma cópia
+  do documento com os números tapados com fita: a IA entende quem é sócio e
+  com que participação, mas não vê os números. Na volta, o sistema tira a fita
+  e põe os números de novo, só dentro do servidor.
+* **Duas chaves:** a administração da plataforma liga primeiro (quando o
+  contrato com o provedor está assinado) e só depois o escritório pode ligar.
+
+## Busca por assunto (ADR-0031)
+
+* **Embedding:** uma lista de números que resume o sentido de um trecho de
+  texto. Trechos com o mesmo assunto têm números parecidos, mesmo com
+  palavras diferentes; é como uma impressão digital do significado.
+* **pgvector:** extensão do Postgres que guarda essas listas e acha as mais
+  parecidas rapidamente.
+* **Transformers.js:** biblioteca que roda modelos de IA pequenos dentro do
+  próprio servidor Node, sem mandar nada para fora.

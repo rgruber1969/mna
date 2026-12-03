@@ -185,9 +185,9 @@ Detalhes em `dominio.md`. Roteiro de testes manuais em
       2026-12-02). Faltam o **pedido de documentos** (planilha respondida) como
       item do envio, o envio por **anexo no e-mail** (alternativa B, não
       escolhida) e o aviso por e-mail ao aprovador (hoje só o sino).
-- [ ] [Cadastro por documento, ADR-0021] Leitura por IA (contratos sociais,
-      documentos de identidade, nomes, cargos e participações), quando
-      houver provedor aprovado para dados pessoais (etapa 2 da IA externa).
+- [ ] [Cadastro por documento, ADR-0030] Leitura por IA com identificadores
+      mascarados: em implementação (2026-12-03). Uso com clientes só após o
+      contrato de tratamento de dados com o provedor e a revisão jurídica.
 - [ ] [OCR, ADR-0029] **Anonimização de imagens e PDFs escaneados:** hoje o
       sistema só detecta nomes de clientes depois do OCR e avisa quem
       enviou; falta gerar a imagem anonimizada (cobrir os nomes no arquivo)
@@ -208,9 +208,9 @@ Detalhes em `dominio.md`. Roteiro de testes manuais em
 
 ### Esforço G
 
-- [ ] [Busca] Busca por assunto com IA (perguntas em linguagem natural
-      sobre os documentos, além da palavra exata). Depende da etapa 2 da
-      IA externa.
+- [ ] [Busca, ADR-0031] Busca por assunto com embeddings calculados no
+      servidor (pgvector): em implementação (2026-12-03). Perguntas sobre os
+      documentos com IA externa continuam dependendo da etapa 2.
 
 ## Versão futura
 
