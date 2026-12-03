@@ -138,6 +138,15 @@ pacote antes de entrar.
 | **Launch** | Restauração para qualquer momento dos **últimos 7 dias** (Scale: 30 dias). |
 | **Cuidados** | (1) A integração da Vercel cria a variável de conexão com o **usuário dono** do banco; trocar `DATABASE_URL` pelo usuário da aplicação (`mna_app_login`, sem privilégio de contornar o RLS). (2) Criar esse usuário por SQL (`NOBYPASSRLS`), não pelo painel: usuários criados pelo painel do Neon recebem privilégios amplos (a confirmar na documentação do Neon). (3) Desligar a criação automática de branch por preview no projeto de produção (os branches copiam dados reais; ADR-0007). (4) A URL do dono (`DATABASE_URL_MIGRACAO`) **não** fica na Vercel: só é usada para rodar migrações. |
 
+**Busca por assunto (ADR-0031):**
+
+| | |
+|---|---|
+| **pgvector** | A migração 0087 executa `CREATE EXTENSION IF NOT EXISTS vector`. O Neon traz a extensão nativa (precisa de versão 0.8 ou superior por causa da varredura iterativa do índice, `hnsw.iterative_scan`); conferir a versão no projeto de produção antes de migrar. Local: imagem `pgvector/pgvector:pg17` no Docker (mesmo Postgres 17; ao trocar a imagem, rodar `REINDEX DATABASE` por causa da mudança de biblioteca de ordenação). |
+| **Modelo** | `multilingual-e5-small` quantizado (~120 MB em disco, ~300 a 500 MB de memória quando carregado), executado pelo Transformers.js (ONNX, CPU). Calcula vetores em segundo plano (uma versão por vez) e a pergunta no momento da busca (primeira busca depois de subir o servidor demora mais: carrega o modelo). |
+| **Cache do modelo** | Pasta indicada por `MODELOS_CACHE` (padrão `.cache/modelos`, fora do git). O modelo é baixado do Hugging Face na primeira vez (revisão fixada no código). Na Vercel o disco é só de leitura (exceto `/tmp`, que some): **baixar o modelo na etapa de publicação (build) para dentro da função** ou, mais simples, rodar o cálculo e a busca por assunto no servidor próprio. A confirmar no deploy; sem o modelo disponível, a busca por palavra continua funcionando e a por assunto devolve erro. |
+| **Custo** | Sem custo por busca nem fornecedor novo; consumo de CPU e memória no servidor (funções da Vercel de 1 GB bastam; o cálculo pesado fica no Inngest). Armazenamento: cerca de 1,5 KB de vetor + texto do trecho por ~650 caracteres. |
+
 ### 2.3 Armazenamento de arquivos (AWS S3 São Paulo)
 
 | | |

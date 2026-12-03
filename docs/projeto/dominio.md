@@ -1032,7 +1032,17 @@ Ajustes de 2026-11-24:
   páginas, 30 MB; texto guardado junto com o dos demais). Documentos enviados antes de 2026-11-22 só
   entram na busca por conteúdo se forem enviados de novo.
 * **Auditoria:** cada busca registra só a quantidade de resultados, sem o
-  termo.
+  termo (e o modo: palavra, assunto ou ambos).
+* **Por assunto (ADR-0031, 2026-12-03):** a tela oferece "Por palavra", "Por
+  assunto" e "Palavra e assunto". Por assunto acha pelo sentido, mesmo sem a
+  palavra exata ("não concorrência" acha "a vendedora se obriga a não atuar
+  no mesmo ramo"), e mostra o trecho mais parecido de cada documento. O texto
+  da versão é dividido em trechos de ~650 caracteres e cada um vira um vetor
+  (modelo local, nada sai do servidor), calculado em segundo plano depois
+  que o texto fica pronto (até 400 trechos por versão); documentos antigos
+  entram aos poucos. Mesmas regras de visibilidade da busca por palavra. Na
+  API: `GET /v1/busca/documentos?modo=assunto|ambos`; no MCP: parâmetro
+  `modo` de `buscar_documentos`.
 
 ### Tarefas e pendências
 

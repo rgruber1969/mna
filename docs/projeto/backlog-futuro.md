@@ -9,7 +9,11 @@ histórico do git.
 Esforço estimado na escala do `escopo-v1.md`: **P** (pequeno), **M**
 (médio) e **G** (grande). Entre colchetes, o assunto.
 
-## Concluído depois da V1 (até 2026-12-02)
+## Concluído depois da V1 (até 2026-12-03)
+
+**[Busca, ADR-0031]** Busca por assunto com embeddings calculados no
+servidor (pgvector, modelo multilíngue local): "Por palavra", "Por assunto"
+ou os dois, na tela, na API (`modo`) e no MCP; só versões visíveis.
 
 Esqueci minha senha; tela "Sobre"; foto no topo; título da aba com o nome
 do tenant; "Concluir" no Próximo passo; bordas dos campos 3:1 no escuro;
@@ -210,9 +214,9 @@ Detalhes em `dominio.md`. Roteiro de testes manuais em
 
 ### Esforço G
 
-- [ ] [Busca, ADR-0031] Busca por assunto com embeddings calculados no
-      servidor (pgvector): em implementação (2026-12-03). Perguntas sobre os
-      documentos com IA externa continuam dependendo da etapa 2.
+- [ ] [Busca, ADR-0031] Perguntas sobre os documentos com IA externa
+      (etapa 2) continuam dependendo de decisão; a base (trechos e vetores)
+      já existe.
 
 ## Versão futura
 
