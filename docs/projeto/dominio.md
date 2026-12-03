@@ -85,7 +85,11 @@ Regras do cadastro (questionário `perguntas-empresas-pessoas.md`, 2026-11-18):
   reaproveitada: só o vínculo é criado (2026-11-19).
 * **Anexos e cadastro a partir de documento** (item 34, ADR-0021):
   documentos da empresa e da pessoa anexados ao cadastro, criptografados;
-  um PDF pode ser lido para propor empresas, sócios e vínculos.
+  um PDF pode ser lido para propor empresas, sócios e vínculos. Com a
+  **leitura por IA** ligada (ADR-0030; só após o contrato com o provedor,
+  marcado no console), "Ler com IA" complementa nomes, cargos e
+  participações, com CPF, RG e demais identificadores mascarados no envio;
+  o resultado entra na mesma conferência, campo a campo.
 * **Sem duplicidade:** CNPJ único por tenant (o sistema avisa e leva ao
   cadastro existente). Cada tenant tem o seu cadastro.
 * **Empresa do contratante:** criada automaticamente com o tenant, com uma

@@ -50,6 +50,31 @@ Documentos de diligência contêm dados pessoais de terceiros. Proteção:
 armazenamento criptografado em repouso, acesso só por permissão, download
 auditado. Sem marca d'água ou bloqueio de download.
 
+## Fluxo para o provedor de IA (ADR-0030)
+
+Única saída de dados pessoais de cadastro para o provedor de IA: a **leitura
+por IA no cadastro por documento** ("Ler com IA").
+
+* **Só com três condições:** chave do provedor no servidor; "contrato de
+  tratamento de dados com o provedor assinado" marcado pelo console da
+  RGRUBER para o tenant (padrão desligado); e a leitura ligada pelo
+  administrador do tenant em Configurações → APIs e IA. Sem o contrato,
+  nada sai.
+* **O que sai:** só o texto do documento (extraído no servidor ou por OCR,
+  nunca o arquivo nem a imagem), com CPF, RG, CNH, passaporte, título de
+  eleitor, e-mail, telefone, endereço com número e dados bancários trocados
+  por marcadores (`[CPF_1]` etc.) antes do envio (`src/server/ia/mascara.ts`).
+  **Nomes de pessoas, cargos e participações saem** (risco aceito pelo
+  responsável, condicionado ao contrato). CNPJ não é mascarado.
+* **A tabela marcador → valor** fica só na memória do servidor durante o
+  pedido; não vai para banco nem para log. Na volta, os marcadores da
+  resposta são trocados pelos valores originais e a proposta entra na
+  conferência humana de sempre.
+* **Registro:** cada leitura conta em `uso_da_ia` (funcionalidade
+  `leitura_cadastro`) e gera o evento `documento.lido_por_ia` sem o texto
+  (formato, tipo de documento, páginas, tokens). As mudanças do console
+  (modelo, limite, contrato) geram `evento_plataforma`.
+
 ## Retenção e exclusão
 
 * **Retenção:** 10 anos.
