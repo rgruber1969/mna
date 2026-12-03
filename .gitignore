@@ -32,3 +32,6 @@ Thumbs.db
 
 # Configurações locais do Claude Code (caminhos desta máquina)
 .claude/settings.local.json
+
+# Cache do modelo de embeddings (ADR-0031)
+/.cache/

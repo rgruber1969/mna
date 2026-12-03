@@ -610,6 +610,13 @@
       "when": 1796329582547,
       "tag": "0086_ia_no_console",
       "breakpoints": true
+    },
+    {
+      "idx": 87,
+      "version": "7",
+      "when": 1796330175562,
+      "tag": "0087_busca_por_assunto",
+      "breakpoints": true
     }
   ]
 }
