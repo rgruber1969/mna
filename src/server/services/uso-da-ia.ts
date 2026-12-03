@@ -128,8 +128,8 @@ export async function registrarUsoDaIa(
   );
 }
 
-const inicioDeHoje = () => new Date(`${hojeEmSaoPaulo()}T00:00:00-03:00`);
-const inicioDoMes = () => new Date(`${hojeEmSaoPaulo().slice(0, 7)}-01T00:00:00-03:00`);
+export const inicioDeHoje = () => new Date(`${hojeEmSaoPaulo()}T00:00:00-03:00`);
+export const inicioDoMes = () => new Date(`${hojeEmSaoPaulo().slice(0, 7)}-01T00:00:00-03:00`);
 
 /** Usos da IA hoje no tenant (base do limite diário). */
 export async function usosDeHoje(a: AcessoTenant): Promise<number> {
@@ -150,7 +150,12 @@ export type TotalDoPeriodo = {
 };
 
 async function totalDesde(a: AcessoTenant, desde: Date): Promise<TotalDoPeriodo> {
-  const linhas = await comTenant(a.tenant.id, (tx) =>
+  return totalDoTenantDesde(a.tenant.id, desde);
+}
+
+/** Total de usos, tokens e custo estimado de um tenant desde a data (também usado pelo console). */
+export async function totalDoTenantDesde(tenantId: string, desde: Date): Promise<TotalDoPeriodo> {
+  const linhas = await comTenant(tenantId, (tx) =>
     tx
       .select({
         modelo: usoDaIa.modelo,
@@ -161,7 +166,7 @@ async function totalDesde(a: AcessoTenant, desde: Date): Promise<TotalDoPeriodo>
         cacheEscrita: sql<number>`coalesce(sum(${usoDaIa.tokensCacheEscrita}), 0)::int`,
       })
       .from(usoDaIa)
-      .where(and(eq(usoDaIa.tenantId, a.tenant.id), gte(usoDaIa.criadoEm, desde)))
+      .where(and(eq(usoDaIa.tenantId, tenantId), gte(usoDaIa.criadoEm, desde)))
       .groupBy(usoDaIa.modelo),
   );
   const total: TotalDoPeriodo = {

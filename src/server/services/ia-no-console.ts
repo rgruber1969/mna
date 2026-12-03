@@ -6,7 +6,14 @@ import { banco } from "@/server/db/cliente";
 import { configuracaoDaIaPlataforma, eventoPlataforma, tenant } from "@/server/db/esquema";
 import type { Acesso } from "./acesso";
 import { exigirConsole } from "./console";
-import { limiteDeReserva, modeloDeReserva } from "./uso-da-ia";
+import {
+  inicioDeHoje,
+  inicioDoMes,
+  limiteDeReserva,
+  modeloDeReserva,
+  totalDoTenantDesde,
+  type TotalDoPeriodo,
+} from "./uso-da-ia";
 
 /**
  * Inteligência artificial no console da RGRUBER (decisão menor "Modelo e
@@ -29,6 +36,8 @@ export type TenantNaIa = {
   contratoAssinado: boolean;
   /** O administrador do tenant ligou a leitura por IA no cadastro (informativo). */
   leituraLigada: boolean;
+  /** Consumo contado pelo sistema (estimado; o valor cobrado está no painel do provedor). */
+  consumo: { hoje: TotalDoPeriodo; mes: TotalDoPeriodo };
 };
 
 export type IaNoConsole = {
@@ -65,7 +74,15 @@ export async function obterIaNoConsole(acesso: Acesso | null): Promise<IaNoConso
     padrao: { modelo: p?.modelo ?? null, limiteDiario: p?.limite ?? null },
     reserva: { modelo: modeloDeReserva(), limiteDiario: limiteDeReserva() },
     chaveConfigurada: Boolean(process.env.ANTHROPIC_API_KEY?.trim()),
-    tenants,
+    tenants: await Promise.all(
+      tenants.map(async (x) => {
+        const [hoje, mes] = await Promise.all([
+          totalDoTenantDesde(x.id, inicioDeHoje()),
+          totalDoTenantDesde(x.id, inicioDoMes()),
+        ]);
+        return { ...x, consumo: { hoje, mes } };
+      }),
+    ),
   };
 }
 
