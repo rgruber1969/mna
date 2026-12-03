@@ -2,7 +2,10 @@ import { inngest } from "./cliente";
 import { obterStatusDoSistema } from "@/server/services/sistema";
 import { enviarAvisosDePrazoDeTodos } from "@/server/services/negocios-andamento";
 import { enviarAvisoDeMensagemPorEmail, enviarResumosDeMensagens } from "@/server/services/mensagens";
-import { indexarVetoresDaVersao, processarVetoresPendentesDeTodos } from "@/server/services/vetores-de-documentos";
+import {
+  indexarVetoresDaVersao,
+  processarVetoresPendentesDeTodos,
+} from "@/server/services/vetores-de-documentos";
 import { executarOcrDaVersao, processarOcrPendentesDeTodos } from "@/server/services/ocr-de-documentos";
 import {
   EVENTO_AVISO_DE_MENSAGEM,

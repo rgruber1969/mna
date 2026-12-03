@@ -85,7 +85,9 @@ async function Painel({ pedido }: { pedido: Promise<{ q: string; negocio: string
             </button>
           </form>
           <p className="text-muted mb-1 text-xs">{t("ajudaModo")}</p>
-          <p className="text-muted mb-4 text-xs">{modo === "palavra" ? t("ajudaSintaxe") : t("ajudaAssunto")}</p>
+          <p className="text-muted mb-4 text-xs">
+            {modo === "palavra" ? t("ajudaSintaxe") : t("ajudaAssunto")}
+          </p>
           {erro && <Aviso>{erro}</Aviso>}
           {resultados &&
             (resultados.length === 0 ? (
