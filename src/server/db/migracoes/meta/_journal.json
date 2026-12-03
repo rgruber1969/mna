@@ -603,6 +603,13 @@
       "when": 1796227586368,
       "tag": "0085_documentos_padrao_das_etapas",
       "breakpoints": true
+    },
+    {
+      "idx": 86,
+      "version": "7",
+      "when": 1796329582547,
+      "tag": "0086_ia_no_console",
+      "breakpoints": true
     }
   ]
 }

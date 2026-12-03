@@ -88,6 +88,14 @@ export const tenant = pgTable("tenant", {
     .default(["Imediata", "Alta", "Média", "Baixa"]),
   /** IA externa no "Pergunte ao sistema" (ADR-0023, etapa 1): desligada por padrão; só o administrador liga. */
   iaExterna: boolean("ia_externa").notNull().default(false),
+  /** Exceção do console: modelo da IA deste tenant (vazio = padrão do console). */
+  iaModelo: text("ia_modelo"),
+  /** Exceção do console: limite diário de usos da IA deste tenant (vazio = padrão do console). */
+  iaLimiteDiario: integer("ia_limite_diario"),
+  /** Console: contrato de tratamento de dados com o provedor de IA assinado (ADR-0030, regra 5); padrão desligado. */
+  iaContratoAssinado: boolean("ia_contrato_assinado").notNull().default(false),
+  /** Leitura por IA no cadastro por documento (ADR-0030): o administrador liga, só com o contrato assinado. */
+  iaLeituraCadastro: boolean("ia_leitura_cadastro").notNull().default(false),
   /** Data room: horas depois do envio em que quem enviou ainda pode excluir a versão (padrão 24). */
   horasExclusaoVersao: integer("horas_exclusao_versao").notNull().default(24),
   /** Assinatura eletrônica (ADR-0024): plataforma, ambiente e token (criptografado com a chave do tenant). */
@@ -471,6 +479,24 @@ export const eventoPlataforma = pgTable(
     ocorridoEm: timestamp("ocorrido_em", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("evento_plataforma_ocorrido_idx").on(t.ocorridoEm)],
+);
+
+/**
+ * Configuração da IA da plataforma (decisão menor "Modelo e limite da IA",
+ * 2026-12-03): linha única com o modelo e o limite diário padrão de todos os
+ * tenants, editada no console. Global (sem tenant_id). Vazio = variável de
+ * ambiente / padrão do código.
+ */
+export const configuracaoDaIa = pgTable(
+  "configuracao_da_ia",
+  {
+    id: integer("id").primaryKey().default(1),
+    modelo: text("modelo"),
+    limiteDiario: integer("limite_diario"),
+    atualizadoPor: uuid("atualizado_por").references(() => usuario.id, { onDelete: "set null" }),
+    atualizadoEm: atualizadoEm(),
+  },
+  (t) => [check("configuracao_da_ia_linha_unica", sql`${t.id} = 1`)],
 );
 
 /**
