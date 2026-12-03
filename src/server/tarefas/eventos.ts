@@ -42,3 +42,20 @@ export async function agendarOcrDaVersao(dados: OcrDaVersao): Promise<void> {
     // Fica pendente; a varredura periódica retoma.
   }
 }
+
+export type VetoresDaVersao = { tenantId: string; versaoId: string };
+
+export const EVENTO_VETORES_DA_VERSAO = "documentos/vetores-da-versao";
+
+/**
+ * Pede o cálculo dos vetores da busca por assunto de uma versão (ADR-0031),
+ * quando o texto dela fica pronto. Se o Inngest estiver fora do ar, a versão
+ * continua sem vetores no banco e a tarefa periódica a pega depois.
+ */
+export async function agendarVetoresDaVersao(dados: VetoresDaVersao): Promise<void> {
+  try {
+    await inngest.send({ name: EVENTO_VETORES_DA_VERSAO, data: dados });
+  } catch {
+    // A varredura periódica retoma.
+  }
+}

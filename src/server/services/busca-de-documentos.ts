@@ -3,17 +3,21 @@ import { z } from "zod";
 import type { ErroDeServico } from "@/i18n/servidor";
 import { comTenant } from "@/server/db/cliente";
 import { exigirTenant, type Acesso } from "./acesso";
-import { dataRoomDoNegocio } from "./documentos";
 import { auditar } from "./empresas";
 import { nomeVisivel } from "./negocios";
+import { buscarPorAssunto } from "./busca-por-assunto";
+import { visibilidadePorNegocio } from "./visibilidade-de-documentos";
 
 /**
  * Busca de documentos (escopo-v1.md, item 35; ADR-0022): pelo nome (título
  * ou arquivo, parte do texto, sem acentos) ou pelo conteúdo (índice em
  * português), no geral ou num negócio. O banco acha os candidatos; o
  * resultado passa pelas mesmas regras de visibilidade da lista de
- * documentos (versão por versão).
+ * documentos (versão por versão). Também por assunto (ADR-0031), pelo sentido
+ * e não pela palavra exata: ver `busca-por-assunto.ts`.
  */
+
+export type ModoDeBusca = "palavra" | "assunto" | "ambos";
 
 export type ResultadoDaBusca = {
   dealId: string;
@@ -27,7 +31,9 @@ export type ResultadoDaBusca = {
   /** Achou no nome (título/arquivo) e/ou no conteúdo. */
   noNome: boolean;
   noConteudo: boolean;
-  /** Trecho do conteúdo com o termo entre « e ». */
+  /** Achou pelo assunto (trecho de sentido parecido, ADR-0031). */
+  noAssunto: boolean;
+  /** Trecho do conteúdo com o termo entre « e » (por assunto, o trecho vem sem marcas). */
   trecho: string | null;
   criadoEm: string;
 };
@@ -52,12 +58,41 @@ type Linha = {
 
 export async function buscarDocumentos(
   acesso: Acesso | null,
-  pedido: { termo: string; dealId?: string | null },
+  pedido: { termo: string; dealId?: string | null; modo?: ModoDeBusca },
 ): Promise<{ resultados: ResultadoDaBusca[] } | ErroDeServico> {
   const a = exigirTenant(acesso);
   const termo = pedido.termo.trim().slice(0, 200);
   if (termo.length < 2) return { erro: "busca.erros.termoCurto" };
   const dealId = pedido.dealId && uuidValido(pedido.dealId) ? pedido.dealId : null;
+  const modo: ModoDeBusca = pedido.modo ?? "palavra";
+  const [porPalavra, porAssunto] = await Promise.all([
+    modo === "assunto" ? [] : buscarPorPalavra(a, termo, dealId),
+    modo === "palavra" ? [] : buscarPorAssunto(a, termo, dealId),
+  ]);
+  // Combinar: quem achou pela palavra vem primeiro; o que só o assunto achou, depois.
+  const vistos = new Map(porPalavra.map((r) => [r.versaoId, r]));
+  const resultados = [...porPalavra];
+  for (const r of porAssunto) {
+    const ja = vistos.get(r.versaoId);
+    if (ja) {
+      ja.noAssunto = true;
+      ja.trecho ??= r.trecho;
+    } else resultados.push(r);
+  }
+  // Sem o termo na auditoria: pode conter nome ou CPF (ADR-0022, regra 4).
+  await auditar(a, "documentos.busca", "tenant", a.tenant.id, {
+    resultados: resultados.length,
+    porNegocio: Boolean(dealId),
+    modo,
+  });
+  return { resultados };
+}
+
+async function buscarPorPalavra(
+  a: ReturnType<typeof exigirTenant>,
+  termo: string,
+  dealId: string | null,
+): Promise<ResultadoDaBusca[]> {
   const parte = `%${termo.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
   const linhas = await comTenant(a.tenant.id, (tx) =>
     tx.execute<Linha>(sql`
@@ -82,18 +117,11 @@ export async function buscarDocumentos(
       limit ${MAXIMO_DE_CANDIDATOS}`),
   );
   // Visibilidade: só as versões que a pessoa vê na lista de documentos de cada negócio.
-  const porNegocio = new Map<string, { versoes: Set<string>; etapa: Map<string, string | null> } | null>();
-  for (const id of new Set(linhas.rows.map((l) => l.deal_id))) {
-    const dr = await dataRoomDoNegocio(a, id).catch(() => null);
-    porNegocio.set(
-      id,
-      dr && {
-        versoes: new Set(dr.documentos.flatMap((d) => d.versoes.map((v) => v.id))),
-        etapa: new Map(dr.documentos.map((d) => [d.id, d.etapa])),
-      },
-    );
-  }
-  const resultados = linhas.rows
+  const porNegocio = await visibilidadePorNegocio(
+    a,
+    linhas.rows.map((l) => l.deal_id),
+  );
+  return linhas.rows
     .filter((l) => porNegocio.get(l.deal_id)?.versoes.has(l.versao_id))
     .map((l) => ({
       dealId: l.deal_id,
@@ -106,13 +134,8 @@ export async function buscarDocumentos(
       etapa: porNegocio.get(l.deal_id)?.etapa.get(l.documento_id) ?? null,
       noNome: Boolean(l.no_nome),
       noConteudo: Boolean(l.no_conteudo),
+      noAssunto: false,
       trecho: l.trecho,
       criadoEm: new Date(l.criado_em).toISOString(),
     }));
-  // Sem o termo na auditoria: pode conter nome ou CPF (ADR-0022, regra 4).
-  await auditar(a, "documentos.busca", "tenant", a.tenant.id, {
-    resultados: resultados.length,
-    porNegocio: Boolean(dealId),
-  });
-  return { resultados };
 }
