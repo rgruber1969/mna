@@ -22,6 +22,18 @@
       "leituraLigada": "A leitura por IA no cadastro está ligada pelo administrador do escritório.",
       "leituraDesligada": "A leitura por IA no cadastro está desligada no escritório. Desligar o contrato desliga a leitura."
     },
+    "consumo": {
+      "titulo": "Consumo",
+      "sobre": "Usos, tokens e custo da IA por escritório, contados pelo próprio sistema a cada chamada, hoje e no mês corrente (horário de São Paulo).",
+      "escritorio": "Escritório",
+      "hoje": "Usos hoje",
+      "mes": "Usos no mês",
+      "tokensMes": "Tokens no mês",
+      "custoMes": "Custo no mês",
+      "estimado": "Custo estimado com a tabela de preços do sistema. O valor efetivamente cobrado, o saldo de créditos e o limite de gasto ficam no painel do provedor.",
+      "linkUso": "Uso e custo no painel do provedor",
+      "linkChaves": "Chaves de API no painel do provedor"
+    },
     "nenhumTenant": "Nenhum escritório cadastrado.",
     "salvando": "Salvando…",
     "salvar": "Salvar",
