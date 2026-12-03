@@ -19,10 +19,10 @@ import { visibilidadePorNegocio } from "./visibilidade-de-documentos";
 const CANDIDATOS = 200;
 /** Máximo de documentos devolvidos. */
 const MAXIMO_DE_RESULTADOS = 20;
-/** Abaixo disso o trecho não tem relação com a pergunta (o modelo e5 comprime as notas entre 0,7 e 0,9). */
-export const SIMILARIDADE_MINIMA = 0.8;
+/** Abaixo disso o trecho não tem relação com a pergunta (calibrado com o multilingual-e5-small quantizado: notas entre 0,76 e 0,88; trocar o modelo exige recalibrar). */
+export const SIMILARIDADE_MINIMA = 0.83;
 /** Só entra o que está perto do melhor resultado. */
-export const FOLGA_DO_MELHOR = 0.06;
+export const FOLGA_DO_MELHOR = 0.04;
 
 type Linha = {
   versao_id: string;
