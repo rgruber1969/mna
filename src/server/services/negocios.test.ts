@@ -99,6 +99,8 @@ import { eq } from "drizzle-orm";
 import { comTenant } from "@/server/db/cliente";
 import { mensagem } from "@/server/db/esquema";
 import { buscarDocumentos } from "./busca-de-documentos";
+import { definirGeradorDeEmbeddings } from "@/server/arquivos/embeddings";
+import { indexarVetoresDaVersao } from "./vetores-de-documentos";
 import { resumoDasMensagens, resumoDoDocumento } from "./resumos";
 import { anexoParaDocumento, concluirAnexo, iniciarAnexo, linkDoAnexo } from "./mensagens-anexos";
 import { criarChave, listarChaves, revogarChave } from "./chaves-api";
@@ -115,7 +117,9 @@ vi.mock("@/server/email/enviar", () => ({
 vi.mock("@/server/tarefas/eventos", () => ({
   EVENTO_AVISO_DE_MENSAGEM: "mensagens/aviso-por-email",
   EVENTO_OCR_DA_VERSAO: "documentos/ocr-da-versao",
+  EVENTO_VETORES_DA_VERSAO: "documentos/vetores-da-versao",
   agendarOcrDaVersao: async () => undefined,
+  agendarVetoresDaVersao: async () => undefined,
   agendarAvisoDeMensagemPorEmail: async (d: unknown, naHora: (d: unknown) => Promise<unknown>) => {
     await naHora(d);
   },
@@ -1681,6 +1685,85 @@ describe("busca de documentos", () => {
     expect(await buscarDocumentos(acesso("advv2"), { termo: "m" })).toMatchObject({
       erro: "busca.erros.termoCurto",
     });
+  });
+});
+
+describe("busca por assunto (ADR-0031)", () => {
+  // Gerador falso (o modelo real não é baixado nos testes): cada grupo de palavras
+  // de mesmo sentido acende uma dimensão, então "concorrência" e "ramo" se parecem.
+  const grupos = [/concorr|ramo|atuar/i, /pagament|parcela/i, /memorando|interno/i];
+  const falso = async (textos: string[]) =>
+    textos.map((t) => {
+      const v: number[] = grupos.map((g): number => (g.test(t) ? 1 : 0)).concat([0.01]);
+      const n = Math.hypot(...v);
+      return [...v.map((x) => x / n), ...new Array(384 - v.length).fill(0)];
+    });
+  beforeAll(() => definirGeradorDeEmbeddings(falso));
+  afterAll(() => definirGeradorDeEmbeddings(null));
+
+  it("acha pelo sentido sem a palavra exata, mostra o trecho e só devolve versões visíveis", async () => {
+    const versoes = await dono.query<{ id: string }>(
+      `select v.id from documento_versao v join documento d on d.id = v.documento_id
+       where d.titulo = 'Memorando dos advogados'`,
+    );
+    expect(versoes.rows).toHaveLength(1);
+    expect(await indexarVetoresDaVersao(tenantId, versoes.rows[0].id)).toBe("gravados");
+    // Idempotente: rodar de novo troca os trechos, sem duplicar.
+    await indexarVetoresDaVersao(tenantId, versoes.rows[0].id);
+    const qtd = await dono.query<{ n: string }>(
+      `select count(*) as n from documento_trecho where versao_id = $1`,
+      [versoes.rows[0].id],
+    );
+    expect(Number(qtd.rows[0].n)).toBe(1);
+
+    const por = async (nome: string, termo: string) => {
+      const r = await buscarDocumentos(acesso(nome), { termo, modo: "assunto" });
+      if ("erro" in r) throw new Error(r.erro);
+      return r.resultados.find((x) => x.titulo === "Memorando dos advogados");
+    };
+    const achou = await por("advv2", "memorando");
+    expect(achou).toMatchObject({ noAssunto: true, noConteudo: false });
+    expect(achou?.trecho).toContain("MEMORANDO INTERNO");
+    expect(await por("adva", "memorando")).toBeUndefined(); // outro lado: versão invisível
+    expect(await por("advv2", "pagamento em parcelas")).toBeUndefined(); // assunto sem relação
+
+    const ambos = await buscarDocumentos(acesso("advv2"), { termo: "memorando interno", modo: "ambos" });
+    if ("erro" in ambos) throw new Error(ambos.erro);
+    const x = ambos.resultados.filter((r) => r.titulo === "Memorando dos advogados");
+    expect(x).toHaveLength(1); // sem repetir
+    expect(x[0]).toMatchObject({ noConteudo: true, noAssunto: true });
+  });
+
+  it("a tabela de vetores respeita o isolamento por tenant (RLS)", async () => {
+    const total = await dono.query<{ n: string }>(
+      `select count(*) as n from documento_trecho where tenant_id = $1`,
+      [tenantId],
+    );
+    expect(Number(total.rows[0].n)).toBeGreaterThan(0); // o dono vê os trechos do tenant do teste
+    const outro = await dono.query<{ id: string }>(
+      `insert into tenant (slug, nome) values ($1, 'Outro vetor') returning id`,
+      [`vet-${sufixo}`],
+    );
+    const app = new pg.Pool({ connectionString: process.env.DATABASE_URL_TESTE });
+    try {
+      const ver = async (id: string) => {
+        const c = await app.connect();
+        try {
+          await c.query("begin");
+          await c.query("select set_config('app.tenant_id', $1, true)", [id]);
+          const r = await c.query("select 1 from documento_trecho");
+          await c.query("rollback");
+          return r.rowCount;
+        } finally {
+          c.release();
+        }
+      };
+      expect(await ver(outro.rows[0].id)).toBe(0); // outro tenant: nada
+      expect(await ver(tenantId)).toBeGreaterThan(0); // o próprio tenant vê
+    } finally {
+      await app.end();
+      await dono.query(`delete from tenant where id = $1`, [outro.rows[0].id]);
+    }
   });
 });
 

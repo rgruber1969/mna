@@ -27,7 +27,7 @@ const nextConfig: NextConfig = {
   },
   // OCR local (ADR-0029): o tesseract.js abre processos de trabalho (worker_threads) com arquivos do
   // próprio pacote; empacotado, ele não os acha. O pacote de português (.traineddata) é lido do disco.
-  serverExternalPackages: ["tesseract.js"],
+  serverExternalPackages: ["tesseract.js", "@huggingface/transformers", "onnxruntime-node"],
   // Página de referência da API (Scalar): o script do navegador é lido do pacote pela rota da API.
   // OCR: motor WASM e idioma português acompanham todas as rotas (leitura no envio e na tarefa).
   outputFileTracingIncludes: {

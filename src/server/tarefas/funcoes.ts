@@ -2,12 +2,15 @@ import { inngest } from "./cliente";
 import { obterStatusDoSistema } from "@/server/services/sistema";
 import { enviarAvisosDePrazoDeTodos } from "@/server/services/negocios-andamento";
 import { enviarAvisoDeMensagemPorEmail, enviarResumosDeMensagens } from "@/server/services/mensagens";
+import { indexarVetoresDaVersao, processarVetoresPendentesDeTodos } from "@/server/services/vetores-de-documentos";
 import { executarOcrDaVersao, processarOcrPendentesDeTodos } from "@/server/services/ocr-de-documentos";
 import {
   EVENTO_AVISO_DE_MENSAGEM,
   EVENTO_OCR_DA_VERSAO,
   type AvisoDeMensagemPorEmail,
   type OcrDaVersao,
+  type VetoresDaVersao,
+  EVENTO_VETORES_DA_VERSAO,
 } from "./eventos";
 
 /**
@@ -91,6 +94,34 @@ export const ocrPendentes = inngest.createFunction(
   },
 );
 
+/**
+ * Vetores da busca por assunto (ADR-0031): uma vez por versão, quando o texto
+ * fica pronto. Só identificadores no evento e no retorno; uma por vez (o
+ * modelo local pesa em memória e processador); idempotente.
+ */
+export const vetoresDaVersao = inngest.createFunction(
+  {
+    id: "documentos-vetores-da-versao",
+    retries: 1,
+    concurrency: { limit: 1 },
+    triggers: [{ event: EVENTO_VETORES_DA_VERSAO }],
+  },
+  async ({ event, step }) => {
+    const d = event.data as VetoresDaVersao;
+    const situacao = await step.run("calcular", () => indexarVetoresDaVersao(d.tenantId, d.versaoId));
+    return { situacao };
+  },
+);
+
+/** Preenche aos poucos as versões antigas (e as que perderam o evento) sem vetores. */
+export const vetoresPendentes = inngest.createFunction(
+  { id: "documentos-vetores-pendentes", triggers: [{ cron: "TZ=America/Sao_Paulo */20 * * * *" }] },
+  async ({ step }) => {
+    const feitas = await step.run("calcular", () => processarVetoresPendentesDeTodos());
+    return { feitas };
+  },
+);
+
 /** Todas as tarefas registradas na aplicação. */
 export const funcoes = [
   verificarSistema,
@@ -99,4 +130,6 @@ export const funcoes = [
   avisoDeMensagemPorEmail,
   ocrDaVersao,
   ocrPendentes,
+  vetoresDaVersao,
+  vetoresPendentes,
 ];

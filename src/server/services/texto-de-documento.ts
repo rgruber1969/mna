@@ -4,7 +4,7 @@ import { strFromU8 } from "fflate";
 import { descompactarZip } from "@/server/arquivos/zip-seguro";
 import { lerArquivo } from "@/server/arquivos/armazenamento";
 import { ehImagem } from "@/server/arquivos/ocr";
-import { agendarOcrDaVersao } from "@/server/tarefas/eventos";
+import { agendarOcrDaVersao, agendarVetoresDaVersao } from "@/server/tarefas/eventos";
 import { textoDoPdf } from "./leitor-de-documentos";
 
 /**
@@ -72,7 +72,10 @@ export async function textoDoDocumento(conteudo: Uint8Array, tipo: string): Prom
   return limpo ? limpo.slice(0, LIMITE_DE_TEXTO) : null;
 }
 
-/** Grava (ou troca) o texto de uma versão com o vetor de busca em português, sem acentos. */
+/**
+ * Grava (ou troca) o texto de uma versão com o vetor de busca em português,
+ * sem acentos, e pede o cálculo dos vetores de significado (ADR-0031).
+ */
 export async function gravarTextoDaVersao(tenantId: string, versaoId: string, texto: string): Promise<void> {
   const cortado = texto.slice(0, LIMITE_DE_TEXTO);
   await comTenant(tenantId, (tx) =>
@@ -82,6 +85,8 @@ export async function gravarTextoDaVersao(tenantId: string, versaoId: string, te
       on conflict (tenant_id, versao_id)
       do update set texto = excluded.texto, busca = excluded.busca`),
   );
+  // Busca por assunto (ADR-0031): os vetores são calculados em segundo plano.
+  await agendarVetoresDaVersao({ tenantId, versaoId });
 }
 
 /** Imagem, ou PDF sem camada de texto (escaneado): precisa de OCR para ter texto. */

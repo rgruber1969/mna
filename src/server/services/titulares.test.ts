@@ -27,7 +27,9 @@ vi.mock("@/server/email/enviar", () => ({ enviarEmail: async () => undefined }))
 vi.mock("@/server/tarefas/eventos", () => ({
   EVENTO_AVISO_DE_MENSAGEM: "mensagens/aviso-por-email",
   EVENTO_OCR_DA_VERSAO: "documentos/ocr-da-versao",
+  EVENTO_VETORES_DA_VERSAO: "documentos/vetores-da-versao",
   agendarOcrDaVersao: async () => undefined,
+  agendarVetoresDaVersao: async () => undefined,
   agendarAvisoDeMensagemPorEmail: async () => undefined,
 }));
 
