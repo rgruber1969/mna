@@ -99,7 +99,8 @@ export async function proporOnePagerComIa(
   if (!chaveDaIaConfigurada() && !opcoes.chamar) return { semIa: "semChave" };
   const [t] = await banco().select({ ia: tenant.iaExterna }).from(tenant).where(eq(tenant.id, a.tenant.id));
   if (!t?.ia) return { semIa: "desligada" };
-  if (!opcoes.ignorarLimite && (await usosDeHoje(a)) >= (await limiteDiarioDaIa(a.tenant.id))) return { semIa: "limite" };
+  if (!opcoes.ignorarLimite && (await usosDeHoje(a)) >= (await limiteDiarioDaIa(a.tenant.id)))
+    return { semIa: "limite" };
 
   const { texto, apelidos } = textoParaAIa(p);
   const chamar = opcoes.chamar ?? chamadaPadraoDaIa;
