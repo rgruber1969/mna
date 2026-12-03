@@ -35,10 +35,8 @@ command -v strix >/dev/null 2>&1 || falhar "Strix não instalado (pipx install s
 CODIGO="$(curl -s -o /dev/null -w '%{http_code}' -H "Host: $HOST_ALVO" http://127.0.0.1:3000/ || true)"
 [ "$CODIGO" != "000" ] || falhar "o servidor local não responde em http://$HOST_ALVO (rode pnpm dev)."
 
-ENTRADA="$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:3000/api/auth/dev/entrar \
-  -H "Host: $HOST_ALVO" -H "Origin: http://$HOST_ALVO" -H 'Content-Type: application/json' \
-  -d "{\"email\":\"$EMAIL_TESTE\"}" || true)"
-[ "$ENTRADA" = "200" ] || falhar "entrada de teste recusada (HTTP $ENTRADA). Confira DEV_ENTRAR_SO_COM_EMAIL=sim no .env e se o tenant exemplo existe (pnpm demo:criar)."
+# A entrada só com e-mail fica na tela /entrar (sem rota HTTP pública): confere que o quadro aparece.
+curl -s -H "Host: $HOST_ALVO" http://127.0.0.1:3000/entrar | grep -q 'Entrar sem senha'   || falhar "a tela /entrar não mostra a entrada de desenvolvimento. Confira DEV_ENTRAR_SO_COM_EMAIL=sim no .env (e reinicie) e se o tenant exemplo existe (pnpm demo:criar)."
 
 LINHA="$(grep -E '^ANTHROPIC_API_KEY=' "$REPO/.env" | tail -1 || true)"
 CHAVE="${LINHA#*=}"

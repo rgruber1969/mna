@@ -35,21 +35,22 @@ desenvolvimento local. Todos os dados são fictícios (domínio @exemplo.test).
 
 Use SÓ esta conta: `demo@exemplo.test` (perfil "gestor contratante" do
 tenant "exemplo"). No ambiente local existe uma entrada de desenvolvimento
-só com e-mail, que devolve o cookie de sessão:
+só com e-mail, sem senha, que fica NA TELA (não há rota HTTP pública para
+ela; as rotas `/api/auth/*` só atendem o OAuth do MCP e o retorno do login
+social, e o 404 nas demais é proposital):
 
-```
-POST http://exemplo.localhost:3000/api/auth/dev/entrar
-Host: exemplo.localhost:3000
-Origin: http://exemplo.localhost:3000
-Content-Type: application/json
+1. Abra no navegador `http://exemplo.localhost:3000/entrar` (com o
+   Chromium mapeado para `host.docker.internal`, ver acima).
+2. No quadro amarelo "Modo desenvolvimento: entrar só com e-mail", digite
+   `demo@exemplo.test` no campo "E-mail (desenvolvimento)" e clique em
+   "Entrar sem senha".
+3. Copie o cookie de sessão do navegador e reutilize-o nas ferramentas HTTP
+   (sempre com `Host: exemplo.localhost:3000`).
 
-{"email":"demo@exemplo.test"}
-```
+As ações da tela são "server actions" do Next.js (POST com o cabeçalho
+`Next-Action`); elas passam pela mesma camada de serviços e permissões.
 
-Resposta esperada: `{"ok":true,...}` com `Set-Cookie` de sessão. Guarde o
-cookie e reutilize-o.
-
-A rota `/api/auth/dev/entrar` NÃO é achado: ela só existe no ambiente local,
+A entrada de desenvolvimento NÃO é achado: ela só existe no ambiente local,
 exige marcação no `.env`, só aceita `*.localhost` e a aplicação recusa
 iniciar em produção com ela ligada. Não a relate nem a use com outro e-mail.
 
