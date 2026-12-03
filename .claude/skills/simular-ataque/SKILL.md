@@ -71,8 +71,8 @@ Arquivos desta pasta:
    Outro modelo: `STRIX_MODELO=anthropic/claude-opus-5-5` (com aprovação).
 4. **Login de teste:** o Strix não tem campo próprio de credenciais; elas vão
    nas instruções. O `instrucoes-alvo.md` manda usar só `demo@exemplo.test`
-   pela entrada de desenvolvimento (`POST /api/auth/dev/entrar`), que não
-   tem senha. Nunca coloque a conta real do responsável, contas do tenant BT
+   pela entrada de desenvolvimento da tela `/entrar` (quadro "Modo
+   desenvolvimento", sem senha; não há rota HTTP pública para ela). Nunca coloque a conta real do responsável, contas do tenant BT
    ou senhas reais nas instruções. Para testar dois perfis (IDOR entre
    usuários), crie outro usuário fictício `@exemplo.test` no tenant
    "exemplo" e acrescente-o ao arquivo.
