@@ -487,7 +487,7 @@ export const eventoPlataforma = pgTable(
  * tenants, editada no console. Global (sem tenant_id). Vazio = variável de
  * ambiente / padrão do código.
  */
-export const configuracaoDaIa = pgTable(
+export const configuracaoDaIaPlataforma = pgTable(
   "configuracao_da_ia",
   {
     id: integer("id").primaryKey().default(1),
@@ -1723,6 +1723,39 @@ export const documentoOcr = pgTable(
   (t) => [uniqueIndex("documento_ocr_versao_uq").on(t.tenantId, t.versaoId), isolamento()],
 ).enableRLS();
 
+const vetor384 = customType<{ data: number[]; driverData: string }>({
+  dataType: () => "vector(384)",
+  toDriver: (v) => `[${v.join(",")}]`,
+  fromDriver: (v) => JSON.parse(v) as number[],
+});
+
+/**
+ * Trechos do texto de uma versão com o vetor de significado, para a busca por
+ * assunto (ADR-0031). O texto do trecho é o mesmo de `documento_texto`
+ * (ADR-0022): mesma proteção, nunca em logs. Vetor de 384 dimensões do
+ * modelo multilíngue local; índice HNSW por cosseno (pgvector).
+ */
+export const documentoTrecho = pgTable(
+  "documento_trecho",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: doTenant(),
+    versaoId: uuid("versao_id")
+      .notNull()
+      .references(() => documentoVersao.id, { onDelete: "cascade" }),
+    /** Posição do trecho dentro do texto da versão (0, 1, 2...). */
+    posicao: integer("posicao").notNull(),
+    texto: text("texto").notNull(),
+    vetor: vetor384("vetor").notNull(),
+    criadoEm: criadoEm(),
+  },
+  (t) => [
+    uniqueIndex("documento_trecho_versao_pos_uq").on(t.tenantId, t.versaoId, t.posicao),
+    index("documento_trecho_vetor_idx").using("hnsw", t.vetor.op("vector_cosine_ops")),
+    isolamento(),
+  ],
+).enableRLS();
+
 /**
  * Chave de API (ADR-0013, regra 11; autenticacao-e-sessao.md): gerada só por
  * administradores; age como um usuário de serviço do tenant, com perfil
@@ -2527,7 +2560,7 @@ export const usoDaIa = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     tenantId: doTenant(),
     usuarioId: uuid("usuario_id").references(() => usuario.id, { onDelete: "set null" }),
-    funcionalidade: text("funcionalidade").$type<"assistente" | "onepager">().notNull(),
+    funcionalidade: text("funcionalidade").$type<"assistente" | "onepager" | "leitura_cadastro">().notNull(),
     modelo: text("modelo").notNull(),
     chamadas: integer("chamadas").notNull().default(1),
     tokensEntrada: integer("tokens_entrada").notNull().default(0),

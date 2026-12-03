@@ -13,6 +13,9 @@ allowBuilds:
   # OCR local (ADR-0029): o script só mostra mensagem de apoio; o motor é
   # WASM pronto, nada a compilar.
   tesseract.js: false
+  # Embeddings locais (ADR-0031): o script só baixa binários de GPU (CUDA) para
+  # Linux; usamos CPU, e os binários de CPU já vêm no pacote.
+  onnxruntime-node: false
 
 # Versões corrigidas de dependências indiretas (revisão de segurança 2026-12,
 # pnpm audit --prod): cross-spawn, glob e minimatch vêm do inngest
