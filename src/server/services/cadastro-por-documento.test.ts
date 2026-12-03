@@ -153,6 +153,7 @@ describe("proposta e confirmação", () => {
         tipo: "pf",
         documento: "***982247**",
         cpf: "52998224725",
+        percentual: "",
         existenteId: null,
       },
       {
@@ -161,6 +162,7 @@ describe("proposta e confirmação", () => {
         tipo: "pj",
         documento: "12345678",
         cpf: null,
+        percentual: "",
         existenteId: null,
       },
       {
@@ -169,6 +171,7 @@ describe("proposta e confirmação", () => {
         tipo: "pf",
         documento: "",
         cpf: null,
+        percentual: "",
         existenteId: null,
       },
     ]);
