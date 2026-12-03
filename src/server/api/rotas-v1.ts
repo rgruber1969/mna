@@ -181,7 +181,9 @@ export function registrarRotasV1(api: OpenAPIHono) {
     }),
     (c) => {
       const q = c.req.valid("query");
-      return comAcesso(c, (a) => buscarDocumentos(a, { termo: q.q, dealId: q.negocio ?? null, modo: q.modo })) as never;
+      return comAcesso(c, (a) =>
+        buscarDocumentos(a, { termo: q.q, dealId: q.negocio ?? null, modo: q.modo }),
+      ) as never;
     },
   );
 
