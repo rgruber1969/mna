@@ -373,6 +373,7 @@
       "abrirCadastro": "Abrir o cadastro",
       "erros": {
         "escolhaArquivo": "Escolha um documento em PDF, DOCX ou imagem.",
+        "semTextoParaIa": "O documento não tem texto legível para a IA ler. Use a leitura local ou outro arquivo.",
         "formatoNaoLido": "Só PDF, DOCX e imagens (PNG, JPG, WebP) podem ser lidos. Outros formatos podem ser guardados como anexo no cadastro.",
         "selecaoInvalida": "A seleção enviada não é válida. Leia o documento de novo."
       },

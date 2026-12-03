@@ -10,7 +10,7 @@ import {
 } from "@/app/acoes/cadastro-por-documento";
 import type { Proposta } from "@/server/services/cadastro-por-documento";
 import { formatarCnpj, mascararCpf } from "@/config/documentos";
-import { Aviso, Botao } from "@/components/ui/basicos";
+import { Ajuda, Aviso, Botao } from "@/components/ui/basicos";
 
 type EmpresaSel = Omit<Proposta["empresas"][number], "socios"> & {
   incluir: boolean;
@@ -37,31 +37,47 @@ const entrada =
  * (empresas, sócios e outras pessoas encontradas) e grava só o que marcar.
  * O mesmo formulário guarda o arquivo, para virar anexo na confirmação.
  */
-export function CadastroPorDocumento() {
+export function CadastroPorDocumento({ iaDisponivel = false }: { iaDisponivel?: boolean }) {
   const t = useTranslations("cadastros.porDocumento");
+  const tIa = useTranslations("cadastroPorIa");
+  const tAjuda = useTranslations("leituraPorIa");
   const tAnexo = useTranslations("cadastros.anexos");
   const form = useRef<HTMLFormElement>(null);
   const [pendente, iniciar] = useTransition();
   const [erro, setErro] = useState<string | null>(null);
-  const [lida, setLida] = useState<{ temTexto: boolean; viaOcr: boolean; ocrParcial: boolean } | null>(null);
+  const [lida, setLida] = useState<{
+    temTexto: boolean;
+    viaOcr: boolean;
+    ocrParcial: boolean;
+    leituraPorIa: Proposta["leituraPorIa"];
+  } | null>(null);
+  const [lendoComIa, setLendoComIa] = useState(false);
   const [empresas, setEmpresas] = useState<EmpresaSel[]>([]);
   const [pessoas, setPessoas] = useState<PessoaSel[]>([]);
   const [guardar, setGuardar] = useState(true);
   const [categoria, setCategoria] = useState("outro");
   const [resultado, setResultado] = useState<NonNullable<EstadoDoCadastro>["resultado"] | null>(null);
 
-  const ler = () =>
+  const ler = (comIa = false) =>
     iniciar(async () => {
       setErro(null);
       setResultado(null);
-      const r = await proporCadastroAcao(new FormData(form.current!));
+      setLendoComIa(comIa);
+      const dados = new FormData(form.current!);
+      if (comIa) dados.set("ia", "1");
+      const r = await proporCadastroAcao(dados);
       if (r?.erro || !r?.proposta) {
         setErro(r?.erro ?? null);
         setLida(null);
         return;
       }
       const p = r.proposta;
-      setLida({ temTexto: p.temTexto, viaOcr: p.viaOcr, ocrParcial: p.ocrParcial });
+      setLida({
+        temTexto: p.temTexto,
+        viaOcr: p.viaOcr,
+        ocrParcial: p.ocrParcial,
+        leituraPorIa: p.leituraPorIa,
+      });
       setCategoria(p.categoriaSugerida);
       setEmpresas(
         p.empresas.map((e) => ({
@@ -141,14 +157,30 @@ export function CadastroPorDocumento() {
         onChange={() => setLida(null)}
         className="text-muted file:border-border file:bg-background file:text-primary mb-4 block text-xs file:mr-4 file:rounded-md file:border file:px-3 file:py-1.5 file:text-sm file:font-medium"
       />
-      <Botao type="button" onClick={ler} disabled={pendente}>
-        {pendente && !lida ? t("lendo") : t("ler")}
-      </Botao>
+      <div className="flex flex-wrap items-center gap-3">
+        <Botao type="button" onClick={() => ler(false)} disabled={pendente}>
+          {pendente && !lida && !lendoComIa ? t("lendo") : t("ler")}
+        </Botao>
+        {iaDisponivel && (
+          <button
+            type="button"
+            onClick={() => ler(true)}
+            disabled={pendente}
+            className="border-primary text-primary rounded-md border px-4 py-2 text-sm font-medium disabled:opacity-60"
+          >
+            {pendente && lendoComIa ? tIa("lendo") : tIa("ler")}
+          </button>
+        )}
+        <Ajuda texto={tAjuda("ajuda")} />
+      </div>
 
       {lida && (
         <section aria-label={t("proposta")} className="border-border mt-6 border-t pt-4">
           {!lida.temTexto && <Aviso>{t("semTexto")}</Aviso>}
           {lida.viaOcr && <Aviso>{t(lida.ocrParcial ? "viaOcrParcial" : "viaOcr")}</Aviso>}
+          {lida.leituraPorIa && (
+            <Aviso tipo={lida.leituraPorIa === "usada" ? "ok" : "erro"}>{tIa(lida.leituraPorIa)}</Aviso>
+          )}
           {lida.temTexto && nada && <p className="text-muted text-sm">{t("nadaEncontrado")}</p>}
 
           {empresas.map((e, i) => (
@@ -229,6 +261,7 @@ export function CadastroPorDocumento() {
                           <span className="text-muted block text-xs">
                             {[
                               s.qualificacao,
+                              s.percentual && tIa("participacao", { percentual: s.percentual }),
                               s.tipo === "pj" && t("empresaSocia"),
                               s.cpf && `CPF ${mascararCpf(s.cpf)}`,
                             ]
@@ -250,10 +283,10 @@ export function CadastroPorDocumento() {
               <legend className="px-1 text-sm font-medium">{t("outrasPessoas")}</legend>
               <ul className="space-y-2">
                 {pessoas.map((p, i) => (
-                  <li key={p.cpf} className="flex items-start gap-2">
+                  <li key={`${p.cpf}-${i}`} className="flex items-start gap-2">
                     <input
                       type="checkbox"
-                      aria-label={t("incluirPessoa", { cpf: mascararCpf(p.cpf) })}
+                      aria-label={t("incluirPessoa", { cpf: p.cpf ? mascararCpf(p.cpf) : p.nome })}
                       checked={p.incluir}
                       disabled={!!p.existenteId}
                       onChange={(x) => mudarPessoa(i, { incluir: x.target.checked })}
@@ -264,13 +297,20 @@ export function CadastroPorDocumento() {
                         <input
                           className={entrada}
                           placeholder={t("nomeDaPessoa")}
-                          aria-label={t("nomeDaPessoaCpf", { cpf: mascararCpf(p.cpf) })}
+                          aria-label={t("nomeDaPessoaCpf", { cpf: p.cpf ? mascararCpf(p.cpf) : p.nome })}
                           value={p.nome}
                           onChange={(x) => mudarPessoa(i, { nome: x.target.value })}
                         />
                       )}
                       <span className="text-muted block text-xs">
-                        CPF {mascararCpf(p.cpf)} {p.existenteId && `· ${t("jaCadastrada")}`}
+                        {[
+                          p.cpf && `CPF ${mascararCpf(p.cpf)}`,
+                          p.cargo,
+                          p.percentual && tIa("participacao", { percentual: p.percentual }),
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}{" "}
+                        {p.existenteId && `· ${t("jaCadastrada")}`}
                       </span>
                     </span>
                   </li>

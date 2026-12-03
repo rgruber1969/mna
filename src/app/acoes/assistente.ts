@@ -39,3 +39,10 @@ export async function salvarIaExternaAcao(ligada: boolean): Promise<{ erro?: str
   const r = await salvarIaExterna(await obterAcesso(new Headers(await headers())), ligada);
   return "erro" in r ? { erro: await traduzirErro(r) } : {};
 }
+
+/** Configurações → Inteligência artificial: liga ou desliga a leitura por IA no cadastro por documento (ADR-0030). */
+export async function salvarLeituraPorIaAcao(ligada: boolean): Promise<{ erro?: string }> {
+  const { salvarLeituraPorIa } = await import("@/server/services/assistente-ia");
+  const r = await salvarLeituraPorIa(await obterAcesso(new Headers(await headers())), ligada);
+  return "erro" in r ? { erro: await traduzirErro(r) } : {};
+}
