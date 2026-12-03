@@ -18,13 +18,14 @@ import { tarefasDoNegocio } from "./tarefas";
 import {
   chaveDaIaConfigurada,
   ContadorDeUso,
+  configuracaoEfetivaDaIa,
   limiteDiarioDaIa,
   modeloDaIa,
   registrarUsoDaIa,
   usosDeHoje,
 } from "./uso-da-ia";
 
-export { chaveDaIaConfigurada, limiteDiarioDaIa, MODELO_PADRAO, modeloDaIa } from "./uso-da-ia";
+export { chaveDaIaConfigurada, MODELO_PADRAO } from "./uso-da-ia";
 
 /**
  * Motor externo (IA) do "Pergunte ao sistema", etapa 1 (ADR-0023).
@@ -370,7 +371,8 @@ export async function perguntarComIa(
   if (!chaveDaIaConfigurada() && !opcoes.chamar) return { semIa: "semChave" };
   const [t] = await banco().select({ ia: tenant.iaExterna }).from(tenant).where(eq(tenant.id, a.tenant.id));
   if (!t?.ia) return { semIa: "desligada" };
-  if (!opcoes.ignorarLimite && (await usosDeHoje(a)) >= limiteDiarioDaIa()) return { semIa: "limite" };
+  if (!opcoes.ignorarLimite && (await usosDeHoje(a)) >= (await limiteDiarioDaIa(a.tenant.id)))
+    return { semIa: "limite" };
 
   const quadro = await quadroDeNegocios(a, { situacao: "abertos" }).catch(() => null);
   const ctx: Contexto = { a, apelidos: new Apelidos(), cartoes: quadro?.cartoes ?? [], vistos: new Map() };
@@ -382,7 +384,7 @@ export async function perguntarComIa(
   }
   const enviada = ctx.apelidos.substituirConhecidos(mascararPergunta(pergunta));
   const chamar = opcoes.chamar ?? chamadaPadraoDaIa;
-  const modelo = modeloDaIa();
+  const modelo = await modeloDaIa(a.tenant.id);
   const uso = new ContadorDeUso(modelo);
   let ok = false;
   const usadas: string[] = [];
@@ -476,16 +478,23 @@ export type ConfiguracaoDaIa = {
   modelo: string;
   limiteDiario: number;
   usadasHoje: number;
+  /** Console: contrato de tratamento de dados com o provedor assinado (ADR-0030). */
+  contratoAssinado: boolean;
+  /** Leitura por IA no cadastro por documento ligada pelo administrador (ADR-0030). */
+  leituraNoCadastro: boolean;
 };
 
 export async function configuracaoDaIa(acesso: Acesso | null): Promise<ConfiguracaoDaIa> {
   const a = exigirAdministrador(acesso);
   const [t] = await banco().select({ ia: tenant.iaExterna }).from(tenant).where(eq(tenant.id, a.tenant.id));
+  const efetiva = await configuracaoEfetivaDaIa(a.tenant.id);
   return {
     ligada: Boolean(t?.ia),
     chaveConfigurada: chaveDaIaConfigurada(),
-    modelo: modeloDaIa(),
-    limiteDiario: limiteDiarioDaIa(),
+    modelo: efetiva.modelo,
+    limiteDiario: efetiva.limiteDiario,
+    contratoAssinado: efetiva.contratoAssinado,
+    leituraNoCadastro: efetiva.leituraNoCadastro,
     usadasHoje: await usosDeHoje(a),
   };
 }
@@ -498,6 +507,24 @@ export async function salvarIaExterna(
   const a = exigirAdministrador(acesso);
   await banco().update(tenant).set({ iaExterna: ligada }).where(eq(tenant.id, a.tenant.id));
   await auditar(a, "tenant.ia_externa", "tenant", a.tenant.id, { ligada });
+  return { ok: true };
+}
+
+/**
+ * Liga ou desliga a leitura por IA no cadastro por documento (ADR-0030, regra 5).
+ * Só o administrador, e só com o contrato marcado como assinado no console. Auditado.
+ */
+export async function salvarLeituraPorIa(
+  acesso: Acesso | null,
+  ligada: boolean,
+): Promise<{ ok: true } | ErroDeServico> {
+  const a = exigirAdministrador(acesso);
+  if (ligada) {
+    const efetiva = await configuracaoEfetivaDaIa(a.tenant.id);
+    if (!efetiva.contratoAssinado) return { erro: "leituraPorIa.erros.semContrato" };
+  }
+  await banco().update(tenant).set({ iaLeituraCadastro: ligada }).where(eq(tenant.id, a.tenant.id));
+  await auditar(a, "tenant.ia_leitura_cadastro", "tenant", a.tenant.id, { ligada });
   return { ok: true };
 }
 

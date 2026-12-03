@@ -10,7 +10,9 @@ import { tipoRealDoArquivo, verificarArquivo } from "./antivirus";
 import { consultarCnpj } from "./consultas-publicas";
 import { indiceCego } from "./cripto/cripto";
 import { auditar, completarEmpresa, criarEmpresa, empresaParecidaSemCnpj } from "./empresas";
-import { lerDocumento, lerTexto, normalizarNome } from "./leitor-de-documentos";
+import { lerTexto, normalizarNome, textoDoPdf } from "./leitor-de-documentos";
+import { combinarComLeituraDaIa, lerCadastroComIa } from "./leitura-por-ia";
+import type { ChamadaDaIa } from "./assistente-ia";
 import { textoDoDocumento } from "./texto-de-documento";
 import { ehImagem, lerComOcr, LIMITE_DE_PAGINAS_OCR_NA_TELA } from "@/server/arquivos/ocr";
 import { adicionarVinculo, criarPessoa, nomeProprio, pessoaVazia, vinculoDaQualificacao } from "./pessoas";
@@ -37,6 +39,8 @@ export type SocioProposto = {
   documento: string;
   /** CPF completo, quando encontrado no texto e compatível com o quadro público. */
   cpf: string | null;
+  /** Participação no capital (só o número), quando a leitura por IA a encontrou; vazio se não. */
+  percentual: string;
   existenteId: string | null;
 };
 
@@ -62,7 +66,15 @@ export type EmpresaProposta = {
   socios: SocioProposto[];
 };
 
-export type PessoaProposta = { cpf: string; nome: string; existenteId: string | null };
+export type PessoaProposta = {
+  /** CPF do texto; vazio quando a leitura por IA achou a pessoa sem CPF. */
+  cpf: string;
+  nome: string;
+  existenteId: string | null;
+  /** Cargo e participação lidos pela IA (só para conferir na tela). */
+  cargo?: string;
+  percentual?: string;
+};
 
 export type Proposta = {
   temTexto: boolean;
@@ -74,6 +86,8 @@ export type Proposta = {
   empresas: EmpresaProposta[];
   /** CPFs do texto que não correspondem a nenhum sócio do quadro público. */
   pessoas: PessoaProposta[];
+  /** Leitura por IA (ADR-0030): null = não pedida; "usada" = aplicada; senão ficou a leitura local. */
+  leituraPorIa: null | "usada" | "falhou" | "limite";
 };
 
 const uuidOuNulo = z.uuid().nullable();
@@ -109,6 +123,7 @@ async function pessoasPorNome(a: AcessoTenant) {
 export async function proporCadastro(
   acesso: Acesso | null,
   arquivo: { nome: string; conteudo: Uint8Array },
+  opcoes: { comIa?: boolean; chamarIa?: ChamadaDaIa } = {},
 ): Promise<Proposta | ErroDeServico> {
   const a = await exigirPermissao(acesso, "empresas", "criar");
   if (arquivo.conteudo.length === 0) return { erro: "cadastros.porDocumento.erros.escolhaArquivo" };
@@ -121,11 +136,13 @@ export async function proporCadastro(
     return { erro: "cadastros.anexos.erros.bloqueado" };
 
   // DOCX: texto do XML de dentro do arquivo (leitor seguro de ZIP); arquivo corrompido = sem texto.
-  let leitura = ehPdf
-    ? await lerDocumento(arquivo.conteudo)
+  let texto = ehPdf
+    ? await textoDoPdf(arquivo.conteudo)
     : ehDocx
-      ? lerTexto((await textoDoDocumento(arquivo.conteudo, tipo!).catch(() => null)) ?? "")
-      : lerTexto("");
+      ? ((await textoDoDocumento(arquivo.conteudo, tipo!).catch(() => null)) ?? "")
+      : "";
+  let leitura = lerTexto(texto);
+  let paginasOcr: number | null = null;
   // Imagem, ou PDF sem camada de texto (escaneado): OCR local na hora (ADR-0029). A proposta
   // sempre passa pela conferência de quem envia, que é o que cobre os erros de leitura.
   let viaOcr = false;
@@ -135,7 +152,38 @@ export async function proporCadastro(
     if (!("erro" in o)) {
       viaOcr = true;
       ocrParcial = o.paginasLidas < o.paginasTotal;
-      leitura = lerTexto(o.texto);
+      paginasOcr = o.paginasLidas;
+      texto = o.texto;
+      leitura = lerTexto(texto);
+    }
+  }
+  // Leitura por IA (ADR-0030): texto com identificadores mascarados; a resposta só complementa a
+  // proposta, que passa pela mesma conferência. Sem contrato/liga recusa; se falhar, fica a local.
+  let leituraPorIa: Proposta["leituraPorIa"] = null;
+  let cargosPorNome = new Map<string, { cargo: string; percentual: string }>();
+  let semCpfDaIa: { nome: string; cargo: string; percentual: string }[] = [];
+  if (opcoes.comIa) {
+    if (!leitura.temTexto) return { erro: "cadastros.porDocumento.erros.semTextoParaIa" };
+    const ia = await lerCadastroComIa(
+      a,
+      {
+        texto,
+        formato: ehPdf ? "pdf" : ehDocx ? "docx" : "imagem",
+        categoria: leitura.categoriaSugerida,
+        paginas: paginasOcr,
+      },
+      { chamar: opcoes.chamarIa },
+    );
+    if ("semIa" in ia) {
+      if (ia.semIa === "semContrato" || ia.semIa === "desligada")
+        return { erro: "leituraPorIa.erros.desligada" };
+      leituraPorIa = ia.semIa === "limite" ? "limite" : "falhou";
+    } else {
+      const c = combinarComLeituraDaIa(leitura, ia);
+      leitura = c.leitura;
+      cargosPorNome = c.porNome;
+      semCpfDaIa = c.semCpf;
+      leituraPorIa = "usada";
     }
   }
   const [porCpf, porNome] = await Promise.all([
@@ -146,6 +194,7 @@ export async function proporCadastro(
     pessoasPorNome(a),
   ]);
   const usados = new Set<string>();
+  const nomesDeSocios = new Set<string>();
 
   const empresas: EmpresaProposta[] = [];
   for (const cnpj of leitura.cnpjs.slice(0, 10)) {
@@ -168,6 +217,7 @@ export async function proporCadastro(
           tipo: "pj",
           documento: s.documentoParcial,
           cpf: null,
+          percentual: "",
           existenteId: ja?.id ?? null,
         });
         continue;
@@ -186,12 +236,15 @@ export async function proporCadastro(
         leitura.cpfs.find((c) => s.documentoParcial && cpfCompativel(c.cpf, s.documentoParcial));
       if (doTexto) usados.add(doTexto.cpf);
       const cpf = doTexto?.cpf ?? null;
+      const daIa = cargosPorNome.get(normalizarNome(s.nome));
+      nomesDeSocios.add(normalizarNome(s.nome));
       return {
         nome: nomeProprio(s.nome),
-        qualificacao: s.qualificacao,
+        qualificacao: s.qualificacao || daIa?.cargo || "",
         tipo: s.tipo,
         documento: s.documentoParcial,
         cpf,
+        percentual: daIa?.percentual ?? "",
         existenteId: (cpf && porCpf.get(cpf)) || porNome.get(normalizarNome(s.nome)) || null,
       };
     }
@@ -219,11 +272,29 @@ export async function proporCadastro(
   const pessoas: PessoaProposta[] = leitura.cpfs
     .filter((c) => !usados.has(c.cpf))
     .slice(0, 30)
-    .map((c) => ({
-      cpf: c.cpf,
-      nome: c.nomeProximo ? nomeProprio(c.nomeProximo) : "",
-      existenteId: porCpf.get(c.cpf) ?? null,
-    }));
+    .map((c) => {
+      const daIa = c.nomeProximo ? cargosPorNome.get(normalizarNome(c.nomeProximo)) : undefined;
+      return {
+        cpf: c.cpf,
+        nome: c.nomeProximo ? nomeProprio(c.nomeProximo) : "",
+        existenteId: porCpf.get(c.cpf) ?? null,
+        ...(daIa ? { cargo: daIa.cargo, percentual: daIa.percentual } : {}),
+      };
+    });
+  // Pessoas que a IA achou sem CPF e que não são sócias do quadro público nem já listadas.
+  const nomesListados = new Set(pessoas.map((p) => normalizarNome(p.nome)));
+  for (const p of semCpfDaIa) {
+    const n = normalizarNome(p.nome);
+    if (pessoas.length >= 30 || nomesDeSocios.has(n) || nomesListados.has(n)) continue;
+    nomesListados.add(n);
+    pessoas.push({
+      cpf: "",
+      nome: nomeProprio(p.nome),
+      existenteId: porNome.get(n) ?? null,
+      cargo: p.cargo,
+      percentual: p.percentual,
+    });
+  }
 
   await auditar(a, "documento.lido", "tenant", a.tenant.id, {
     empresas: empresas.length,
@@ -236,6 +307,7 @@ export async function proporCadastro(
     categoriaSugerida: leitura.categoriaSugerida,
     empresas,
     pessoas,
+    leituraPorIa,
   };
 }
 
@@ -273,6 +345,7 @@ const SelecaoSchema = z.object({
               tipo: z.enum(["pf", "pj", "estrangeiro"]).default("pf"),
               documento: z.string().max(20).default(""),
               cpf: z.string().nullable(),
+              percentual: z.string().max(10).default(""),
             }),
           )
           .max(50),
@@ -280,7 +353,16 @@ const SelecaoSchema = z.object({
     )
     .max(10),
   pessoas: z
-    .array(z.object({ incluir: z.boolean(), existenteId: uuidOuNulo, nome: Texto, cpf: z.string() }))
+    .array(
+      z.object({
+        incluir: z.boolean(),
+        existenteId: uuidOuNulo,
+        nome: Texto,
+        cpf: z.string(),
+        cargo: Texto.optional(),
+        percentual: Texto.optional(),
+      }),
+    )
     .max(30),
   anexo: z.object({ guardar: z.boolean(), categoria: z.string() }),
 });
@@ -417,7 +499,7 @@ export async function confirmarCadastro(
         empresaId,
         tipoId: socio.id,
         cargo: sc.qualificacao,
-        percentual: "",
+        percentual: sc.percentual,
       });
       if ("erro" in v) r.falhas.push({ item: sc.nome, erro: v });
       else r.vinculosCriados++;

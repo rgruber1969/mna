@@ -1,7 +1,7 @@
 import { and, eq, gte, sql } from "drizzle-orm";
 import { CONSULTADO_EM, custoEstimado, type Tokens } from "@/config/precos-da-ia";
-import { comTenant } from "@/server/db/cliente";
-import { usoDaIa } from "@/server/db/esquema";
+import { banco, comTenant } from "@/server/db/cliente";
+import { configuracaoDaIaPlataforma, tenant, usoDaIa } from "@/server/db/esquema";
 import { exigirTenant, type Acesso, type AcessoTenant } from "./acesso";
 import { hojeEmSaoPaulo } from "./negocios-andamento";
 
@@ -18,16 +18,64 @@ import { hojeEmSaoPaulo } from "./negocios-andamento";
 export const MODELO_PADRAO = "claude-opus-5-5";
 const LIMITE_DIARIO_PADRAO = 100;
 
-export const modeloDaIa = () => process.env.IA_MODELO?.trim() || MODELO_PADRAO;
-/** Usos da IA por dia, por tenant (perguntas + propostas de OnePager). */
-export const limiteDiarioDaIa = () => {
+/** Reserva: variável de ambiente, depois o padrão do código. */
+export const modeloDeReserva = () => process.env.IA_MODELO?.trim() || MODELO_PADRAO;
+export const limiteDeReserva = () => {
   const n = Number(process.env.IA_LIMITE_DIARIO);
   return Number.isInteger(n) && n > 0 ? n : LIMITE_DIARIO_PADRAO;
 };
+
+export type ConfiguracaoEfetiva = {
+  modelo: string;
+  limiteDiario: number;
+  /** De onde veio cada valor, para o console explicar. */
+  origemDoModelo: "tenant" | "console" | "ambiente";
+  origemDoLimite: "tenant" | "console" | "ambiente";
+  contratoAssinado: boolean;
+  leituraNoCadastro: boolean;
+};
+
+/**
+ * Modelo e limite efetivos do tenant (decisão menor "Modelo e limite da IA",
+ * 2026-12-03): exceção do tenant → padrão do console → variável de ambiente →
+ * padrão do código.
+ */
+export async function configuracaoEfetivaDaIa(tenantId: string): Promise<ConfiguracaoEfetiva> {
+  const [[t], [p]] = await Promise.all([
+    banco()
+      .select({
+        modelo: tenant.iaModelo,
+        limite: tenant.iaLimiteDiario,
+        contrato: tenant.iaContratoAssinado,
+        leitura: tenant.iaLeituraCadastro,
+      })
+      .from(tenant)
+      .where(eq(tenant.id, tenantId)),
+    banco()
+      .select({ modelo: configuracaoDaIaPlataforma.modelo, limite: configuracaoDaIaPlataforma.limiteDiario })
+      .from(configuracaoDaIaPlataforma)
+      .where(eq(configuracaoDaIaPlataforma.id, 1)),
+  ]);
+  const modelo = t?.modelo || p?.modelo || null;
+  const limite = t?.limite || p?.limite || null;
+  return {
+    modelo: modelo ?? modeloDeReserva(),
+    limiteDiario: limite ?? limiteDeReserva(),
+    origemDoModelo: t?.modelo ? "tenant" : p?.modelo ? "console" : "ambiente",
+    origemDoLimite: t?.limite ? "tenant" : p?.limite ? "console" : "ambiente",
+    contratoAssinado: Boolean(t?.contrato),
+    leituraNoCadastro: Boolean(t?.leitura),
+  };
+}
+
+export const modeloDaIa = async (tenantId: string) => (await configuracaoEfetivaDaIa(tenantId)).modelo;
+/** Usos da IA por dia, por tenant (todas as funcionalidades). */
+export const limiteDiarioDaIa = async (tenantId: string) =>
+  (await configuracaoEfetivaDaIa(tenantId)).limiteDiario;
 /** A chave do provedor está configurada no servidor (nunca é mostrada). */
 export const chaveDaIaConfigurada = () => Boolean(process.env.ANTHROPIC_API_KEY?.trim());
 
-export type FuncionalidadeDaIa = "assistente" | "onepager";
+export type FuncionalidadeDaIa = "assistente" | "onepager" | "leitura_cadastro";
 
 /** Campos de `usage` devolvidos pela API (os de cache podem vir nulos). */
 export type UsoDaApi = {
@@ -157,7 +205,8 @@ export type ConsumoDaIa =
  */
 export async function consumoDaIa(acesso: Acesso | null): Promise<ConsumoDaIa> {
   const a = exigirTenant(acesso);
-  const limiteDiario = limiteDiarioDaIa();
+  const efetiva = await configuracaoEfetivaDaIa(a.tenant.id);
+  const limiteDiario = efetiva.limiteDiario;
   if (!a.administrador) {
     return {
       administrador: false,
@@ -170,7 +219,7 @@ export async function consumoDaIa(acesso: Acesso | null): Promise<ConsumoDaIa> {
     administrador: true,
     limiteDiario,
     restamHoje: Math.max(0, limiteDiario - hoje.usos),
-    modelo: modeloDaIa(),
+    modelo: efetiva.modelo,
     hoje,
     mes,
     precosConsultadosEm: CONSULTADO_EM,

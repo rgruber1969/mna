@@ -80,7 +80,8 @@
     "semOutrasAplicacoes": "Nenhuma outra aplicação disponível por enquanto.",
     "aplicacoes": {},
     "perguntarAoSistema": "Perguntar ao sistema: “{pergunta}”",
-    "loginSocial": "Login Google e Microsoft"
+    "loginSocial": "Login Google e Microsoft",
+    "ia": "Inteligência artificial"
   },
   "notificacoes": {
     "titulo": "Notificações",

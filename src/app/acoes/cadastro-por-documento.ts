@@ -25,7 +25,9 @@ export type EstadoDaProposta = { erro?: string; proposta?: Proposta } | undefine
 
 export async function proporCadastroAcao(f: FormData): Promise<EstadoDaProposta> {
   const arquivo = await arquivoDe(f);
-  const r = await proporCadastro(await acesso(), arquivo ?? { nome: "", conteudo: new Uint8Array() });
+  const r = await proporCadastro(await acesso(), arquivo ?? { nome: "", conteudo: new Uint8Array() }, {
+    comIa: f.get("ia") === "1",
+  });
   return "erro" in r ? { erro: await traduzirErro(r) } : { proposta: r };
 }
 

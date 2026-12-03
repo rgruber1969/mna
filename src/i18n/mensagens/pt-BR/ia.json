@@ -1,0 +1,60 @@
+{
+  "consoleIa": {
+    "titulo": "Inteligência artificial",
+    "sobre": "Modelo e limite diário de usos da IA externa de todos os escritórios, com exceção por escritório, e a chave do contrato de tratamento de dados com o provedor, que libera a leitura por IA no cadastro por documento. Só o console altera; toda mudança é auditada.",
+    "semChave": "A chave do provedor de IA não está configurada no servidor (variável ANTHROPIC_API_KEY): nenhuma funcionalidade de IA responde até ela ser configurada.",
+    "padrao": {
+      "titulo": "Padrão de todos os escritórios",
+      "modelo": "Modelo padrão",
+      "usarReserva": "Usar o da reserva ({modelo})",
+      "limite": "Limite diário padrão (usos por escritório por dia)",
+      "limiteReserva": "Reserva: {limite}"
+    },
+    "tenant": {
+      "titulo": "Por escritório",
+      "sobre": "Deixe o modelo e o limite vazios para usar o padrão. A chave do contrato começa desligada: enquanto estiver desligada, o escritório não consegue ligar a leitura por IA no cadastro e nenhum documento vai ao provedor.",
+      "modelo": "Modelo (exceção)",
+      "modeloDe": "Modelo de {nome}",
+      "limite": "Limite diário (exceção)",
+      "limiteDe": "Limite diário de {nome}",
+      "usarPadrao": "Usar o padrão",
+      "contrato": "Contrato de tratamento de dados com o provedor assinado",
+      "leituraLigada": "A leitura por IA no cadastro está ligada pelo administrador do escritório.",
+      "leituraDesligada": "A leitura por IA no cadastro está desligada no escritório. Desligar o contrato desliga a leitura."
+    },
+    "nenhumTenant": "Nenhum escritório cadastrado.",
+    "salvando": "Salvando…",
+    "salvar": "Salvar",
+    "salvo": "Configuração salva.",
+    "erros": {
+      "modelo": "Modelo inválido: escolha um da lista.",
+      "limite": "Limite inválido: informe um número inteiro de 1 a 100000, ou deixe vazio.",
+      "tenant": "Escritório não encontrado.",
+      "dados": "Dados inválidos."
+    }
+  },
+  "leituraPorIa": {
+    "titulo": "Leitura por IA no cadastro por documento",
+    "explicacao": "Com a leitura por IA ligada, o cadastro por documento ganha a opção \"Ler com IA\", que entende melhor nomes, cargos e participações em contratos e documentos. O resultado volta para a mesma tela de conferência e nada é gravado sem a sua confirmação.",
+    "ligada": "Leitura por IA ligada neste escritório",
+    "desligada": "Leitura por IA desligada neste escritório",
+    "confirmarLigar": "Ligar a leitura por IA? Ao usar \"Ler com IA\", o texto do documento (com CPF, RG, CNH, passaporte, título de eleitor, e-mail, telefone, endereço e dados bancários tapados) é enviado ao provedor de IA, fora do Brasil. Nomes, cargos e participações vão no texto.",
+    "bloqueadaPeloConsole": "Bloqueada: o contrato de tratamento de dados com o provedor ainda não foi marcado como assinado pela RGRUBER. Enquanto isso, nada do cadastro sai para a IA; o cadastro por documento continua pela leitura local.",
+    "semChave": "A chave do provedor de IA não está configurada no servidor: a opção \"Ler com IA\" não aparece até ela ser configurada.",
+    "ajuda": "O que é enviado: o texto do documento (extraído no servidor ou lido por OCR, nunca o arquivo nem a imagem), com CPF, RG, CNH, passaporte, título de eleitor, e-mail, telefone, endereço com número e dados bancários trocados por marcadores como [CPF_1]. Nomes de pessoas, cargos e participações vão, porque a IA precisa deles para entender o documento. O CNPJ das empresas não é tapado (dado público).\n\nPor que só liga depois do contrato: nomes ainda saem para o provedor, e isso só é liberado para clientes depois do contrato de tratamento de dados e da revisão jurídica. Enquanto a chave do contrato estiver desligada no console, nada sai.\n\nAlternativa: esperar o contrato e continuar com a leitura local, que não envia nada para fora.\n\nA resposta é só uma proposta: você confere campo a campo antes de gravar. Cada leitura conta no limite diário de IA do escritório.",
+    "erros": {
+      "desligada": "A leitura por IA não está ligada neste escritório.",
+      "semContrato": "A leitura por IA só pode ser ligada depois que a RGRUBER marcar, no console, o contrato de tratamento de dados com o provedor como assinado."
+    }
+  },
+  "cadastroPorIa": {
+    "ler": "Ler com IA",
+    "lendo": "Lendo com IA…",
+    "ajudaTitulo": "Ler com IA",
+    "usada": "Leitura por IA aplicada: confira cada campo, a IA pode errar nomes, cargos e participações.",
+    "falhou": "Não foi possível ler com IA agora; a leitura local foi mantida. Confira os campos normalmente.",
+    "limite": "O limite diário de usos da IA do escritório foi atingido; a leitura local foi mantida.",
+    "participacao": "Participação {percentual}%",
+    "semTexto": "O documento não tem texto legível para a IA."
+  }
+}

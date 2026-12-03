@@ -51,6 +51,9 @@ export async function Cabecalho({
             <Link href="/referencias-de-mercado" className="text-primary font-medium">
               {tr("link")}
             </Link>
+            <Link href="/inteligencia-artificial" className="text-primary font-medium">
+              {t("ia")}
+            </Link>
             <Link href="/login-google-microsoft" className="text-primary font-medium">
               {t("loginSocial")}
             </Link>
