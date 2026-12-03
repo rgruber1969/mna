@@ -167,16 +167,21 @@ export function registrarRotasV1(api: OpenAPIHono) {
       method: "get",
       path: "/v1/busca/documentos",
       tags: ["Documentos"],
-      summary: "Busca de documentos por nome ou conteúdo (só o que a chave vê)",
+      summary:
+        "Busca de documentos por nome, conteúdo ou assunto (só o que a chave vê); modo: palavra (padrão), assunto ou ambos",
       security: seguranca,
       request: {
-        query: z.object({ q: z.string().min(2).max(200), negocio: z.uuid().optional() }),
+        query: z.object({
+          q: z.string().min(2).max(200),
+          negocio: z.uuid().optional(),
+          modo: z.enum(["palavra", "assunto", "ambos"]).optional(),
+        }),
       },
       responses: respostas("Resultados"),
     }),
     (c) => {
       const q = c.req.valid("query");
-      return comAcesso(c, (a) => buscarDocumentos(a, { termo: q.q, dealId: q.negocio ?? null })) as never;
+      return comAcesso(c, (a) => buscarDocumentos(a, { termo: q.q, dealId: q.negocio ?? null, modo: q.modo })) as never;
     },
   );
 
