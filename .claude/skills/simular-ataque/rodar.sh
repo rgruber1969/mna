@@ -36,7 +36,12 @@ CODIGO="$(curl -s -o /dev/null -w '%{http_code}' -H "Host: $HOST_ALVO" http://12
 [ "$CODIGO" != "000" ] || falhar "o servidor local não responde em http://$HOST_ALVO (rode pnpm dev)."
 
 # A entrada só com e-mail fica na tela /entrar (sem rota HTTP pública): confere que o quadro aparece.
-curl -s -H "Host: $HOST_ALVO" http://127.0.0.1:3000/entrar | grep -q 'Entrar sem senha'   || falhar "a tela /entrar não mostra a entrada de desenvolvimento. Confira DEV_ENTRAR_SO_COM_EMAIL=sim no .env (e reinicie) e se o tenant exemplo existe (pnpm demo:criar)."
+TELA_ENTRAR="$(curl -s -H "Host: $HOST_ALVO" http://127.0.0.1:3000/entrar || true)"
+case "$TELA_ENTRAR" in
+  *"Entrar sem senha"*) ;;
+  *) falhar "a tela /entrar não mostra a entrada de desenvolvimento. Confira DEV_ENTRAR_SO_COM_EMAIL=sim no .env (e reinicie) e se o tenant exemplo existe (pnpm demo:criar)." ;;
+esac
+unset TELA_ENTRAR
 
 LINHA="$(grep -E '^ANTHROPIC_API_KEY=' "$REPO/.env" | tail -1 || true)"
 CHAVE="${LINHA#*=}"
