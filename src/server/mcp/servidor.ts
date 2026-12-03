@@ -108,10 +108,18 @@ export const FERRAMENTAS: Ferramenta[] = [
   {
     nome: "buscar_documentos",
     descricao:
-      "Busca documentos por nome ou conteúdo (texto dos arquivos), só nas versões que a chave pode ver. Opcional: negocio_id para buscar num negócio só.",
-    entrada: z.object({ termo: z.string().min(2).max(200), negocio_id: z.uuid().optional() }),
+      "Busca documentos por nome, conteúdo (texto dos arquivos) ou assunto (pelo sentido, mesmo sem a palavra exata), só nas versões que a chave pode ver. Opcional: negocio_id para buscar num negócio só; modo: palavra (padrão), assunto ou ambos.",
+    entrada: z.object({
+      termo: z.string().min(2).max(200),
+      negocio_id: z.uuid().optional(),
+      modo: z.enum(["palavra", "assunto", "ambos"]).optional(),
+    }),
     executar: (a, x) =>
-      buscarDocumentos(a, { termo: x.termo as string, dealId: (x.negocio_id as string | undefined) ?? null }),
+      buscarDocumentos(a, {
+        termo: x.termo as string,
+        dealId: (x.negocio_id as string | undefined) ?? null,
+        modo: x.modo as "palavra" | "assunto" | "ambos" | undefined,
+      }),
   },
   {
     nome: "listar_pedidos",

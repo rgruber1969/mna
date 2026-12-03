@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { Fragment, Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { obterAcesso } from "@/server/services/acesso";
-import { buscarDocumentos } from "@/server/services/busca-de-documentos";
+import { buscarDocumentos, type ModoDeBusca } from "@/server/services/busca-de-documentos";
 import { paginaDeNegocios } from "@/server/services/negocios";
 import { traduzirErro } from "@/i18n/servidor";
 import { EstruturaDoTenant } from "@/components/acesso/cabecalho";
@@ -31,19 +31,19 @@ function Trecho({ texto }: { texto: string }) {
 }
 
 /** Busca de documentos (item 35; ADR-0022): geral ou num negócio, só o que a pessoa vê. */
-async function Painel({ pedido }: { pedido: Promise<{ q: string; negocio: string }> }) {
+async function Painel({ pedido }: { pedido: Promise<{ q: string; negocio: string; modo: ModoDeBusca }> }) {
   await connection();
   const acesso = await obterAcesso(new Headers(await headers()));
   if (acesso?.area !== "tenant") redirect("/entrar");
   const portao = portaoDeDoisFatores(acesso);
   if (portao) return portao;
-  const { q, negocio } = await pedido;
+  const { q, negocio, modo } = await pedido;
   const t = await getTranslations("busca");
   const [negocios, r] = await Promise.all([
     paginaDeNegocios(acesso, {}, { pagina: 1, porPagina: 100, ordem: "numero", direcao: "asc" })
       .then((p) => p.itens)
       .catch(() => []),
-    q.trim() ? buscarDocumentos(acesso, { termo: q, dealId: negocio || null }) : null,
+    q.trim() ? buscarDocumentos(acesso, { termo: q, dealId: negocio || null, modo }) : null,
   ]);
   const erro = r && "erro" in r ? await traduzirErro(r) : null;
   const resultados = r && "resultados" in r ? r.resultados : null;
@@ -69,6 +69,14 @@ async function Painel({ pedido }: { pedido: Promise<{ q: string; negocio: string
                 ))}
               </select>
             </label>
+            <label>
+              <span className="text-text mb-1 block text-sm font-medium">{t("modo")}</span>
+              <select name="modo" defaultValue={modo} className={campo}>
+                <option value="palavra">{t("modoPalavra")}</option>
+                <option value="assunto">{t("modoAssunto")}</option>
+                <option value="ambos">{t("modoAmbos")}</option>
+              </select>
+            </label>
             <button
               type="submit"
               className="bg-primary text-primary-foreground rounded-md px-4 py-2 text-sm font-medium"
@@ -76,7 +84,8 @@ async function Painel({ pedido }: { pedido: Promise<{ q: string; negocio: string
               {t("buscar")}
             </button>
           </form>
-          <p className="text-muted mb-4 text-xs">{t("ajudaSintaxe")}</p>
+          <p className="text-muted mb-1 text-xs">{t("ajudaModo")}</p>
+          <p className="text-muted mb-4 text-xs">{modo === "palavra" ? t("ajudaSintaxe") : t("ajudaAssunto")}</p>
           {erro && <Aviso>{erro}</Aviso>}
           {resultados &&
             (resultados.length === 0 ? (
@@ -99,6 +108,11 @@ async function Painel({ pedido }: { pedido: Promise<{ q: string; negocio: string
                           {x.noNome && (
                             <span className="border-border text-muted rounded-full border px-2">
                               {t("noNome")}
+                            </span>
+                          )}
+                          {x.noAssunto && (
+                            <span className="border-primary text-primary rounded-full border px-2">
+                              {t("noAssunto")}
                             </span>
                           )}
                           {x.noConteudo && (
@@ -134,6 +148,7 @@ export default function Page({ searchParams }: PageProps<"/t/[slug]/busca">) {
         pedido={searchParams.then((p) => ({
           q: typeof p.q === "string" ? p.q : "",
           negocio: typeof p.negocio === "string" ? p.negocio : "",
+          modo: p.modo === "assunto" || p.modo === "ambos" ? p.modo : "palavra",
         }))}
       />
     </Suspense>

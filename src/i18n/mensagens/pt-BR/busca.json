@@ -1,7 +1,7 @@
 {
   "busca": {
     "titulo": "Buscar documentos",
-    "sobre": "Procura pelo nome do documento ou do arquivo (parte do texto) e dentro do conteúdo de PDF com texto, Word, Excel, PowerPoint, CSV e TXT. Mostra só o que você pode ver. Documentos escaneados (só imagem) aparecem apenas pelo nome.",
+    "sobre": "Procura pelo nome do documento ou do arquivo (parte do texto) e dentro do conteúdo de PDF com texto, Word, Excel, PowerPoint, CSV e TXT. Também acha pelo assunto (pelo sentido, sem a palavra exata). Mostra só o que você pode ver.",
     "termo": "Procurar por",
     "dica": "Ex.: multa, contrato social, \"cláusula penal\"",
     "negocio": "Negócio",
@@ -15,6 +15,13 @@
     "versao": "v{n}",
     "geral": "Geral (negócio todo)",
     "abrir": "Abrir no negócio",
+    "modo": "Como buscar",
+    "modoPalavra": "Por palavra",
+    "modoAssunto": "Por assunto",
+    "modoAmbos": "Palavra e assunto",
+    "noAssunto": "no assunto",
+    "ajudaModo": "Por palavra acha o termo escrito no documento (aceita plural e ignora acentos). Por assunto acha pelo sentido, mesmo sem a palavra exata: \"não concorrência\" encontra \"a vendedora se obriga a não atuar no mesmo ramo\". Palavra e assunto juntos mostram os dois resultados.",
+    "ajudaAssunto": "Por assunto, descreva a ideia com suas palavras, de preferência com uma frase curta. O sistema mostra o trecho mais parecido de cada documento; nenhum texto sai do servidor. Documentos recém-enviados podem levar alguns minutos para entrar na busca por assunto.",
     "ajudaSintaxe": "Dicas: várias palavras acham documentos com todas elas; use aspas para a expressão exata (\"multa contratual\") e \"ou\" para alternativas (multa ou penalidade).",
     "buscarNoNegocio": "Buscar nos documentos deste negócio",
     "erros": {
