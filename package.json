@@ -30,6 +30,7 @@
     "verificar": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test",
     "documentos:indexar": "tsx --env-file=.env scripts/documentos-indexar.mts",
     "demo:criar": "tsx --env-file=.env scripts/demo-criar.mts",
+    "sessao:teste": "tsx --env-file=.env scripts/sessao-de-teste.mts",
     "api:exemplos": "tsx --env-file=.env scripts/api-gerar-exemplos.mts && prettier --write src/server/api/exemplos-da-api.json",
     "licencas:gerar": "node scripts/licencas-gerar.mjs && prettier --write --log-level warn src/config/componentes-de-codigo-aberto.json"
   },

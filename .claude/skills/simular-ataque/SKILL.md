@@ -69,13 +69,15 @@ Arquivos desta pasta:
    `STRIX_TELEMETRY=0`, e executa em `~/strix-mna` (fora do repositório):
    `strix -n -t http://host.docker.internal:3000 --scan-mode quick --instruction-file <esta pasta>/instrucoes-alvo.md --max-budget 5 --max-turns 150`.
    Outro modelo: `STRIX_MODELO=anthropic/claude-opus-5-5` (com aprovação).
-4. **Login de teste:** o Strix não tem campo próprio de credenciais; elas vão
-   nas instruções. O `instrucoes-alvo.md` manda usar só `demo@exemplo.test`
-   pela entrada de desenvolvimento da tela `/entrar` (quadro "Modo
-   desenvolvimento", sem senha; não há rota HTTP pública para ela). Nunca coloque a conta real do responsável, contas do tenant BT
-   ou senhas reais nas instruções. Para testar dois perfis (IDOR entre
-   usuários), crie outro usuário fictício `@exemplo.test` no tenant
-   "exemplo" e acrescente-o ao arquivo.
+4. **Login de teste:** o Strix não tem campo próprio de credenciais, e o
+   navegador da caixa de areia não resolve `*.localhost`. Por isso o
+   `rodar.sh` abre antes uma sessão de `demo@exemplo.test` (`pnpm
+   sessao:teste`, mesma entrada de desenvolvimento da tela `/entrar`, com as
+   mesmas travas e auditoria) e junta o cookie às instruções num arquivo
+   temporário em `~/strix-mna`. Ao final, encerra a sessão e apaga o arquivo.
+   Nunca coloque a conta real do responsável, contas do tenant BT ou senhas
+   reais nas instruções. Para testar dois perfis (IDOR entre usuários), crie
+   outro usuário fictício `@exemplo.test` no tenant "exemplo" e acrescente-o.
 5. **Ler o resultado:**
    - Código de saída: 0 = sem achados; 2 = achados; 1 = erro (Docker, chave,
      configuração). Log em `~/strix-mna/ultima-execucao.log`.
