@@ -62,6 +62,8 @@ esac
 # Preços explícitos para o --max-budget funcionar mesmo se o LiteLLM não conhecer o modelo.
 export STRIX_LLM_INPUT_COST_PER_MTOK="$E" STRIX_LLM_OUTPUT_COST_PER_MTOK="$S" STRIX_LLM_CACHED_INPUT_COST_PER_MTOK="$C"
 export STRIX_TELEMETRY=0
+# Sem raciocínio estendido: o Strix (via LiteLLM) reenvia blocos de thinking alterados e a API recusa (assinatura inválida).
+export STRIX_REASONING_EFFORT=none
 
 # 3. Pasta de trabalho FORA do repositório (strix_runs não entra no git) ------
 case "$(cd "$(dirname "$TRABALHO")" 2>/dev/null && pwd)/$(basename "$TRABALHO")" in
