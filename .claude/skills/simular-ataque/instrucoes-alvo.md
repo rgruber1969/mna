@@ -34,18 +34,13 @@ desenvolvimento local. Todos os dados são fictícios (domínio @exemplo.test).
 ## Como entrar (usuário de teste fictício)
 
 Use SÓ esta conta: `demo@exemplo.test` (perfil "gestor contratante" do
-tenant "exemplo"). No ambiente local existe uma entrada de desenvolvimento
-só com e-mail, sem senha, que fica NA TELA (não há rota HTTP pública para
-ela; as rotas `/api/auth/*` só atendem o OAuth do MCP e o retorno do login
-social, e o 404 nas demais é proposital):
+tenant "exemplo"). A sessão já vem aberta: o cookie está na seção "Sessão
+pronta", no fim deste arquivo. Não gaste tentativas entrando pela tela
+`/entrar` (as rotas `/api/auth/*` só atendem o OAuth do MCP e o retorno do
+login social, e o 404 nas demais é proposital).
 
-1. Abra no navegador `http://exemplo.localhost:3000/entrar` (com o
-   Chromium mapeado para `host.docker.internal`, ver acima).
-2. No quadro amarelo "Modo desenvolvimento: entrar só com e-mail", digite
-   `demo@exemplo.test` no campo "E-mail (desenvolvimento)" e clique em
-   "Entrar sem senha".
-3. Copie o cookie de sessão do navegador e reutilize-o nas ferramentas HTTP
-   (sempre com `Host: exemplo.localhost:3000`).
+Para testar o próprio login por senha ou o link mágico, use só e-mails
+`@exemplo.test` inexistentes e respeite o limite de 20 tentativas.
 
 As ações da tela são "server actions" do Next.js (POST com o cabeçalho
 `Next-Action`); elas passam pela mesma camada de serviços e permissões.

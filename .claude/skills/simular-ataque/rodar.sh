@@ -72,15 +72,32 @@ esac
 mkdir -p "$TRABALHO"
 cd "$TRABALHO"
 
-INSTRUCOES="$SKILL/instrucoes-alvo.md"
-command -v cygpath >/dev/null 2>&1 && INSTRUCOES="$(cygpath -w "$INSTRUCOES")"
+# Sessão pronta do usuário fictício: o navegador da caixa de areia não resolve
+# *.localhost, então o Strix recebe o cookie em vez de entrar pela tela.
+# A sessão é encerrada e o arquivo apagado ao final (trap).
+SESSAO="$(cd "$REPO" && pnpm -s sessao:teste)" || falhar "não consegui abrir a sessão de teste (pnpm sessao:teste)."
+INSTRUCOES="$TRABALHO/instrucoes-desta-execucao.md"
+encerrar() {
+  unset LLM_API_KEY
+  [ -n "${SESSAO:-}" ] && printf '%s' "$SESSAO" | (cd "$REPO" && pnpm -s sessao:teste --encerrar) || true
+  rm -f "$INSTRUCOES"
+}
+trap encerrar EXIT
+umask 077
+{
+  cat "$SKILL/instrucoes-alvo.md"
+  printf '\n## Sessão pronta (desta execução)\n\n'
+  printf 'Envie em TODAS as requisições os cabeçalhos `Host: %s` e `Cookie: %s`.\n' "$HOST_ALVO" "$SESSAO"
+  printf 'Não tente entrar pela tela: a sessão já está aberta. Se ela expirar (redirecionamento para /entrar), registre e pare.\n'
+} >"$INSTRUCOES"
+command -v cygpath >/dev/null 2>&1 && INSTRUCOES_ARG="$(cygpath -w "$INSTRUCOES")" || INSTRUCOES_ARG="$INSTRUCOES"
 
 echo "Alvo: $ALVO (Host $HOST_ALVO) | modelo: $STRIX_LLM | modo: $MODO | teto: US\$ $ORCAMENTO"
 echo "Resultados em: $TRABALHO/strix_runs"
 
 # 4. Varredura não interativa -------------------------------------------------
 set +e
-strix -n -t "$ALVO" --scan-mode "$MODO" --instruction-file "$INSTRUCOES" \
+strix -n -t "$ALVO" --scan-mode "$MODO" --instruction-file "$INSTRUCOES_ARG" \
   --max-budget "$ORCAMENTO" --max-turns 150 2>&1 | tee "$TRABALHO/ultima-execucao.log"
 SAIDA="${PIPESTATUS[0]}"
 set -e
