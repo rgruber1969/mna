@@ -1,4 +1,4 @@
-# Roteiro de testes manuais (alterações de 30/11 a 02/12/2026)
+# Roteiro de testes manuais (alterações de 30/11 a 04/12/2026)
 
 O que sobrou para depois está em `backlog-futuro.md` (versão cliente e versão futura).
 
@@ -141,3 +141,40 @@ Antes: nos escritórios que já existem (BT e "exemplo"), marque à mão em **Us
   - [ ] na etapa do negócio, "Gerar" cria o documento no data room.
 - [ ] **Endereços nas tags:** sócios, signatários e representantes saem com o endereço no documento gerado.
 - [ ] **Pergunte ao sistema:** a resposta local vem primeiro, e a IA só é usada ao clicar "Melhorar resposta com IA" (ver bloco 6).
+
+## 10. Novidades de 03 e 04/12 (IA e busca por assunto)
+
+Use só o escritório fictício "exemplo" e documentos fictícios. Cada uso da IA gasta centavos da chave.
+
+- [ ] **Console `admin.localhost:3000` → Inteligência artificial:**
+  - [ ] "Padrão de todos os escritórios": trocar o modelo e o limite diário e salvar; a mudança aparece na auditoria;
+  - [ ] "Por escritório": uma exceção de limite para o "exemplo" (ex.: 2) vale no lugar do padrão; "Usar o padrão" volta ao padrão;
+  - [ ] **Consumo:** a tabela mostra usos hoje, usos no mês, tokens e custo do mês por escritório e aumenta depois de um uso da IA;
+  - [ ] os links "Uso e custo no painel do provedor" e "Chaves de API no painel do provedor" abrem a página certa da Anthropic. O de uso ainda não foi conferido.
+- [ ] **Limite diário:** com o limite do "exemplo" em 2, o terceiro uso no dia mostra o aviso de limite atingido, e a resposta local continua.
+- [ ] **Leitura por IA no cadastro, as duas chaves:**
+  - [ ] com o contrato desligado no console, Configurações → IA do "exemplo" mostra a leitura "Bloqueada" e não deixa ligar;
+  - [ ] marque no console "Contrato de tratamento de dados com o provedor assinado" para o "exemplo"; o administrador do escritório consegue ligar, com a confirmação que explica o que é enviado;
+  - [ ] o "?" explica o que vai (texto com CPF, RG etc. tapados; nomes, cargos e participações vão) e a alternativa de esperar o contrato;
+  - [ ] desligar o contrato no console desliga a leitura no escritório.
+- [ ] **Cadastro por documento → "Ler com IA"** (contrato social fictício):
+  - [ ] a proposta traz nomes, cargos e participações melhores que a leitura local;
+  - [ ] CPF e RG voltam corretos, com os valores do documento;
+  - [ ] nada é gravado sem confirmar;
+  - [ ] o uso conta no consumo e aparece na auditoria sem o texto do documento.
+- [ ] **Busca por assunto** (Busca, ou Ctrl K → documentos):
+  - [ ] "Como buscar" oferece "Por palavra", "Por assunto" e os dois juntos;
+  - [ ] uma frase como "não concorrência" acha um documento que diz "não atuar no mesmo ramo", mostrando o trecho;
+  - [ ] um documento que você não pode ver nunca aparece;
+  - [ ] um documento recém-enviado entra na busca por assunto em até uns 20 minutos.
+
+## 11. Segurança: revisão manual (no lugar do Strix)
+
+Em 04/12 o Strix foi barrado pelos filtros da Anthropic (relatório em `docs/seguranca/strix-2026-12-04.md`). Conferir à mão, com dois usuários fictícios do "exemplo" com perfis diferentes:
+
+- [ ] **Isolamento:** com a sessão do "exemplo", trocar o endereço para `bt.localhost:3000` pede login de novo, e nenhum dado do outro escritório aparece.
+- [ ] **IDOR:** colar na barra de endereço o link de um negócio, documento ou contrato que o outro usuário não vê dá "não encontrado".
+- [ ] **Permissões:** o perfil mais restrito não vê nem consegue usar botões de ações sem permissão (criar, editar, excluir, baixar).
+- [ ] **Data room:** um arquivo recém-enviado não baixa antes de ficar "Disponível".
+- [ ] **Dados pessoais:** CPF, RG e salário aparecem mascarados para quem não vê dado sensível, também na API (`/api/docs`, com chave do "exemplo").
+- [ ] **MCP:** sem token, `/api/mcp` recusa; com token, só lê.
