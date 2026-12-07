@@ -22,31 +22,20 @@ titular LGPD). O passo a passo de cada bloco, com as caixas para marcar,
 está em `testes-manuais-2026-12.md`. Use o escritório fictício "exemplo"
 (`demo@exemplo.test`) para tudo o que não for só o lado vendedor.
 
-1. **Telas e textos:** "?" de "Encerrar acessos externos" (Negócio →
-   Dados gerais, só administrador do escritório); Sobre → Funcionalidades.
-2. **E-book e OnePager.**
-3. **Valuation.**
-4. **Login Google e Microsoft.**
-5. **Templates:** CPF nos templates de contrato; endereços nas tags.
-6. **Cadastro por documento:** DOCX, imagem e escaneado; "Ler com IA".
-7. **Mensagem por e-mail:** marcar no perfil e conferir o aviso no Mailpit,
-   sem o texto da mensagem.
-8. **Pergunte ao sistema:** resposta local primeiro, "Melhorar resposta com
-   IA", ícone de consumo e "Gerar com IA" no OnePager teaser.
-9. **Lado comprador (sigilo):** duas compradoras fictícias não veem nada
-   uma da outra; o comprador não vê dados internos do vendedor.
-10. **Novidades de 02/12:** auditoria legível; selo do template; OCR no
-    data room; envio para fora com código; "Confirme que é você";
-    templates nas etapas.
-11. **Novidades de 03 e 04/12:** console → Inteligência artificial (modelo,
-    limite, exceção por escritório, consumo e links do provedor); limite
-    diário; as duas chaves da leitura por IA; busca por assunto.
-12. **Revisão manual de segurança** (no lugar do Strix): isolamento entre
-    escritórios, IDOR, permissões, data room, máscara de dados pessoais e
-    MCP.
-
-Antes do bloco 10, marque à mão nos perfis do BT e do "exemplo" a ação
-"Documentos × enviar para fora".
+1. **Telas e textos.**
+2. **Login e segurança da conta:** Google e Microsoft; bloqueio na 6ª
+   senha errada; "Confirme que é você".
+3. **Templates:** CPF, endereços, selo do template, templates nas etapas.
+4. **Cadastro por documento:** DOCX, imagem e escaneado; "Ler com IA".
+5. **Mensagens e e-mails:** mensagem por e-mail; prévia de e-mail; aviso
+   de documento novo (sino e e-mail agrupado).
+6. **Pergunte ao sistema e IA:** console, limite, leitura por IA, busca
+   por assunto.
+7. **Lado comprador (sigilo).**
+8. **Data room e anonimização:** OCR, aviso de escaneado, sigla de 2
+   letras, envio para fora.
+9. **Histórico e auditoria.**
+10. **Segurança (revisão manual).**
 
 ## 2. Versão cliente
 
@@ -185,9 +174,13 @@ Antes do bloco 10, marque à mão nos perfis do BT e do "exemplo" a ação
       escolhida) e o aviso por e-mail ao aprovador (hoje só o sino).
 - [ ] [OCR, ADR-0029] **Anonimização de imagens e PDFs escaneados:** hoje o
       sistema só detecta nomes de clientes depois do OCR e avisa quem
-      enviou; falta gerar a imagem anonimizada (cobrir os nomes no arquivo)
-      e, de preferência, segurar a versão até a decisão (hoje a imagem
-      fica disponível enquanto o OCR roda).
+      enviou; falta gerar a imagem anonimizada (tapar os nomes dentro da
+      imagem com tarja + código, como já é feito no texto do PDF) e
+      segurar a versão até a decisão (hoje a imagem fica disponível
+      enquanto o OCR roda). Caso real de 2026-12-07: PDF com uma tabela de
+      texto (anonimizada) e outra tabela colada como imagem (nomes como
+      "ATLAN" e "KS" ficaram visíveis). Prioridade alta: é o risco de
+      vazamento para o lado comprador que mais preocupa o responsável.
 - [ ] [OCR, ADR-0029] Páginas de PDF sem imagem única (escaneadas em
       pedaços ou vetoriais com texto convertido em curvas) não são lidas;
       rasterizar a página exigiria biblioteca nativa. Também: idiomas além
