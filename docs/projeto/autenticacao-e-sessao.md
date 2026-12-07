@@ -176,7 +176,7 @@ As chaves são hashes; nenhum e-mail ou IP em claro.
 
 | Ação | Por IP + conta | Pela conta (em qualquer endereço) | Por IP |
 |---|---|---|---|
-| Senha (login e aceite de convite com conta existente) | 10 falhas / 15 min | 30 falhas / 1 h | 100 falhas / 15 min |
+| Senha (login e aceite de convite com conta existente) | 5 falhas / 15 min (era 10 até 2026-12-07) | 30 falhas / 1 h | 100 falhas / 15 min |
 | Pedir link mágico | 3 / 15 min | 6 / 1 h | 30 / 15 min |
 | Esqueci minha senha | 3 / 15 min | 6 / 1 h | 30 / 15 min |
 | Usar link mágico | — | — | 20 / 15 min |
