@@ -25,11 +25,14 @@ function obterTransporte(): Transporter {
   return transporte;
 }
 
+/** Endereço que aparece como remetente (o mesmo para todos os e-mails do ambiente). */
+export const remetenteDosEmails = () => process.env.EMAIL_REMETENTE ?? "nao-responda@localhost";
+
 export async function enviarEmail(email: Email): Promise<void> {
   // Usuários de serviço (chaves de API) têm e-mail técnico no domínio reservado .invalid.
   if (email.para.endsWith(".invalid")) return;
   await obterTransporte().sendMail({
-    from: process.env.EMAIL_REMETENTE ?? "nao-responda@localhost",
+    from: remetenteDosEmails(),
     to: email.para,
     subject: email.assunto,
     text: email.texto,

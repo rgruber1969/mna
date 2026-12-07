@@ -20,6 +20,8 @@ import {
 } from "@/app/acoes/contratos";
 import { successFeeEstimado } from "@/config/success-fee";
 import { Aviso, estiloTabela } from "@/components/ui/basicos";
+import { BotaoDePreviaDeEmail } from "@/components/ui/previa-de-email";
+import { previaDoAvisoAoFinanceiroAcao } from "@/app/acoes/emails";
 import { GerarDoTemplate, useConfiguracaoDeTemplates } from "@/components/templates/gerar";
 
 const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -297,6 +299,12 @@ export function AcoesDoContrato({
           >
             {t("enviarFinanceiro")}
           </button>
+        )}
+        {podeEditar && (
+          <BotaoDePreviaDeEmail
+            rotulo={t("previaFinanceiro")}
+            carregar={() => previaDoAvisoAoFinanceiroAcao(id)}
+          />
         )}
         {podeExcluir && (
           <button

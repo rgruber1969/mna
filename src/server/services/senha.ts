@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
+import { CATALOGO_DE_EMAILS } from "@/server/email/catalogo";
 import { and, eq, gt, like } from "drizzle-orm";
-import { produto } from "@/config/produto";
 import { tradutor } from "@/i18n/servidor";
 import { areaPermitida, auth, SENHA_TAMANHO_MINIMO } from "@/server/auth/auth";
 import { banco } from "@/server/db/cliente";
@@ -32,15 +32,10 @@ async function enviarLinkDeSenha(host: string, u: { email: string; nome: string 
   await enviarEmail(
     montarEmail({
       para: u.email,
-      assunto: t("emails.redefinirSenha.assunto", { produto: produto.nome }),
-      saudacao: t("emails.saudacao", { nome: u.nome }),
-      paragrafos: [t("emails.redefinirSenha.paragrafo")],
-      link: {
-        texto: t("emails.redefinirSenha.botao"),
+      ...CATALOGO_DE_EMAILS.redefinirSenha.montar(t, {
+        nome: u.nome,
         url: `${protocolo()}://${host}/redefinir-senha/${encodeURIComponent(token)}`,
-      },
-      linkAlternativo: t("emails.linkAlternativo"),
-      rodape: t("emails.redefinirSenha.rodape"),
+      }),
       marca: area.tipo === "tenant" ? await marcaParaEmailPorSlug(area.slug) : null,
     }),
   );
@@ -110,10 +105,7 @@ export async function redefinirSenha(
     await enviarEmail(
       montarEmail({
         para: u.email,
-        assunto: t("emails.senhaAlterada.assunto", { produto: produto.nome }),
-        saudacao: t("emails.saudacao", { nome: u.nome }),
-        paragrafos: [t("emails.senhaAlterada.paragrafo")],
-        rodape: t("emails.senhaAlterada.rodape"),
+        ...CATALOGO_DE_EMAILS.senhaAlterada.montar(t, { nome: u.nome }),
         marca: area.tipo === "tenant" ? await marcaParaEmailPorSlug(area.slug) : null,
       }),
     );

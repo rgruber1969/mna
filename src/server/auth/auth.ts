@@ -1,4 +1,5 @@
 import { betterAuth } from "better-auth";
+import { CATALOGO_DE_EMAILS } from "@/server/email/catalogo";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { magicLink } from "better-auth/plugins/magic-link";
@@ -410,15 +411,10 @@ export const auth = betterAuth({
         await enviarEmail(
           montarEmail({
             para: email,
-            assunto: t("emails.linkDeAcesso.assunto", { produto: produto.nome }),
-            saudacao: t("emails.saudacao", { nome: u.nome }),
-            paragrafos: [t("emails.linkDeAcesso.paragrafo")],
-            link: {
-              texto: t("emails.linkDeAcesso.botao"),
+            ...CATALOGO_DE_EMAILS.linkDeAcesso.montar(t, {
+              nome: u.nome,
               url: `${protocolo()}://${host}/link/${encodeURIComponent(token)}`,
-            },
-            linkAlternativo: t("emails.linkAlternativo"),
-            rodape: t("emails.linkDeAcesso.rodape"),
+            }),
             marca,
           }),
         );

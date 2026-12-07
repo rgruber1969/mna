@@ -610,6 +610,121 @@
     "secaoApis": "APIs",
     "secaoIa": "IA e MCP",
     "abaAssinatura": "Assinatura Eletrônica",
-    "abaDocumentos": "Documentos"
+    "abaDocumentos": "Documentos",
+    "abaEmails": "E-mails",
+    "emails": {
+      "titulo": "E-mails que o sistema envia",
+      "explicacao": "Todos os e-mails que saem do sistema, com a marca do escritório. \"Por uma pessoa\": alguém do escritório dispara, e a tela de envio tem o botão \"Ver prévia do e-mail\" antes de enviar. \"Automático\": o sistema envia sozinho (pedidos de acesso, prazos, resumos). A prévia aqui usa dados fictícios; nada é enviado.",
+      "colEmail": "E-mail",
+      "colQuem": "Quem recebe",
+      "colQuando": "Quando sai",
+      "colOrigem": "Disparado",
+      "origem": {
+        "pessoa": "Por uma pessoa",
+        "sistema": "Automático"
+      },
+      "ver": "Ver prévia",
+      "verDe": "Ver prévia de {nome}",
+      "erros": {
+        "naoEncontrado": "Modelo de e-mail não encontrado."
+      },
+      "tipos": {
+        "convite": {
+          "nome": "Convite",
+          "quem": "A pessoa convidada.",
+          "quando": "Quando um administrador convida alguém em Usuários e acesso (ou a RGRUBER convida o primeiro administrador). O link vale 3 dias e uma vez."
+        },
+        "linkDeAcesso": {
+          "nome": "Link de acesso",
+          "quem": "Quem pediu, na tela de entrada.",
+          "quando": "Em \"Receber link de acesso por e-mail\"; o link vale uma vez, por pouco tempo."
+        },
+        "redefinirSenha": {
+          "nome": "Redefinir senha",
+          "quem": "Quem pediu, na tela de entrada.",
+          "quando": "Em \"Esqueci minha senha\"; o link vale 15 minutos e uma vez."
+        },
+        "senhaAlterada": {
+          "nome": "Senha alterada",
+          "quem": "O dono da conta.",
+          "quando": "Logo depois de a senha ser trocada."
+        },
+        "mudancaNosFatores": {
+          "nome": "Mudança na verificação em duas etapas",
+          "quem": "O dono da conta.",
+          "quando": "Quando uma passkey ou o autenticador é incluído ou removido, também pelo administrador. As sessões abertas são encerradas."
+        },
+        "negocioIncluido": {
+          "nome": "Incluído no negócio",
+          "quem": "A pessoa incluída.",
+          "quando": "Quando alguém a inclui como participante do negócio."
+        },
+        "negocioSituacao": {
+          "nome": "Situação do negócio",
+          "quem": "Os participantes do negócio.",
+          "quando": "Quando alguém suspende, conclui, encerra ou reabre o negócio."
+        },
+        "negocioMencao": {
+          "nome": "Menção numa conversa",
+          "quem": "A pessoa mencionada com @.",
+          "quando": "Quando alguém a menciona numa mensagem (o texto da mensagem não vai no e-mail)."
+        },
+        "negocioExclusividadeInicio": {
+          "nome": "Início da exclusividade",
+          "quem": "O lado vendedor do negócio.",
+          "quando": "No dia em que a exclusividade começa (verificação diária, às 8h)."
+        },
+        "negocioExclusividadeAviso": {
+          "nome": "Exclusividade perto do fim",
+          "quem": "O lado vendedor do negócio.",
+          "quando": "Nos dias antes do fim escolhidos em Prazos de eventos (ex.: 15 e 5 dias antes)."
+        },
+        "negocioExclusividadeFim": {
+          "nome": "Último dia da exclusividade",
+          "quem": "O lado vendedor do negócio.",
+          "quando": "No último dia da exclusividade."
+        },
+        "negocioParticipacaoVencida": {
+          "nome": "Prazo de acesso vencido",
+          "quem": "Os coordenadores do lado vendedor.",
+          "quando": "No dia seguinte ao fim do prazo de acesso de um participante."
+        },
+        "negocioTarefaPrazo": {
+          "nome": "Prazo de tarefa",
+          "quem": "Os responsáveis pela tarefa.",
+          "quando": "Nos dias antes do prazo escolhidos em Prazos de eventos (ex.: 2 dias antes e no dia)."
+        },
+        "avisoDeMensagem": {
+          "nome": "Mensagem enviada também por e-mail",
+          "quem": "As pessoas da conversa, menos quem escreveu e quem desligou os e-mails de mensagens.",
+          "quando": "Quando quem escreve marca \"Enviar também por e-mail\". O texto da mensagem não vai no e-mail."
+        },
+        "resumoDeMensagens": {
+          "nome": "Resumo de mensagens novas",
+          "quem": "Todas as pessoas do escritório com mensagens não lidas, menos quem desligou o resumo na página Mensagens.",
+          "quando": "No máximo uma vez a cada intervalo escolhido em Prazos de eventos (padrão: 1 hora). Só a quantidade, sem o texto."
+        },
+        "avisoAoFinanceiro": {
+          "nome": "Aviso ao financeiro do contrato",
+          "quem": "O e-mail do financeiro de cada empresa contratada (no cadastro da empresa).",
+          "quando": "Quando alguém clica em \"Enviar ao financeiro\" no contrato."
+        },
+        "apuracao": {
+          "nome": "Apuração mensal",
+          "quem": "O e-mail do financeiro de cada empresa contratada.",
+          "quando": "Quando alguém lança ou corrige a apuração do mês no contrato."
+        },
+        "envioParaFora": {
+          "nome": "Envio para fora do sistema",
+          "quem": "O destinatário de fora, que não tem conta no sistema.",
+          "quando": "Quando um coordenador do vendedor aprova o envio. O link tem prazo e nenhum arquivo vai anexado."
+        },
+        "codigoDoEnvio": {
+          "nome": "Código do envio para fora",
+          "quem": "O mesmo destinatário do envio.",
+          "quando": "Quando ele abre o link e pede o código de 6 dígitos."
+        }
+      }
+    }
   }
 }

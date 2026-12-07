@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { lancarApuracaoAcao } from "@/app/acoes/contratos";
+import { previaDaApuracaoAcao } from "@/app/acoes/emails";
+import { BotaoDePreviaDeEmail } from "@/components/ui/previa-de-email";
 import { valorDaApuracao, type RegraVariavel } from "@/config/apuracao-variavel";
 import { lerNumero } from "@/config/ofertas";
 import { Aviso, Botao, estiloTabela } from "@/components/ui/basicos";
@@ -157,10 +159,14 @@ export function ApuracoesDoContrato({
                 ? t("previaTeto", { valor: moeda(previa.final), calculado: moeda(previa.calculado) })
                 : t("previa", { valor: moeda(previa.final) }))}
           </p>
-          <div className="sm:col-span-2">
+          <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
             <Botao type="submit" disabled={pendente || !previa}>
               {pendente ? t("lancando") : t("lancar")}
             </Botao>
+            <BotaoDePreviaDeEmail
+              desabilitado={!previa}
+              carregar={() => previaDaApuracaoAcao(contratoId, { competencia, horas, base, observacao })}
+            />
           </div>
         </form>
       )}

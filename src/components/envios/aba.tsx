@@ -3,6 +3,8 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
+import { previaDoEnvioExternoAcao } from "@/app/acoes/emails";
+import { BotaoDePreviaDeEmail } from "@/components/ui/previa-de-email";
 import {
   aprovarEnvioExternoAcao,
   criarEnvioExternoAcao,
@@ -208,6 +210,17 @@ export function AbaDeEnviosExternos({
             >
               {t("cancelar")}
             </button>
+            <BotaoDePreviaDeEmail
+              carregar={() =>
+                previaDoEnvioExternoAcao(dealId, {
+                  nome,
+                  email,
+                  itens: escolhidas.size,
+                  mensagem,
+                  prazoDias: Number(prazo),
+                })
+              }
+            />
           </div>
         </form>
       )}

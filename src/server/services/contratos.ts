@@ -1,4 +1,8 @@
 import { hojeNoBrasil } from "@/config/prazos";
+import type { ConteudoMontado } from "@/server/email/catalogo";
+import type { MarcaDoEmail } from "@/server/email/modelo";
+import { previaDoEmail, type PreviaDoEmail } from "@/server/email/previa";
+import { CATALOGO_DE_EMAILS } from "@/server/email/catalogo";
 import { randomUUID } from "node:crypto";
 import { and, asc, desc, eq, inArray, isNull, max, or } from "drizzle-orm";
 import { z } from "zod";
@@ -989,16 +993,11 @@ export async function linkDoArquivoDoContrato(
 const moeda = (v: string | null) =>
   v === null ? null : Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-/**
- * Envia ao financeiro de cada contratada (e-mail do setor financeiro no
- * cadastro da empresa) os dados para nota fiscal e cobrança: contratantes
- * (razão social, CNPJ, endereço), condições e a conta escolhida (mascarada).
- */
-export async function avisarFinanceiro(
-  acesso: Acesso | null,
+/** Destinatários e conteúdo do aviso ao financeiro (usado no envio e na prévia). */
+async function montarAvisoAoFinanceiro(
+  a: AcessoTenant,
   id: string,
-): Promise<{ enviados: number } | ErroDeServico> {
-  const a = exigirTenant(acesso);
+): Promise<{ destinos: string[]; conteudo: ConteudoMontado; marca: MarcaDoEmail | null } | ErroDeServico> {
   const v = await linhaVisivel(a, id);
   if (!v) return { erro: "contratos.erros.naoEncontrado" };
   if (!v.pode.editar) return { erro: "erros.acessoNegado" };
@@ -1057,23 +1056,43 @@ export async function avisarFinanceiro(
     ...(c.formaPagamento ? [tr("emails.contratos.pagamento", { texto: c.formaPagamento })] : []),
     ...(conta ? [tr("emails.contratos.conta", { conta })] : []),
   ];
+  return {
+    destinos,
+    marca,
+    conteudo: CATALOGO_DE_EMAILS.avisoAoFinanceiro.montar(tr, {
+      autor: a.usuario.nome,
+      titulo: c.titulo,
+      linhas,
+      url: urlDaArea({ tipo: "tenant", slug: a.tenant.slug }, `/contratos/${id}`),
+    }),
+  };
+}
+
+/** Prévia do aviso ao financeiro (mesmas regras de quem pode enviar), sem enviar nada. */
+export async function previaDoAvisoAoFinanceiro(
+  acesso: Acesso | null,
+  id: string,
+): Promise<PreviaDoEmail | ErroDeServico> {
+  const m = await montarAvisoAoFinanceiro(exigirTenant(acesso), id);
+  return "erro" in m ? m : previaDoEmail({ para: m.destinos, conteudo: m.conteudo, marca: m.marca });
+}
+
+/**
+ * Envia ao financeiro de cada contratada (e-mail do setor financeiro no
+ * cadastro da empresa) os dados para nota fiscal e cobrança: contratantes
+ * (razão social, CNPJ, endereço), condições e a conta escolhida (mascarada).
+ */
+export async function avisarFinanceiro(
+  acesso: Acesso | null,
+  id: string,
+): Promise<{ enviados: number } | ErroDeServico> {
+  const a = exigirTenant(acesso);
+  const m = await montarAvisoAoFinanceiro(a, id);
+  if ("erro" in m) return m;
   let enviados = 0;
-  for (const para of destinos) {
+  for (const para of m.destinos) {
     try {
-      await enviarEmail(
-        montarEmail({
-          para,
-          assunto: tr("emails.contratos.assunto", { titulo: c.titulo }),
-          saudacao: tr("emails.contratos.saudacao"),
-          paragrafos: [tr("emails.contratos.intro", { nome: a.usuario.nome }), ...linhas],
-          link: {
-            texto: tr("emails.contratos.botao"),
-            url: urlDaArea({ tipo: "tenant", slug: a.tenant.slug }, `/contratos/${id}`),
-          },
-          linkAlternativo: tr("emails.linkAlternativo"),
-          marca,
-        }),
-      );
+      await enviarEmail(montarEmail({ para, ...m.conteudo, marca: m.marca }));
       enviados++;
     } catch {
       // Sem log do destinatário nem do conteúdo (ADR-0007).

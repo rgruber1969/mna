@@ -69,6 +69,7 @@
     "baixar": "Baixar",
     "criadoPor": "Criado por",
     "enviarFinanceiro": "Enviar ao financeiro",
+    "previaFinanceiro": "Prévia do e-mail ao financeiro",
     "confirmarFinanceiro": "Enviar ao financeiro de cada contratada os dados para nota fiscal e cobrança?",
     "financeiroEnviado": "Dados enviados a {n, plural, one {# endereço} other {# endereços}} do financeiro.",
     "financeiroAvisadoEm": "Enviado ao financeiro em {data}",

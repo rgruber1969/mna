@@ -108,6 +108,32 @@
       "assunto": "Sua senha no {produto} foi alterada",
       "paragrafo": "A senha da sua conta acabou de ser alterada pelo link de \"Esqueci minha senha\". As sessões abertas foram encerradas.",
       "rodape": "Se não foi você, avise o administrador imediatamente."
+    },
+    "previa": {
+      "botao": "Ver prévia do e-mail",
+      "carregando": "Montando a prévia...",
+      "falhou": "Não foi possível montar a prévia. Tente de novo.",
+      "titulo": "Prévia do e-mail",
+      "fechar": "Fechar",
+      "nadaEnviado": "Nada foi enviado. É assim que o e-mail chega a quem recebe.",
+      "de": "De",
+      "para": "Para",
+      "cc": "Cópia (Cc)",
+      "cco": "Cópia oculta (Cco)",
+      "anexos": "Anexos",
+      "assunto": "Assunto",
+      "nenhuma": "nenhuma",
+      "nenhum": "nenhum",
+      "comoVer": "Forma de ver o e-mail",
+      "comoChega": "Como chega",
+      "textoPuro": "Texto puro",
+      "corpo": "Corpo do e-mail",
+      "nota": "O sistema nunca manda cópia, cópia oculta nem arquivos anexados: documentos vão sempre por link, com acesso controlado. O logo do escritório vai dentro do corpo do e-mail.",
+      "semNome": "(nome do destinatário)",
+      "semEmail": "(e-mail do destinatário)",
+      "nomeDeCada": "(nome de cada pessoa)",
+      "semFinanceiro": "ninguém: nenhuma contratada tem e-mail do financeiro no cadastro (quem criou o contrato recebe um aviso no sistema)",
+      "pessoasDaConversa": "{n, plural, =0 {ninguém além de você nesta conversa} one {# pessoa desta conversa} other {até # pessoas desta conversa}} (cada uma recebe o próprio e-mail; quem desligou os e-mails de mensagens não recebe)"
     }
   }
 }

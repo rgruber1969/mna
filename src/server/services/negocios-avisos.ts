@@ -1,4 +1,5 @@
 import { inArray } from "drizzle-orm";
+import { montarAvisoDoNegocio, type TipoDeAvisoPorEmail } from "@/server/email/catalogo";
 import { banco } from "@/server/db/cliente";
 import { usuario } from "@/server/db/esquema";
 import { enviarEmail } from "@/server/email/enviar";
@@ -13,15 +14,7 @@ import { marcaParaEmail } from "./marca";
  * operação (o aviso no sino já foi criado).
  */
 
-export type TipoDeAvisoPorEmail =
-  | "incluido"
-  | "situacao"
-  | "exclusividadeInicio"
-  | "exclusividadeAviso"
-  | "exclusividadeFim"
-  | "participacaoVencida"
-  | "tarefaPrazo"
-  | "mencao";
+export type { TipoDeAvisoPorEmail };
 
 export async function avisarPorEmail(
   a: { tenant: { id: string; slug: string } },
@@ -45,16 +38,11 @@ export async function avisarPorEmail(
       marcaParaEmail(a.tenant.id),
     ]);
     const url = urlDaArea({ tipo: "tenant", slug: a.tenant.slug }, caminho ?? `/negocios/${dealId}`);
-    const p = { negocio, ...parametros };
     for (const d of destinos)
       await enviarEmail(
         montarEmail({
           para: d.email,
-          assunto: t(`emails.negocio.${tipo}.assunto`, p),
-          saudacao: t("emails.saudacao", { nome: d.nome }),
-          paragrafos: [t(`emails.negocio.${tipo}.paragrafo`, p)],
-          link: { texto: t("emails.negocio.botao"), url },
-          linkAlternativo: t("emails.linkAlternativo"),
+          ...montarAvisoDoNegocio(t, tipo, { ...parametros, nome: d.nome, negocio, url }),
           marca,
         }),
       );
