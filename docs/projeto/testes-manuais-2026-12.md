@@ -118,6 +118,12 @@ Antes: nos escritórios que já existem (BT e "exemplo"), marque à mão em **Us
   - [ ] aceita passkey, código do autenticador ou senha;
   - [ ] não pede de novo pelo prazo escolhido em **Configurações → Prazos** ("Confirme que é você": de 1 a 15 minutos; padrão 5); o diálogo mostra esse prazo;
   - [ ] quem entra só com Google ou Microsoft, sem senha nem 2FA, recebe a orientação de cadastrar uma passkey ou um autenticador.
+- [ ] **Prévia de e-mail** (nada é enviado ao abrir a prévia; conferir o Mailpit vazio depois):
+  - [ ] com um administrador fictício, **Configurações → E-mails** lista todos os e-mails do sistema (quem recebe, quando, se é enviado por uma pessoa ou pelo sistema); "Ver prévia" mostra De, Para, Assunto, a mensagem como chega (com o logo) e o texto puro;
+  - [ ] **Convidar usuário:** "Ver prévia do e-mail" com nome e e-mail digitados;
+  - [ ] **Envio para fora** (Negócio → Envios externos → novo envio): a prévia mostra o nome, a mensagem e o prazo digitados;
+  - [ ] **Mensagens:** marcando "Também enviar por e-mail" aparece a prévia (precisa da permissão "Mensagens × enviar por e-mail");
+  - [ ] **Contrato:** "Prévia do e-mail ao financeiro" ao lado de "Enviar ao financeiro"; na apuração, a prévia usa a competência e o valor digitados; sem e-mail do financeiro na contratada, o "Para" explica que ninguém recebe e quem é avisado no sistema.
 - [ ] **Templates nas etapas:**
   - [ ] em **Configurações → Cadastros auxiliares → Etapas padrão**, na seção "Documentos padrão" (abaixo da tabela de etapas), escolha o template na coluna "Template" e salve;
   - [ ] em **Negócio → Etapas**, na etapa, "Documentos padrão" → "Gerar do template" cria o documento no data room (só em etapas criadas a partir de uma etapa padrão).
