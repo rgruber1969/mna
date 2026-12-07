@@ -1,4 +1,8 @@
 import { inngest } from "./cliente";
+import {
+  avisarDocumentoDisponivel,
+  enviarEmailsDeDocumentosNovos,
+} from "@/server/services/documentos-avisos";
 import { obterStatusDoSistema } from "@/server/services/sistema";
 import { enviarAvisosDePrazoDeTodos } from "@/server/services/negocios-andamento";
 import { enviarAvisoDeMensagemPorEmail, enviarResumosDeMensagens } from "@/server/services/mensagens";
@@ -14,6 +18,8 @@ import {
   type OcrDaVersao,
   type VetoresDaVersao,
   EVENTO_VETORES_DA_VERSAO,
+  EVENTO_DOCUMENTO_DISPONIVEL,
+  type DocumentoDisponivel,
 } from "./eventos";
 
 /**
@@ -126,7 +132,30 @@ export const vetoresPendentes = inngest.createFunction(
 );
 
 /** Todas as tarefas registradas na aplicação. */
+/** Aviso no sino de quem passou a ver uma versão do data room (só identificadores no evento). */
+export const documentoDisponivel = inngest.createFunction(
+  { id: "documentos-disponivel", retries: 1, triggers: [{ event: EVENTO_DOCUMENTO_DISPONIVEL }] },
+  async ({ event, step }) => {
+    const d = event.data as DocumentoDisponivel;
+    const avisados = await step.run("avisar", () =>
+      avisarDocumentoDisponivel(d.tenantId, d.versaoId, d.autorId),
+    );
+    return { avisados };
+  },
+);
+
+/** E-mail agrupado dos documentos novos ainda não vistos no sino (a cada 15 minutos). */
+export const emailsDeDocumentosNovos = inngest.createFunction(
+  { id: "documentos-emails-de-novos", triggers: [{ cron: "TZ=America/Sao_Paulo */15 * * * *" }] },
+  async ({ step }) => {
+    const enviados = await step.run("enviar", () => enviarEmailsDeDocumentosNovos());
+    return { enviados };
+  },
+);
+
 export const funcoes = [
+  documentoDisponivel,
+  emailsDeDocumentosNovos,
   verificarSistema,
   avisosDePrazo,
   resumoDeMensagens,

@@ -321,7 +321,15 @@ Regras do item 8 (questionário `perguntas-negocios.md`, respondido em
 * **Avisos** (sino e e-mail): pessoa incluída (com link); pessoa removida
   (só no sino); mudança de situação para Suspenso, Concluído ou Encerrado;
   **troca de etapa**; e eventos de prazo: início e fim da exclusividade,
-  vencimento do prazo de participação etc.
+  vencimento do prazo de participação etc. **Documento novo** (2026-12-07):
+  quando uma versão do data room fica disponível para alguém (envio
+  concluído, decisão da anonimização ou inclusão em "quem vê"), cada pessoa
+  que passou a vê-la recebe um aviso no sino (não quem enviou nem quem
+  alterou a lista; nem administrador que não participa do negócio); o
+  e-mail sai agrupado por pessoa e negócio, só com a quantidade e sem o
+  nome dos documentos, se o aviso não foi lido em 10 minutos (tarefa a
+  cada 15 minutos). E-book e OnePager liberados continuam com o aviso
+  próprio.
 * **API:** junto com as chaves de API (itens 25 e 26). **Sem dados de
   demonstração** por enquanto (o responsável cadastra um caso real).
 * **Lado do contratante pelo papel** (ajuste de 2026-11-19, na construção):

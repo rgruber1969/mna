@@ -1,4 +1,5 @@
 import { zipSync } from "fflate";
+import { agendarAvisoDeDocumento } from "@/server/tarefas/eventos";
 import { cache } from "react";
 import { randomUUID } from "node:crypto";
 import { and, asc, desc, eq, max, sql } from "drizzle-orm";
@@ -878,6 +879,7 @@ export async function concluirEnvio(
     versao: linha.v.numero,
     titulo: linha.titulo,
   });
+  await avisarQuemPassouAVer(a, versaoId);
   return { ok: true };
 }
 
@@ -1166,6 +1168,7 @@ export async function alterarAcessoDaVersao(
     versao: x.v.numero,
     todos: dados.todos,
   });
+  if (x.v.situacao === "disponivel") await avisarQuemPassouAVer(a, versaoId);
   return { ok: true };
 }
 
@@ -1373,6 +1376,7 @@ export async function decidirAnonimizacao(
         .where(eq(documentoVersao.id, versaoId)),
     );
     await guardarTextoDaVersao(a.tenant.id, versaoId, final, tipo);
+    await avisarQuemPassouAVer(a, versaoId);
   };
   if (!d.data.substituir) {
     await liberar(conteudo, {});
@@ -1434,4 +1438,21 @@ export async function linkDoOriginal(
     versao: x.v.numero,
   });
   return { url: await gerarLinkDeDownload(x.v.chaveOriginal, x.v.nomeArquivo) };
+}
+
+/**
+ * Avisa (sino e, depois, e-mail agrupado) quem passou a ver a versão. Em segundo
+ * plano pelo Inngest; fora do ar, na hora. Import dinâmico: o módulo de avisos usa este.
+ */
+async function avisarQuemPassouAVer(a: AcessoTenant, versaoId: string) {
+  // O aviso nunca derruba o envio nem a mudança de acesso.
+  try {
+    await agendarAvisoDeDocumento({ tenantId: a.tenant.id, versaoId, autorId: a.usuario.id }, (x) =>
+      import("./documentos-avisos").then((m) =>
+        m.avisarDocumentoDisponivel(x.tenantId, x.versaoId, x.autorId),
+      ),
+    );
+  } catch {
+    // Sem log de conteúdo (ADR-0007).
+  }
 }

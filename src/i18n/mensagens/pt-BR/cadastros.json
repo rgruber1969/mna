@@ -723,6 +723,11 @@
           "nome": "Código do envio para fora",
           "quem": "O mesmo destinatário do envio.",
           "quando": "Quando ele abre o link e pede o código de 6 dígitos."
+        },
+        "negocioDocumentosDisponiveis": {
+          "nome": "Documentos novos disponíveis",
+          "quem": "Cada pessoa que passou a ver um documento do negócio (não vai para quem enviou nem para quem mudou a lista de acesso).",
+          "quando": "Até uns 25 minutos depois de o documento ficar disponível para a pessoa, agrupando os documentos do mesmo negócio num e-mail só; não vai se ela já viu o aviso no sino."
         }
       }
     }

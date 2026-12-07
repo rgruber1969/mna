@@ -1030,6 +1030,8 @@ export const notificacao = pgTable(
     /** Endereço aberto ao clicar (dentro do tenant). */
     link: text("link"),
     lidaEm: timestamp("lida_em", { withTimezone: true }),
+    /** Quando o aviso também foi por e-mail (avisos agrupados, como documentos novos). */
+    emailEm: timestamp("email_em", { withTimezone: true }),
     criadoEm: criadoEm(),
   },
   (t) => [index("notificacao_usuario_idx").on(t.tenantId, t.usuarioId, t.criadoEm), isolamento()],

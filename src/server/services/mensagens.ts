@@ -25,11 +25,11 @@ import { agendarAvisoDeMensagemPorEmail } from "@/server/tarefas/eventos";
 import {
   AcessoNegado,
   exigirAdministrador,
+  acessoDeOutraPessoa,
   exigirTenant,
   tenantPorSlug,
   type Acesso,
   type AcessoTenant,
-  type TenantDoAcesso,
 } from "./acesso";
 import { dataRoomDoNegocio } from "./documentos";
 import { auditar } from "./empresas";
@@ -558,29 +558,6 @@ export async function enviarMensagem(
   return { id };
 }
 
-/** Acesso de outra pessoa do tenant, para tarefas em segundo plano conferirem o que ela vê. */
-function acessoDe(
-  t: TenantDoAcesso,
-  u: { usuarioId: string; nome: string; email: string; administrador: boolean },
-): AcessoTenant {
-  return {
-    area: "tenant",
-    tenant: t,
-    usuario: {
-      id: u.usuarioId,
-      nome: u.nome,
-      email: u.email,
-      temAutenticador: false,
-      temPasskey: false,
-      doisFatoresAtivo: false,
-    },
-    administrador: u.administrador,
-    exigeDoisFatores: false,
-    sessaoId: "",
-    segundoFatorNaSessao: false,
-  };
-}
-
 /**
  * Tarefa do "Enviar também por e-mail": para cada candidato, confere de novo
  * (com o acesso dele) que vê o item e o canal da conversa, que o vínculo está
@@ -643,7 +620,7 @@ export async function enviarAvisoDeMensagemPorEmail(
   let enviados = 0;
   for (const p of pessoas) {
     if (p.usuarioId === m.autorId) continue;
-    const ctx = await contextoSemErro(acessoDe(dadosDoTenant, p), m.dealId);
+    const ctx = await contextoSemErro(acessoDeOutraPessoa(dadosDoTenant, p), m.dealId);
     const it = ctx?.canalVisivel(m.canal) ? await ctx.item(alvo) : null;
     if (!it) continue;
     const conversa =
@@ -665,7 +642,7 @@ export async function enviarAvisoDeMensagemPorEmail(
   const [autor] = m.autorId ? await pessoasDoTenant([m.autorId]) : [];
   // Auditoria sem o texto nem os destinatários: só quantos receberam.
   if (autor)
-    await auditar(acessoDe(dadosDoTenant, autor), "mensagem.aviso_por_email", "deal", m.dealId, {
+    await auditar(acessoDeOutraPessoa(dadosDoTenant, autor), "mensagem.aviso_por_email", "deal", m.dealId, {
       alvo: alvo.tipo,
       canal: m.canal,
       destinatarios: enviados,
@@ -1137,7 +1114,7 @@ export async function enviarResumosDeMensagens(agora = new Date()): Promise<numb
     if (!dadosDoTenant) continue;
     const [tr, marca] = await Promise.all([tradutor(), marcaParaEmail(t.id)]);
     for (const u of devidos) {
-      const a = acessoDe(dadosDoTenant, u);
+      const a = acessoDeOutraPessoa(dadosDoTenant, u);
       const desde = u.ultimo ?? new Date(agora.getTime() - t.horas * 3_600_000);
       const novas = (await recentesDe(a, desde)).filter((m) => m.naoLida);
       await comTenant(t.id, (tx) =>

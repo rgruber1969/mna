@@ -666,3 +666,26 @@ export async function entrarComPasskey(resposta: unknown, headers: Headers): Pro
     return { erro: "acesso.erros.passkeyNaoReconhecida" };
   }
 }
+
+/** Acesso de outra pessoa do tenant, para tarefas em segundo plano conferirem o que ela vê. */
+export function acessoDeOutraPessoa(
+  t: TenantDoAcesso,
+  u: { usuarioId: string; nome: string; email: string; administrador: boolean },
+): AcessoTenant {
+  return {
+    area: "tenant",
+    tenant: t,
+    usuario: {
+      id: u.usuarioId,
+      nome: u.nome,
+      email: u.email,
+      temAutenticador: false,
+      temPasskey: false,
+      doisFatoresAtivo: false,
+    },
+    administrador: u.administrador,
+    exigeDoisFatores: false,
+    sessaoId: "",
+    segundoFatorNaSessao: false,
+  };
+}

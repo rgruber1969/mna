@@ -31,6 +31,8 @@ vi.mock("@/server/tarefas/eventos", () => ({
   agendarOcrDaVersao: async () => undefined,
   agendarVetoresDaVersao: async () => undefined,
   agendarAvisoDeMensagemPorEmail: async () => undefined,
+  EVENTO_DOCUMENTO_DISPONIVEL: "documentos/disponivel",
+  agendarAvisoDeDocumento: async () => undefined,
 }));
 
 /**

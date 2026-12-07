@@ -123,6 +123,8 @@ vi.mock("@/server/tarefas/eventos", () => ({
   agendarAvisoDeMensagemPorEmail: async (d: unknown, naHora: (d: unknown) => Promise<unknown>) => {
     await naHora(d);
   },
+  EVENTO_DOCUMENTO_DISPONIVEL: "documentos/disponivel",
+  agendarAvisoDeDocumento: async () => undefined,
 }));
 
 /** Negócios (item 8): criação, visibilidade por participação, lados e sigilo do lado comprador. */
