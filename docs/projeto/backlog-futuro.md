@@ -1,4 +1,4 @@
-# MNA: backlog (versão 6 do arquivo, 2026-12-04)
+# MNA: backlog (versão 7 do arquivo, 2026-12-07)
 
 Checklist do que ficou fora da versão 1. Todo item declarado "fora da
 versão 1" é anotado aqui. A ordem é a de trabalho:
@@ -16,41 +16,37 @@ Esforço estimado na escala do `escopo-v1.md`: **P** (pequeno), **M**
 
 ## 1. Testar primeiro
 
-Lista acumulada de 30/11 a 04/12. O passo a passo de cada bloco, com as
-caixas para marcar, está em `testes-manuais-2026-12.md`. Use o escritório
-fictício "exemplo" (`demo@exemplo.test`) para tudo o que não for só o lado
-vendedor.
+Lista acumulada de 30/11 a 04/12, revista em 07/12 (saíram os itens já
+aprovados: painel, bandeirinhas, teasers, segurança na tela, apurações e
+titular LGPD). O passo a passo de cada bloco, com as caixas para marcar,
+está em `testes-manuais-2026-12.md`. Use o escritório fictício "exemplo"
+(`demo@exemplo.test`) para tudo o que não for só o lado vendedor.
 
-1. **Telas e textos:** painel sem caixa vazia; "?" de "Encerrar acessos
-   externos"; bandeirinhas "Próximas versões"; Sobre → Funcionalidades.
-2. **Teasers:** gaveta larga, pílula da situação numa linha, lupa do PDF.
-3. **Valuation:** editar os pesos (soma 100%); sem comparáveis, nunca
-   "NaN" (também no PDF e no Excel); "?" do WACC; remover valuation.
-4. **Login Google e Microsoft:** aba do administrador, página do console e
-   convite com "Aceitar com Google/Microsoft" (modo simulado).
-5. **Mensagem por e-mail:** marcar no perfil e conferir o aviso no Mailpit,
+1. **Telas e textos:** "?" de "Encerrar acessos externos" (Negócio →
+   Dados gerais, só administrador do escritório); Sobre → Funcionalidades.
+2. **E-book e OnePager.**
+3. **Valuation.**
+4. **Login Google e Microsoft.**
+5. **Templates:** CPF nos templates de contrato; endereços nas tags.
+6. **Cadastro por documento:** DOCX, imagem e escaneado; "Ler com IA".
+7. **Mensagem por e-mail:** marcar no perfil e conferir o aviso no Mailpit,
    sem o texto da mensagem.
-6. **Pergunte ao sistema:** resposta local primeiro, "Melhorar resposta com
+8. **Pergunte ao sistema:** resposta local primeiro, "Melhorar resposta com
    IA", ícone de consumo e "Gerar com IA" no OnePager teaser.
-7. **Lado comprador (sigilo):** duas compradoras fictícias não veem nada
+9. **Lado comprador (sigilo):** duas compradoras fictícias não veem nada
    uma da outra; o comprador não vê dados internos do vendedor.
-8. **Segurança na tela:** limite de tentativas no login; envio de arquivos,
-   editor de Word e prévias continuam funcionando.
-9. **Novidades de 02/12:** auditoria legível; selo do template; cadastro
-   por DOCX, imagem e escaneado; OCR no data room; apurações; CPF nos
-   templates de contrato; envio para fora com código; titular LGPD;
-   "Confirme que é você"; templates nas etapas; endereços nas tags.
-10. **Novidades de 03 e 04/12:** console → Inteligência artificial (modelo,
+10. **Novidades de 02/12:** auditoria legível; selo do template; OCR no
+    data room; envio para fora com código; "Confirme que é você";
+    templates nas etapas.
+11. **Novidades de 03 e 04/12:** console → Inteligência artificial (modelo,
     limite, exceção por escritório, consumo e links do provedor); limite
-    diário; as duas chaves da leitura por IA; "Ler com IA" no cadastro;
-    busca por assunto.
-11. **Revisão manual de segurança** (no lugar do Strix): isolamento entre
+    diário; as duas chaves da leitura por IA; busca por assunto.
+12. **Revisão manual de segurança** (no lugar do Strix): isolamento entre
     escritórios, IDOR, permissões, data room, máscara de dados pessoais e
     MCP.
 
-Antes do bloco 9, marque à mão nos perfis do BT e do "exemplo" as ações
-"Documentos × enviar para fora" e "Empresas e pessoas × atender titular
-(LGPD)".
+Antes do bloco 10, marque à mão nos perfis do BT e do "exemplo" a ação
+"Documentos × enviar para fora".
 
 ## 2. Versão cliente
 
@@ -78,6 +74,25 @@ Antes do bloco 9, marque à mão nos perfis do BT e do "exemplo" as ações
       da edição gratuita (ADR-0026).
 
 ### Esforço P
+
+- [ ] [E-mail] **Prévia antes de enviar** (pedido de 2026-12-07): janela
+      com remetente, destinatários, cópia, cópia oculta, anexos e texto
+      antes de todo envio que parte de uma pessoa (mensagem com e-mail,
+      convite, envio para fora, aviso ao financeiro). Os automáticos (link
+      de acesso, código, recuperação de senha, resumos e avisos diários)
+      não têm quem confirme: decidir se ganham uma página de modelos para
+      o administrador ver. **Exige decisão** (alternativas apresentadas em
+      2026-12-07). Esforço M.
+- [ ] [Segurança] **"Confirme que é você" com prazo configurável** pelo
+      administrador do escritório (hoje 5 minutos fixos em
+      `src/config/confirmacao.ts`): coluna no tenant, campo em
+      Configurações, auditoria. **Exige decisão** sobre o máximo permitido.
+- [ ] [Documentos] OCR também em DOCX/PPTX que têm texto **e** imagens
+      (hoje só lê as imagens quando o arquivo não tem texto nenhum) e em
+      imagens EMF/WMF/TIFF; reler os DOCX já enviados antes de 07/12.
+- [ ] [Qualidade] Teste que confere se as chaves de erro devolvidas pelos
+      serviços (`erro: "..."`) existem no arquivo de mensagens (em
+      07/12 achamos `negocios.erros.fechado`, que não existia).
 
 - [ ] [Segurança] **Strix (simulação de ataque): retomar depois** (decisão
       de 2026-12-04, opção 3). A skill `simular-ataque` está pronta: o
@@ -187,6 +202,13 @@ Antes do bloco 9, marque à mão nos perfis do BT e do "exemplo" as ações
 
 ## 3. Versão futura
 
+- [ ] [Funcionalidades simuladas] Tornar reais as três que ainda aparecem
+      como "Simulada (demonstração)" em Sobre → Funcionalidades (itens da
+      V1 cuja ordem ficou para depois da demonstração, `escopo-v1.md`):
+      **diagrama das etapas** (item 10), **limpeza da auditoria com
+      exportação** (item 21) e **tarefas automáticas e gatilhos** (itens
+      28–29). Registradas em 2026-12-07; mover para a versão cliente as que
+      o piloto precisar.
 - [ ] [IA] **Chave da IA por escritório:** workspace da Anthropic por
       tenant, com teto de gasto; automatizar a criação e a configuração
       pelo console se a API de administração da Anthropic permitir
@@ -244,12 +266,25 @@ Antes do bloco 9, marque à mão nos perfis do BT e do "exemplo" as ações
 
 ## Dúvidas pendentes
 
+* **Camada extra de acesso antes da produção** (pergunta de 2026-12-07):
+  VPN, acesso por identidade (zero trust), lista de IPs por escritório ou
+  2FA com passkey obrigatório para todos. Alternativas com prós e contras
+  apresentadas em 2026-12-07; aguardando escolha (vira ADR).
 * **IA externa, etapa 2 (IA completa)** e **busca por assunto com IA**:
   exigem novo ADR, contrato com retenção zero e revisão jurídica (a etapa 1
   foi decidida no ADR-0023; a etapa 1,5, só o texto do e-book teaser com
   apelidos para o OnePager, no adendo de 2026-12-01).
 
-## Concluído depois da V1 (até 2026-12-04)
+## Concluído depois da V1 (até 2026-12-07)
+
+**[Ajustes de 2026-12-07]** Janela de geração de template avisa quando o
+documento cita clientes de uma anonimização (antes mostrava "Baixar" e dava
+"Documento não encontrado"); OCR lê imagens coladas em Word e PowerPoint;
+ajuda da análise de templates corrigida, com teste que valida todas as
+mensagens; bandeirinhas sem itens já feitos; auditoria com o nome do
+escritório e detalhes legíveis; "Detalhar" do consumo de IA por pessoa;
+console com menu lateral e "Por escritório" da IA em janela; lista de
+seções do teaser mais larga.
 
 **[Busca, ADR-0031]** Busca por assunto com embeddings calculados no
 servidor (pgvector, modelo multilíngue local): "Por palavra", "Por assunto"
