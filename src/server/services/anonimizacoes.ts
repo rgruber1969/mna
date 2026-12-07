@@ -287,7 +287,7 @@ const limparLista = (v: string[]) =>
   [...new Set(v.map((x) => x.replace(/\s+/g, " ").trim()).filter((x) => x.length >= 2))].slice(0, 50);
 
 const DadosCliente = z.object({
-  razaoSocial: z.string().trim().min(3, "anonimizacao.erros.razaoSocial").max(300),
+  razaoSocial: z.string().trim().min(2, "anonimizacao.erros.razaoSocial").max(300),
   cnpj: z
     .string()
     .default("")

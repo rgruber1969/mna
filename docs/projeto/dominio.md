@@ -156,8 +156,9 @@ comprador) consegue **não revelar quem são os clientes**.
     guardar os parecidos marcados como variações), manter o original ou
     decidir depois (botão "Revisar anonimização" na lista).
   * **Troca:** sem diferenciar maiúsculas, minúsculas e acentos, respeitando
-    o limite das palavras, o nome mais longo primeiro; termos com menos de 3
-    letras não são procurados. Em Word e Excel também troca nomes partidos em
+    o limite das palavras, o nome mais longo primeiro; siglas de 2 letras
+    (ex.: "KS") só são trocadas escritas exatamente assim, em maiúsculas e
+    como palavra inteira; termos de 1 letra não são procurados. Em Word e Excel também troca nomes partidos em
     trechos de formatação, texto excluído com controle de alterações, nomes de
     abas, propriedades do arquivo e planilhas embutidas. Em **PDF, tarja +
     código** (decisão de 2026-11-26): as letras do nome são removidas do
