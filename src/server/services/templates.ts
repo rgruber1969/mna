@@ -483,7 +483,15 @@ export async function avisosDaGeracao(
 export type FormatoGerado = "docx" | "pdf";
 
 export type DocumentoGerado =
-  | { alvo: "negocio"; dealId: string; versaoId: string; nomeArquivo: string; formato: FormatoGerado }
+  | {
+      alvo: "negocio";
+      dealId: string;
+      versaoId: string;
+      nomeArquivo: string;
+      formato: FormatoGerado;
+      /** Cita clientes de uma anonimização: espera a decisão de quem gerou no data room. */
+      anonimizacao: boolean;
+    }
   | {
       alvo: "oferta";
       dealId: string;
@@ -491,6 +499,7 @@ export type DocumentoGerado =
       versaoId: string;
       nomeArquivo: string;
       formato: FormatoGerado;
+      anonimizacao: boolean;
     }
   | {
       alvo: "contrato";
@@ -662,7 +671,14 @@ export async function gerarDoTemplate(
     });
     if ("erro" in r) return r;
     await auditar(a, "template.gerado", "deal", alvoId, { templateId: t.id, versaoId: r.versaoId, formato });
-    return { alvo: "negocio", dealId: alvoId, versaoId: r.versaoId, nomeArquivo, formato };
+    return {
+      alvo: "negocio",
+      dealId: alvoId,
+      versaoId: r.versaoId,
+      nomeArquivo,
+      formato,
+      anonimizacao: r.anonimizacao,
+    };
   }
   if (t.alvo === "oferta") {
     // Mesmo sigilo da oferta: a lista de acesso da versão é a da oferta.
@@ -689,7 +705,15 @@ export async function gerarDoTemplate(
       ofertaId: alvoId,
       formato,
     });
-    return { alvo: "oferta", dealId: o.dealId, ofertaId: alvoId, versaoId: r.versaoId, nomeArquivo, formato };
+    return {
+      alvo: "oferta",
+      dealId: o.dealId,
+      ofertaId: alvoId,
+      versaoId: r.versaoId,
+      nomeArquivo,
+      formato,
+      anonimizacao: r.anonimizacao,
+    };
   }
   const restrito = cpfDePessoas.length > 0;
   const inicio = await iniciarArquivoDoContrato(a, alvoId, {

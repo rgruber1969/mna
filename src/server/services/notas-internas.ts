@@ -125,7 +125,7 @@ export async function salvarNota(
   const a = exigirTenant(acesso);
   const lado = await meuLado(a, dealId);
   if (!lado) return { erro: "notas.erros.semAcesso" };
-  if (await negocioFechado(a, dealId)) return { erro: "negocios.erros.fechado" };
+  if (await negocioFechado(a, dealId)) return { erro: "negocios.erros.negocioFechado" };
   const d = Dados.safeParse(dados);
   if (!d.success) return { erro: d.error.issues[0]?.message ?? "notas.erros.titulo" };
   const pessoas = d.data.restrita ? [...new Set(d.data.pessoas.filter(uuidValido))] : [];
@@ -185,7 +185,7 @@ export async function excluirNota(acesso: Acesso | null, dealId: string, id: str
   );
   if (!n) return { erro: "notas.erros.naoEncontrada" };
   if (!a.administrador && n.criadoPor !== a.usuario.id) return { erro: "notas.erros.soQuemCriou" };
-  if (await negocioFechado(a, dealId)) return { erro: "negocios.erros.fechado" };
+  if (await negocioFechado(a, dealId)) return { erro: "negocios.erros.negocioFechado" };
   await comTenant(a.tenant.id, (tx) => tx.delete(notaInterna).where(eq(notaInterna.id, id)));
   await auditar(a, "nota_interna.excluida", "deal", dealId, {});
   return { ok: true };

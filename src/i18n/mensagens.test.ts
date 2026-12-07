@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
 import { IDIOMA_PADRAO, IDIOMAS } from "./idiomas";
 import { AREAS } from "./mensagens";
@@ -45,5 +46,23 @@ describe("mensagens", () => {
         }
       }
     }
+  });
+
+  it("toda mensagem é ICU válida (tags {{grupo.campo}} precisam vir entre apóstrofos)", () => {
+    for (const idioma of IDIOMAS)
+      for (const area of AREAS) {
+        const m = ler(idioma, area);
+        const invalidas: string[] = [];
+        const t = createTranslator({
+          locale: idioma,
+          messages: m as never,
+          onError: (e) => {
+            if (e.code === "INVALID_MESSAGE") invalidas.push(e.message);
+          },
+          getMessageFallback: ({ key }) => key,
+        });
+        for (const c of chaves(m)) (t as unknown as (k: string) => string)(c);
+        expect(invalidas, `${idioma}/${area}`).toEqual([]);
+      }
   });
 });

@@ -600,7 +600,7 @@ export async function criarPedido(
   const ctx = await contexto(a, dealId);
   if (!ctx) return { erro: "pedidos.erros.naoEncontrado" };
   if (!ctx.pode("criar"))
-    return { erro: ctx.fechado ? "negocios.erros.fechado" : "pedidos.erros.semPermissao" };
+    return { erro: ctx.fechado ? "negocios.erros.negocioFechado" : "pedidos.erros.semPermissao" };
   const r = DadosDoPedido.safeParse(entrada);
   if (!r.success) return erroDe(r);
   const d = r.data;
@@ -651,7 +651,7 @@ export async function editarPedido(
   const v = await pedidoVisivel(a, pedidoId);
   if (!v) return { erro: "pedidos.erros.naoEncontrado" };
   if (!v.ctx.pode("editar"))
-    return { erro: v.ctx.fechado ? "negocios.erros.fechado" : "pedidos.erros.semPermissao" };
+    return { erro: v.ctx.fechado ? "negocios.erros.negocioFechado" : "pedidos.erros.semPermissao" };
   const r = DadosDoPedido.safeParse(entrada);
   if (!r.success) return erroDe(r);
   const d = r.data;
@@ -698,7 +698,7 @@ export async function excluirPedido(acesso: Acesso | null, pedidoId: string): Pr
   const v = await pedidoVisivel(a, pedidoId);
   if (!v) return { erro: "pedidos.erros.naoEncontrado" };
   if (!v.ctx.pode("excluir"))
-    return { erro: v.ctx.fechado ? "negocios.erros.fechado" : "pedidos.erros.semPermissao" };
+    return { erro: v.ctx.fechado ? "negocios.erros.negocioFechado" : "pedidos.erros.semPermissao" };
   await comTenant(a.tenant.id, (tx) => tx.delete(pedidoDocumentos).where(eq(pedidoDocumentos.id, pedidoId)));
   await auditar(a, "negocio.pedido_excluido", "deal", v.p.dealId, { titulo: v.p.titulo });
   return { ok: true };
@@ -781,7 +781,7 @@ export async function salvarItem(
   const v = await pedidoVisivel(a, pedidoId);
   if (!v) return { erro: "pedidos.erros.naoEncontrado" };
   if (!v.ctx.pode(itemId ? "editar" : "criar") && !v.ctx.pode("editar"))
-    return { erro: v.ctx.fechado ? "negocios.erros.fechado" : "pedidos.erros.semPermissao" };
+    return { erro: v.ctx.fechado ? "negocios.erros.negocioFechado" : "pedidos.erros.semPermissao" };
   const r = DadosDoItem.safeParse(entrada);
   if (!r.success) return erroDe(r);
   const d = r.data;
@@ -874,7 +874,7 @@ export async function definirSituacaoDoItem(
   const v = await itemVisivel(a, itemId);
   if (!v) return { erro: "pedidos.erros.naoEncontrado" };
   if (!v.ctx.pode("editar"))
-    return { erro: v.ctx.fechado ? "negocios.erros.fechado" : "pedidos.erros.semPermissao" };
+    return { erro: v.ctx.fechado ? "negocios.erros.negocioFechado" : "pedidos.erros.semPermissao" };
   if (!SITUACOES_DO_ITEM.includes(situacao)) return { erro: "pedidos.erros.dadosInvalidos" };
   const chaves = v.p.periodos.length ? v.p.periodos : [SEM_PERIODO];
   if (!chaves.includes(periodo)) return { erro: "pedidos.erros.dadosInvalidos" };
@@ -905,7 +905,7 @@ export async function excluirItem(acesso: Acesso | null, itemId: string): Promis
   const v = await itemVisivel(a, itemId);
   if (!v) return { erro: "pedidos.erros.naoEncontrado" };
   if (!v.ctx.pode("excluir") && !v.ctx.pode("editar"))
-    return { erro: v.ctx.fechado ? "negocios.erros.fechado" : "pedidos.erros.semPermissao" };
+    return { erro: v.ctx.fechado ? "negocios.erros.negocioFechado" : "pedidos.erros.semPermissao" };
   await comTenant(a.tenant.id, (tx) => tx.delete(pedidoItem).where(eq(pedidoItem.id, itemId)));
   await auditar(a, "negocio.pedido_item_excluido", "deal", v.p.dealId, {
     titulo: v.p.titulo,
@@ -925,7 +925,7 @@ export async function ligarDocumentoAoItem(
   const v = await itemVisivel(a, itemId);
   if (!v) return { erro: "pedidos.erros.naoEncontrado" };
   if (!v.ctx.pode("editar"))
-    return { erro: v.ctx.fechado ? "negocios.erros.fechado" : "pedidos.erros.semPermissao" };
+    return { erro: v.ctx.fechado ? "negocios.erros.negocioFechado" : "pedidos.erros.semPermissao" };
   if (!uuidValido(documentoId)) return { erro: "pedidos.erros.documentoInvalido" };
   const dr = await dataRoomDoNegocio(a, v.p.dealId).catch(() => null);
   const doc = dr?.documentos.find((d) => d.id === documentoId);
@@ -1020,7 +1020,7 @@ export async function aprovarEnvioSemNda(
   const a = exigirTenant(acesso);
   const v = await itemVisivel(a, itemId);
   if (!v || !uuidValido(documentoId)) return { erro: "pedidos.erros.naoEncontrado" };
-  if (v.ctx.fechado) return { erro: "negocios.erros.fechado" };
+  if (v.ctx.fechado) return { erro: "negocios.erros.negocioFechado" };
   if (!v.ctx.vendedor || !(await eCoordenador(a, v.p.dealId))) return { erro: "pedidos.erros.soCoordenador" };
   const compradoraId = v.p.compradoraId;
   const empresas = await empresasDoNegocio(a, v.p.dealId);
