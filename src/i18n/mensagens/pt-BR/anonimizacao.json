@@ -88,7 +88,7 @@
     },
     "erros": {
       "nome": "Informe um nome de 2 a 120 letras.",
-      "razaoSocial": "Informe a razão social (pelo menos 3 letras).",
+      "razaoSocial": "Informe a razão social (pelo menos 2 letras).",
       "naoEncontrada": "Anonimização não encontrada.",
       "soQuemCriou": "Só quem criou a anonimização ou um administrador pode fazer isso.",
       "formatoDaImportacao": "Envie uma planilha: XLSX ou CSV.",

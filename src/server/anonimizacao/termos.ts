@@ -13,8 +13,15 @@ export type Termo = { termo: string; codigo: string; clienteId?: string };
 export type Ocorrencia = { inicio: number; fim: number; codigo: string; termo: string };
 
 /** Termos com menos letras que isso não são procurados (risco de trocar palavras comuns). */
-export const MINIMO_DE_LETRAS = 3;
+export const MINIMO_DE_LETRAS = 2;
+/**
+ * Siglas curtas (2 letras, como "KS" ou "FS") só são trocadas quando aparecem
+ * exatamente assim, em maiúsculas e como palavra inteira: "ks" ou "Fs" no meio
+ * do texto não são nomes de cliente (decisão de 2026-12-07).
+ */
+const SIGLA_CURTA = 3;
 
+const letras = (s: string) => (s.match(/[\p{L}\p{N}]/gu) ?? []).length;
 const semAcento = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "");
 /** Forma de comparar: sem acento, minúscula, espaços simples. */
 export const normalizar = (s: string) =>
@@ -43,6 +50,7 @@ const escaparRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** Expressão de um termo: letras com qualquer acento ou caixa, espaços flexíveis. */
 function fonteDoTermo(termo: string): string {
+  if (letras(termo) < SIGLA_CURTA) return escaparRegex(termo.toUpperCase());
   let fonte = "";
   for (const c of termo
     .normalize("NFC")
@@ -61,8 +69,6 @@ function fonteDoTermo(termo: string): string {
   }
   return fonte;
 }
-
-const letras = (s: string) => (s.match(/[\p{L}\p{N}]/gu) ?? []).length;
 
 /** Termos válidos, sem repetição (o mesmo texto normalizado fica com o primeiro código). */
 export function prepararTermos(termos: Termo[]): Termo[] {

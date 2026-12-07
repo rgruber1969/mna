@@ -29,9 +29,14 @@ describe("buscador de nomes", () => {
   });
 
   it("respeita o limite de palavra e ignora termos curtos demais", () => {
-    const b = criarBuscador(TERMOS);
+    const b = criarBuscador([...TERMOS, { termo: "X", codigo: "C00010" }]);
     expect(b.contem("Agro Valente S.A.")).toBe(false);
-    expect(b.contem("AB e CD")).toBe(false);
+    expect(b.contem("Plano X e CD")).toBe(false);
+  });
+
+  it("troca siglas de 2 letras só em maiúsculas e como palavra inteira (2026-12-07)", () => {
+    const b = criarBuscador(TERMOS);
+    expect(b.substituir("Cliente AB, ab e Ab; ABC.").texto).toBe("Cliente C00009, ab e Ab; ABC.");
   });
 
   it("sugere nomes parecidos (erros de grafia), sem repetir os exatos", () => {

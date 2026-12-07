@@ -413,6 +413,13 @@ function Clientes({ detalhe }: { detalhe: Detalhe }) {
                 </tr>
               ),
             )}
+            {detalhe.podeEditar && erro && !editando && (
+              <tr>
+                <td colSpan={7} className={estiloTabela.td}>
+                  <Aviso>{erro}</Aviso>
+                </td>
+              </tr>
+            )}
             {detalhe.podeEditar && (
               <tr className={estiloTabela.linha}>
                 <td className={`${estiloTabela.td} text-muted text-xs`}>—</td>
