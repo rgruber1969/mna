@@ -3,7 +3,7 @@ import { comTenant } from "@/server/db/cliente";
 import { strFromU8 } from "fflate";
 import { descompactarZip } from "@/server/arquivos/zip-seguro";
 import { lerArquivo } from "@/server/arquivos/armazenamento";
-import { ehImagem } from "@/server/arquivos/ocr";
+import { ehImagem, ehOfficeComImagens } from "@/server/arquivos/ocr";
 import { agendarOcrDaVersao, agendarVetoresDaVersao } from "@/server/tarefas/eventos";
 import { textoDoPdf } from "./leitor-de-documentos";
 
@@ -89,9 +89,12 @@ export async function gravarTextoDaVersao(tenantId: string, versaoId: string, te
   await agendarVetoresDaVersao({ tenantId, versaoId });
 }
 
-/** Imagem, ou PDF sem camada de texto (escaneado): precisa de OCR para ter texto. */
+/**
+ * Imagem, PDF sem camada de texto (escaneado) ou Word/PowerPoint sem texto
+ * (só imagens coladas): precisa de OCR para ter texto.
+ */
 export function precisaDeOcr(tipo: string): boolean {
-  return ehImagem(tipo) || tipo === "application/pdf";
+  return ehImagem(tipo) || tipo === "application/pdf" || ehOfficeComImagens(tipo);
 }
 
 /**
