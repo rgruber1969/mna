@@ -150,6 +150,17 @@ Antes do bloco 10, marque à mão nos perfis do BT e do "exemplo" a ação
 
 ### Esforço M
 
+- [ ] [Segurança] **Passkey ou autenticador obrigatório para todos + lista
+      de IPs opcional por escritório** (pedido de 2026-12-07: anotar, não
+      implementar agora). Hoje o segundo fator é obrigatório só para
+      administradores; passa a valer para todos os usuários (passkey ou
+      código do autenticador), de modo que uma senha vazada sozinha não
+      basta para entrar. Além disso, cada escritório pode cadastrar, em
+      Configurações, os IPs do escritório e da VPN dele: a equipe interna
+      só entra a partir desses endereços, enquanto compradores, assessores
+      e convidados continuam entrando de qualquer lugar (com o segundo
+      fator). Sem lista cadastrada, nada muda. Exige ADR antes de começar
+      (substitui as alternativas VPN e zero trust da dúvida de 2026-12-07).
 
 - [ ] [Valuation] **Tabela de beta e prêmios também por escritório**
       (decisão de 2026-12-01: opção C; prevista para a semana de
@@ -265,7 +276,9 @@ Antes do bloco 10, marque à mão nos perfis do BT e do "exemplo" a ação
 * **Camada extra de acesso antes da produção** (pergunta de 2026-12-07):
   VPN, acesso por identidade (zero trust), lista de IPs por escritório ou
   2FA com passkey obrigatório para todos. Alternativas com prós e contras
-  apresentadas em 2026-12-07; aguardando escolha (vira ADR).
+  apresentadas em 2026-12-07; caminho anotado na versão cliente (passkey ou
+  autenticador para todos + IPs opcionais por escritório). Confirmar a
+  escolha e registrar o ADR antes de implementar.
 * **IA externa, etapa 2 (IA completa)** e **busca por assunto com IA**:
   exigem novo ADR, contrato com retenção zero e revisão jurídica (a etapa 1
   foi decidida no ADR-0023; a etapa 1,5, só o texto do e-book teaser com
