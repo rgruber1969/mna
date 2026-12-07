@@ -398,7 +398,7 @@ const POLITICAS: Record<
   MotivoDoLimite,
   { ipConta?: [number, number]; conta?: [number, number]; ip: [number, number] }
 > = {
-  senha: { ipConta: [10, 15 * 60], conta: [30, 60 * 60], ip: [100, 15 * 60] },
+  senha: { ipConta: [5, 15 * 60], conta: [30, 60 * 60], ip: [100, 15 * 60] },
   link: { ipConta: [3, 15 * 60], conta: [6, 60 * 60], ip: [30, 15 * 60] },
   senha_esquecida: { ipConta: [3, 15 * 60], conta: [6, 60 * 60], ip: [30, 15 * 60] },
   link_uso: { ip: [20, 15 * 60] },

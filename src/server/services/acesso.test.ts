@@ -111,9 +111,9 @@ describe("limite de tentativas (revisão de segurança 2026-12, A1)", () => {
     return h;
   };
 
-  it("10 senhas erradas do mesmo IP bloqueiam a conta nesse IP, com auditoria e sem dado pessoal", async () => {
+  it("5 senhas erradas do mesmo IP bloqueiam a conta nesse IP, com auditoria e sem dado pessoal", async () => {
     const ip = `203.0.113.${Math.floor(Math.random() * 200) + 1}-${sufixo}`;
-    for (let i = 0; i < 10; i++)
+    for (let i = 0; i < 5; i++)
       expect(await entrar({ email: emails.rui, senha: `errada-${i}-xyz` }, doIp(ip))).toEqual({
         erro: ERRO_LOGIN,
       });
