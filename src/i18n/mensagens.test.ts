@@ -65,4 +65,37 @@ describe("mensagens", () => {
         expect(invalidas, `${idioma}/${area}`).toEqual([]);
       }
   });
+
+  it("nenhum objeto repete chave (o JSON guardaria só a última, e a tela mostraria o nome da chave)", () => {
+    for (const idioma of IDIOMAS)
+      for (const area of AREAS) {
+        const texto = readFileSync(join(pasta, idioma, `${area}.json`), "utf8");
+        expect(chavesRepetidas(texto), `${idioma}/${area}`).toEqual([]);
+      }
+  });
 });
+
+/** Varre o texto do JSON guardando as chaves de cada objeto aberto. */
+function chavesRepetidas(texto: string): string[] {
+  const pilha: { objeto: boolean; chaves: Set<string>; esperaChave: boolean }[] = [];
+  const repetidas: string[] = [];
+  for (let i = 0; i < texto.length; i++) {
+    const c = texto[i];
+    const topo = pilha.at(-1);
+    if (c === "{" || c === "[") pilha.push({ objeto: c === "{", chaves: new Set(), esperaChave: c === "{" });
+    else if (c === "}" || c === "]") pilha.pop();
+    else if (c === "," && topo?.objeto) topo.esperaChave = true;
+    else if (c === '"') {
+      let fim = i + 1;
+      while (texto[fim] !== '"') fim += texto[fim] === "\\" ? 2 : 1;
+      if (topo?.esperaChave) {
+        const chave = texto.slice(i + 1, fim);
+        if (topo.chaves.has(chave)) repetidas.push(chave);
+        topo.chaves.add(chave);
+        topo.esperaChave = false;
+      }
+      i = fim;
+    }
+  }
+  return repetidas;
+}

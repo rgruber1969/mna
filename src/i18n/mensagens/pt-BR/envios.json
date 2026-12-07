@@ -13,7 +13,7 @@
     "semOpcoes": "Nenhuma versão disponível para enviar.",
     "material": "E-book/OnePager",
     "nome": "Nome do destinatário",
-    "email": "E-mail do destinatário",
+    "emailDoDestinatario": "E-mail do destinatário",
     "mensagem": "Mensagem curta (opcional)",
     "prazo": "Validade do link (dias)",
     "prazoAjuda": "Padrão de 7 dias, no máximo 30, contados da aprovação.",

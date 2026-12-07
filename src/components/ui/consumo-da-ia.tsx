@@ -65,7 +65,7 @@ export function ConsumoDaIa() {
         id={id}
         popover="auto"
         role="note"
-        className="bg-surface text-text border-border backdrop:bg-backdrop/40 m-auto w-full max-w-sm rounded-lg border p-4 text-sm font-normal shadow-lg"
+        className="bg-surface text-text border-border backdrop:bg-backdrop/40 m-auto max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto rounded-lg border p-4 text-sm font-normal shadow-lg"
       >
         <p className="text-text mb-2 font-semibold">{t("titulo")}</p>
         {carregando || !dados ? (
