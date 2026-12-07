@@ -270,7 +270,11 @@
       "categoria": "Categoria",
       "anonimizacao": "Anonimização",
       "contaId": "Conta",
-      "anexoId": "Anexo"
+      "anexoId": "Anexo",
+      "campos": "Campos alterados",
+      "prazoDias": "Validade do link (dias)",
+      "quantidade": "Quantidade",
+      "papel": "Papel"
     },
     "valores": {
       "sim": "sim",
@@ -299,6 +303,44 @@
         "pedidos_do_negocio": "pedidos do negócio",
         "ofertas_do_negocio": "ofertas do negócio",
         "buscar_documentos": "busca em documentos"
+      },
+      "material": {
+        "ebook_teaser": "E-book teaser",
+        "ebook_completo": "E-book completo",
+        "onepager_teaser": "OnePager teaser",
+        "onepager_completo": "OnePager completo"
+      },
+      "formato": {
+        "pdf": "PDF",
+        "pptx": "PowerPoint",
+        "docx": "Word",
+        "zip": "ZIP"
+      },
+      "canal": {
+        "vendedor": "equipe do lado vendedor",
+        "equipe": "equipe de uma compradora",
+        "entre": "lado vendedor e uma compradora"
+      },
+      "alvo": {
+        "deal": "conversa geral do negócio",
+        "etapa": "etapa",
+        "versao": "versão de documento",
+        "tarefa": "tarefa",
+        "pedidoItem": "item de pedido"
+      },
+      "campos": {
+        "codinome": "codinome",
+        "nomeInterno": "nome interno",
+        "tipoOperacaoId": "tipo de operação",
+        "percentual": "percentual",
+        "dataInicio": "data de início",
+        "previsaoFechamento": "previsão de fechamento",
+        "valorEstimado": "valor estimado",
+        "descricao": "descrição"
+      },
+      "ambiente": {
+        "teste": "teste",
+        "producao": "produção"
       }
     },
     "semPergunta": "O texto da pergunta e da resposta não é gravado, porque pode conter dados pessoais (LGPD); ficam só o tipo, quem respondeu e as consultas feitas."

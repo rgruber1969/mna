@@ -672,7 +672,13 @@ describe("andamento: funil, exclusividade, situação e histórico", () => {
       [contas.adva],
     );
     expect(n.rows[0].n).toBe(2);
-    const doVendedor = (await andamentoDoNegocio(g, negocioId))!.historico.map((h) => h.tipo);
+    const historico = (await andamentoDoNegocio(g, negocioId))!.historico;
+    // Identificadores dos detalhes viram o nome atual (empresaId → empresa).
+    expect(historico.find((h) => h.tipo === "negocio.funil")?.parametros.empresa).toMatch(
+      /S\.A\.|Ltda|[A-Z]/,
+    );
+    expect(historico.find((h) => h.tipo === "negocio.funil")?.parametros.empresa).not.toMatch(/registro/);
+    const doVendedor = historico.map((h) => h.tipo);
     expect(doVendedor).toEqual(
       expect.arrayContaining(["negocio.funil", "negocio.exclusividade_definida", "negocio.situacao"]),
     );

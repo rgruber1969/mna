@@ -30,8 +30,9 @@ import {
   type SituacaoNoFunil,
 } from "./negocios";
 import { notificar, type TipoDeNotificacao } from "./notificacoes";
-import { exigirPermissao } from "./permissoes/verificador";
+import { exigirPermissao, pode } from "./permissoes/verificador";
 import { contextoDoDataRoom, nomeVistoPeloComprador } from "./documentos";
+import { chaveDaReferencia, referenciasDoEvento, resolverReferencias } from "./auditoria-nomes";
 
 /**
  * Andamento do negócio (dominio.md, item 8, respostas N1–N6 de 2026-11-19):
@@ -945,6 +946,7 @@ export async function andamentoDoNegocio(acesso: Acesso | null, dealId: string):
   }
   const verTudo = visao.administrador || visao.lados.has("vendedor");
   const podeEditar = visao.administrador || (visao.matriz.deal ?? []).includes("editar");
+  const podeValuations = a.administrador || (await pode(a, "valuations", "ver"));
   return comTenant(a.tenant.id, async (tx) => {
     const n = await dadosDoNegocio(tx, dealId);
     if (!n) return null;
@@ -965,29 +967,19 @@ export async function andamentoDoNegocio(acesso: Acesso | null, dealId: string):
     const visiveis = eventos.filter(
       (e) => e.tipo !== "negocio.visualizado" && (verTudo || EVENTOS_GERAIS.has(e.tipo)),
     );
-    const ids = (campo: string) => [
-      ...new Set(
-        visiveis
-          .map((e) => e.detalhes?.[campo])
-          .filter((v): v is string => typeof v === "string" && uuidValido(v)),
-      ),
-    ];
-    const [empresas, pessoas] = await Promise.all([
-      ids("empresaId").length
-        ? tx
-            .select({ id: empresa.id, nome: empresa.razaoSocial })
-            .from(empresa)
-            .where(inArray(empresa.id, ids("empresaId")))
-        : [],
-      ids("pessoaId").length
-        ? tx
-            .select({ id: pessoa.id, nome: pessoa.nome })
-            .from(pessoa)
-            .where(inArray(pessoa.id, ids("pessoaId")))
-        : [],
-    ]);
-    const nomeEmpresa = new Map(empresas.map((e) => [e.id, e.nome]));
-    const nomePessoa = new Map(pessoas.map((p) => [p.id, p.nome]));
+    // Nomes atuais de empresa, pessoa, documento, oferta etc. citados nos detalhes, com a regra de
+    // acesso da auditoria (documento fora da lista de acesso da pessoa vira "registro sem acesso").
+    // Empresas e pessoas do negócio já aparecem na tela do negócio para quem participa.
+    const citadas = visiveis.map((e) =>
+      referenciasDoEvento({ alvoTipo: null, alvoId: null, detalhes: e.detalhes ?? null }),
+    );
+    const resolvidas = await resolverReferencias(
+      tx,
+      a,
+      citadas.flatMap((c) => c.map((x) => x.pedido)),
+      { empresas: true, valuations: podeValuations },
+    );
+    const tr = await tradutor();
     const [compradora] = n.exclusividadeEmpresaId
       ? await tx
           .select({ nome: empresa.razaoSocial })
@@ -1026,12 +1018,22 @@ export async function andamentoDoNegocio(acesso: Acesso | null, dealId: string):
               prorrogacoes,
             }
           : null,
-      historico: visiveis.map((e) => {
+      historico: visiveis.map((e, i) => {
         const d = e.detalhes ?? {};
         const p: Record<string, string> = {};
         for (const [k, v] of Object.entries(d)) if (v !== null) p[k] = String(v);
-        if (typeof d.empresaId === "string") p.empresa = nomeEmpresa.get(d.empresaId) ?? "—";
-        if (typeof d.pessoaId === "string") p.pessoa = nomePessoa.get(d.pessoaId) ?? "—";
+        // empresaId → empresa, documentoId → documento etc.: o nome atual, ou excluído/sem acesso.
+        for (const c of citadas[i]) {
+          const r = resolvidas.get(chaveDaReferencia(c.pedido.tipo, c.pedido.id));
+          p[c.origem.replace(/Id$/, "")] =
+            r?.estado === "nome" && r.nome
+              ? r.nome
+              : tr(
+                  r?.estado === "excluido"
+                    ? "auditoria.referencias.excluido"
+                    : "auditoria.referencias.semAcesso",
+                );
+        }
         if (!verTudo) delete p.motivo;
         const ator = grupos ? nomeVistoPeloComprador(grupos, e.atorId, e.ator, rotulo) : e.ator;
         return { tipo: e.tipo, quando: e.quando, ator, parametros: p };

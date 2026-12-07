@@ -1,7 +1,7 @@
 "use server";
 
+import { linhasDoHistorico } from "@/i18n/historico-do-negocio";
 import { headers } from "next/headers";
-import { getTranslations } from "next-intl/server";
 import { traduzirErro } from "@/i18n/servidor";
 import { obterAcesso } from "@/server/services/acesso";
 import { etapasDoNegocio } from "@/server/services/etapas";
@@ -36,25 +36,7 @@ export async function painelDoNegocioAcao(dealId: string) {
     totaisDeMensagens(a, dealId),
   ]);
   if (!andamento) return null;
-  // Chave montada em tempo de execução (tipo do evento): tradutor sem tipagem estrita.
-  const th = (await getTranslations("negocios.historico")) as unknown as {
-    has(k: string): boolean;
-    (k: string, p?: Record<string, string>): string;
-  };
-  const ts = await getTranslations("negocios.situacoes");
-  const tf = await getTranslations("negocios.funil");
-  const historico = andamento.historico.slice(0, 500).map((h) => {
-    const chave = `tipos.${h.tipo.replaceAll(".", "_")}`;
-    const p: Record<string, string> = { ...h.parametros };
-    if (h.tipo === "negocio.situacao" && p.para) p.para = ts(p.para as never);
-    if (h.tipo === "negocio.funil" && p.para) p.para = tf(p.para as never);
-    return {
-      texto: th.has(chave) ? th(chave, p) : h.tipo,
-      detalhe: [h.ator, h.quando.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })]
-        .filter(Boolean)
-        .join(" · "),
-    };
-  });
+  const historico = await linhasDoHistorico(andamento.historico.slice(0, 500));
   return {
     etapas,
     mensagens,
