@@ -12,6 +12,7 @@
     },
     "tenant": {
       "titulo": "Por escritório",
+      "chamada": "Exceções de modelo e de limite e o contrato de tratamento de dados de cada escritório.",
       "sobre": "Deixe o modelo e o limite vazios para usar o padrão. A chave do contrato começa desligada: enquanto estiver desligada, o escritório não consegue ligar a leitura por IA no cadastro e nenhum documento vai ao provedor.",
       "modelo": "Modelo (exceção)",
       "modeloDe": "Modelo de {nome}",
@@ -37,6 +38,7 @@
     "nenhumTenant": "Nenhum escritório cadastrado.",
     "salvando": "Salvando…",
     "salvar": "Salvar",
+    "fechar": "Fechar",
     "salvo": "Configuração salva.",
     "erros": {
       "modelo": "Modelo inválido: escolha um da lista.",

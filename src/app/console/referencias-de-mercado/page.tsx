@@ -3,10 +3,9 @@ import { connection } from "next/server";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { produto } from "@/config/produto";
 import { obterAcesso } from "@/server/services/acesso";
 import { listarReferenciasDeMercado } from "@/server/services/dados-de-mercado";
-import { Cabecalho } from "@/components/acesso/cabecalho";
+import { EstruturaDoConsole } from "@/components/acesso/cabecalho";
 import { portaoDeDoisFatores } from "@/components/acesso/telas";
 import { FormReferenciaDeMercado, LinhaDeReferencia } from "@/components/console/referencias-de-mercado";
 import { Cartao, Carregando, Titulo } from "@/components/ui/basicos";
@@ -28,8 +27,7 @@ async function Painel() {
   const premios = referencias.filter((r) => r.tipo !== "beta");
 
   return (
-    <>
-      <Cabecalho area={`${produto.nome} · Console`} usuario={acesso.usuario} console />
+    <EstruturaDoConsole usuario={acesso.usuario}>
       <main className="bg-surface flex flex-1 flex-wrap items-start justify-center gap-6 px-4 py-10">
         <div className="flex w-full max-w-2xl flex-col gap-6">
           <Cartao largura="max-w-2xl">
@@ -64,7 +62,7 @@ async function Painel() {
           <FormReferenciaDeMercado />
         </Cartao>
       </main>
-    </>
+    </EstruturaDoConsole>
   );
 }
 

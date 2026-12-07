@@ -6,7 +6,7 @@ import { Suspense, type ReactNode } from "react";
 import { produto } from "@/config/produto";
 import { obterAcesso } from "@/server/services/acesso";
 import { situacaoDoLoginSocialNoConsole } from "@/server/services/login-social";
-import { Cabecalho } from "@/components/acesso/cabecalho";
+import { EstruturaDoConsole } from "@/components/acesso/cabecalho";
 import { portaoDeDoisFatores } from "@/components/acesso/telas";
 import { Cartao, Carregando, Etiqueta, Titulo } from "@/components/ui/basicos";
 
@@ -35,8 +35,7 @@ async function Painel() {
   const nome = { produto: produto.nome };
 
   return (
-    <>
-      <Cabecalho area={`${produto.nome} · Console`} usuario={acesso.usuario} console />
+    <EstruturaDoConsole usuario={acesso.usuario}>
       <main className="bg-surface flex flex-1 flex-wrap items-start justify-center gap-6 px-4 py-10">
         <div className="flex w-full max-w-3xl flex-col gap-6">
           <Cartao largura="max-w-3xl">
@@ -110,7 +109,7 @@ async function Painel() {
           </Cartao>
         </div>
       </main>
-    </>
+    </EstruturaDoConsole>
   );
 }
 

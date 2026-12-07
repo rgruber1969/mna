@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import { obterAcesso } from "@/server/services/acesso";
-import { Cabecalho } from "@/components/acesso/cabecalho";
+import { EstruturaDoConsole } from "@/components/acesso/cabecalho";
 import { portaoDeDoisFatores } from "@/components/acesso/telas";
 import { ComponentesDeCodigoAberto } from "@/components/sobre/componentes-de-codigo-aberto";
 import { TermosEPrivacidade } from "@/components/sobre/termos";
@@ -32,8 +32,7 @@ async function Painel({ aba }: { aba: Promise<string | undefined> }) {
   if (portao) return portao;
   const [t, tRodape] = await Promise.all([getTranslations("sobre"), getTranslations("rodape")]);
   return (
-    <>
-      <Cabecalho area={`${produto.nome} · Console`} usuario={acesso.usuario} console />
+    <EstruturaDoConsole usuario={acesso.usuario}>
       <main className="bg-surface flex flex-1 items-start justify-center px-4 py-10">
         <Cartao largura="max-w-[1100px]">
           <Titulo sobre={t("subtituloConsole", { produto: produto.nome })}>{t("titulo")}</Titulo>
@@ -70,7 +69,7 @@ async function Painel({ aba }: { aba: Promise<string | undefined> }) {
           </Abas>
         </Cartao>
       </main>
-    </>
+    </EstruturaDoConsole>
   );
 }
 

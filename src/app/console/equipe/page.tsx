@@ -3,11 +3,10 @@ import { connection } from "next/server";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { produto } from "@/config/produto";
 import { cancelarConviteDaEquipeAcao, removerDaEquipeAcao } from "@/app/acoes/usuarios";
 import { obterAcesso } from "@/server/services/acesso";
 import { listarEquipe } from "@/server/services/console";
-import { Cabecalho } from "@/components/acesso/cabecalho";
+import { EstruturaDoConsole } from "@/components/acesso/cabecalho";
 import { portaoDeDoisFatores } from "@/components/acesso/telas";
 import { BotaoDeAcao, FormConvidarParaEquipe } from "@/components/usuarios/formularios";
 import { Cartao, Carregando, Titulo } from "@/components/ui/basicos";
@@ -26,8 +25,7 @@ async function Painel() {
   const formatar = await getFormatter();
 
   return (
-    <>
-      <Cabecalho area={`${produto.nome} · Console`} usuario={acesso.usuario} console />
+    <EstruturaDoConsole usuario={acesso.usuario}>
       <main className="bg-surface flex flex-1 flex-wrap items-start justify-center gap-6 px-4 py-10">
         <div className="flex w-full max-w-2xl flex-col gap-6">
           <Cartao largura="max-w-2xl">
@@ -87,7 +85,7 @@ async function Painel() {
           <FormConvidarParaEquipe />
         </Cartao>
       </main>
-    </>
+    </EstruturaDoConsole>
   );
 }
 

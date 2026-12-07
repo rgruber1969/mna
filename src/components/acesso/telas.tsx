@@ -10,7 +10,7 @@ import { obterAcesso, pendenciaDeDoisFatores, type Acesso } from "@/server/servi
 import { obterConvite } from "@/server/services/convites";
 import { Cartao, Carregando, Moldura, Titulo } from "@/components/ui/basicos";
 import { FundoDeLinhas } from "@/components/ui/fundo-de-linhas";
-import { Cabecalho, EstruturaDoTenant } from "./cabecalho";
+import { EstruturaDoConsole, EstruturaDoTenant } from "./cabecalho";
 import { FormFoto } from "@/components/conta/formulario-foto";
 import { TabelaDeConexoes } from "@/components/conta/conexoes-mcp";
 import { minhasConexoes } from "@/server/services/oauth-mcp";
@@ -300,18 +300,9 @@ async function ConteudoSeguranca() {
       )}
     </main>
   );
-  // No tenant, o menu lateral; no console, a barra superior.
+  // No tenant, o menu do escritório; no console, o menu lateral do console.
   if (acesso.area === "tenant") return <EstruturaDoTenant acesso={acesso}>{conteudo}</EstruturaDoTenant>;
-  return (
-    <>
-      <Cabecalho
-        area={t("seguranca.tituloConsole", { produto: produto.nome })}
-        usuario={acesso.usuario}
-        console
-      />
-      {conteudo}
-    </>
-  );
+  return <EstruturaDoConsole usuario={acesso.usuario}>{conteudo}</EstruturaDoConsole>;
 }
 
 export function TelaSeguranca() {
