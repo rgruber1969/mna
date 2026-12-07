@@ -20,7 +20,8 @@
       "semMetodo": "Não há como confirmar a sua identidade: cadastre uma passkey ou o aplicativo autenticador em Segurança e tente de novo.",
       "passkeyNaoReconhecida": "A passkey não foi reconhecida. Tente de novo.",
       "codigoInvalido": "Código inválido ou vencido. Confira o aplicativo autenticador e tente de novo.",
-      "senhaIncorreta": "Senha incorreta."
+      "senhaIncorreta": "Senha incorreta.",
+      "minutosInvalidos": "Informe de 1 a 15 minutos."
     }
   }
 }

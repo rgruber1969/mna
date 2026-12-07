@@ -83,10 +83,6 @@ Antes do bloco 10, marque à mão nos perfis do BT e do "exemplo" a ação
       não têm quem confirme: decidir se ganham uma página de modelos para
       o administrador ver. **Exige decisão** (alternativas apresentadas em
       2026-12-07). Esforço M.
-- [ ] [Segurança] **"Confirme que é você" com prazo configurável** pelo
-      administrador do escritório (hoje 5 minutos fixos em
-      `src/config/confirmacao.ts`): coluna no tenant, campo em
-      Configurações, auditoria. **Exige decisão** sobre o máximo permitido.
 - [ ] [Documentos] OCR também em DOCX/PPTX que têm texto **e** imagens
       (hoje só lê as imagens quando o arquivo não tem texto nenhum) e em
       imagens EMF/WMF/TIFF; reler os DOCX já enviados antes de 07/12.

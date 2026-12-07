@@ -348,6 +348,8 @@
       "horasResumoAjuda": "Intervalo mínimo entre dois resumos de mensagens novas para a mesma pessoa (1 a 72; padrão 1). Cada pessoa pode desligar o próprio resumo.",
       "diasParada": "Compradora parada no funil (dias)",
       "diasParadaAjuda": "Depois desses dias na mesma situação, o cartão da compradora fica amarelo no funil. Padrão: 30.",
+      "minutosConfirmacao": "\"Confirme que é você\": minutos em que a confirmação vale",
+      "minutosConfirmacaoAjuda": "Antes de excluir, baixar em lote, ver dados sensíveis, mudar permissões ou atender titular, o sistema pede passkey, código do autenticador ou senha. Depois de confirmar, a pessoa não precisa confirmar de novo por este tempo, na mesma sessão. De 1 a 15 minutos; padrão 5. Menos tempo é mais seguro.",
       "horasExclusao": "Horas para excluir uma versão de documento",
       "horasExclusaoAjuda": "Depois do envio, quem enviou (e administradores ou quem edita o negócio) pode excluir a versão por este tempo, desde que ninguém mais a tenha baixado. De 1 a 168 horas (7 dias); padrão 24."
     },

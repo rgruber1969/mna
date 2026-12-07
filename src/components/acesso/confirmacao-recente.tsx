@@ -33,8 +33,7 @@ export async function comConfirmacao<T>(executar: () => Promise<T>): Promise<T> 
   return (await pedirConfirmacao()) ? executar() : primeira;
 }
 
-type Pedido =
-  { metodo: "passkey"; opcoes: Record<string, unknown> } | { metodo: "totp" | "senha" } | { erro: string };
+type Pedido = Awaited<ReturnType<typeof iniciarConfirmacaoAcao>>;
 
 export function DialogoDeConfirmacao() {
   const t = useTranslations("confirmacao");
@@ -141,7 +140,11 @@ export function DialogoDeConfirmacao() {
         </form>
       )}
       {metodo && (
-        <p className="text-muted mt-4 text-xs">{t("validade", { minutos: JANELA_DA_CONFIRMACAO_S / 60 })}</p>
+        <p className="text-muted mt-4 text-xs">
+          {t("validade", {
+            minutos: pedido && "minutos" in pedido ? pedido.minutos : JANELA_DA_CONFIRMACAO_S / 60,
+          })}
+        </p>
       )}
     </Janela>
   );

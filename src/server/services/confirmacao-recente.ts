@@ -4,13 +4,21 @@ import {
   verifyAuthenticationResponse,
   type AuthenticationResponseJSON,
 } from "@simplewebauthn/server";
-import { CONFIRMACAO_NECESSARIA, JANELA_DA_CONFIRMACAO_S } from "@/config/confirmacao";
+import {
+  CONFIRMACAO_NECESSARIA,
+  JANELA_DA_CONFIRMACAO_S,
+  MINUTOS_DA_CONFIRMACAO_MAX,
+  MINUTOS_DA_CONFIRMACAO_MIN,
+  MINUTOS_DA_CONFIRMACAO_PADRAO,
+} from "@/config/confirmacao";
 import type { ErroDeServico } from "@/i18n/servidor";
 import { auth } from "@/server/auth/auth";
 import { banco } from "@/server/db/cliente";
-import { chaveDeAcesso, conta, sessao } from "@/server/db/esquema";
+import { chaveDeAcesso, conta, sessao, tenant } from "@/server/db/esquema";
 import { dominio, protocolo } from "@/server/enderecos";
 import {
+  exigirAdministrador,
+  exigirTenant,
   MUITAS_TENTATIVAS,
   tentativaCerta,
   tentativaDeAcesso,
@@ -23,7 +31,8 @@ import { auditar } from "./empresas";
  * Confirmação recente de operações sensíveis (autenticacao-e-sessao.md, "Confirmar que é você").
  *
  * Antes de excluir, baixar em lote, revelar dado sensível, trocar permissões ou atender titular, o
- * serviço exige que a pessoa tenha provado quem é nos últimos 5 minutos. A prova vale na SESSÃO
+ * serviço exige que a pessoa tenha provado quem é nos últimos minutos (5 por padrão; o administrador
+ * do tenant escolhe de 1 a 15 em Configurações → Prazos). A prova vale na SESSÃO
  * (coluna `confirmado_em`), nunca no navegador: um cookie ou armazenamento local não a forja.
  *
  * Como a pessoa confirma (um só método, o mais forte que ela tem): passkey; sem passkey, código do
@@ -52,8 +61,40 @@ function desligadaNosTestes(): boolean {
 
 const semPessoaParaConfirmar = (a: AcessoTenant) => !UUID.test(a.sessaoId);
 
+/** Minutos em que a confirmação vale no tenant. */
+async function minutosDoTenant(tenantId: string): Promise<number> {
+  const [t] = await banco()
+    .select({ m: tenant.minutosConfirmacao })
+    .from(tenant)
+    .where(eq(tenant.id, tenantId));
+  return t?.m ?? MINUTOS_DA_CONFIRMACAO_PADRAO;
+}
+
+export async function obterMinutosDaConfirmacao(acesso: Acesso | null): Promise<number> {
+  return minutosDoTenant(exigirTenant(acesso).tenant.id);
+}
+
+/** Prazo do "Confirme que é você" (administradores): 1 a 15 minutos. */
+export async function salvarMinutosDaConfirmacao(
+  acesso: Acesso | null,
+  texto: string,
+): Promise<{ ok: true } | ErroDeServico> {
+  const a = exigirAdministrador(acesso);
+  const minutos = Number(texto.trim());
+  if (
+    !Number.isInteger(minutos) ||
+    minutos < MINUTOS_DA_CONFIRMACAO_MIN ||
+    minutos > MINUTOS_DA_CONFIRMACAO_MAX
+  )
+    return { erro: "confirmacao.erros.minutosInvalidos", campo: "minutosConfirmacao" };
+  await banco().update(tenant).set({ minutosConfirmacao: minutos }).where(eq(tenant.id, a.tenant.id));
+  await auditar(a, "tenant.configuracoes_alteradas", "tenant", a.tenant.id, { minutosConfirmacao: minutos });
+  return { ok: true };
+}
+
 /** A sessão tem confirmação dentro da janela? */
 async function confirmadaNaJanela(a: AcessoTenant): Promise<boolean> {
+  const segundos = (await minutosDoTenant(a.tenant.id)) * 60;
   const [s] = await banco()
     .select({ id: sessao.id })
     .from(sessao)
@@ -62,7 +103,7 @@ async function confirmadaNaJanela(a: AcessoTenant): Promise<boolean> {
         eq(sessao.id, a.sessaoId),
         eq(sessao.userId, a.usuario.id),
         isNotNull(sessao.confirmadoEm),
-        gt(sessao.confirmadoEm, sql`now() - make_interval(secs => ${JANELA_DA_CONFIRMACAO_S})`),
+        gt(sessao.confirmadoEm, sql`now() - make_interval(secs => ${segundos})`),
       ),
     );
   return Boolean(s);
@@ -107,7 +148,9 @@ function rpIdDoPedido(headers: Headers): string {
 const transportes = (t: string | null) => (t?.split(",").filter(Boolean) ?? []) as never;
 
 export type PedidoDeConfirmacao =
-  { metodo: "passkey"; opcoes: Record<string, unknown> } | { metodo: "totp" | "senha" } | ErroDeServico;
+  | { metodo: "passkey"; opcoes: Record<string, unknown>; minutos: number }
+  | { metodo: "totp" | "senha"; minutos: number }
+  | ErroDeServico;
 
 /** Primeiro passo: diz como confirmar e, para a passkey, prepara o desafio (guardado só na sessão). */
 export async function iniciarConfirmacao(
@@ -117,7 +160,8 @@ export async function iniciarConfirmacao(
   if (acesso?.area !== "tenant" || semPessoaParaConfirmar(acesso)) return { erro: "erros.acessoNegado" };
   const metodo = await metodoDeConfirmacao(acesso);
   if (!metodo) return { erro: "confirmacao.erros.semMetodo" };
-  if (metodo !== "passkey") return { metodo };
+  const minutos = await minutosDoTenant(acesso.tenant.id);
+  if (metodo !== "passkey") return { metodo, minutos };
   const chaves = await banco()
     .select({ id: chaveDeAcesso.credentialID, transports: chaveDeAcesso.transports })
     .from(chaveDeAcesso)
@@ -134,7 +178,7 @@ export async function iniciarConfirmacao(
       desafioDeConfirmacaoExpiraEm: new Date(Date.now() + DESAFIO_VALIDADE_S * 1000),
     })
     .where(and(eq(sessao.id, acesso.sessaoId), eq(sessao.userId, acesso.usuario.id)));
-  return { metodo: "passkey", opcoes: opcoes as unknown as Record<string, unknown> };
+  return { metodo: "passkey", opcoes: opcoes as unknown as Record<string, unknown>, minutos };
 }
 
 /** Consome o desafio da sessão (uso único): devolve o texto, ou null se não há ou venceu. */

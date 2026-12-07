@@ -3,8 +3,13 @@
  * Arquivo compartilhado entre servidor e navegador: só constantes e funções puras.
  */
 
-/** Por quanto tempo a confirmação vale dentro da sessão. */
-export const JANELA_DA_CONFIRMACAO_S = 5 * 60;
+/** Por quanto tempo a confirmação vale dentro da sessão, se o tenant não mudou (minutos). */
+export const MINUTOS_DA_CONFIRMACAO_PADRAO = 5;
+/** Faixa que o administrador do tenant pode escolher em Configurações → Prazos. */
+export const MINUTOS_DA_CONFIRMACAO_MIN = 1;
+export const MINUTOS_DA_CONFIRMACAO_MAX = 15;
+/** Janela padrão, em segundos. */
+export const JANELA_DA_CONFIRMACAO_S = MINUTOS_DA_CONFIRMACAO_PADRAO * 60;
 
 /**
  * Prefixo invisível (espaço de largura zero) da mensagem "precisa confirmar". Todas as ações devolvem o

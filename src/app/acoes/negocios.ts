@@ -1,5 +1,6 @@
 "use server";
 
+import { salvarMinutosDaConfirmacao } from "@/server/services/confirmacao-recente";
 import { salvarHorasDoResumo } from "@/server/services/mensagens";
 import { exportarNegocio } from "@/server/services/exportacao-do-negocio";
 import { headers } from "next/headers";
@@ -180,7 +181,9 @@ export async function salvarDiasDeAvisoAcao(_: Estado, f: FormData): Promise<Est
   const r4 = await salvarDiasDeCompradoraParada(a, texto(f, "diasParada"));
   if ("erro" in r4) return { erro: await traduzirErro(r4), campo: r4.campo };
   const r5 = await salvarHorasDeExclusaoDeVersao(a, texto(f, "horasExclusao"));
-  return "erro" in r5 ? { erro: await traduzirErro(r5), campo: r5.campo } : { ok: t("configuracoesSalvas") };
+  if ("erro" in r5) return { erro: await traduzirErro(r5), campo: r5.campo };
+  const r6 = await salvarMinutosDaConfirmacao(a, texto(f, "minutosConfirmacao"));
+  return "erro" in r6 ? { erro: await traduzirErro(r6), campo: r6.campo } : { ok: t("configuracoesSalvas") };
 }
 
 export async function salvarObservacoesDoFunilAcao(_: Estado, f: FormData): Promise<Estado> {

@@ -472,12 +472,14 @@ export function FormConfiguracoes({
   horasResumo,
   diasParada,
   horasExclusao,
+  minutosConfirmacao,
 }: {
   dias: number[];
   diasTarefa: number[];
   horasResumo: number;
   diasParada: number;
   horasExclusao: number;
+  minutosConfirmacao: number;
 }) {
   const t = useTranslations("negocios.configuracoes");
   const [estado, salvar, salvando] = useAcaoComAtualizacao(salvarDiasDeAvisoAcao);
@@ -537,6 +539,19 @@ export function FormConfiguracoes({
           className={`${estiloCampo} w-32`}
         />
         <span className="text-muted mt-1 block text-xs">{t("horasExclusaoAjuda")}</span>
+      </label>
+      <label className="mb-4 block">
+        <span className="text-text mb-1 block text-sm font-medium">{t("minutosConfirmacao")}</span>
+        <input
+          name="minutosConfirmacao"
+          type="number"
+          min={1}
+          max={15}
+          defaultValue={minutosConfirmacao}
+          required
+          className={`${estiloCampo} w-32`}
+        />
+        <span className="text-muted mt-1 block text-xs">{t("minutosConfirmacaoAjuda")}</span>
       </label>
       <button type="submit" disabled={salvando} className={estiloBotao}>
         {t("salvar")}
