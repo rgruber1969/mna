@@ -33,6 +33,12 @@ export async function consumoDaIaAcao() {
   return consumoDaIa(await obterAcesso(new Headers(await headers())));
 }
 
+/** "Detalhar" do limite diário: usos da IA por pessoa (só administrador). */
+export async function consumoDaIaPorUsuarioAcao() {
+  const { consumoDaIaPorUsuario } = await import("@/server/services/uso-da-ia");
+  return consumoDaIaPorUsuario(await obterAcesso(new Headers(await headers())));
+}
+
 /** Configurações → Inteligência artificial: liga ou desliga a IA externa do tenant (ADR-0023). */
 export async function salvarIaExternaAcao(ligada: boolean): Promise<{ erro?: string }> {
   const { salvarIaExterna } = await import("@/server/services/assistente-ia");
