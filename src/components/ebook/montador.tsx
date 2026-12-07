@@ -106,7 +106,7 @@ export function MontadorDoMaterial({
             )}
           </label>,
         )}
-      <div className="grid gap-4 sm:grid-cols-[240px_1fr]">
+      <div className="grid gap-4 sm:grid-cols-[340px_1fr]">
         <nav aria-label={t("secoes")} className="border-border sm:border-r sm:pr-2">
           <ol className="max-h-[50vh] space-y-0.5 overflow-y-auto">
             {c.secoes.map((x, i) => (
@@ -118,7 +118,9 @@ export function MontadorDoMaterial({
                   className={`flex w-full items-start gap-2 rounded-md px-2 py-1.5 text-left text-sm ${i === sel ? "bg-primary-soft text-primary font-semibold" : "text-text hover:bg-surface"}`}
                 >
                   <span className="text-muted w-5 shrink-0 text-xs tabular-nums">{i + 1}.</span>
-                  <span className="min-w-0 flex-1 truncate">{x.titulo || t("semTitulo")}</span>
+                  <span className="min-w-0 flex-1 break-words" title={x.titulo}>
+                    {x.titulo || t("semTitulo")}
+                  </span>
                   {!x.texto.trim() && (
                     <span className="text-warning shrink-0 text-xs" title={t("vazia")}>
                       •

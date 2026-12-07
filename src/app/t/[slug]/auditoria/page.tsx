@@ -96,6 +96,17 @@ async function Conteudo({ parametros, administrador }: { parametros: Parametros;
     r.estado === "nome"
       ? (r.nome ?? "")
       : t(r.estado === "excluido" ? "referencias.excluido" : "referencias.semAcesso");
+  /** Rótulo legível de um detalhe (chave conhecida) e do valor (sim/não e valores com tradução). */
+  const rotuloDoDetalhe = (k: string) =>
+    th.has(`auditoria.detalhes.${k}`) ? th(`auditoria.detalhes.${k}`) : k;
+  const valorDoDetalhe = (k: string, v: string | number | boolean | null) => {
+    if (typeof v === "boolean") return t(v ? "valores.sim" : "valores.nao");
+    if (v == null) return "—";
+    return String(v)
+      .split(",")
+      .map((p) => (th.has(`auditoria.valores.${k}.${p}`) ? th(`auditoria.valores.${k}.${p}`) : p))
+      .join(", ");
+  };
   const filtrado = Object.values(filtro).some(Boolean);
   const campo = "border-border bg-background text-text rounded-md border px-3 py-2 text-sm";
   return (
@@ -229,9 +240,11 @@ async function Conteudo({ parametros, administrador }: { parametros: Parametros;
                       <td className={`${estiloTabela.td} text-xs`} title={e.alvoId ?? undefined}>
                         {e.referencias.alvo
                           ? `${t(`referencias.tipos.${e.referencias.alvo.tipo}`)} · ${textoDaReferencia(e.referencias.alvo)}`
-                          : e.alvoTipo
-                            ? `${nomeDoAssunto(e.alvoTipo)} · ${e.alvoId?.slice(0, 8) ?? ""}`
-                            : "—"}
+                          : e.alvoTipo === "tenant" && acesso?.area === "tenant"
+                            ? `${nomeDoAssunto(e.alvoTipo)} · ${acesso.tenant.slug}`
+                            : e.alvoTipo
+                              ? `${nomeDoAssunto(e.alvoTipo)} · ${e.alvoId?.slice(0, 8) ?? ""}`
+                              : "—"}
                       </td>
                       <td className={`${estiloTabela.td} text-muted max-w-xs text-xs`}>
                         {Object.entries(e.detalhes).length
@@ -242,11 +255,14 @@ async function Conteudo({ parametros, administrador }: { parametros: Parametros;
                                   {i > 0 && " · "}
                                   {r
                                     ? `${t(`referencias.tipos.${r.tipo}`)}: ${textoDaReferencia(r)}`
-                                    : `${k}: ${String(v)}`}
+                                    : `${rotuloDoDetalhe(k)}: ${valorDoDetalhe(k, v)}`}
                                 </span>
                               );
                             })
                           : "—"}
+                        {e.tipo === "assistente.pergunta" && (
+                          <span className="block pt-1 italic">{t("semPergunta")}</span>
+                        )}
                       </td>
                     </tr>
                   ))}

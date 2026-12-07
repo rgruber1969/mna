@@ -19,21 +19,15 @@ export const BACKLOG_NAS_TELAS = {
     { chave: "govbr", versao: "futura" },
     { chave: "pdfAssinadoNoDataRoom", versao: "futura" },
   ],
-  anonimizacao: [
-    { chave: "ocr", versao: "cliente" },
-    { chave: "anonimizacaoTitular", versao: "cliente" },
-  ],
-  templates: [
-    { chave: "cpfEmContratos", versao: "cliente" },
-    { chave: "origemDeTemplate", versao: "cliente" },
-  ],
+  anonimizacao: [{ chave: "ocr", versao: "cliente" }],
+  // Itens concluídos em 02/12 (CPF nos contratos e selo de origem); a tela fica sem bandeirinha.
+  templates: [],
   ofertas: [{ chave: "cartaPelaApi", versao: "futura" }],
   identidade: [
     { chave: "emailDominioProprio", versao: "futura" },
     { chave: "dominioProprio", versao: "futura" },
   ],
   usuarios: [
-    { chave: "confirmarComPasskey", versao: "cliente" },
     { chave: "doisFatoresEntreEscritorios", versao: "futura" },
     { chave: "modelosDePerfis", versao: "futura" },
   ],
