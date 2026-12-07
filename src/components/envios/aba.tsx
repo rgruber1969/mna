@@ -158,7 +158,7 @@ export function AbaDeEnviosExternos({
               />
             </label>
             <label className="block">
-              <span className="text-text mb-1 block text-sm font-medium">{t("email")}</span>
+              <span className="text-text mb-1 block text-sm font-medium">{t("emailDoDestinatario")}</span>
               <input
                 type="email"
                 value={email}
