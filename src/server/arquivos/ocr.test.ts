@@ -1,3 +1,4 @@
+import { zipSync, strToU8 } from "fflate";
 import { describe, expect, it } from "vitest";
 import { ehImagem, lerComOcr, TAMANHO_MAXIMO_OCR } from "./ocr";
 import { imagemComTexto, pdfEscaneado } from "./ocr.fixture";
@@ -36,6 +37,23 @@ describe("OCR local", () => {
       expect(parcial.texto).toContain("Segunda página");
       expect(parcial.texto).not.toContain("Terceira");
       expect(parcial).toMatchObject({ paginasLidas: 2, paginasTotal: 3 });
+    },
+    LENTO,
+  );
+
+  it(
+    "DOCX só com imagem (ex.: recibo colado no Word): lê o texto da imagem",
+    async () => {
+      const img = await imagemComTexto(["Recibo de viagem", "Obrigado por viajar"], "png");
+      const docx = zipSync({
+        "word/document.xml": strToU8("<w:document><w:body><w:p/></w:body></w:document>"),
+        "word/media/image1.png": img,
+      });
+      const tipo = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+      const r = await lerComOcr(docx, tipo);
+      if ("erro" in r) throw new Error(r.erro);
+      expect(r.texto).toContain("Recibo de viagem");
+      expect(r).toMatchObject({ paginasLidas: 1, paginasTotal: 1 });
     },
     LENTO,
   );

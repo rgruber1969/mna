@@ -1,5 +1,6 @@
 import path from "node:path";
 import sharp from "sharp";
+import { descompactarZip } from "./zip-seguro";
 
 /**
  * Leitura de texto de imagens e PDFs escaneados (OCR local, ADR-0029).
@@ -14,6 +15,10 @@ import sharp from "sharp";
 export const TIPOS_DE_IMAGEM = ["image/png", "image/jpeg", "image/webp"];
 export const ehImagem = (tipo: string | null | undefined): boolean =>
   !!tipo && TIPOS_DE_IMAGEM.includes(tipo);
+
+/** Word e PowerPoint: o OCR lê as imagens guardadas dentro do arquivo (ex.: recibo colado no Word). */
+export const ehOfficeComImagens = (tipo: string | null | undefined): boolean =>
+  !!tipo && (tipo.includes("wordprocessingml") || tipo.includes("presentationml"));
 
 /** Páginas lidas por arquivo na tarefa em segundo plano. */
 export const LIMITE_DE_PAGINAS_OCR = 30;
@@ -78,8 +83,27 @@ async function imagensDoPdf(conteudo: Uint8Array, limite: number) {
   return { paginas, total };
 }
 
+/** Imagens PNG, JPEG e WebP guardadas no DOCX/PPTX, na ordem dos nomes; ícones pequenos ficam de fora. */
+async function imagensDoOffice(conteudo: Uint8Array, limite: number) {
+  const zip = descompactarZip(conteudo, {
+    filter: (f) => /^(word|ppt)\/media\/[^/]+\.(png|jpe?g|webp)$/i.test(f.name),
+  });
+  const nomes = Object.keys(zip).sort((x, y) => x.localeCompare(y, undefined, { numeric: true }));
+  const imagens: Buffer[] = [];
+  for (const nome of nomes) {
+    if (imagens.length >= limite) break;
+    const meta = await sharp(zip[nome], { limitInputPixels: PIXELS_MAXIMOS })
+      .metadata()
+      .catch(() => null);
+    if (!meta?.width || !meta.height || meta.width * meta.height < 200 * 200) continue;
+    imagens.push(await prepararImagem(zip[nome]));
+  }
+  return { paginas: imagens, total: nomes.length };
+}
+
 /**
- * Lê o texto de uma imagem (PNG, JPEG, WebP) ou de um PDF escaneado. Para PDF
+ * Lê o texto de uma imagem (PNG, JPEG, WebP), de um PDF escaneado ou das
+ * imagens dentro de um DOCX/PPTX. Para PDF
  * lê no máximo `maxPaginas` páginas (as primeiras); `paginasTotal` diz quantas
  * o arquivo tem, para a tela avisar quando ficou parcial.
  */
@@ -99,6 +123,8 @@ export async function lerComOcr(
       total = 1;
     } else if (tipo === "application/pdf") {
       ({ paginas: imagens, total } = await imagensDoPdf(conteudo, maxPaginas));
+    } else if (ehOfficeComImagens(tipo)) {
+      ({ paginas: imagens, total } = await imagensDoOffice(conteudo, maxPaginas));
     } else return { erro: "nada_para_ler" };
     if (imagens.length === 0) return { erro: "nada_para_ler" };
 
