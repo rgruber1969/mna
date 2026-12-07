@@ -954,11 +954,29 @@ export async function editarNegocio(
   if (!r.success) return erroDeValidacao(r);
   const d = r.data;
   const { visao } = await visaoDoNegocio(a, id);
+  let camposAlterados: string[] = [];
   const feito = await comTenant(a.tenant.id, async (tx): Promise<Resultado> => {
     const [tipo] = await tx.select().from(tipoOperacao).where(eq(tipoOperacao.id, d.tipoOperacaoId));
     if (!tipo) return { erro: "negocios.erros.tipoObrigatorio", campo: "tipoOperacaoId" };
     if (tipo.comPercentual && !d.percentual)
       return { erro: "negocios.erros.percentualObrigatorio", campo: "percentual" };
+    const [antes] = await tx.select().from(deal).where(eq(deal.id, id));
+    if (antes) {
+      const novos: Record<string, unknown> = {
+        codinome: d.codinome,
+        ...(visao.podeVerVendedora ? { nomeInterno: d.nomeInterno } : {}),
+        tipoOperacaoId: tipo.id,
+        percentual: tipo.comPercentual ? d.percentual : null,
+        dataInicio: d.dataInicio,
+        previsaoFechamento: d.previsaoFechamento,
+        valorEstimado: d.valorEstimado,
+        descricao: d.descricao,
+      };
+      const igual = (x: unknown, y: unknown) => String(x ?? "") === String(y ?? "");
+      camposAlterados = Object.keys(novos).filter(
+        (k) => !igual(novos[k], (antes as Record<string, unknown>)[k]),
+      );
+    }
     const atualizados = await tx
       .update(deal)
       .set({
@@ -977,7 +995,14 @@ export async function editarNegocio(
     return atualizados.length ? { ok: true } : { erro: "negocios.erros.naoEncontrado" };
   });
   if ("erro" in feito) return feito;
-  await auditar(a, "negocio.editado", "deal", id);
+  // Só os nomes dos campos (valor, percentual e descrição não vão para a auditoria).
+  await auditar(
+    a,
+    "negocio.editado",
+    "deal",
+    id,
+    camposAlterados.length ? { campos: camposAlterados.join(",") } : {},
+  );
   return { ok: true };
 }
 

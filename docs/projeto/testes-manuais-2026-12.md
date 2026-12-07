@@ -91,6 +91,11 @@ Use dois compradores fictícios de compradoras diferentes (A e B) no mesmo negó
 
 Antes: nos escritórios que já existem (BT e "exemplo"), marque à mão em **Usuários e acesso → Perfis** as ações novas "Documentos × enviar para fora" e "Empresas e pessoas × atender titular (LGPD)". Elas não entram sozinhas nos perfis antigos.
 
+- [ ] **Histórico do negócio com detalhes** (Negócio → Histórico e gaveta do kanban):
+  - [ ] as ações mostram o nome do documento, oferta, template ou material (ex.: "Documento "Contrato" baixado", "E-book teaser: versão 2 criada");
+  - [ ] uma segunda linha traz os demais detalhes (versão, formato, canal, campos alterados);
+  - [ ] ao editar os dados do negócio, o evento diz quais campos mudaram (sem os valores);
+  - [ ] um documento que você não pode ver aparece como "registro sem acesso".
 - [ ] **Auditoria legível:**
   - [ ] os eventos mostram o nome atual do negócio, empresa, pessoa, documento, oferta, contrato, valuation ou perfil;
   - [ ] um registro apagado aparece como "registro excluído", e um que você não pode ver, como "registro sem acesso";

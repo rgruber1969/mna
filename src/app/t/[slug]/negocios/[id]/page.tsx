@@ -47,6 +47,7 @@ import { totaisDeMensagens } from "@/server/services/mensagens";
 import { tarefasDoNegocio } from "@/server/services/tarefas";
 import { dataRoomDoNegocio } from "@/server/services/documentos";
 import { HistoricoPaginado } from "@/components/negocios/historico";
+import { linhasDoHistorico } from "@/i18n/historico-do-negocio";
 import {
   andamentoDoNegocio,
   funilDoNegocio,
@@ -80,21 +81,6 @@ const ABA_ANTIGA: Record<string, string> = {
   ofertas: "compradoras",
   ebook: "compradoras",
 };
-
-/** Traduz códigos dos parâmetros do histórico (situações, funil, datas). */
-function traduzirParametros(
-  tipo: string,
-  p: Record<string, string>,
-  ts: (k: string) => string,
-  tf: (k: string) => string,
-): Record<string, string> {
-  const r = { ...p };
-  if (tipo === "negocio.situacao" && r.para) r.para = ts(r.para);
-  if (tipo === "negocio.funil" && r.para) r.para = tf(r.para);
-  for (const k of ["de", "para", "inicio", "fim"])
-    if (r[k] && /^\d{4}-\d{2}-\d{2}$/.test(r[k])) r[k] = r[k].split("-").reverse().join("/");
-  return r;
-}
 
 /** Tela do negócio: cabeçalho e abas Resumo, Empresas e Participantes (dominio.md). */
 async function Painel({
@@ -133,7 +119,6 @@ async function Painel({
   const te = await getTranslations("negocios.empresas");
   const tp = await getTranslations("negocios.participantes");
   const tt = await getTranslations("negocios.andamento");
-  const th = await getTranslations("negocios.historico");
   const tm = await getTranslations("mensagens");
   // Tudo em uma rodada só: as consultas são independentes (antes eram 4 rodadas em sequência).
   const [
@@ -677,19 +662,7 @@ async function Painel({
               />
             </PainelDeAba>
             <PainelDeAba id="historico">
-              <HistoricoPaginado
-                eventos={andamento.historico.map((h) => ({
-                  texto: th.has(`tipos.${h.tipo.replaceAll(".", "_")}`)
-                    ? th(
-                        `tipos.${h.tipo.replaceAll(".", "_")}`,
-                        traduzirParametros(h.tipo, h.parametros, ts, tf),
-                      )
-                    : h.tipo,
-                  detalhe: [h.ator, h.quando.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })]
-                    .filter(Boolean)
-                    .join(" · "),
-                }))}
-              />
+              <HistoricoPaginado eventos={await linhasDoHistorico(andamento.historico)} />
             </PainelDeAba>
           </Abas>
         </Cartao>
