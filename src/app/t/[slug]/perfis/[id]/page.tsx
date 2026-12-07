@@ -34,7 +34,12 @@ async function Detalhe({ id }: { id: Promise<string> }) {
           <Link href="/perfis" className="text-primary text-sm">
             {t("voltar")}
           </Link>
-          <Titulo sobre={p.camada === "tenant" ? t("sobreTenant") : t("sobreDeal")}>{p.nome}</Titulo>
+          <Titulo
+            sobre={p.camada === "tenant" ? t("sobreTenant") : t("sobreDeal")}
+            ajuda={p.camada === "tenant" ? t("ajudaTenant") : undefined}
+          >
+            {p.nome}
+          </Titulo>
           <p className="text-muted mb-4 text-sm">
             {t("marque")}
             {acesso.tenant.modoPermissoes === "usuario" && ` ${t("notaModoUsuario")}`}

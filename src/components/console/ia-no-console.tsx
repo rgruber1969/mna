@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { salvarIaDoTenantAcao, salvarPadraoDaIaAcao } from "@/app/acoes/ia-no-console";
 import { useAcaoComAtualizacao } from "@/components/usuarios/formularios";
-import { Aviso, Botao } from "@/components/ui/basicos";
+import { Ajuda, Aviso, Botao } from "@/components/ui/basicos";
 import { Janela } from "@/components/ui/janela";
 import type { IaNoConsole, TenantNaIa } from "@/server/services/ia-no-console";
 
@@ -105,10 +105,13 @@ export function LinhaDeTenantNaIa({ tenant, dados }: { tenant: TenantNaIa; dados
             />
           </label>
         </div>
-        <label className="text-text flex items-center gap-2 text-sm">
-          <input type="checkbox" name="contratoAssinado" defaultChecked={tenant.contratoAssinado} />
-          {t("tenant.contrato")}
-        </label>
+        <div className="flex items-center gap-2">
+          <label className="text-text flex items-center gap-2 text-sm">
+            <input type="checkbox" name="contratoAssinado" defaultChecked={tenant.contratoAssinado} />
+            {t("tenant.contrato")}
+          </label>
+          <Ajuda texto={t("tenant.contratoAjuda")} />
+        </div>
         <p className="text-muted text-xs">
           {tenant.leituraLigada ? t("tenant.leituraLigada") : t("tenant.leituraDesligada")}
         </p>

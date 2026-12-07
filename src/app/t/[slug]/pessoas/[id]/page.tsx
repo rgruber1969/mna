@@ -25,7 +25,7 @@ import { EstruturaDoTenant } from "@/components/acesso/cabecalho";
 import { portaoDeDoisFatores } from "@/components/acesso/telas";
 import { FormNovoVinculo, FormPessoa, MostrarDadosSensiveis } from "@/components/cadastros/formularios";
 import { BotaoDeAcao } from "@/components/usuarios/formularios";
-import { Cartao, Titulo } from "@/components/ui/basicos";
+import { Ajuda, Cartao, Titulo } from "@/components/ui/basicos";
 import { Abas, PainelDeAba } from "@/components/ui/abas";
 
 async function Painel({
@@ -136,7 +136,9 @@ async function Painel({
             {podeEditar && temSensiveis && (
               <PainelDeAba id="documentos">
                 <div className="border-border mt-6 border-t pt-4">
-                  <p className="text-text text-sm font-medium">{t("tituloSensiveis")}</p>
+                  <p className="text-text flex items-center gap-2 text-sm font-medium">
+                    {t("tituloSensiveis")} <Ajuda texto={t("sensiveisAjuda")} />
+                  </p>
                   <p className="text-muted mb-4 text-sm">{t("sensiveisExplicacao")}</p>
                   <MostrarDadosSensiveis pessoaId={p.id} />
                 </div>

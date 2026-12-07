@@ -20,6 +20,7 @@
       "limiteDe": "Limite diário de {nome}",
       "usarPadrao": "Usar o padrão",
       "contrato": "Contrato de tratamento de dados com o provedor assinado",
+      "contratoAjuda": "Contrato de tratamento de dados: é o contrato com a Anthropic que garante que os dados enviados à IA não são usados para treinar o modelo nem guardados além do necessário.\n\nO contrato com a Anthropic é um só, da RGRUBER. Mesmo assim, por segurança, a marcação é feita escritório por escritório: cada escritório responde pelos dados dos seus clientes (é o controlador, na LGPD) e precisa ter concordado, no contrato dele com a RGRUBER, que o texto dos documentos passe pelo provedor. Marque só quando as duas coisas estiverem assinadas e revisadas pelo jurídico.\n\nAssim, todo escritório novo começa desligado, e desmarcar aqui corta a leitura por IA só deste escritório, sem afetar os outros. Mesmo marcado, quem liga a leitura é o administrador do escritório.",
       "leituraLigada": "A leitura por IA no cadastro está ligada pelo administrador do escritório.",
       "leituraDesligada": "A leitura por IA no cadastro está desligada no escritório. Desligar o contrato desliga a leitura."
     },

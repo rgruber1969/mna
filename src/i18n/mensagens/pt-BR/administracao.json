@@ -182,6 +182,7 @@
         "sobreTenant": "Perfil do tenant",
         "sobreDeal": "Perfil de negócio",
         "marque": "Marque o que este perfil pode fazer em cada menu. O que não estiver marcado é negado.",
+        "ajudaTenant": "Quem vê CPF, RG e dados do cônjuge sem máscara: os administradores do escritório e quem tem, no perfil do tenant, \"Empresas e pessoas × Editar\". Os demais veem os dados mascarados. Não há uma marcação própria para isso: para alguém ver, dê ao perfil a ação Editar em Empresas e pessoas.\n\nMesmo quem pode ver precisa clicar em \"Mostrar dados sensíveis\" e confirmar que é você; cada visualização fica na auditoria. A mesma regra vale para o CPF nos documentos gerados de template de contrato e para a API.",
         "notaModoUsuario": "No modo por usuário, quem tiver permissões personalizadas não muda com esta matriz.",
         "editarSobre": "Editar",
         "nomeEDescricao": "Nome e descrição",
