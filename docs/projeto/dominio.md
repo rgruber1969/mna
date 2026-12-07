@@ -321,15 +321,8 @@ Regras do item 8 (questionário `perguntas-negocios.md`, respondido em
 * **Avisos** (sino e e-mail): pessoa incluída (com link); pessoa removida
   (só no sino); mudança de situação para Suspenso, Concluído ou Encerrado;
   **troca de etapa**; e eventos de prazo: início e fim da exclusividade,
-  vencimento do prazo de participação etc. **Documento novo** (2026-12-07):
-  quando uma versão do data room fica disponível para alguém (envio
-  concluído, decisão da anonimização ou inclusão em "quem vê"), cada pessoa
-  que passou a vê-la recebe um aviso no sino (não quem enviou nem quem
-  alterou a lista; nem administrador que não participa do negócio); o
-  e-mail sai agrupado por pessoa e negócio, só com a quantidade e sem o
-  nome dos documentos, se o aviso não foi lido em 10 minutos (tarefa a
-  cada 15 minutos). E-book e OnePager liberados continuam com o aviso
-  próprio.
+  vencimento do prazo de participação etc. Avisos de documentos, e-book e
+  mensagens: ver "Mensageria e avisos" (índice de todos os avisos).
 * **API:** junto com as chaves de API (itens 25 e 26). **Sem dados de
   demonstração** por enquanto (o responsável cadastra um caso real).
 * **Lado do contratante pelo papel** (ajuste de 2026-11-19, na construção):
@@ -650,8 +643,11 @@ Regras construídas (item 19, **simulado**: fluxo real e PDF de exemplo,
 * **Lado comprador:** vê só as versões disponíveis; os materiais
   **completos só para compradoras que já passaram do NDA** no funil (NDA,
   proposta ou escolhida). Não vê os comentários da revisão. Ao liberar, quem
-  passa a ver recebe aviso no sino (o e-mail com link fica para a versão
-  real).
+  passa a ver recebe aviso no sino ("<material> disponível para você", com
+  link para a aba Compradoras), diferente do aviso de documento novo: cita
+  o material (teaser, e-book etc.), vale só para o lado comprador escolhido
+  na liberação e ainda não tem e-mail (fica para a versão real). A
+  liberação conta como aprovada na dupla checagem do data room.
 * **PDF de exemplo:** "Abrir PDF" monta na hora um PDF com a estrutura
   aprovada (teaser com as seções resumidas e sem estrutura societária;
   OnePager só com sumário, tese e próximos passos) e textos de
@@ -821,6 +817,45 @@ Etapas padrão:
     completo e por campos; agora também sócios, signatários e representantes
     (`{{#socios}}{{endereco}}{{/socios}}` etc.), com o endereço cadastrado em
     Pessoas (dados-pessoais.md).
+* **Aviso de documento novo** (2026-12-07): quando uma versão do data room
+  fica disponível para alguém, cada pessoa que passou a vê-la recebe um
+  aviso no sino: no envio concluído, na inclusão em "quem vê" e na
+  aprovação da liberação ao lado comprador. Na **decisão da anonimização**,
+  só quem é do mesmo lado de quem enviou (o lado oposto não precisa desse
+  aviso; ele recebe o seu quando a liberação for aprovada). Não recebem:
+  quem enviou, quem alterou a lista e administrador que não participa do
+  negócio. O e-mail sai agrupado por pessoa e negócio, só com a quantidade
+  e sem o nome dos documentos, se o aviso não foi lido em 10 minutos
+  (tarefa a cada 15 minutos).
+* **Liberação ao lado comprador com dupla checagem** (2026-12-07; adendo ao
+  ADR-0013): versão enviada pelo lado vendedor só aparece para alguém do
+  lado comprador (pessoa escolhida ou "Todos os participantes") depois que
+  **um aprovador** aprova. Aprovador = pessoa marcada individualmente em
+  Usuários e acesso ("Pode aprovar a liberação ao lado comprador"), além do
+  perfil; precisa ver o documento e ser do lado vendedor (ou administrador).
+  **Basta um**; quem pediu (quem enviou ou alterou a lista) não aprova o
+  próprio pedido. Regras:
+  * O lado vendedor vê a versão na hora, com "Aguardando aprovação para o
+    lado comprador"; os aprovadores que veem o documento recebem aviso no
+    sino.
+  * Aprovar grava a lista aprovada; o lado comprador vê só quem está na
+    lista atual **e** na aprovada: incluir alguém abre novo pedido;
+    remover vale na hora.
+  * Imagem ou PDF escaneado só pode ser aprovado depois que a leitura de
+    texto (OCR) terminar, para o aviso de nomes de clientes chegar antes.
+  * Recusar mantém fechado ao lado comprador; para pedir de novo, altera-se
+    "quem vê".
+  * Depois da decisão, quem pediu e quem enviou recebem aviso no sino;
+    aprovada, quem passou a ver recebe o aviso de documento novo.
+  * Auditoria: pedido, aprovação e recusa (`documento.liberacao_*`) e a
+    marcação de aprovador (`usuario.aprova_liberacao.alterado`, com a
+    confirmação "Confirme que é você").
+  * A liberação do **e-book/OnePager** já é a escolha das compradoras por
+    quem tem "E-book × liberar" e conta como aprovada. A aprovação do envio
+    sem NDA em Pedidos inclui a compradora na lista e passa pela dupla
+    checagem.
+  * Versões que já existiam em 2026-12-07 ficaram com a lista atual como
+    aprovada (ninguém perdeu acesso).
 * **Templates** (tipicamente DOCX que depois viram PDF para assinatura)
   podem ser atrelados aos documentos padrão. Na versão 1, por
   **preenchimento de campos** (o sistema gera o DOCX preenchido; a edição
@@ -1165,6 +1200,13 @@ Ajustes de 2026-11-24:
 * Mensagens entram na **exportação do deal** e na **retenção de 10 anos**.
 * **Configuração do tenant** (administradores): avisos por e-mail, sistema
   ou ambos; antecedência dos lembretes de prazo.
+* **Índice dos avisos** (a regra de cada um fica na seção da área):
+  * Negócio (inclusão, remoção, situação, etapa, prazos): "Deal (Negócio)".
+  * Documento novo e liberação ao lado comprador: "Documentos".
+  * E-book e OnePager liberados: "E-book e OnePager".
+  * Mensagens, menções e resumo: esta seção.
+  * Envio para fora: "Envio para fora do sistema".
+  * Imagem ou escaneado que cita clientes: "Anonimização de clientes".
 * Ícone de mensagens no topo do sistema.
 
 ### Resumos automáticos

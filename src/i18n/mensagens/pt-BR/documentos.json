@@ -74,7 +74,20 @@
       "categoriaSalva": "Categoria salva.",
       "categoriaExcluida": "Categoria excluída."
     },
+    "liberacao": {
+      "pendente": "Aguardando aprovação para o lado comprador",
+      "recusada": "Liberação ao lado comprador recusada",
+      "aprovar": "Aprovar",
+      "recusar": "Recusar",
+      "confirmarRecusa": "Recusar a liberação ao lado comprador? Quem pediu é avisado; para pedir de novo, é preciso alterar quem vê."
+    },
     "erros": {
+      "liberacao": {
+        "semPermissao": "Você não está marcado como aprovador da liberação ao lado comprador.",
+        "naoPendente": "Esta liberação não está mais esperando aprovação.",
+        "quemPediuNaoAprova": "Quem pediu a liberação não pode aprovar: outro aprovador precisa conferir.",
+        "ocrEmAndamento": "A leitura da imagem (OCR) ainda não terminou. Aguarde para conferir se o arquivo cita clientes e aprove depois."
+      },
       "escolhaArquivo": "Escolha o arquivo.",
       "envio": "Não foi possível enviar o arquivo. Tente de novo.",
       "download": "Não foi possível baixar o arquivo.",

@@ -20,7 +20,8 @@ import { notificar } from "./notificacoes";
 /**
  * Aviso de documento novo (pedido de 2026-12-07): quando uma versão do data
  * room fica disponível para alguém (envio concluído, decisão da anonimização
- * ou lista de acesso alterada), cada pessoa que passou a vê-la recebe um aviso
+ * só para o mesmo lado de quem enviou, lista de acesso alterada ou liberação
+ * ao lado comprador aprovada), cada pessoa que passou a vê-la recebe um aviso
  * no sino. O e-mail sai depois, agrupado por pessoa e negócio, só se o aviso
  * ainda não foi lido, e sem o nome do documento (sigilo).
  */
@@ -39,6 +40,7 @@ export async function avisarDocumentoDisponivel(
   tenantId: string,
   versaoId: string,
   autorId: string,
+  soMesmoLado = false,
 ): Promise<number> {
   const [t] = await banco().select({ slug: tenant.slug }).from(tenant).where(eq(tenant.id, tenantId));
   const dadosDoTenant = t ? await tenantPorSlug(t.slug) : null;
@@ -103,7 +105,8 @@ export async function avisarDocumentoDisponivel(
   for (const c of candidatos) {
     if (fora.has(c.usuarioId)) continue;
     const ve = await versaoAcessivel(acessoDeOutraPessoa(dadosDoTenant, c), versaoId).catch(() => null);
-    if (ve) avisar.push(c.usuarioId);
+    // Decisão da anonimização: o lado oposto não precisa do aviso (pedido de 2026-12-07).
+    if (ve && (!soMesmoLado || ve.ctx.mesmoGrupo(linha.enviadoPor))) avisar.push(c.usuarioId);
   }
   if (!avisar.length) return 0;
   const negocio = nomeVisivel(linha.dealNumero, linha.codinome);

@@ -156,6 +156,16 @@ const empresaVazia = {
 };
 const pedido = { pagina: 1, porPagina: 25, ordem: "numero" as const, direcao: "asc" as const };
 
+/** Dupla checagem (2026-12-07): o administrador do teste aprova a liberação ao lado comprador. */
+async function aprovarLiberacao(versaoId: string) {
+  await dono.query(
+    `update vinculo_tenant set aprova_liberacao = true, administrador = true where tenant_id = $1 and usuario_id = $2`,
+    [tenantId, contas.admin],
+  );
+  const { decidirLiberacao } = await import("./liberacao-ao-comprador");
+  expect(await decidirLiberacao(acesso("admin", true), versaoId, true)).toEqual({ ok: true });
+}
+
 function acesso(nome: string, administrador = false): AcessoTenant {
   return {
     area: "tenant",
@@ -1418,6 +1428,8 @@ describe("data room: quem vê", () => {
       (await dataRoomDoNegocio(acesso("adva"), negocioId))!.documentos.some(
         (d) => d.titulo === "QPA assinado",
       );
+    expect(await veAdva()).toBe(false); // espera a aprovação
+    await aprovarLiberacao(r.versaoId);
     expect(await veAdva()).toBe(true); // lado comprador vê
     expect(await alterarAcessoDaVersao(g, r.versaoId, { todos: false, perfis: [], usuarios: [] })).toEqual({
       ok: true,
@@ -1428,6 +1440,7 @@ describe("data room: quem vê", () => {
     ).toEqual({
       ok: true,
     });
+    // "Todos" aprovado cobre a pessoa do outro lado (já estava liberado a ela).
     expect(await veAdva()).toBe(true); // liberado à pessoa do outro lado
     // Só quem enviou (ou administrador) altera.
     await expect(
@@ -2527,6 +2540,14 @@ describe("pedidos: compradora sem NDA (2026-11-26)", () => {
     // Quem não é Coordenador nem administrador não aprova.
     expect(await aprovarEnvioSemNda(acesso("compb2"), item.id, doc.id)).toHaveProperty("erro");
     expect(await aprovarEnvioSemNda(g, item.id, doc.id)).toEqual({ ok: true });
+    // A inclusão da compradora passa pela dupla checagem da liberação.
+    const [ultima] = (
+      await dono.query<{ id: string }>(
+        `select id from documento_versao where documento_id = $1 order by numero desc limit 1`,
+        [doc.id],
+      )
+    ).rows;
+    await aprovarLiberacao(ultima.id);
     expect((await obterPedido(acesso("compb2"), p.id))!.itens[0].documentos.map((x) => x.id)).toEqual([
       doc.id,
     ]);

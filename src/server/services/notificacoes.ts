@@ -33,6 +33,9 @@ export const TIPOS_DE_NOTIFICACAO = [
   "envio_externo_aprovado",
   "envio_externo_recusado",
   "documento_disponivel",
+  "liberacao_pendente",
+  "liberacao_aprovada",
+  "liberacao_recusada",
 ] as const;
 export type TipoDeNotificacao = (typeof TIPOS_DE_NOTIFICACAO)[number];
 

@@ -19,6 +19,7 @@ import {
   definirAdministrador,
   definirExigenciaDeTodos,
   definirExigenciaIndividual,
+  definirAprovacaoDeLiberacao,
   redefinirDoisFatoresDoUsuario,
   reenviarConvite,
   removerAutenticadorDoUsuario,
@@ -81,6 +82,13 @@ export async function exigirDeTodosAcao(_: Estado, f: FormData): Promise<Estado>
 export async function exigirDoUsuarioAcao(_: Estado, f: FormData): Promise<Estado> {
   return estado(
     await definirExigenciaIndividual(await acesso(), texto(f, "id"), sim(f, "valor")),
+    "acoes.configuracaoSalva",
+  );
+}
+
+export async function aprovaLiberacaoAcao(_: Estado, f: FormData): Promise<Estado> {
+  return estado(
+    await definirAprovacaoDeLiberacao(await acesso(), texto(f, "id"), sim(f, "valor")),
     "acoes.configuracaoSalva",
   );
 }

@@ -1076,10 +1076,15 @@ export async function aprovarEnvioSemNda(
         await tx
           .insert(versaoAcesso)
           .values(novos.map((usuarioId) => ({ tenantId: a.tenant.id, versaoId: atual.id, usuarioId })));
+      return atual.id;
     }
     return true;
   });
   if (!aprovado) return { erro: "pedidos.erros.naoEncontrado" };
+  if (typeof aprovado === "string") {
+    const m = await import("./liberacao-ao-comprador");
+    await m.atualizarPedidoDeLiberacao(a, aprovado).catch(() => undefined);
+  }
   await auditar(a, "negocio.pedido_documento_aprovado_sem_nda", "deal", v.p.dealId, {
     titulo: v.p.titulo,
     codigo: v.i.codigo ?? "",

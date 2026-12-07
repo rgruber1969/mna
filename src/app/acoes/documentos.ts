@@ -67,6 +67,12 @@ export async function decidirAnonimizacaoAcao(
   return "erro" in r ? { erro: await traduzirErro(r) } : { substituicoes: r.substituicoes };
 }
 
+export async function decidirLiberacaoAcao(versaoId: string, aprovar: boolean): Promise<{ erro?: string }> {
+  const { decidirLiberacao } = await import("@/server/services/liberacao-ao-comprador");
+  const r = await decidirLiberacao(await acesso(), versaoId, aprovar);
+  return "erro" in r ? { erro: await traduzirErro(r) } : {};
+}
+
 export async function linkDoOriginalAcao(versaoId: string): Promise<{ url?: string; erro?: string }> {
   const r = await linkDoOriginal(await acesso(), versaoId);
   return "erro" in r ? { erro: await traduzirErro(r) } : r;
