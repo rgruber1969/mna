@@ -4,10 +4,9 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
-import { produto } from "@/config/produto";
 import { obterAcesso } from "@/server/services/acesso";
 import { obterTenant } from "@/server/services/console";
-import { Cabecalho } from "@/components/acesso/cabecalho";
+import { EstruturaDoConsole } from "@/components/acesso/cabecalho";
 import { ExigeSegundoFator } from "@/components/acesso/telas";
 import { FormConvidarAdministrador } from "@/components/acesso/formularios";
 import { suspenderTenantAcao } from "@/app/acoes/usuarios";
@@ -29,8 +28,7 @@ async function Detalhe({ id }: { id: Promise<string> }) {
   const formatar = await getFormatter();
 
   return (
-    <>
-      <Cabecalho area={`${produto.nome} · Console`} usuario={acesso.usuario} console />
+    <EstruturaDoConsole usuario={acesso.usuario}>
       <main className="bg-surface flex flex-1 flex-wrap items-start justify-center gap-6 px-4 py-10">
         <Cartao largura="max-w-xl">
           <Link href="/" className="text-primary text-sm">
@@ -95,7 +93,7 @@ async function Detalhe({ id }: { id: Promise<string> }) {
           </Cartao>
         </div>
       </main>
-    </>
+    </EstruturaDoConsole>
   );
 }
 

@@ -1,9 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { salvarIaDoTenantAcao, salvarPadraoDaIaAcao } from "@/app/acoes/ia-no-console";
 import { useAcaoComAtualizacao } from "@/components/usuarios/formularios";
 import { Aviso, Botao } from "@/components/ui/basicos";
+import { Janela } from "@/components/ui/janela";
 import type { IaNoConsole, TenantNaIa } from "@/server/services/ia-no-console";
 
 const entrada =
@@ -113,5 +115,36 @@ export function LinhaDeTenantNaIa({ tenant, dados }: { tenant: TenantNaIa; dados
         <Botao disabled={enviando}>{enviando ? t("salvando") : t("salvar")}</Botao>
       </form>
     </li>
+  );
+}
+
+/** Botão "Por escritório": abre a janela central com a exceção de cada escritório. */
+export function PorEscritorioNaIa({ dados }: { dados: IaNoConsole }) {
+  const t = useTranslations("consoleIa");
+  const [aberta, setAberta] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setAberta(true)}
+        className="border-border text-text hover:bg-surface rounded-md border px-3 py-1.5 text-sm font-medium"
+      >
+        {t("tenant.titulo")}
+      </button>
+      {aberta && (
+        <Janela titulo={t("tenant.titulo")} rotuloFechar={t("fechar")} fechar={() => setAberta(false)}>
+          <p className="text-muted text-xs">{t("tenant.sobre")}</p>
+          {dados.tenants.length === 0 ? (
+            <p className="text-muted py-2 text-sm">{t("nenhumTenant")}</p>
+          ) : (
+            <ul className="divide-border divide-y">
+              {dados.tenants.map((x) => (
+                <LinhaDeTenantNaIa key={x.id} tenant={x} dados={dados} />
+              ))}
+            </ul>
+          )}
+        </Janela>
+      )}
+    </>
   );
 }

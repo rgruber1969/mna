@@ -4,10 +4,9 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { produto } from "@/config/produto";
 import { obterAcesso } from "@/server/services/acesso";
 import { listarTenants, MOTIVOS_DE_REDEFINICAO } from "@/server/services/console";
-import { Cabecalho } from "@/components/acesso/cabecalho";
+import { EstruturaDoConsole } from "@/components/acesso/cabecalho";
 import { ExigeSegundoFator } from "@/components/acesso/telas";
 import { FormNovoTenant } from "@/components/acesso/formularios";
 import { FormRedefinirPelaPlataforma } from "@/components/usuarios/formularios";
@@ -25,8 +24,7 @@ async function Painel() {
   const motivos = Object.fromEntries(MOTIVOS_DE_REDEFINICAO.map((m) => [m, t(`motivos.${m}`)]));
 
   return (
-    <>
-      <Cabecalho area={`${produto.nome} · Console`} usuario={acesso.usuario} console />
+    <EstruturaDoConsole usuario={acesso.usuario}>
       <main className="bg-surface flex flex-1 flex-wrap items-start justify-center gap-6 px-4 py-10">
         <Cartao largura="max-w-2xl">
           <Titulo sobre={t("tenants.sobre")}>{t("tenants.titulo")}</Titulo>
@@ -62,7 +60,7 @@ async function Painel() {
           </Cartao>
         </div>
       </main>
-    </>
+    </EstruturaDoConsole>
   );
 }
 

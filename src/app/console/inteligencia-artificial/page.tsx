@@ -3,12 +3,11 @@ import { connection } from "next/server";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { produto } from "@/config/produto";
 import { obterAcesso } from "@/server/services/acesso";
 import { obterIaNoConsole } from "@/server/services/ia-no-console";
-import { Cabecalho } from "@/components/acesso/cabecalho";
+import { EstruturaDoConsole } from "@/components/acesso/cabecalho";
 import { portaoDeDoisFatores } from "@/components/acesso/telas";
-import { FormPadraoDaIa, LinhaDeTenantNaIa } from "@/components/console/ia-no-console";
+import { FormPadraoDaIa, PorEscritorioNaIa } from "@/components/console/ia-no-console";
 import { Aviso, Cartao, Carregando, Titulo } from "@/components/ui/basicos";
 
 /**
@@ -32,8 +31,7 @@ async function Painel() {
   const t = await getTranslations("consoleIa");
 
   return (
-    <>
-      <Cabecalho area={`${produto.nome} · Console`} usuario={acesso.usuario} console />
+    <EstruturaDoConsole usuario={acesso.usuario}>
       <main className="bg-surface flex flex-1 flex-wrap items-start justify-center gap-6 px-4 py-10">
         <div className="flex w-full max-w-3xl flex-col gap-6">
           <Cartao largura="max-w-3xl">
@@ -41,6 +39,10 @@ async function Painel() {
             {!dados.chaveConfigurada && <Aviso>{t("semChave")}</Aviso>}
             <h3 className="text-text mt-2 mb-3 text-sm font-semibold">{t("padrao.titulo")}</h3>
             <FormPadraoDaIa dados={dados} />
+            <div className="border-border mt-4 flex items-center justify-between gap-3 border-t pt-4">
+              <p className="text-muted text-xs">{t("tenant.chamada")}</p>
+              <PorEscritorioNaIa dados={dados} />
+            </div>
           </Cartao>
           <Cartao largura="max-w-3xl">
             <Titulo sobre={t("consumo.sobre")}>{t("consumo.titulo")}</Titulo>
@@ -92,21 +94,9 @@ async function Painel() {
               </a>
             </div>
           </Cartao>
-          <Cartao largura="max-w-3xl">
-            <Titulo sobre={t("tenant.sobre")}>{t("tenant.titulo")}</Titulo>
-            {dados.tenants.length === 0 ? (
-              <p className="text-muted py-2 text-sm">{t("nenhumTenant")}</p>
-            ) : (
-              <ul className="divide-border divide-y">
-                {dados.tenants.map((x) => (
-                  <LinhaDeTenantNaIa key={x.id} tenant={x} dados={dados} />
-                ))}
-              </ul>
-            )}
-          </Cartao>
         </div>
       </main>
-    </>
+    </EstruturaDoConsole>
   );
 }
 

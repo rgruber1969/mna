@@ -81,7 +81,9 @@
     "aplicacoes": {},
     "perguntarAoSistema": "Perguntar ao sistema: “{pergunta}”",
     "loginSocial": "Login Google e Microsoft",
-    "ia": "Inteligência artificial"
+    "ia": "Inteligência artificial",
+    "tenants": "Tenants",
+    "menuDoConsole": "Menu do console"
   },
   "notificacoes": {
     "titulo": "Notificações",
