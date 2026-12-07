@@ -64,6 +64,10 @@
       "mencao": {
         "assunto": "{autor} mencionou você em {negocio}",
         "paragrafo": "{autor} mencionou você numa conversa do negócio {negocio}. Abra a conversa para ler a mensagem."
+      },
+      "documentosDisponiveis": {
+        "assunto": "Negócio {negocio}: {n, plural, one {um documento novo disponível} other {# documentos novos disponíveis}} para você",
+        "paragrafo": "{n, plural, one {Um documento novo ficou disponível} other {# documentos novos ficaram disponíveis}} para você no negócio {negocio}. Entre no sistema para ver quais são (por sigilo, os nomes dos documentos não vão por e-mail)."
       }
     },
     "mensagens": {

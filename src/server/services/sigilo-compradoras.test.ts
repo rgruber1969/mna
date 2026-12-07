@@ -16,7 +16,14 @@ import {
   paginaDeNegocios,
 } from "./negocios";
 import { quadroDeNegocios } from "./negocios-kanban";
-import { acessoDaUltimaVersao, concluirEnvio, dataRoomDoNegocio, iniciarEnvio } from "./documentos";
+import {
+  acessoDaUltimaVersao,
+  alterarAcessoDaVersao,
+  concluirEnvio,
+  dataRoomDoNegocio,
+  iniciarEnvio,
+} from "./documentos";
+import { enviarEmailsDeDocumentosNovos } from "./documentos-avisos";
 import { criarTarefa, tarefasDoNegocio } from "./tarefas";
 import { enviarMensagem, mensagemParaTarefa, obterConversa } from "./mensagens";
 import { criarOferta, ofertasDoNegocio } from "./ofertas";
@@ -31,9 +38,13 @@ vi.mock("@/server/tarefas/eventos", () => ({
   EVENTO_AVISO_DE_MENSAGEM: "mensagens/aviso-por-email",
   EVENTO_OCR_DA_VERSAO: "documentos/ocr-da-versao",
   EVENTO_VETORES_DA_VERSAO: "documentos/vetores-da-versao",
+  EVENTO_DOCUMENTO_DISPONIVEL: "documentos/disponivel",
   agendarOcrDaVersao: async () => undefined,
   agendarVetoresDaVersao: async () => undefined,
   agendarAvisoDeMensagemPorEmail: async (d: unknown, naHora: (d: unknown) => Promise<unknown>) => {
+    await naHora(d);
+  },
+  agendarAvisoDeDocumento: async (d: unknown, naHora: (d: unknown) => Promise<unknown>) => {
     await naHora(d);
   },
 }));
@@ -308,6 +319,49 @@ describe("documentos", () => {
     // Interno do vendedor (sem lista): nenhuma compradora vê.
     await enviar(acesso("gestor"), "Laudo interno");
     expect(await docDe("a1", "Laudo interno")).toBeUndefined();
+  });
+});
+
+describe("aviso de documento disponível (pedido de 2026-12-07)", () => {
+  const avisados = async (versaoId: string) =>
+    (
+      await dono.query<{ usuario_id: string }>(
+        `select usuario_id from notificacao where tenant_id = $1 and tipo = 'documento_disponivel'
+           and parametros->>'versaoId' = $2`,
+        [tenantId, versaoId],
+      )
+    ).rows
+      .map((r) => r.usuario_id)
+      .sort();
+
+  it("avisa no sino só quem passou a ver; quem é incluído depois recebe o seu; e-mail agrupado", async () => {
+    const v = await enviar(acesso("gestor"), "Balanço auditado", { usuarios: [contas.a1] });
+    // Nem quem enviou, nem a outra compradora, nem o administrador que não participa.
+    expect(await avisados(v)).toEqual([contas.a1]);
+    expect(
+      await alterarAcessoDaVersao(acesso("gestor"), v, {
+        todos: false,
+        perfis: [],
+        usuarios: [contas.a1, contas.b1],
+      }),
+    ).toEqual({ ok: true });
+    expect(await avisados(v)).toEqual([contas.a1, contas.b1].sort());
+    // Mudar a lista de novo não repete o aviso.
+    await alterarAcessoDaVersao(acesso("gestor"), v, { todos: false, perfis: [], usuarios: [contas.b1] });
+    expect(await avisados(v)).toHaveLength(2);
+    // Lido no sino: não vai por e-mail; não lido: um e-mail por pessoa e negócio.
+    await dono.query(
+      `update notificacao set lida_em = now() where tenant_id = $1 and usuario_id = $2 and tipo = 'documento_disponivel'`,
+      [tenantId, contas.a1],
+    );
+    await enviarEmailsDeDocumentosNovos(new Date(Date.now() + 11 * 60_000));
+    const email = await dono.query<{ usuario_id: string; email_em: Date | null }>(
+      `select usuario_id, email_em from notificacao where tenant_id = $1 and tipo = 'documento_disponivel'
+         and parametros->>'versaoId' = $2`,
+      [tenantId, v],
+    );
+    expect(email.rows.find((r) => r.usuario_id === contas.b1)?.email_em).not.toBeNull();
+    expect(email.rows.find((r) => r.usuario_id === contas.a1)?.email_em).toBeNull();
   });
 });
 

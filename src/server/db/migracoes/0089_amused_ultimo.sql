@@ -1,0 +1,1 @@
+ALTER TABLE "notificacao" ADD COLUMN "email_em" timestamp with time zone;

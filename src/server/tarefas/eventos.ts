@@ -59,3 +59,27 @@ export async function agendarVetoresDaVersao(dados: VetoresDaVersao): Promise<vo
     // A varredura periódica retoma.
   }
 }
+
+export type DocumentoDisponivel = {
+  tenantId: string;
+  versaoId: string;
+  /** Quem agiu (enviou ou mudou a lista): não recebe aviso do que ele mesmo fez. */
+  autorId: string;
+};
+
+export const EVENTO_DOCUMENTO_DISPONIVEL = "documentos/disponivel";
+
+/**
+ * Avisa quem passou a ver uma versão do data room. Se o Inngest estiver fora
+ * do ar, roda na hora (o aviso não se perde).
+ */
+export async function agendarAvisoDeDocumento(
+  dados: DocumentoDisponivel,
+  naHora: (dados: DocumentoDisponivel) => Promise<unknown>,
+): Promise<void> {
+  try {
+    await inngest.send({ name: EVENTO_DOCUMENTO_DISPONIVEL, data: dados });
+  } catch {
+    await naHora(dados);
+  }
+}

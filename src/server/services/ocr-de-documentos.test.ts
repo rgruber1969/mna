@@ -19,6 +19,8 @@ vi.mock("@/server/tarefas/eventos", () => ({
     eventos.push(d);
   },
   agendarVetoresDaVersao: async () => undefined,
+  EVENTO_DOCUMENTO_DISPONIVEL: "documentos/disponivel",
+  agendarAvisoDeDocumento: async () => undefined,
 }));
 
 /** OCR das versões do data room contra o banco e o armazenamento de testes (ADR-0029). */
