@@ -1,8 +1,8 @@
 import { and, eq, gte, sql } from "drizzle-orm";
 import { CONSULTADO_EM, custoEstimado, type Tokens } from "@/config/precos-da-ia";
 import { banco, comTenant } from "@/server/db/cliente";
-import { configuracaoDaIaPlataforma, tenant, usoDaIa } from "@/server/db/esquema";
-import { exigirTenant, type Acesso, type AcessoTenant } from "./acesso";
+import { configuracaoDaIaPlataforma, tenant, usoDaIa, usuario } from "@/server/db/esquema";
+import { exigirAdministrador, exigirTenant, type Acesso, type AcessoTenant } from "./acesso";
 import { hojeEmSaoPaulo } from "./negocios-andamento";
 
 /**
@@ -229,4 +229,72 @@ export async function consumoDaIa(acesso: Acesso | null): Promise<ConsumoDaIa> {
     mes,
     precosConsultadosEm: CONSULTADO_EM,
   };
+}
+
+export type ConsumoDoUsuario = {
+  usuarioId: string;
+  nome: string;
+  hoje: number;
+  mes: number;
+  /** Usos no mês por funcionalidade. */
+  porFuncionalidade: Record<"assistente" | "onepager" | "leitura_cadastro", number>;
+  tokensMes: number;
+  /** Dólares; null se algum modelo usado não estiver na tabela de preços. */
+  custoMes: number | null;
+};
+
+/**
+ * "Detalhar" do limite diário (Configurações → APIs e IA): usos da IA por
+ * pessoa, hoje e no mês corrente. Só administrador do escritório.
+ */
+export async function consumoDaIaPorUsuario(acesso: Acesso | null): Promise<ConsumoDoUsuario[]> {
+  const a = exigirAdministrador(acesso);
+  const hoje = inicioDeHoje();
+  const linhas = await comTenant(a.tenant.id, (tx) =>
+    tx
+      .select({
+        usuarioId: usoDaIa.usuarioId,
+        nome: usuario.name,
+        funcionalidade: usoDaIa.funcionalidade,
+        modelo: usoDaIa.modelo,
+        usosHoje: sql<number>`count(*) filter (where ${usoDaIa.criadoEm} >= ${hoje})::int`,
+        usos: sql<number>`count(*)::int`,
+        entrada: sql<number>`coalesce(sum(${usoDaIa.tokensEntrada}), 0)::int`,
+        saida: sql<number>`coalesce(sum(${usoDaIa.tokensSaida}), 0)::int`,
+        cacheLeitura: sql<number>`coalesce(sum(${usoDaIa.tokensCacheLeitura}), 0)::int`,
+        cacheEscrita: sql<number>`coalesce(sum(${usoDaIa.tokensCacheEscrita}), 0)::int`,
+      })
+      .from(usoDaIa)
+      .leftJoin(usuario, eq(usuario.id, usoDaIa.usuarioId))
+      .where(and(eq(usoDaIa.tenantId, a.tenant.id), gte(usoDaIa.criadoEm, inicioDoMes())))
+      .groupBy(usoDaIa.usuarioId, usuario.name, usoDaIa.funcionalidade, usoDaIa.modelo),
+  );
+  const porUsuario = new Map<string, ConsumoDoUsuario>();
+  for (const l of linhas) {
+    const id = l.usuarioId ?? "";
+    const u =
+      porUsuario.get(id) ??
+      ({
+        usuarioId: id,
+        nome: l.nome ?? "",
+        hoje: 0,
+        mes: 0,
+        porFuncionalidade: { assistente: 0, onepager: 0, leitura_cadastro: 0 },
+        tokensMes: 0,
+        custoMes: 0,
+      } satisfies ConsumoDoUsuario);
+    u.hoje += l.usosHoje;
+    u.mes += l.usos;
+    u.porFuncionalidade[l.funcionalidade] += l.usos;
+    u.tokensMes += l.entrada + l.saida;
+    const c = custoEstimado(l.modelo, {
+      entrada: l.entrada,
+      saida: l.saida,
+      cacheLeitura: l.cacheLeitura,
+      cacheEscrita: l.cacheEscrita,
+    });
+    u.custoMes = u.custoMes === null || c === null ? null : u.custoMes + c;
+    porUsuario.set(id, u);
+  }
+  return [...porUsuario.values()].sort((x, y) => y.mes - x.mes || x.nome.localeCompare(y.nome));
 }

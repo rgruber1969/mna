@@ -3,10 +3,16 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { salvarIaExternaAcao, salvarLeituraPorIaAcao } from "@/app/acoes/assistente";
+import {
+  consumoDaIaPorUsuarioAcao,
+  salvarIaExternaAcao,
+  salvarLeituraPorIaAcao,
+} from "@/app/acoes/assistente";
 import { Ajuda, Aviso } from "@/components/ui/basicos";
 import { ConsumoDaIa } from "@/components/ui/consumo-da-ia";
+import { Janela } from "@/components/ui/janela";
 import type { ConfiguracaoDaIa } from "@/server/services/assistente-ia";
+import type { ConsumoDoUsuario } from "@/server/services/uso-da-ia";
 
 /**
  * Configurações → Inteligência artificial (ADR-0023, etapa 1): liga ou
@@ -74,7 +80,7 @@ export function PainelDeIa({ config }: { config: ConfiguracaoDaIa }) {
         <dd className="text-text">{t("provedorNome", { modelo: config.modelo })}</dd>
         <dt>{t("limite")}</dt>
         <dd className="text-text">
-          {t("limiteValor", { usadas: config.usadasHoje, limite: config.limiteDiario })}
+          {t("limiteValor", { usadas: config.usadasHoje, limite: config.limiteDiario })} <DetalharConsumo />
         </dd>
       </dl>
       <p className="text-muted text-xs">{t("contrato")}</p>
@@ -130,5 +136,79 @@ function LeituraPorIa({ config }: { config: ConfiguracaoDaIa }) {
         <span className="text-text text-sm">{ligada ? t("ligada") : t("desligada")}</span>
       </label>
     </div>
+  );
+}
+
+/** "Detalhar": janela com os usos da IA por pessoa, hoje e no mês (só administrador). */
+function DetalharConsumo() {
+  const t = useTranslations("configuracoes.ia.detalhar");
+  const [linhas, setLinhas] = useState<ConsumoDoUsuario[] | null>(null);
+  const [aberta, setAberta] = useState(false);
+  const [erro, setErro] = useState(false);
+  const abrir = async () => {
+    setAberta(true);
+    setErro(false);
+    setLinhas(null);
+    try {
+      setLinhas(await consumoDaIaPorUsuarioAcao());
+    } catch {
+      setErro(true);
+    }
+  };
+  return (
+    <>
+      <button type="button" onClick={abrir} className="text-primary ml-1 font-medium underline">
+        {t("botao")}
+      </button>
+      {aberta && (
+        <Janela titulo={t("titulo")} rotuloFechar={t("fechar")} fechar={() => setAberta(false)}>
+          <p className="text-muted mb-3 text-xs">{t("sobre")}</p>
+          {erro ? (
+            <Aviso>{t("erro")}</Aviso>
+          ) : linhas === null ? (
+            <p className="text-muted text-sm">{t("carregando")}</p>
+          ) : linhas.length === 0 ? (
+            <p className="text-muted text-sm">{t("vazio")}</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-muted text-left text-xs">
+                    <th className="py-2 pr-3 font-medium">{t("pessoa")}</th>
+                    <th className="py-2 pr-3 text-right font-medium">{t("hoje")}</th>
+                    <th className="py-2 pr-3 text-right font-medium">{t("mes")}</th>
+                    <th className="py-2 pr-3 font-medium">{t("porFuncionalidade")}</th>
+                    <th className="py-2 pr-3 text-right font-medium">{t("tokens")}</th>
+                    <th className="py-2 text-right font-medium">{t("custo")}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-border divide-y">
+                  {linhas.map((l) => (
+                    <tr key={l.usuarioId || "removido"} className="text-text">
+                      <td className="py-2 pr-3">{l.nome || t("removido")}</td>
+                      <td className="py-2 pr-3 text-right tabular-nums">{l.hoje}</td>
+                      <td className="py-2 pr-3 text-right tabular-nums">{l.mes}</td>
+                      <td className="text-muted py-2 pr-3 text-xs">
+                        {t("funcionalidades", {
+                          perguntas: l.porFuncionalidade.assistente,
+                          onepager: l.porFuncionalidade.onepager,
+                          cadastro: l.porFuncionalidade.leitura_cadastro,
+                        })}
+                      </td>
+                      <td className="py-2 pr-3 text-right tabular-nums">
+                        {l.tokensMes.toLocaleString("pt-BR")}
+                      </td>
+                      <td className="py-2 text-right tabular-nums">
+                        {l.custoMes === null ? "—" : `US$ ${l.custoMes.toFixed(2)}`}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Janela>
+      )}
+    </>
   );
 }
