@@ -24,6 +24,7 @@ import {
   iniciarEnvio,
 } from "./documentos";
 import { enviarEmailsDeDocumentosNovos } from "./documentos-avisos";
+import { decidirLiberacao } from "./liberacao-ao-comprador";
 import { criarTarefa, tarefasDoNegocio } from "./tarefas";
 import { enviarMensagem, mensagemParaTarefa, obterConversa } from "./mensagens";
 import { criarOferta, ofertasDoNegocio } from "./ofertas";
@@ -195,6 +196,11 @@ beforeAll(async () => {
       cargo: "",
       percentual: "",
     });
+  // Aprovador da liberação ao lado comprador (dupla checagem): o administrador.
+  await dono.query(
+    `update vinculo_tenant set aprova_liberacao = true, administrador = true where tenant_id = $1 and usuario_id = $2`,
+    [tenantId, contas.admin],
+  );
   const g = acesso("gestor");
   const { tipos } = await opcoesParaNovoNegocio(g);
   const n = await criarNegocio(g, {
@@ -258,6 +264,10 @@ async function enviar(quem: AcessoTenant, titulo: string, dados: Record<string, 
   return r.versaoId;
 }
 
+/** O aprovador (administrador) aprova a liberação ao lado comprador. */
+const aprovar = async (versaoId: string) =>
+  expect(await decidirLiberacao(acesso("admin", true), versaoId, true)).toEqual({ ok: true });
+
 const docDe = async (nome: string, titulo: string) =>
   (await dataRoomDoNegocio(acesso(nome), negocioId))!.documentos.find((d) => d.titulo === titulo);
 
@@ -308,7 +318,8 @@ describe("documentos", () => {
   });
 
   it("liberado pelo vendedor às duas: cada uma vê, sem os nomes nem ids da outra", async () => {
-    await enviar(acesso("gestor"), "Contrato social", { usuarios: [contas.a1, contas.b1] });
+    const v = await enviar(acesso("gestor"), "Contrato social", { usuarios: [contas.a1, contas.b1] });
+    await aprovar(v);
     const deA = (await docDe("a1", "Contrato social"))!;
     expect(deA).toBeDefined();
     expect(deA.versoes[0].acesso).toEqual(["a1"]);
@@ -336,6 +347,9 @@ describe("aviso de documento disponível (pedido de 2026-12-07)", () => {
 
   it("avisa no sino só quem passou a ver; quem é incluído depois recebe o seu; e-mail agrupado", async () => {
     const v = await enviar(acesso("gestor"), "Balanço auditado", { usuarios: [contas.a1] });
+    // Antes da aprovação, o comprador não vê nem é avisado.
+    expect(await avisados(v)).toEqual([]);
+    await aprovar(v);
     // Nem quem enviou, nem a outra compradora, nem o administrador que não participa.
     expect(await avisados(v)).toEqual([contas.a1]);
     expect(
@@ -345,6 +359,8 @@ describe("aviso de documento disponível (pedido de 2026-12-07)", () => {
         usuarios: [contas.a1, contas.b1],
       }),
     ).toEqual({ ok: true });
+    expect(await avisados(v)).toEqual([contas.a1]);
+    await aprovar(v);
     expect(await avisados(v)).toEqual([contas.a1, contas.b1].sort());
     // Mudar a lista de novo não repete o aviso.
     await alterarAcessoDaVersao(acesso("gestor"), v, { todos: false, perfis: [], usuarios: [contas.b1] });
@@ -362,6 +378,70 @@ describe("aviso de documento disponível (pedido de 2026-12-07)", () => {
     );
     expect(email.rows.find((r) => r.usuario_id === contas.b1)?.email_em).not.toBeNull();
     expect(email.rows.find((r) => r.usuario_id === contas.a1)?.email_em).toBeNull();
+  });
+});
+
+describe("liberação ao lado comprador com dupla checagem (2026-12-07)", () => {
+  const notificados = async (tipo: string, versaoId: string) =>
+    (
+      await dono.query<{ usuario_id: string }>(
+        `select usuario_id from notificacao where tenant_id = $1 and tipo = $2 and parametros->>'versaoId' = $3`,
+        [tenantId, tipo, versaoId],
+      )
+    ).rows.map((r) => r.usuario_id);
+
+  it("espera um aprovador; quem pediu não aprova; recusa mantém fechado; remoção vale na hora", async () => {
+    const v = await enviar(acesso("gestor"), "Laudo de avaliação", { usuarios: [contas.a1, contas.advv] });
+    // O lado vendedor vê na hora, com a situação; o comprador ainda não.
+    expect((await docDe("advv", "Laudo de avaliação"))!.versoes[0].liberacao).toBe("pendente");
+    expect(await docDe("a1", "Laudo de avaliação")).toBeUndefined();
+    // Aprovadores que veem o documento são avisados (o administrador).
+    expect(await notificados("liberacao_pendente", v)).toEqual([contas.admin]);
+    // Sem a marcação de aprovador: recusado.
+    expect(await decidirLiberacao(acesso("advv"), v, true)).toEqual({
+      erro: "documentos.erros.liberacao.semPermissao",
+    });
+    // Quem pediu não aprova o próprio pedido, mesmo marcado.
+    await dono.query(`update vinculo_tenant set aprova_liberacao = true where usuario_id = $1`, [
+      contas.gestor,
+    ]);
+    expect(await decidirLiberacao(acesso("gestor"), v, true)).toEqual({
+      erro: "documentos.erros.liberacao.quemPediuNaoAprova",
+    });
+    // Recusa: continua fechado ao comprador; quem pediu é avisado.
+    expect(await decidirLiberacao(acesso("admin", true), v, false)).toEqual({ ok: true });
+    expect(await docDe("a1", "Laudo de avaliação")).toBeUndefined();
+    expect(await notificados("liberacao_recusada", v)).toEqual([contas.gestor]);
+    // Novo pedido ao alterar quem vê; aprovado, o comprador passa a ver e é avisado.
+    await alterarAcessoDaVersao(acesso("gestor"), v, {
+      todos: false,
+      perfis: [],
+      usuarios: [contas.a1, contas.a2],
+    });
+    await aprovar(v);
+    expect(await docDe("a1", "Laudo de avaliação")).toBeDefined();
+    expect(await notificados("liberacao_aprovada", v)).toEqual([contas.gestor]);
+    // Remoção vale na hora, sem aprovação.
+    await alterarAcessoDaVersao(acesso("gestor"), v, { todos: false, perfis: [], usuarios: [contas.a2] });
+    expect(await docDe("a1", "Laudo de avaliação")).toBeUndefined();
+    expect(await docDe("a2", "Laudo de avaliação")).toBeDefined();
+    const eventos = await dono.query<{ tipo: string }>(
+      `select tipo from evento_auditoria where tenant_id = $1 and tipo like 'documento.liberacao_%'`,
+      [tenantId],
+    );
+    expect(new Set(eventos.rows.map((e) => e.tipo))).toEqual(
+      new Set(["documento.liberacao_pedida", "documento.liberacao_aprovada", "documento.liberacao_recusada"]),
+    );
+    await dono.query(`update vinculo_tenant set aprova_liberacao = false where usuario_id = $1`, [
+      contas.gestor,
+    ]);
+  });
+
+  it("'Todos os participantes' do vendedor também espera a aprovação", async () => {
+    const v = await enviar(acesso("gestor"), "Apresentação geral", { todos: true });
+    expect(await docDe("b1", "Apresentação geral")).toBeUndefined();
+    await aprovar(v);
+    expect(await docDe("b1", "Apresentação geral")).toBeDefined();
   });
 });
 

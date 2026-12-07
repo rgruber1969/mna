@@ -42,8 +42,9 @@ Antes de começar:
   - [ ] administrador fictício: **Configurações → E-mails** lista todos os e-mails (quem recebe, quando, pessoa ou sistema); "Ver prévia" mostra De, Para, Assunto, a mensagem com o logo e o texto puro;
   - [ ] "Ver prévia do e-mail" em convidar usuário, novo envio para fora, mensagem com "Também enviar por e-mail", "Enviar ao financeiro" do contrato e apuração, com os dados digitados.
 - [ ] **Documento novo disponível:**
-  - [ ] o vendedor envia um documento liberado a um comprador fictício; o comprador recebe o aviso no sino ("documento ... disponível para você"); quem enviou não recebe;
-  - [ ] incluir outra pessoa em "Alterar quem vê" avisa só a pessoa incluída;
+  - [ ] o vendedor envia um documento liberado a um comprador fictício; depois da aprovação (bloco 7), o comprador recebe o aviso no sino ("documento ... disponível para você"); quem enviou não recebe;
+  - [ ] incluir outra pessoa do lado vendedor em "Alterar quem vê" avisa só a pessoa incluída;
+  - [ ] na decisão da anonimização, só o lado de quem enviou recebe o aviso;
   - [ ] sem abrir o sino, em até uns 25 minutos chega um e-mail só, com a quantidade de documentos novos no negócio e sem o nome deles; com o sino aberto antes disso, o e-mail não vai.
 
 ## 6. Pergunte ao sistema e IA
@@ -67,6 +68,14 @@ Dois compradores fictícios de compradoras diferentes (A e B) no mesmo negócio 
 - [ ] E-book: ao liberar, o vendedor escolhe as compradoras ("Todas" como atalho); compradora não liberada não vê a versão.
 - [ ] Documento "Todos os participantes" enviado por A: só a equipe de A e o vendedor veem.
 - [ ] "Quem vê" e assinaturas não mostram pessoas de outra compradora.
+- [ ] **Dupla checagem da liberação ao lado comprador:**
+  - [ ] em **Usuários e acesso → (usuário) → Liberação ao lado comprador**, marcar um aprovador (pede "Confirme que é você");
+  - [ ] o vendedor envia um documento liberado a A: o vendedor vê "Aguardando aprovação para o lado comprador"; A não vê; o aprovador recebe o aviso no sino;
+  - [ ] quem pediu não tem os botões; o aprovador aprova: A passa a ver e recebe o aviso; quem pediu recebe "aprovada";
+  - [ ] incluir B em "Alterar quem vê" abre novo pedido (B só vê depois de aprovado); tirar A tira o acesso na hora;
+  - [ ] recusar: o comprador continua sem ver; quem pediu recebe "recusada";
+  - [ ] imagem ou PDF escaneado: "Aprovar" espera a leitura (OCR) terminar;
+  - [ ] na auditoria: pedido, aprovação, recusa e a marcação de aprovador.
 
 ## 8. Data room e anonimização
 

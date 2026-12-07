@@ -551,6 +551,11 @@ export const vinculoTenant = pgTable(
     administrador: boolean("administrador").notNull().default(false),
     /** 2FA exigido individualmente (soma-se às demais regras). */
     exigeDoisFatores: boolean("exige_2fa").notNull().default(false),
+    /**
+     * Pode aprovar a liberação de documentos do lado vendedor ao lado comprador
+     * (marcação individual, além do perfil; 2026-12-07, adendo ao ADR-0013).
+     */
+    aprovaLiberacao: boolean("aprova_liberacao").notNull().default(false),
     /** Recebe o resumo de mensagens novas por e-mail (cada pessoa pode desligar; M2). */
     resumoMensagens: boolean("resumo_mensagens").notNull().default(true),
     /** Quando saiu o último resumo (as mensagens depois disso entram no próximo). */
@@ -1389,6 +1394,21 @@ export const documentoVersao = pgTable(
     templateOrigemNome: text("template_origem_nome"),
     /** Alguém além de quem enviou já baixou (depois disso a versão não pode ser excluída). */
     baixadaPorOutros: boolean("baixada_por_outros").notNull().default(false),
+    /**
+     * Liberação ao lado comprador (dupla checagem, 2026-12-07): a lista que um
+     * aprovador já aprovou. Versão do lado vendedor só aparece para alguém do
+     * lado comprador se a lista atual E a aprovada o incluírem (remoção vale
+     * na hora; inclusão espera a aprovação). null = nada aprovado ainda.
+     */
+    liberacao: jsonb("liberacao").$type<{ todos: boolean; usuarios: string[] }>(),
+    /** pendente (espera um aprovador), aprovada ou recusada; null = nada a aprovar. */
+    liberacaoSituacao: text("liberacao_situacao").$type<"pendente" | "aprovada" | "recusada">(),
+    liberacaoPedidaPor: uuid("liberacao_pedida_por").references(() => usuario.id, { onDelete: "set null" }),
+    liberacaoPedidaEm: timestamp("liberacao_pedida_em", { withTimezone: true }),
+    liberacaoDecididaPor: uuid("liberacao_decidida_por").references(() => usuario.id, {
+      onDelete: "set null",
+    }),
+    liberacaoDecididaEm: timestamp("liberacao_decidida_em", { withTimezone: true }),
     criadoEm: criadoEm(),
   },
   (t) => [uniqueIndex("documento_versao_uq").on(t.tenantId, t.documentoId, t.numero), isolamento()],

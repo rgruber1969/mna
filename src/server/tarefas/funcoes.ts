@@ -138,7 +138,7 @@ export const documentoDisponivel = inngest.createFunction(
   async ({ event, step }) => {
     const d = event.data as DocumentoDisponivel;
     const avisados = await step.run("avisar", () =>
-      avisarDocumentoDisponivel(d.tenantId, d.versaoId, d.autorId),
+      avisarDocumentoDisponivel(d.tenantId, d.versaoId, d.autorId, d.soMesmoLado),
     );
     return { avisados };
   },

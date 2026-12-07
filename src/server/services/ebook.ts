@@ -742,6 +742,19 @@ export async function liberarVersaoDoEbook(
           .values(
             novos.map((usuarioId) => ({ tenantId: a.tenant.id, versaoId: v.documentoVersaoId!, usuarioId })),
           );
+      // A liberação do e-book já é a escolha das compradoras por quem tem "E-book × liberar":
+      // conta como aprovada para o lado comprador (dupla checagem do data room, 2026-12-07).
+      const [dv] = await tx
+        .select({ liberacao: documentoVersao.liberacao })
+        .from(documentoVersao)
+        .where(eq(documentoVersao.id, v.documentoVersaoId));
+      const anterior = dv?.liberacao ?? { todos: false, usuarios: [] };
+      await tx
+        .update(documentoVersao)
+        .set({
+          liberacao: { todos: anterior.todos, usuarios: [...new Set([...anterior.usuarios, ...usuarios])] },
+        })
+        .where(eq(documentoVersao.id, v.documentoVersaoId));
     }
     for (const u of usuarios)
       await notificar(

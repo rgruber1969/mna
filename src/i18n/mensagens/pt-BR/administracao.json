@@ -108,6 +108,12 @@
       },
       "detalhe": {
         "voltar": "← Usuários",
+        "aprovacao": "Liberação ao lado comprador",
+        "aprovacaoSim": "Pode aprovar a liberação de documentos ao lado comprador.",
+        "aprovacaoNao": "Não aprova a liberação de documentos ao lado comprador.",
+        "aprovacaoExplica": "Documento do lado vendedor só aparece para o lado comprador depois que um aprovador confere quem vai ver. Basta um; quem pediu não aprova o próprio pedido. Os aprovadores que veem o documento recebem o aviso no sino. Vale além do perfil.",
+        "aprovacaoMarcar": "Marcar como aprovador",
+        "aprovacaoRetirar": "Deixar de ser aprovador",
         "papel": "Papel",
         "retirarAdministracao": "Retirar administração",
         "tornarAdministrador": "Tornar administrador",

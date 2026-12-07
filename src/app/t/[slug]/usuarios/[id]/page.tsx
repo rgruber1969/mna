@@ -6,6 +6,7 @@ import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import {
+  aprovaLiberacaoAcao,
   definirAdministradorAcao,
   exigirDoUsuarioAcao,
   redefinirDoisFatoresAcao,
@@ -64,6 +65,19 @@ async function Detalhe({ id }: { id: Promise<string> }) {
               acao={definirAdministradorAcao}
               campos={{ ...campos, valor: u.administrador ? "nao" : "sim" }}
               rotulo={u.administrador ? d("retirarAdministracao") : d("tornarAdministrador")}
+            />
+          </div>
+
+          <h2 className="text-text mb-2 text-sm font-semibold">{d("aprovacao")}</h2>
+          <p className="text-muted mb-2 text-sm">
+            {u.aprovaLiberacao ? d("aprovacaoSim") : d("aprovacaoNao")}
+          </p>
+          <p className="text-muted mb-2 text-xs">{d("aprovacaoExplica")}</p>
+          <div className="mb-6">
+            <BotaoDeAcao
+              acao={aprovaLiberacaoAcao}
+              campos={{ ...campos, valor: u.aprovaLiberacao ? "nao" : "sim" }}
+              rotulo={u.aprovaLiberacao ? d("aprovacaoRetirar") : d("aprovacaoMarcar")}
             />
           </div>
 

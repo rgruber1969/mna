@@ -200,3 +200,23 @@ Elementos:
      lista.
   3. Risco aceito: o sigilo depende da lista de cada registro; o
      pré-preenchimento com o próprio lado reduz o risco de esquecimento.
+* Adendo (2026-12-07): **aprovador da liberação ao lado comprador
+  (marcação individual).** Pedido do responsável depois de discutir o risco
+  de vazamento de documento (ou de documento sem anonimização) para a
+  pessoa errada do lado comprador. Alternativas apresentadas: (A) dupla
+  checagem antes de liberar ao lado comprador; (B) marca d'água por pessoa;
+  (C) VPN ou lista de IPs (protege a porta de entrada, não o envio para a
+  pessoa errada). Escolhida a **A**, com um ajuste do responsável: quem
+  aprova não vem do perfil, e sim de uma **marcação por usuário**, mesmo
+  quando o tenant usa permissões por perfil. Regras:
+  1. Versão do lado vendedor só chega ao lado comprador depois que **um**
+     aprovador marcado, que vê o documento e é do lado vendedor (ou
+     administrador), aprova a lista de quem vê; quem pediu não aprova.
+  2. O lado comprador vê só quem está na lista atual **e** na aprovada
+     (inclusão espera nova aprovação; remoção vale na hora).
+  3. Aprovadores que veem o documento são avisados do pedido; depois da
+     decisão, quem pediu e quem enviou; tudo auditado.
+  4. Só administradores marcam aprovadores, com "Confirme que é você".
+  Consequência: a marcação individual é uma exceção ao "tudo vem do
+  perfil", limitada a esta aprovação; o detalhe está em
+  `docs/projeto/dominio.md` (Documentos).

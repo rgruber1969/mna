@@ -65,6 +65,8 @@ export type DocumentoDisponivel = {
   versaoId: string;
   /** Quem agiu (enviou ou mudou a lista): não recebe aviso do que ele mesmo fez. */
   autorId: string;
+  /** Só avisa quem é do mesmo lado de quem enviou (decisão da anonimização). */
+  soMesmoLado?: boolean;
 };
 
 export const EVENTO_DOCUMENTO_DISPONIVEL = "documentos/disponivel";

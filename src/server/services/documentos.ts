@@ -377,14 +377,33 @@ type RegrasDeGrupo = {
   meusGrupos: Set<string>;
 };
 
+/** Lista aprovada para o lado comprador cobre a pessoa ("Todos" aprovado ou ela na lista). */
+export const liberacaoCobre = (l: { todos: boolean; usuarios: string[] } | null, usuarioId: string) =>
+  Boolean(l && (l.todos || l.usuarios.includes(usuarioId)));
+
 function versaoVisivel(
+  a: AcessoTenant,
+  v: { enviadoPor: string | null; todos: boolean; liberacao: { todos: boolean; usuarios: string[] } | null },
+  acessos: { perfilId: string | null; usuarioId: string | null }[],
+  perfis: Set<string>,
+  g: RegrasDeGrupo,
+) {
+  if (a.administrador || v.enviadoPor === a.usuario.id) return true;
+  if (!versaoVisivelPelaLista(a, v, acessos, perfis, g)) return false;
+  // Dupla checagem (2026-12-07): versão do lado vendedor só chega ao lado comprador depois que
+  // um aprovador aprovou a lista (inclusões esperam; remoções já valem pela lista atual).
+  if (!g.meusGrupos.has("vendedor") && g.doLadoVendedor(v.enviadoPor))
+    return liberacaoCobre(v.liberacao, a.usuario.id);
+  return true;
+}
+
+function versaoVisivelPelaLista(
   a: AcessoTenant,
   v: { enviadoPor: string | null; todos: boolean },
   acessos: { perfilId: string | null; usuarioId: string | null }[],
   perfis: Set<string>,
   g: RegrasDeGrupo,
 ) {
-  if (a.administrador || v.enviadoPor === a.usuario.id) return true;
   // "Todos os participantes": do lado vendedor abre para todos os que participam; vindo de uma
   // compradora, só para a própria equipe e o lado vendedor (uma compradora nunca libera a outra).
   if (
@@ -427,6 +446,13 @@ export type VersaoNaTela = {
   podeRevisarAnonimizacao: boolean;
   /** Nome do template de origem, quando o arquivo foi gerado de um template (ADR-0027). */
   templateOrigem: string | null;
+  /**
+   * Liberação ao lado comprador (dupla checagem): só o lado vendedor e administradores veem;
+   * null para o lado comprador e quando não há nada a aprovar.
+   */
+  liberacao: "pendente" | "aprovada" | "recusada" | null;
+  /** Pode aprovar ou recusar a liberação pendente (marcado como aprovador e não foi quem pediu). */
+  podeDecidirLiberacao: boolean;
 };
 
 export type DocumentoNaTela = {
@@ -541,6 +567,9 @@ async function dataRoomDoNegocioSemCache(acesso: Acesso | null, dealId: string):
   const acessosPor = Map.groupBy(acessos, (x) => x.versaoId);
   const veOriginais = versoes.some(({ v }) => v.anonimizada) && (await veTabelaDoNegocio(a, dealId));
   const prazoExclusao = await prazoDeExclusaoMs(a.tenant.id);
+  const souAprovador =
+    versoes.some(({ v }) => v.liberacaoSituacao === "pendente") &&
+    (await import("./liberacao-ao-comprador").then((m) => m.aprovaLiberacao(a)));
   const versoesPor = Map.groupBy(versoes, (x) => x.v.documentoId);
   const vendedor = a.administrador || ctx.meusGrupos.has("vendedor");
   const podeVerVendedora =
@@ -619,6 +648,13 @@ async function dataRoomDoNegocioSemCache(acesso: Acesso | null, dealId: string):
           ctx.podeDoc(d.etapaId, "baixar"),
         podeRevisarAnonimizacao:
           !fechado && v.situacao === "anonimizacao" && (v.enviadoPor === a.usuario.id || a.administrador),
+        liberacao: vendedor ? (v.liberacaoSituacao ?? null) : null,
+        podeDecidirLiberacao:
+          !fechado &&
+          vendedor &&
+          souAprovador &&
+          v.liberacaoSituacao === "pendente" &&
+          v.liberacaoPedidaPor !== a.usuario.id,
         podeExcluir:
           !fechado &&
           !v.baixadaPorOutros &&
@@ -1376,7 +1412,7 @@ export async function decidirAnonimizacao(
         .where(eq(documentoVersao.id, versaoId)),
     );
     await guardarTextoDaVersao(a.tenant.id, versaoId, final, tipo);
-    await avisarQuemPassouAVer(a, versaoId);
+    await avisarQuemPassouAVer(a, versaoId, true);
   };
   if (!d.data.substituir) {
     await liberar(conteudo, {});
@@ -1444,13 +1480,22 @@ export async function linkDoOriginal(
  * Avisa (sino e, depois, e-mail agrupado) quem passou a ver a versão. Em segundo
  * plano pelo Inngest; fora do ar, na hora. Import dinâmico: o módulo de avisos usa este.
  */
-async function avisarQuemPassouAVer(a: AcessoTenant, versaoId: string) {
+async function avisarQuemPassouAVer(a: AcessoTenant, versaoId: string, soMesmoLado = false) {
+  // Antes do aviso: abre (ou fecha) o pedido de aprovação da liberação ao lado comprador.
+  try {
+    const m = await import("./liberacao-ao-comprador");
+    await m.atualizarPedidoDeLiberacao(a, versaoId);
+  } catch {
+    // Sem log de conteúdo (ADR-0007).
+  }
   // O aviso nunca derruba o envio nem a mudança de acesso.
   try {
-    await agendarAvisoDeDocumento({ tenantId: a.tenant.id, versaoId, autorId: a.usuario.id }, (x) =>
-      import("./documentos-avisos").then((m) =>
-        m.avisarDocumentoDisponivel(x.tenantId, x.versaoId, x.autorId),
-      ),
+    await agendarAvisoDeDocumento(
+      { tenantId: a.tenant.id, versaoId, autorId: a.usuario.id, soMesmoLado },
+      (x) =>
+        import("./documentos-avisos").then((m) =>
+          m.avisarDocumentoDisponivel(x.tenantId, x.versaoId, x.autorId, x.soMesmoLado),
+        ),
     );
   } catch {
     // Sem log de conteúdo (ADR-0007).

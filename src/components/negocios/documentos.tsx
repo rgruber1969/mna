@@ -18,6 +18,7 @@ import {
   iniciarEnvioAcao,
   linkDeDownloadAcao,
   linkDoOriginalAcao,
+  decidirLiberacaoAcao,
 } from "@/app/acoes/documentos";
 import { converterEmPdfAcao } from "@/app/acoes/templates";
 import {
@@ -60,6 +61,8 @@ type Versao = {
   podeVerEmRevisao?: boolean;
   podeRevisarAnonimizacao: boolean;
   templateOrigem?: string | null;
+  liberacao?: "pendente" | "aprovada" | "recusada" | null;
+  podeDecidirLiberacao?: boolean;
 };
 type Documento = {
   id: string;
@@ -1097,6 +1100,7 @@ export function DataRoomDoNegocio({
                             {t("anonimizacao.revisar")}
                           </button>
                         )}
+                        <LiberacaoAoComprador versao={ultima} />
                       </td>
                       <td className={`${estiloTabela.td} whitespace-nowrap`}>
                         <span className="flex items-center gap-1">
@@ -1358,5 +1362,54 @@ export function DataRoomDoNegocio({
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * Dupla checagem da liberação ao lado comprador: situação para o lado vendedor
+ * e, para quem é aprovador (e não pediu), os botões Aprovar e Recusar.
+ */
+function LiberacaoAoComprador({ versao }: { versao: Versao }) {
+  const t = useTranslations("documentos.liberacao");
+  const router = useRouter();
+  const [ocupado, setOcupado] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
+  if (!versao.liberacao || versao.liberacao === "aprovada") return null;
+  const decidir = async (aprovar: boolean) => {
+    if (!aprovar && !window.confirm(t("confirmarRecusa"))) return;
+    setOcupado(true);
+    setErro(null);
+    const r = await decidirLiberacaoAcao(versao.id, aprovar);
+    setOcupado(false);
+    if (r.erro) return setErro(r.erro);
+    router.refresh();
+  };
+  return (
+    <span className="block whitespace-normal">
+      <span className={versao.liberacao === "recusada" ? "text-danger block" : "text-warning block"}>
+        {t(versao.liberacao)}
+      </span>
+      {versao.podeDecidirLiberacao && (
+        <span className="flex gap-3">
+          <button
+            type="button"
+            disabled={ocupado}
+            onClick={() => decidir(true)}
+            className="text-primary font-medium"
+          >
+            {t("aprovar")}
+          </button>
+          <button
+            type="button"
+            disabled={ocupado}
+            onClick={() => decidir(false)}
+            className="text-danger font-medium"
+          >
+            {t("recusar")}
+          </button>
+        </span>
+      )}
+      {erro && <span className="text-danger block">{erro}</span>}
+    </span>
   );
 }

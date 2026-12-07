@@ -53,6 +53,10 @@ determinam o acesso**, inclusive para advogados do próprio contratante.
   * No modo por usuário, ao configurar um usuário que não é o primeiro do
     perfil, há a opção de **copiar as permissões de outro usuário** do
     mesmo perfil.
+* **Aprovador da liberação ao lado comprador** (2026-12-07, adendo ao
+  ADR-0013): marcação **individual** em Usuários e acesso, além do perfil
+  (vale também no modo por perfil). Só administradores marcam, com
+  "Confirme que é você". Regras em dominio.md › Documentos.
 * **Granularidade:** cada item de menu × ações **ver, criar, editar, excluir
   e baixar** (quando aplicável).
 * **Duas camadas de perfil:** perfil no tenant (cadastros, configurações,
