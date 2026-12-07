@@ -15,6 +15,8 @@ import {
 } from "@/app/acoes/mensagens";
 import { useAbas } from "@/components/ui/abas";
 import { Ajuda, Aviso } from "@/components/ui/basicos";
+import { BotaoDePreviaDeEmail } from "@/components/ui/previa-de-email";
+import { previaDoAvisoDeMensagemAcao } from "@/app/acoes/emails";
 import type { Conversa, ResumoDeConversa } from "@/server/services/mensagens";
 
 /**
@@ -429,6 +431,11 @@ ${t("regras")}`}
                       {t("porEmail")}
                     </label>
                     <Ajuda texto={t("porEmailAjuda")} />
+                    {porEmail && canal && (
+                      <BotaoDePreviaDeEmail
+                        carregar={() => previaDoAvisoDeMensagemAcao(dealId, alvo, canal)}
+                      />
+                    )}
                   </span>
                 )}
                 <button

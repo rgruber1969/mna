@@ -1,4 +1,6 @@
 import { and, desc, eq, gte, ilike, inArray, isNotNull, isNull, sql } from "drizzle-orm";
+import { previaDoEmail, type PreviaDoEmail } from "@/server/email/previa";
+import { CATALOGO_DE_EMAILS } from "@/server/email/catalogo";
 import { z } from "zod";
 import type { ErroDeServico } from "@/i18n/servidor";
 import { tradutor } from "@/i18n/servidor";
@@ -651,11 +653,7 @@ export async function enviarAvisoDeMensagemPorEmail(
       await enviarEmail(
         montarEmail({
           para: p.email,
-          assunto: tr("emails.mensagens.aviso.assunto", parametros),
-          saudacao: tr("emails.saudacao", { nome: p.nome }),
-          paragrafos: [tr("emails.mensagens.aviso.paragrafo", parametros)],
-          link: { texto: tr("emails.mensagens.aviso.botao"), url },
-          linkAlternativo: tr("emails.linkAlternativo"),
+          ...CATALOGO_DE_EMAILS.avisoDeMensagem.montar(tr, { ...parametros, nome: p.nome, url }),
           marca,
         }),
       );
@@ -1154,14 +1152,11 @@ export async function enviarResumosDeMensagens(agora = new Date()): Promise<numb
         await enviarEmail(
           montarEmail({
             para: u.email,
-            assunto: tr("emails.mensagens.assunto", p),
-            saudacao: tr("emails.saudacao", { nome: u.nome }),
-            paragrafos: [tr("emails.mensagens.paragrafo", p), tr("emails.mensagens.comoDesligar")],
-            link: {
-              texto: tr("emails.mensagens.botao"),
+            ...CATALOGO_DE_EMAILS.resumoDeMensagens.montar(tr, {
+              ...p,
+              nome: u.nome,
               url: urlDaArea({ tipo: "tenant", slug: t.slug }, "/mensagens"),
-            },
-            linkAlternativo: tr("emails.linkAlternativo"),
+            }),
             marca,
           }),
         );
@@ -1193,4 +1188,47 @@ export async function totaisDeMensagens(
     total: lista.reduce((s, c) => s + c.total, 0),
     novas: lista.reduce((s, c) => s + c.naoLidas, 0),
   };
+}
+
+/**
+ * Prévia do aviso "Enviar também por e-mail" de uma conversa: o mesmo e-mail
+ * que cada pessoa da conversa recebe (sem o texto da mensagem). Os nomes e
+ * endereços não aparecem, só quantas pessoas podem receber: quem desligou
+ * os e-mails de mensagens na página Mensagens fica de fora no envio.
+ */
+export async function previaDoAvisoDeMensagem(
+  acesso: Acesso | null,
+  dealId: string,
+  alvo: Alvo,
+  canal: string,
+): Promise<PreviaDoEmail | ErroDeServico> {
+  const a = exigirTenant(acesso);
+  if (!uuidValido(dealId)) return { erro: "mensagens.erros.naoEncontrada" };
+  const ctx = await contextoSemErro(a, dealId);
+  const it = ctx?.canalVisivel(canal) ? await ctx.item(alvo) : null;
+  if (!ctx || !it) return { erro: "mensagens.erros.naoEncontrada" };
+  try {
+    await exigirPermissao(a, "mensagens", "enviarEmail", { dealId });
+  } catch (e) {
+    if (e instanceof AcessoNegado) return { erro: "mensagens.erros.semPermissaoEmail" };
+    throw e;
+  }
+  const pessoas = (await pessoasDoCanal(a, dealId, ctx.empresas, canal)).filter((p) => p.id !== a.usuario.id);
+  const [n] = await comTenant(a.tenant.id, (tx) =>
+    tx.select({ numero: deal.numero, codinome: deal.codinome }).from(deal).where(eq(deal.id, dealId)),
+  );
+  const [tr, marca] = await Promise.all([tradutor(), marcaParaEmail(a.tenant.id)]);
+  const conversa =
+    alvo.tipo === "deal" ? tr("mensagens.geral") : `${tr(`mensagens.tipos.${alvo.tipo}`)}: ${it.rotulo}`;
+  return previaDoEmail({
+    para: [tr("emails.previa.pessoasDaConversa", { n: pessoas.length })],
+    conteudo: CATALOGO_DE_EMAILS.avisoDeMensagem.montar(tr, {
+      nome: tr("emails.previa.nomeDeCada"),
+      autor: a.usuario.nome,
+      negocio: nomeVisivel(n.numero, n.codinome),
+      conversa,
+      url: urlDaArea({ tipo: "tenant", slug: a.tenant.slug }, linkDaConversa(dealId, alvo, canal)),
+    }),
+    marca,
+  });
 }

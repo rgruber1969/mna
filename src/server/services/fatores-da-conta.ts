@@ -1,11 +1,11 @@
 import { and, eq } from "drizzle-orm";
+import { CATALOGO_DE_EMAILS } from "@/server/email/catalogo";
 import { banco, comTenant } from "@/server/db/cliente";
 import { chaveDeAcesso, doisFatores, sessao, tenant, usuario, vinculoTenant } from "@/server/db/esquema";
 import { exigidosPorPerfil } from "./exigencia-2fa";
 import { enviarEmail } from "@/server/email/enviar";
 import { montarEmail } from "@/server/email/modelo";
 import { marcaParaEmail } from "./marca";
-import { produto } from "@/config/produto";
 import { tradutor } from "@/i18n/servidor";
 
 /**
@@ -121,13 +121,11 @@ export async function avisarMudancaNosFatores(
   await enviarEmail(
     montarEmail({
       para: u.email,
-      assunto: t("emails.mudancaNosFatores.assunto", { produto: produto.nome }),
-      saudacao: t("emails.saudacao", { nome: u.nome }),
-      paragrafos: [
-        t("emails.mudancaNosFatores.descricao", { oQue: resolver(oQue), onde: resolver(onde) }),
-        t("emails.mudancaNosFatores.sessoesEncerradas"),
-      ],
-      rodape: t("emails.mudancaNosFatores.rodape"),
+      ...CATALOGO_DE_EMAILS.mudancaNosFatores.montar(t, {
+        nome: u.nome,
+        oQue: resolver(oQue),
+        onde: resolver(onde),
+      }),
       marca: tenantId ? await marcaParaEmail(tenantId) : null,
     }),
   );

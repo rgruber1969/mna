@@ -3,7 +3,7 @@
 import { BotaoDeIcone, type TipoDeAcao } from "@/components/ui/icone-de-acao";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useActionState } from "react";
+import { useActionState, useRef } from "react";
 import type { Estado } from "@/app/acoes/acesso";
 import {
   convidarParaEquipeAcao,
@@ -14,6 +14,8 @@ import {
 } from "@/app/acoes/usuarios";
 import { comConfirmacao } from "@/components/acesso/confirmacao-recente";
 import { Aviso, Botao, Campo, OpcoesDePerfil } from "@/components/ui/basicos";
+import { BotaoDePreviaDeEmail } from "@/components/ui/previa-de-email";
+import { previaDoConviteAcao } from "@/app/acoes/emails";
 
 type Acao = (estado: Estado, dados: FormData) => Promise<Estado>;
 
@@ -118,10 +120,15 @@ export function FormConvidarUsuario({
     return r;
   }, undefined);
   const t = useTranslations("administracao.usuarios.formulario");
+  const formulario = useRef<HTMLFormElement>(null);
+  const campos = () => {
+    const f = new FormData(formulario.current ?? undefined);
+    return { nome: String(f.get("nome") ?? ""), email: String(f.get("email") ?? "") };
+  };
   // O resultado fica logo acima do botão: no topo do formulário ele ficava fora
   // da tela depois de rolar até "Enviar convite" (parecia que nada acontecia).
   return (
-    <form action={acao}>
+    <form action={acao} ref={formulario}>
       <Campo rotulo={t("nome")} name="nome" required defaultValue={inicial?.nome} />
       <Campo rotulo={t("email")} name="email" type="email" required defaultValue={inicial?.email} />
       {perfis.length > 0 && <OpcoesDePerfil perfis={perfis} />}
@@ -133,6 +140,9 @@ export function FormConvidarUsuario({
       </label>
       {estado?.erro && <Aviso>{estado.erro}</Aviso>}
       {estado?.ok && <Aviso tipo="ok">{estado.ok}</Aviso>}
+      <div className="mb-3">
+        <BotaoDePreviaDeEmail carregar={() => previaDoConviteAcao(campos())} />
+      </div>
       <Botao disabled={enviando}>{enviando ? t("enviando") : t("enviarConvite")}</Botao>
     </form>
   );

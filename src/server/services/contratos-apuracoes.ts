@@ -1,4 +1,6 @@
 import { and, desc, eq } from "drizzle-orm";
+import { previaDoEmail, type PreviaDoEmail } from "@/server/email/previa";
+import { CATALOGO_DE_EMAILS } from "@/server/email/catalogo";
 import { z } from "zod";
 import { valorDaApuracao } from "@/config/apuracao-variavel";
 import { hojeNoBrasil } from "@/config/prazos";
@@ -112,13 +114,8 @@ export async function listarApuracoes(
   };
 }
 
-/** Lança (ou substitui) a apuração de uma competência e avisa o financeiro. */
-export async function lancarApuracao(
-  acesso: Acesso | null,
-  id: string,
-  entrada: EntradaDeApuracao,
-): Promise<ResultadoDoLancamento | ErroDeServico> {
-  const a = exigirTenant(acesso);
+/** Confere a entrada e calcula o valor (usado no lançamento e na prévia do e-mail). */
+async function calcularApuracao(a: AcessoTenant, id: string, entrada: EntradaDeApuracao) {
   const v = await linhaVisivel(a, id);
   if (!v) return { erro: "contratos.erros.naoEncontrado" };
   if (!v.pode.editar) return { erro: "erros.acessoNegado" };
@@ -136,6 +133,43 @@ export async function lancarApuracao(
   if (!porHoras && base === null) return { erro: "contratos.apuracoes.erros.baseInvalida" };
   const r = valorDaApuracao(c, { horas, base });
   if (!r) return { erro: "contratos.apuracoes.erros.semVariavel" };
+  return { c, d, r, horas, base };
+}
+
+/** Prévia do e-mail ao financeiro com os valores digitados, sem lançar nem enviar nada. */
+export async function previaDaApuracao(
+  acesso: Acesso | null,
+  id: string,
+  entrada: EntradaDeApuracao,
+): Promise<PreviaDoEmail | ErroDeServico> {
+  const a = exigirTenant(acesso);
+  const x = await calcularApuracao(a, id, entrada);
+  if (x.erro !== undefined) return { erro: x.erro };
+  const [existente] = await comTenant(a.tenant.id, (tx) =>
+    tx
+      .select({ id: contratoApuracao.id })
+      .from(contratoApuracao)
+      .where(and(eq(contratoApuracao.contratoId, id), eq(contratoApuracao.competencia, x.d.competencia))),
+  );
+  const m = await montarAvisoDaApuracao(a, x.c, x.d.competencia, x.r, Boolean(existente));
+  const tr = await tradutor();
+  return previaDoEmail({
+    para: m.destinos.length ? m.destinos : [tr("emails.previa.semFinanceiro")],
+    conteudo: m.conteudo,
+    marca: m.marca,
+  });
+}
+
+/** Lança (ou substitui) a apuração de uma competência e avisa o financeiro. */
+export async function lancarApuracao(
+  acesso: Acesso | null,
+  id: string,
+  entrada: EntradaDeApuracao,
+): Promise<ResultadoDoLancamento | ErroDeServico> {
+  const a = exigirTenant(acesso);
+  const x = await calcularApuracao(a, id, entrada);
+  if (x.erro !== undefined) return { erro: x.erro };
+  const { c, d, r, horas, base } = x;
 
   const valores = {
     horas: horas === null ? null : horas.toFixed(2),
@@ -178,14 +212,14 @@ export async function lancarApuracao(
   return { valorFinal: valores.valorFinal, tetoAplicado: r.tetoAplicado, substituiu, aviso };
 }
 
-/** E-mail ao financeiro das contratadas; sem e-mail (ou se falhar), notificação a quem criou o contrato. */
-async function avisar(
+/** Destinatários (financeiro das contratadas) e conteúdo do e-mail da apuração. */
+async function montarAvisoDaApuracao(
   a: AcessoTenant,
   c: typeof contrato.$inferSelect,
   competencia: string,
   r: { calculado: number; final: number; tetoAplicado: boolean },
   substituiu: boolean,
-): Promise<"email" | "interno"> {
+) {
   const partes = await comTenant(a.tenant.id, (tx) =>
     tx
       .select({ papel: contratoParte.papel, email: empresa.emailFinanceiro })
@@ -198,41 +232,33 @@ async function avisar(
       partes.filter((p) => p.papel === "contratada" && p.email).map((p) => p.email!.trim().toLowerCase()),
     ),
   ];
-  const tr = await tradutor();
+  const [tr, marca] = await Promise.all([tradutor(), marcaParaEmail(a.tenant.id)]);
+  const conteudo = CATALOGO_DE_EMAILS.apuracao.montar(tr, {
+    autor: a.usuario.nome,
+    titulo: c.titulo,
+    mes: mesAno(competencia),
+    valor: moeda(r.final),
+    substituiu,
+    teto: r.tetoAplicado ? { calculado: moeda(r.calculado), teto: moeda(c.variavelTeto ?? 0) } : null,
+    url: urlDaArea({ tipo: "tenant", slug: a.tenant.slug }, `/contratos/${c.id}`),
+  });
+  return { destinos, conteudo, marca };
+}
+
+/** E-mail ao financeiro das contratadas; sem e-mail (ou se falhar), notificação a quem criou o contrato. */
+async function avisar(
+  a: AcessoTenant,
+  c: typeof contrato.$inferSelect,
+  competencia: string,
+  r: { calculado: number; final: number; tetoAplicado: boolean },
+  substituiu: boolean,
+): Promise<"email" | "interno"> {
+  const { destinos, conteudo, marca } = await montarAvisoDaApuracao(a, c, competencia, r, substituiu);
   let enviados = 0;
   if (destinos.length > 0) {
-    const marca = await marcaParaEmail(a.tenant.id);
-    const mes = mesAno(competencia);
     for (const para of destinos) {
       try {
-        await enviarEmail(
-          montarEmail({
-            para,
-            assunto: tr(substituiu ? "emails.apuracao.assuntoAtualizada" : "emails.apuracao.assunto", {
-              titulo: c.titulo,
-              mes,
-            }),
-            saudacao: tr("emails.contratos.saudacao"),
-            paragrafos: [
-              tr("emails.apuracao.intro", { nome: a.usuario.nome, titulo: c.titulo, mes }),
-              tr("emails.apuracao.valor", { valor: moeda(r.final) }),
-              ...(r.tetoAplicado
-                ? [
-                    tr("emails.apuracao.teto", {
-                      calculado: moeda(r.calculado),
-                      teto: moeda(c.variavelTeto ?? 0),
-                    }),
-                  ]
-                : []),
-            ],
-            link: {
-              texto: tr("emails.contratos.botao"),
-              url: urlDaArea({ tipo: "tenant", slug: a.tenant.slug }, `/contratos/${c.id}`),
-            },
-            linkAlternativo: tr("emails.linkAlternativo"),
-            marca,
-          }),
-        );
+        await enviarEmail(montarEmail({ para, ...conteudo, marca }));
         enviados++;
       } catch {
         // Sem log do destinatário nem do conteúdo (ADR-0007).

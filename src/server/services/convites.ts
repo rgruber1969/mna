@@ -1,4 +1,5 @@
 import { and, eq, gt, isNull } from "drizzle-orm";
+import { CATALOGO_DE_EMAILS } from "@/server/email/catalogo";
 import { z } from "zod";
 import { auth, SENHA_TAMANHO_MINIMO, type ProvedorSocial } from "@/server/auth/auth";
 import { banco, comTenant } from "@/server/db/cliente";
@@ -15,7 +16,6 @@ import { enviarEmail } from "@/server/email/enviar";
 import { montarEmail, type MarcaDoEmail } from "@/server/email/modelo";
 import { marcaParaEmail } from "./marca";
 import { resolverArea, urlDaArea } from "@/server/enderecos";
-import { produto } from "@/config/produto";
 import { tradutor } from "@/i18n/servidor";
 import {
   entrar,
@@ -64,15 +64,7 @@ async function enviarConvite(
   await enviarEmail(
     montarEmail({
       para,
-      assunto: t("emails.convite.assunto", { onde }),
-      saudacao: t("emails.saudacao", { nome }),
-      paragrafos: [
-        t("emails.convite.paragrafo1", { onde, produto: produto.nome }),
-        t("emails.convite.paragrafo2"),
-      ],
-      link: { texto: t("emails.convite.botao"), url: link },
-      linkAlternativo: t("emails.linkAlternativo"),
-      rodape: t("emails.convite.rodape"),
+      ...CATALOGO_DE_EMAILS.convite.montar(t, { nome, onde, url: link }),
       marca,
     }),
   );

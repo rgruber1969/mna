@@ -21,6 +21,8 @@ import {
   obterHorasDeExclusaoDeVersao,
 } from "@/server/services/negocios-andamento";
 import { FormPainelPrincipal } from "@/components/cadastros/painel-principal";
+import { ModelosDeEmail } from "@/components/cadastros/modelos-de-email";
+import { modelosDeEmail } from "@/server/services/emails";
 import { GatilhosDeTarefas } from "@/components/cadastros/gatilhos";
 import { estaLigada } from "@/config/funcionalidades";
 import { telaDeTemplates } from "@/server/services/templates";
@@ -138,6 +140,7 @@ async function Painel({
     ? [
         { id: "geral", rotulo: t("abaGeral") },
         { id: "painel", rotulo: t("abaPainel") },
+        { id: "emails", rotulo: t("abaEmails") },
         { id: "identidade", rotulo: t("abaIdentidade") },
         { id: "chaves", rotulo: t("abaChaves") },
         { id: "assinatura", rotulo: t("abaAssinatura") },
@@ -200,6 +203,11 @@ async function Painel({
             {dias && (
               <PainelDeAba id="painel">
                 <FormPainelPrincipal dias={diasPrazo} hoje={hojeEmSaoPaulo()} />
+              </PainelDeAba>
+            )}
+            {acesso.administrador && (
+              <PainelDeAba id="emails">
+                <ModelosDeEmail modelos={modelosDeEmail(acesso)} />
               </PainelDeAba>
             )}
             {verCadastros && (

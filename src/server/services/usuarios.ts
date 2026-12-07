@@ -1,4 +1,9 @@
+import { tradutor } from "@/i18n/servidor";
+import { urlDaArea } from "@/server/enderecos";
+import { marcaParaEmail } from "./marca";
 import { notificar } from "./notificacoes";
+import { CATALOGO_DE_EMAILS } from "@/server/email/catalogo";
+import { previaDoEmail, type PreviaDoEmail } from "@/server/email/previa";
 import { and, desc, eq, gt, isNull, ne, notLike } from "drizzle-orm";
 import { z } from "zod";
 import type { ErroDeServico } from "@/i18n/servidor";
@@ -425,4 +430,22 @@ export async function redefinirDoisFatoresDoUsuario(
     a.tenant.id,
   );
   return { ok: true };
+}
+
+/** Prévia do convite que a pessoa recebe (só administradores convidam). O link é criado ao convidar. */
+export async function previaDoConvite(
+  acesso: Acesso | null,
+  dados: { nome: string; email: string },
+): Promise<PreviaDoEmail> {
+  const a = exigirAdministrador(acesso);
+  const [t, marca] = await Promise.all([tradutor(), marcaParaEmail(a.tenant.id)]);
+  return previaDoEmail({
+    para: [dados.email.trim().slice(0, 200) || t("emails.previa.semEmail")],
+    conteudo: CATALOGO_DE_EMAILS.convite.montar(t, {
+      nome: dados.nome.trim().slice(0, 120) || t("emails.previa.semNome"),
+      onde: marca?.nome ?? a.tenant.nome,
+      url: urlDaArea({ tipo: "tenant", slug: a.tenant.slug }, "/convite/…"),
+    }),
+    marca,
+  });
 }

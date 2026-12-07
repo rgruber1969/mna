@@ -1,4 +1,6 @@
 import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
+import { previaDoEmail, type PreviaDoEmail } from "@/server/email/previa";
+import { CATALOGO_DE_EMAILS } from "@/server/email/catalogo";
 import { and, asc, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { tradutor, type ErroDeServico } from "@/i18n/servidor";
@@ -495,20 +497,14 @@ export async function aprovarEnvioExterno(acesso: Acesso | null, envioId: string
     await enviarEmail(
       montarEmail({
         para: e.destinatarioEmail,
-        assunto: tr("envios.email.assunto", { escritorio }),
-        saudacao: tr("emails.saudacao", { nome: e.destinatarioNome }),
-        paragrafos: [
-          tr("envios.email.intro", { escritorio, n: itens.length }),
-          ...(e.mensagem ? [e.mensagem] : []),
-          tr("envios.email.codigo"),
-          tr("envios.email.validade", { data }),
-        ],
-        link: {
-          texto: tr("envios.email.botao"),
+        ...CATALOGO_DE_EMAILS.envioParaFora.montar(tr, {
+          nome: e.destinatarioNome,
+          escritorio,
+          n: itens.length,
+          mensagem: e.mensagem,
+          data,
           url: urlDaArea({ tipo: "tenant", slug: a.tenant.slug }, `/e/${token}`),
-        },
-        linkAlternativo: tr("emails.linkAlternativo"),
-        rodape: tr("envios.email.rodape"),
+        }),
         marca,
       }),
     );
@@ -754,14 +750,12 @@ export async function pedirCodigoDoLink(
     await enviarEmail(
       montarEmail({
         para: e.destinatarioEmail,
-        assunto: tr("envios.codigoEmail.assunto", { codigo }),
-        saudacao: tr("emails.saudacao", { nome: e.destinatarioNome }),
-        paragrafos: [
-          tr("envios.codigoEmail.intro", { escritorio: marca?.nome ?? t.nomeExibido }),
-          tr("envios.codigoEmail.codigo", { codigo }),
-          tr("envios.codigoEmail.validade", { minutos: VALIDADE_DO_CODIGO_MS / 60_000 }),
-        ],
-        rodape: tr("envios.codigoEmail.rodape"),
+        ...CATALOGO_DE_EMAILS.codigoDoEnvio.montar(tr, {
+          nome: e.destinatarioNome,
+          escritorio: marca?.nome ?? t.nomeExibido,
+          codigo,
+          minutos: VALIDADE_DO_CODIGO_MS / 60_000,
+        }),
         marca,
       }),
     );
@@ -853,4 +847,37 @@ export async function baixarPeloLink(
   );
   await auditarPublico(r.t.id, "envio_externo.baixado", r.e.dealId, { envioId: r.e.id, itemId });
   return { url: await gerarLinkDeDownload(item.chave, item.nomeArquivo) };
+}
+
+/**
+ * Prévia do e-mail que o destinatário recebe quando um coordenador aprova o
+ * envio (mesmas regras de quem pode montar o envio). O link só é criado na
+ * aprovação; a data de validade é contada a partir de hoje.
+ */
+export async function previaDoEnvioExterno(
+  acesso: Acesso | null,
+  dealId: string,
+  dados: { nome: string; email: string; itens: number; mensagem: string; prazoDias: number },
+): Promise<PreviaDoEmail | ErroDeServico> {
+  const a = await exigirPermissao(acesso, "documentos", "enviarFora", { dealId });
+  if (!uuidValido(dealId)) return { erro: "envios.erros.naoEncontrado" };
+  if (!(await doLadoVendedor(a, dealId))) throw new AcessoNegado();
+  const [tr, marca] = await Promise.all([tradutor(), marcaParaEmail(a.tenant.id)]);
+  const dias = Math.min(Math.max(Math.trunc(dados.prazoDias) || 7, 1), 30);
+  const data = new Date(Date.now() + dias * 86_400_000).toLocaleDateString("pt-BR", {
+    timeZone: "America/Sao_Paulo",
+  });
+  const nome = dados.nome.trim().slice(0, 120) || tr("emails.previa.semNome");
+  return previaDoEmail({
+    para: [dados.email.trim().slice(0, 200) || tr("emails.previa.semEmail")],
+    conteudo: CATALOGO_DE_EMAILS.envioParaFora.montar(tr, {
+      nome,
+      escritorio: marca?.nome ?? a.tenant.nomeExibido,
+      n: Math.max(dados.itens, 1),
+      mensagem: dados.mensagem.trim().slice(0, 1000) || null,
+      data,
+      url: urlDaArea({ tipo: "tenant", slug: a.tenant.slug }, "/e/…"),
+    }),
+    marca,
+  });
 }
