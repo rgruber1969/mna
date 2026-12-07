@@ -158,6 +158,7 @@ export function GerarDoTemplate({
     aoGerar?.();
   }
   const editar = gerado && editor ? enderecoDoEditor(gerado) : null;
+  const emAnonimizacao = (gerado?.alvo === "negocio" || gerado?.alvo === "oferta") && gerado.anonimizacao;
 
   return (
     <>
@@ -191,22 +192,32 @@ export function GerarDoTemplate({
                 {gerado.alvo === "contrato" && gerado.restrito && <Aviso tipo="ok">{t("restrito")}</Aviso>}
                 {gerado.alvo === "contrato" && gerado.cpfEmBranco && <Aviso>{t("cpfEmBrancoGerado")}</Aviso>}
                 {convertido && <Aviso tipo="ok">{t("convertido")}</Aviso>}
+                {emAnonimizacao && <Aviso>{t("emAnonimizacao")}</Aviso>}
                 <div className="flex flex-wrap gap-2">
-                  {gerado.alvo !== "material" && (
+                  {gerado.alvo !== "material" && !emAnonimizacao && (
                     <button type="button" onClick={baixar} className={botaoPrimario}>
                       {t("baixar")}
                     </button>
                   )}
-                  {editar && (
+                  {editar && !emAnonimizacao && (
                     <a href={editar} target="_blank" rel="noopener noreferrer" className={botaoSecundario}>
                       {t("editar")}
                     </a>
                   )}
-                  {gerado.formato === "docx" && gerado.alvo !== "material" && editor && !convertido && (
-                    <button type="button" onClick={converter} disabled={gerando} className={botaoSecundario}>
-                      {gerando ? t("convertendo") : t("converterEmPdf")}
-                    </button>
-                  )}
+                  {gerado.formato === "docx" &&
+                    gerado.alvo !== "material" &&
+                    editor &&
+                    !convertido &&
+                    !emAnonimizacao && (
+                      <button
+                        type="button"
+                        onClick={converter}
+                        disabled={gerando}
+                        className={botaoSecundario}
+                      >
+                        {gerando ? t("convertendo") : t("converterEmPdf")}
+                      </button>
+                    )}
                   <button type="button" onClick={() => setAberta(false)} className={botaoSecundario}>
                     {t("fechar")}
                   </button>

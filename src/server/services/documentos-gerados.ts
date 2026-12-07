@@ -30,7 +30,7 @@ export async function gravarDocumentoNoDataRoom(
     /** Documento gerado de template (ADR-0027): guardado na versão, para o selo "Gerado do template". */
     templateOrigem?: { id: string; nome: string };
   },
-): Promise<{ versaoId: string } | ErroDeServico> {
+): Promise<{ versaoId: string; anonimizacao: boolean } | ErroDeServico> {
   const dr = await dataRoomDoNegocio(a, dealId).catch(() => null);
   const categoriaId = dados.categoria
     ? dr?.categorias.find((c) => dados.categoria!.test(c.nome))?.id
@@ -69,5 +69,6 @@ export async function gravarDocumentoNoDataRoom(
   );
   const fim = await concluirEnvio(a, envio.versaoId);
   if ("erro" in fim) return fim;
-  return { versaoId: envio.versaoId };
+  // Cita clientes de uma anonimização: a versão espera a decisão de quem gerou (não baixa ainda).
+  return { versaoId: envio.versaoId, anonimizacao: "anonimizacao" in fim && fim.anonimizacao === true };
 }
