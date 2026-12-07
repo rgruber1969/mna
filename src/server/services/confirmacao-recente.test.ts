@@ -9,6 +9,7 @@ import {
   confirmarOperacaoSensivel,
   exigirConfirmacaoRecente,
   iniciarConfirmacao,
+  salvarMinutosDaConfirmacao,
 } from "./confirmacao-recente";
 import { excluirEmpresa } from "./empresas";
 
@@ -123,7 +124,7 @@ describe("exigência no serviço", () => {
   it("senha: errada recusa e audita; certa confirma, passa por 5 minutos e depois volta a pedir", async () => {
     const id = await criarUsuario("bia");
     const { h, a } = await entrarComSenha("bia");
-    expect(await iniciarConfirmacao(a, h)).toEqual({ metodo: "senha" });
+    expect(await iniciarConfirmacao(a, h)).toEqual({ metodo: "senha", minutos: 5 });
 
     expect(await confirmarOperacaoSensivel(a, h, { senha: "errada-errada-1" })).toEqual({
       erro: "confirmacao.erros.senhaIncorreta",
@@ -140,6 +141,23 @@ describe("exigência no serviço", () => {
     expect(await tentarExcluir(a)).toEqual(NAO_ENCONTRADA);
     await voltarConfirmacao(a.sessaoId, JANELA_DA_CONFIRMACAO_S + 20);
     expect(await tentarExcluir(a)).toEqual({ erro: CONFIRMACAO_NECESSARIA });
+  });
+
+  it("o prazo segue o que o administrador do tenant escolheu (1 a 15 minutos)", async () => {
+    await criarUsuario("rui");
+    const { h, a } = await entrarComSenha("rui");
+    const admin = { ...a, administrador: true };
+    expect(await salvarMinutosDaConfirmacao(admin, "0")).toMatchObject({ campo: "minutosConfirmacao" });
+    expect(await salvarMinutosDaConfirmacao(admin, "16")).toMatchObject({ campo: "minutosConfirmacao" });
+    await expect(salvarMinutosDaConfirmacao(a, "2")).rejects.toThrow();
+    expect(await salvarMinutosDaConfirmacao(admin, "2")).toEqual({ ok: true });
+    expect(await iniciarConfirmacao(a, h)).toMatchObject({ minutos: 2 });
+    await confirmarOperacaoSensivel(a, h, { senha });
+    await voltarConfirmacao(a.sessaoId, 2 * 60 - 20);
+    expect(await tentarExcluir(a)).toEqual(NAO_ENCONTRADA);
+    await voltarConfirmacao(a.sessaoId, 2 * 60 + 20);
+    expect(await tentarExcluir(a)).toEqual({ erro: CONFIRMACAO_NECESSARIA });
+    expect(await salvarMinutosDaConfirmacao(admin, "5")).toEqual({ ok: true });
   });
 
   it("a confirmação vale só na sessão que a fez (nova sessão pede de novo)", async () => {
@@ -199,7 +217,7 @@ describe("autenticador (TOTP)", () => {
     });
     const { h, a } = await acessoDe(comCookies(etapa2.headers));
 
-    expect(await iniciarConfirmacao(a, h)).toEqual({ metodo: "totp" });
+    expect(await iniciarConfirmacao(a, h)).toEqual({ metodo: "totp", minutos: 5 });
     expect(await tentarExcluir(a)).toEqual({ erro: CONFIRMACAO_NECESSARIA });
     expect(await confirmarOperacaoSensivel(a, h, { senha })).toEqual({
       erro: "confirmacao.erros.codigoInvalido",

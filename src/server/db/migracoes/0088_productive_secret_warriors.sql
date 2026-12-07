@@ -1,0 +1,1 @@
+ALTER TABLE "tenant" ADD COLUMN "minutos_confirmacao" integer DEFAULT 5 NOT NULL;

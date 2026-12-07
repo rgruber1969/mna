@@ -111,7 +111,7 @@ Antes: nos escritórios que já existem (BT e "exemplo"), marque à mão em **Us
 - [ ] **"Confirme que é você":**
   - [ ] aparece ao excluir, baixar ZIP, ver dados sensíveis, salvar permissões ou excluir perfil e atender titular;
   - [ ] aceita passkey, código do autenticador ou senha;
-  - [ ] não pede de novo por 5 minutos;
+  - [ ] não pede de novo pelo prazo escolhido em **Configurações → Prazos** ("Confirme que é você": de 1 a 15 minutos; padrão 5); o diálogo mostra esse prazo;
   - [ ] quem entra só com Google ou Microsoft, sem senha nem 2FA, recebe a orientação de cadastrar uma passkey ou um autenticador.
 - [ ] **Templates nas etapas:**
   - [ ] em **Configurações → Cadastros auxiliares → Etapas padrão**, na seção "Documentos padrão" (abaixo da tabela de etapas), escolha o template na coluna "Template" e salve;

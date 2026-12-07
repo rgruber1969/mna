@@ -13,7 +13,9 @@ import {
 const cabecalhos = async () => new Headers(await headers());
 
 export async function iniciarConfirmacaoAcao(): Promise<
-  { metodo: "passkey"; opcoes: Record<string, unknown> } | { metodo: "totp" | "senha" } | { erro: string }
+  | { metodo: "passkey"; opcoes: Record<string, unknown>; minutos: number }
+  | { metodo: "totp" | "senha"; minutos: number }
+  | { erro: string }
 > {
   const h = await cabecalhos();
   const r = await iniciarConfirmacao(await obterAcesso(h), h);

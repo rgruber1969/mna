@@ -30,6 +30,7 @@ import { EstruturaDoTenant } from "@/components/acesso/cabecalho";
 import { portaoDeDoisFatores } from "@/components/acesso/telas";
 import { FormConfiguracoes } from "@/components/negocios/andamento";
 import { obterHorasDoResumo } from "@/server/services/mensagens";
+import { obterMinutosDaConfirmacao } from "@/server/services/confirmacao-recente";
 import {
   DocumentosPadraoDasEtapas,
   TabelaDeEtapas,
@@ -98,6 +99,7 @@ async function Painel({
     horasExclusao,
     configIa,
     configAssinatura,
+    minutosConfirmacao,
   ] = await Promise.all([
     acesso.administrador ? obterDiasDeAviso(acesso) : null,
     verCadastros ? listarPapeis(acesso) : [],
@@ -116,6 +118,7 @@ async function Painel({
     acesso.administrador ? obterHorasDeExclusaoDeVersao(acesso) : 24,
     acesso.administrador ? configuracaoDaIa(acesso) : null,
     acesso.administrador ? configuracaoDaAssinatura(acesso) : null,
+    acesso.administrador ? obterMinutosDaConfirmacao(acesso) : 5,
   ]);
   const tt = await getTranslations("templates");
   const comTemplates = templates && !("erro" in templates) ? templates : null;
@@ -190,6 +193,7 @@ async function Painel({
                   horasResumo={horasResumo}
                   diasParada={diasParada}
                   horasExclusao={horasExclusao}
+                  minutosConfirmacao={minutosConfirmacao}
                 />
               </PainelDeAba>
             )}

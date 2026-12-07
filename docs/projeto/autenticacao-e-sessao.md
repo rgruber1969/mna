@@ -286,7 +286,9 @@ telas; o diálogo "Confirme que é você" só pergunta e repete a ação.
   perfil e administrador de um usuário; excluir perfil; atender pedido de
   titular (LGPD). A conferência de permissão vem antes: quem não pode nunca
   vê o pedido de confirmação.
-* **Janela:** 5 minutos, por sessão. A confirmação fica gravada na sessão
+* **Janela:** 5 minutos por padrão, por sessão; o administrador do tenant
+  escolhe de 1 a 15 minutos em Configurações → Prazos (decisão de
+  2026-12-07; mudança auditada). A confirmação fica gravada na sessão
   (coluna `confirmado_em`), nunca no navegador; sessão nova (novo login)
   começa sem confirmação. Passada a janela, volta a pedir.
 * **Como confirmar (um só método, o mais forte que a pessoa tem):** passkey
