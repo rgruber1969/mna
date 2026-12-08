@@ -3,7 +3,7 @@ import { comTenant } from "@/server/db/cliente";
 import { strFromU8 } from "fflate";
 import { descompactarZip } from "@/server/arquivos/zip-seguro";
 import { lerArquivo } from "@/server/arquivos/armazenamento";
-import { ehImagem, ehOfficeComImagens } from "@/server/arquivos/ocr";
+import { ehImagem, ehOfficeComImagens, officeTemImagens } from "@/server/arquivos/ocr";
 import { agendarOcrDaVersao, agendarVetoresDaVersao } from "@/server/tarefas/eventos";
 import { textoDoPdf } from "./leitor-de-documentos";
 
@@ -128,11 +128,39 @@ export async function guardarTextoDaVersao(
       return false;
     }
     await gravarTextoDaVersao(tenantId, versaoId, texto);
+    // Texto e imagens no mesmo arquivo (ex.: tabela colada como imagem): o OCR lê as
+    // imagens e o texto delas se soma ao do arquivo (2026-12-07).
+    if (tipo === "application/pdf" || (ehOfficeComImagens(tipo) && officeTemImagens(conteudo)))
+      await solicitarOcrDaVersao(tenantId, versaoId);
     return true;
   } catch {
     // Sem log do conteúdo (ADR-0022, regra 4).
     return false;
   }
+}
+
+/**
+ * Word e PowerPoint com texto enviados antes de 2026-12-07: o OCR das imagens
+ * ainda não tinha rodado neles. Pede a leitura (uma vez por versão).
+ */
+export async function lerImagensDoOfficeJaEnviado(tenantId: string): Promise<number> {
+  const versoes = await comTenant(tenantId, (tx) =>
+    tx.execute<{ id: string; chave: string; tipo: string }>(sql`
+      select v.id, v.chave, v.tipo_de_conteudo as tipo
+      from documento_versao v
+      join documento_texto t on t.versao_id = v.id
+      left join documento_ocr o on o.versao_id = v.id
+      where v.situacao = 'disponivel' and o.id is null
+        and (v.tipo_de_conteudo like '%wordprocessingml%' or v.tipo_de_conteudo like '%presentationml%')`),
+  );
+  let pedidas = 0;
+  for (const v of versoes.rows) {
+    const conteudo = await lerArquivo(v.chave).catch(() => null);
+    if (!conteudo || !officeTemImagens(conteudo)) continue;
+    await solicitarOcrDaVersao(tenantId, v.id);
+    pedidas++;
+  }
+  return pedidas;
 }
 
 /**

@@ -83,7 +83,17 @@ export async function executarOcrDaVersao(tenantId: string, versaoId: string): P
     await encerrar("sem_texto", { motivo: "nada_para_ler", lidas: r.paginasLidas, total: r.paginasTotal });
     return "sem_texto";
   }
-  await gravarTextoDaVersao(tenantId, versaoId, r.texto);
+  // Arquivo que já tinha texto (Word, PowerPoint ou PDF com imagens): soma o texto das imagens.
+  const [anterior] = (
+    await comTenant(tenantId, (tx) =>
+      tx.execute<{ texto: string }>(sql`select texto from documento_texto where versao_id = ${versaoId}`),
+    )
+  ).rows;
+  await gravarTextoDaVersao(
+    tenantId,
+    versaoId,
+    anterior?.texto ? `${anterior.texto}\n\n${r.texto}` : r.texto,
+  );
   await encerrar("concluido", { lidas: r.paginasLidas, total: r.paginasTotal });
   await avisarSeCitaClientes(tenantId, v.deal_id, versaoId, v.numero, v.enviado_por, r.texto);
   return "concluido";

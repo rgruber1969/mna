@@ -77,6 +77,7 @@ Dois compradores fictícios de compradoras diferentes (A e B) no mesmo negócio 
 ## 7. Data room e anonimização
 
 - [ ] **OCR:** um PDF escaneado, uma imagem ou um Word só com imagem é encontrado pela busca por uma palavra dele.
+- [ ] **OCR em arquivo com texto e imagem:** um Word (ou PDF) com texto e uma tabela colada como imagem é encontrado pela busca por uma palavra que só está na imagem (em alguns minutos); se a imagem cita um cliente de negócio anonimizado, quem enviou recebe o aviso. Word enviado antes de 07/12: rodar `pnpm documentos:indexar` e buscar de novo.
 - [ ] **Escaneado que cita cliente** de negócio anonimizado: quem enviou recebe o aviso no sino.
 - [ ] **Sigla de 2 letras:** em **Anonimização**, adicionar um cliente "KS" (ou com nome fantasia "KS"); num documento com "KS Fomento" e "ks" minúsculo, só o "KS" em maiúsculas vira o código.
 - [ ] **Erro ao adicionar** (ex.: razão social com 1 letra): a mensagem aparece logo acima da linha de inclusão.
