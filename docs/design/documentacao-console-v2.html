@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Documentação no console v2</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  /* Tokens semânticos da identidade RGRUBER (valores de src/app/globals.css) */
+  :root { --primary:#123e7a; --primary-fg:#fff; --primary-soft:#e7ecf3; --accent:#5e8fd3;
+    --background:#fff; --surface:#dde3eb; --text:#0f172a; --text-muted:#5e6470; --border:#d2d8e1; --backdrop:#021b3a;
+    --success:#067647; --success-soft:#e6f2ec; --warning:#8a5a00; --warning-soft:#fdf6e3; --danger:#b91c3c; --danger-soft:#fbe9ed;
+    --sombra: 0 8px 24px rgba(18,62,122,.16); }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--surface); color:var(--text); font:14px/1.5 Manrope, "Segoe UI", system-ui, sans-serif; padding:24px 16px }
+  h1 { font-size:28px; line-height:1.2; margin:0 0 4px; letter-spacing:-.02em }
+  h2 { font-size:20px; margin:36px 0 4px; letter-spacing:-.01em; break-before:page }
+  h2:first-of-type { break-before:auto }
+  .sub { color:var(--text-muted); margin:0 0 16px; max-width:960px }
+  .notas { background:var(--background); border:1px solid var(--border); border-radius:10px; padding:12px 16px; max-width:960px; margin:8px 0 16px }
+  .notas li { margin:2px 0 }
+  .notas b { color:var(--primary) }
+
+  /* ===== Moldura da tela (console) ===== */
+  .tela { width:1200px; background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; display:grid; grid-template-columns:232px 1fr; min-height:640px; break-inside:avoid }
+  .menu { background:var(--backdrop); color:#dfe7f3; padding:16px 12px; font-size:13px }
+  .menu .marca { font-weight:800; letter-spacing:.06em; color:#fff; margin:4px 8px 20px }
+  .menu .grupo { font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:#8ea3c2; margin:14px 8px 6px }
+  .menu a { display:flex; align-items:center; gap:10px; padding:7px 8px; border-radius:6px; color:inherit; text-decoration:none }
+  .menu a.ativo { background:rgba(255,255,255,.12); color:#fff; font-weight:700 }
+  .menu a .novo { margin-left:auto; font-size:10px; background:var(--accent); color:#fff; border-radius:999px; padding:1px 7px }
+  .conteudo { padding:20px 24px }
+  .topo { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:12px }
+  .topo .titulo small { display:block; font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--text-muted); font-weight:700 }
+  .topo .titulo b { font-size:20px }
+  .ajuda { display:inline-flex; width:18px; height:18px; border-radius:50%; border:1px solid var(--border); color:var(--text-muted); font-size:11px; align-items:center; justify-content:center; margin-left:6px; vertical-align:middle }
+  .busca { background:var(--background); border:1px solid var(--border); border-radius:8px; padding:7px 12px; color:var(--text-muted); width:300px; font-size:13px }
+  .busca kbd { float:right; font:11px/1.6 inherit; border:1px solid var(--border); border-radius:4px; padding:0 5px }
+  .abas { display:flex; gap:4px; background:var(--background); border:1px solid var(--border); border-radius:999px; padding:4px; width:max-content; margin-bottom:14px }
+  .abas span { padding:6px 14px; border-radius:999px; font-size:13px; color:var(--text-muted) }
+  .abas span.ativa { background:var(--primary); color:var(--primary-fg); font-weight:700 }
+  .cartao { background:var(--background); border:1px solid var(--border); border-radius:10px; padding:16px }
+  .filtros { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; align-items:center; font-size:12px }
+  .chip { border:1px solid var(--border); border-radius:999px; padding:3px 10px; background:var(--background); color:var(--text-muted) }
+  .chip.on { background:var(--primary-soft); border-color:var(--primary); color:var(--primary); font-weight:700 }
+  table { width:100%; border-collapse:collapse; font-size:12.5px }
+  th { text-align:left; background:var(--primary-soft); color:var(--primary); padding:8px 10px; font-weight:700; white-space:nowrap }
+  th:first-child { border-radius:6px 0 0 6px } th:last-child { border-radius:0 6px 6px 0 }
+  td { padding:8px 10px; border-bottom:1px solid var(--border); vertical-align:top }
+  tr.sel td { background:var(--primary-soft) }
+  .n { font-variant-numeric:tabular-nums; color:var(--text-muted); white-space:nowrap }
+  .amb { font-size:11.5px; color:var(--text) } .amb i { font-style:normal; color:var(--text-muted) }
+  .etq { display:inline-block; font-size:11px; border-radius:999px; padding:1px 8px; font-weight:700 }
+  .ok { background:var(--success-soft); color:var(--success) } .esp { background:var(--warning-soft); color:var(--warning) }
+  .nao { background:var(--danger-soft); color:var(--danger) } .neu { background:var(--surface); color:var(--text-muted) }
+  .dupla { display:grid; grid-template-columns:1fr 380px; gap:16px }
+  .gaveta { background:var(--background); border:1px solid var(--border); border-radius:10px; padding:16px; box-shadow:var(--sombra); font-size:12.5px }
+  .gaveta h4 { margin:0 0 2px; font-size:15px } .gaveta .meta { color:var(--text-muted); font-size:11.5px; margin-bottom:10px }
+  .gaveta p { margin:0 0 8px } .gaveta ol { margin:0 0 8px; padding-left:18px }
+  .gaveta .link { color:var(--primary); font-weight:700 }
+  .colunas { display:grid; grid-template-columns:repeat(3,1fr); gap:14px }
+  .col h4 { margin:0 0 2px; font-size:14px } .col .meta { color:var(--text-muted); font-size:11.5px; margin-bottom:10px }
+  .col ul { margin:0; padding:0; list-style:none; font-size:12.5px } .col li { padding:6px 0; border-bottom:1px solid var(--border); display:flex; gap:8px; justify-content:space-between }
+  .proc { display:grid; grid-template-columns:repeat(3,1fr); gap:14px }
+  .proc .cartao h4 { margin:0 0 6px; font-size:14px } .proc ol { margin:0; padding-left:18px; font-size:12.5px } .proc li { margin:3px 0 }
+  code { font:12px Consolas, monospace; background:var(--surface); border-radius:4px; padding:0 4px }
+  .copiar { float:right; font-size:11px; color:var(--primary); font-weight:700 }
+  svg text { font-family: Manrope, "Segoe UI", system-ui, sans-serif }
+  @media print { body { padding:0; background:#fff } .tela { transform:scale(.62); transform-origin:top left; margin-bottom:-240px } }
+</style>
+</head>
+<body>
+
+<h1>Documentação no console (protótipo v2)</h1>
+<p class="sub">Novo item <b>Documentação</b> no menu do console da RGRUBER, para consultar sem abrir os arquivos .md. Oito abas: Decisões, Arquitetura (desenho), Versões, Histórico, Backlog, Roteiro de testes, Pendências e Procedimentos. Os textos são exemplos tirados dos documentos atuais.</p>
+
+<div class="notas">
+<b>O que mudou na v2 (pedidos de 08/12)</b>
+<ul>
+  <li><b>1.</b> Abas novas: <b>Roteiro de testes</b> (seção 5) e <b>Histórico</b> das funcionalidades implementadas, da mais nova para a mais antiga (seção 4).</li>
+  <li><b>2.</b> <b>Pendências</b> em aba própria (seção 7).</li>
+  <li><b>3.</b> <b>v1 (versão cliente)</b> separada da <b>Futura</b> em todas as abas: colunas nas Decisões e nas Versões, e duas listas no Backlog.</li>
+  <li><b>4.</b> <b>Situação real das rotinas</b> no topo de Procedimentos (seção 8).</li>
+</ul>
+<b>Como funciona (proposta)</b>
+<ul>
+  <li><b>Fonte única:</b> a página lê os próprios arquivos de <code>docs/</code> (ADRs, ambientes, backlog, produção, roteiros) quando a aplicação é montada. Nada é digitado duas vezes: mudou o .md e foi publicado, a tela mudou junto.</li>
+  <li><b>Só leitura e só no console:</b> quem administra a plataforma vê; os escritórios nunca veem. Nada de dados pessoais nem segredos (os documentos já não têm).</li>
+  <li><b>Histórico</b> sai dos commits de funcionalidade do repositório (os que começam por "feat"), lidos na montagem; cada linha mostra data, área e a frase do commit.</li>
+  <li><b>Busca</b> única no topo (atalho Ctrl K) procura em todas as abas.</li>
+  <li><b>Regras de design</b> (skill desktop-app-ui): menu lateral de 232 px; 8 abas em pílula (cabem em 1280 px; abaixo disso a barra rola na horizontal) com a ativa destacada; tabela com cabeçalho fixo e números alinhados; gaveta de detalhe à direita (380 px) com sombra só nela; uma cor de destaque; situação com cor e texto, nunca só cor.</li>
+</ul>
+</div>
+
+<!-- ============ 1. DECISÕES ============ -->
+<h2>1. Decisões: todas as decisões, por ambiente</h2>
+<p class="sub">Tabela dos 34 ADRs com o que vale em cada ambiente. Filtros por ambiente e por tema. Clicar numa linha abre a gaveta com o ADR completo (contexto, regras, prós e contras) e os adendos.</p>
+<div class="tela">
+  <nav class="menu">
+    <div class="marca">RGRUBER</div>
+    <div class="grupo">Plataforma</div>
+    <a>▦ Escritórios</a><a>👥 Equipe</a><a>✦ Inteligência artificial</a><a>📈 Referências de mercado</a>
+    <div class="grupo">Consulta</div>
+    <a class="ativo">📘 Documentação <span class="novo">novo</span></a><a>ℹ Sobre</a>
+  </nav>
+  <section class="conteudo">
+    <div class="topo">
+      <div class="titulo"><small>Consulta</small><b>Documentação</b><span class="ajuda">?</span></div>
+      <div class="busca">Buscar em toda a documentação <kbd>Ctrl K</kbd></div>
+    </div>
+    <div class="abas"><span class="ativa">Decisões</span><span>Arquitetura</span><span>Versões</span><span>Histórico</span><span>Backlog</span><span>Roteiro de testes</span><span>Pendências</span><span>Procedimentos</span></div>
+    <div class="dupla">
+      <div class="cartao">
+        <div class="filtros">Ambiente: <span class="chip on">Todos</span><span class="chip">Local</span><span class="chip">Demonstração</span><span class="chip">Produção restrita (v0)</span><span class="chip">v1 (versão cliente)</span>
+          &nbsp;Tema: <span class="chip">Infraestrutura</span><span class="chip">Segurança</span><span class="chip">Funcionalidades</span></div>
+        <table>
+          <thead><tr><th>Nº</th><th>Tema</th><th>Local</th><th>Demonstração</th><th>v0</th><th>v1 (cliente)</th></tr></thead>
+          <tbody>
+            <tr><td class="n">0003</td><td>Banco</td><td class="amb">Postgres no Docker</td><td class="amb">Neon</td><td class="amb">Neon gratuito <i>SP</i></td><td class="amb">Neon <i>SP</i></td></tr>
+            <tr><td class="n">0012</td><td>Arquivos</td><td class="amb">RustFS</td><td class="amb">Cloudflare R2</td><td class="amb">S3 <i>SP</i></td><td class="amb">S3 <i>SP</i></td></tr>
+            <tr><td class="n">0014</td><td>E-mail</td><td class="amb">Mailpit</td><td class="amb">Resend</td><td class="amb">SES SMTP+TLS <i>SP</i></td><td class="amb">SES <i>SP</i></td></tr>
+            <tr><td class="n">0016</td><td>Antivírus</td><td class="amb">Simulado</td><td class="amb">Simulado</td><td class="amb">ClamAV</td><td class="amb">GuardDuty</td></tr>
+            <tr><td class="n">0017</td><td>Chaves</td><td class="amb">Fixa no .env</td><td class="amb">Segredo da Vercel</td><td class="amb">AWS KMS</td><td class="amb">AWS KMS</td></tr>
+            <tr><td class="n">0023</td><td>IA externa (etapa 1)</td><td class="amb"><span class="etq ok">Ligada</span></td><td class="amb"><span class="etq ok">Ligada</span></td><td class="amb"><span class="etq ok">Ligada</span></td><td class="amb"><span class="etq esp">Após contrato</span></td></tr>
+            <tr><td class="n">0026</td><td>Editor de Word</td><td class="amb">Contêiner local</td><td class="amb"><span class="etq neu">Desligado</span></td><td class="amb">Contêiner na VM</td><td class="amb">Servidor dedicado</td></tr>
+            <tr class="sel"><td class="n">0034</td><td>Produção restrita</td><td class="amb">—</td><td class="amb">—</td><td class="amb">VM Oracle <i>SP</i></td><td class="amb">Vercel <i>SP</i></td></tr>
+            <tr><td class="n">0009</td><td>Multi-tenant</td><td class="amb" colspan="4">Igual em todos: banco único, <code>tenant_id</code> + RLS</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <aside class="gaveta">
+        <h4>ADR-0034 · Produção restrita (v0)</h4>
+        <div class="meta">Aceito em 08/12/2026 · plataforma · <span class="etq ok">Em vigor</span></div>
+        <p><b>Decisão:</b> máquina gratuita da Oracle em São Paulo; Neon gratuito; S3, KMS e SES em São Paulo; ClamAV. Cerca de US$ 1–3/mês.</p>
+        <ol>
+          <li>Aplicação em contêineres, HTTPS automático.</li>
+          <li>Certificado por endereço; DNS por tenant.</li>
+          <li>Banco Neon + cópia diária no S3.</li>
+          <li>…</li>
+          <li><b>Atualizações de segurança</b> — aprovada em 08/12.</li>
+        </ol>
+        <p><b>Consequências:</b> +custo baixo e dados no Brasil; −nós cuidamos da máquina.</p>
+        <p class="link">Ver ADR completo · Prós e contras · Relacionados: 0016, 0017, 0031</p>
+      </aside>
+    </div>
+  </section>
+</div>
+
+<!-- ============ 2. ARQUITETURA ============ -->
+<h2>2. Arquitetura: desenho por ambiente</h2>
+<p class="sub">O mesmo desenho muda conforme o ambiente escolhido (aqui: v0). Cada caixa mostra a peça, o serviço e a região; clicar numa caixa abre o ADR dela. As linhas tracejadas saem do Brasil e mostram o que vai junto (só identificadores, ou só dados não pessoais).</p>
+<div class="tela">
+  <nav class="menu">
+    <div class="marca">RGRUBER</div>
+    <div class="grupo">Plataforma</div>
+    <a>▦ Escritórios</a><a>👥 Equipe</a><a>✦ Inteligência artificial</a><a>📈 Referências de mercado</a>
+    <div class="grupo">Consulta</div>
+    <a class="ativo">📘 Documentação</a><a>ℹ Sobre</a>
+  </nav>
+  <section class="conteudo">
+    <div class="topo">
+      <div class="titulo"><small>Consulta</small><b>Documentação</b><span class="ajuda">?</span></div>
+      <div class="busca">Buscar em toda a documentação <kbd>Ctrl K</kbd></div>
+    </div>
+    <div class="abas"><span>Decisões</span><span class="ativa">Arquitetura</span><span>Versões</span><span>Histórico</span><span>Backlog</span><span>Roteiro de testes</span><span>Pendências</span><span>Procedimentos</span></div>
+    <div class="cartao">
+      <div class="filtros">Ambiente: <span class="chip">Local</span><span class="chip">Demonstração</span><span class="chip on">Produção restrita (v0)</span><span class="chip">v1 (versão cliente)</span></div>
+      <svg viewBox="0 0 900 440" width="100%">
+        <defs><marker id="s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5e6470"/></marker></defs>
+        <!-- Brasil -->
+        <rect x="150" y="10" width="740" height="342" rx="14" fill="#f4f7fb" stroke="#d2d8e1" stroke-dasharray="0"/>
+        <text x="166" y="32" font-size="12" font-weight="700" fill="#123e7a">BRASIL · SÃO PAULO</text><text x="540" y="400" font-size="12" font-weight="700" fill="#8a5a00">FORA DO BRASIL (EUA)</text>
+        <!-- pessoas -->
+        <rect x="10" y="170" width="120" height="70" rx="10" fill="#fff" stroke="#d2d8e1"/>
+        <text x="70" y="198" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Navegador</text>
+        <text x="70" y="216" text-anchor="middle" font-size="11" fill="#5e6470">3 pessoas · DRW</text>
+        <!-- VM -->
+        <rect x="190" y="60" width="330" height="276" rx="12" fill="#fff" stroke="#123e7a" stroke-width="1.5"/>
+        <text x="206" y="82" font-size="12" font-weight="700" fill="#123e7a">Máquina gratuita Oracle (contêineres)</text>
+        <rect x="210" y="100" width="290" height="44" rx="8" fill="#e7ecf3"/><text x="226" y="127" font-size="12.5" fill="#0f172a"><tspan font-weight="700">Servidor web</tspan> · HTTPS automático</text>
+        <rect x="210" y="156" width="290" height="58" rx="8" fill="#e7ecf3"/><text x="226" y="180" font-size="12.5" font-weight="700" fill="#0f172a">Aplicação</text><text x="226" y="200" font-size="11.5" fill="#5e6470">telas + API + MCP · busca · OCR</text>
+        <rect x="210" y="226" width="138" height="50" rx="8" fill="#e7ecf3"/><text x="222" y="256" font-size="12.5" fill="#0f172a"><tspan font-weight="700">ClamAV</tspan></text>
+        <rect x="360" y="226" width="140" height="50" rx="8" fill="#e7ecf3"/><text x="372" y="249" font-size="12.5" font-weight="700" fill="#0f172a">Editor de Word</text><text x="372" y="266" font-size="11" fill="#5e6470">OnlyOffice</text>
+        <text x="210" y="300" font-size="11" fill="#5e6470">Atualização de segurança diária (regra 10)</text>
+        <text x="210" y="318" font-size="11" fill="#5e6470">Só SSH com chave; firewall só HTTPS</text>
+        <!-- serviços -->
+        <rect x="600" y="50" width="270" height="56" rx="10" fill="#fff" stroke="#d2d8e1"/><text x="616" y="74" font-size="12.5" font-weight="700" fill="#0f172a">Banco · Neon gratuito</text><text x="616" y="93" font-size="11" fill="#5e6470">RLS por tenant · cópia diária no S3</text>
+        <rect x="600" y="120" width="270" height="56" rx="10" fill="#fff" stroke="#d2d8e1"/><text x="616" y="144" font-size="12.5" font-weight="700" fill="#0f172a">Arquivos · AWS S3</text><text x="616" y="163" font-size="11" fill="#5e6470">privado, com versões, criptografado</text>
+        <rect x="600" y="190" width="270" height="56" rx="10" fill="#fff" stroke="#d2d8e1"/><text x="616" y="214" font-size="12.5" font-weight="700" fill="#0f172a">Chaves · AWS KMS</text><text x="616" y="233" font-size="11" fill="#5e6470">chave-mestra; chave por tenant</text>
+        <rect x="600" y="260" width="270" height="56" rx="10" fill="#fff" stroke="#d2d8e1"/><text x="616" y="284" font-size="12.5" font-weight="700" fill="#0f172a">E-mail · Amazon SES</text><text x="616" y="303" font-size="11" fill="#5e6470">SMTP com usuário, senha e TLS</text>
+        <!-- fora -->
+        <rect x="190" y="372" width="160" height="56" rx="10" fill="#fff" stroke="#8a5a00" stroke-dasharray="5 4"/><text x="202" y="395" font-size="12" font-weight="700" fill="#0f172a">Inngest · EUA</text><text x="202" y="413" font-size="10.5" fill="#5e6470">só identificadores</text>
+        <rect x="360" y="372" width="160" height="56" rx="10" fill="#fff" stroke="#8a5a00" stroke-dasharray="5 4"/><text x="372" y="395" font-size="12" font-weight="700" fill="#0f172a">Anthropic · EUA</text><text x="372" y="413" font-size="10.5" fill="#5e6470">só dados não pessoais</text>
+        <!-- linhas -->
+        <line x1="130" y1="205" x2="208" y2="122" stroke="#5e6470" marker-end="url(#s)"/>
+        <line x1="500" y1="185" x2="598" y2="78" stroke="#5e6470" marker-end="url(#s)"/>
+        <line x1="500" y1="185" x2="598" y2="148" stroke="#5e6470" marker-end="url(#s)"/>
+        <line x1="500" y1="185" x2="598" y2="218" stroke="#5e6470" marker-end="url(#s)"/>
+        <line x1="500" y1="185" x2="598" y2="288" stroke="#5e6470" marker-end="url(#s)"/>
+        <line x1="270" y1="336" x2="270" y2="370" stroke="#8a5a00" stroke-dasharray="5 4" marker-end="url(#s)"/>
+        <line x1="440" y1="336" x2="440" y2="370" stroke="#8a5a00" stroke-dasharray="5 4" marker-end="url(#s)"/>
+      </svg>
+      <div class="filtros" style="margin:6px 0 0">Legenda: <span class="chip">— dentro do Brasil</span><span class="chip" style="color:#8a5a00">- - - sai do Brasil (o que vai está escrito na caixa)</span></div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ 3. VERSÕES ============ -->
+<h2>3. Versões: funcionalidades por versão</h2>
+<p class="sub">Três colunas, cada uma com as funcionalidades e a situação (pronta, simulada, desligada, em construção). Clicar abre a regra de negócio da área (docs/projeto).</p>
+<div class="tela">
+  <nav class="menu">
+    <div class="marca">RGRUBER</div>
+    <div class="grupo">Plataforma</div>
+    <a>▦ Escritórios</a><a>👥 Equipe</a><a>✦ Inteligência artificial</a><a>📈 Referências de mercado</a>
+    <div class="grupo">Consulta</div>
+    <a class="ativo">📘 Documentação</a><a>ℹ Sobre</a>
+  </nav>
+  <section class="conteudo">
+    <div class="topo">
+      <div class="titulo"><small>Consulta</small><b>Documentação</b><span class="ajuda">?</span></div>
+      <div class="busca">Buscar em toda a documentação <kbd>Ctrl K</kbd></div>
+    </div>
+    <div class="abas"><span>Decisões</span><span>Arquitetura</span><span class="ativa">Versões</span><span>Histórico</span><span>Backlog</span><span>Roteiro de testes</span><span>Pendências</span><span>Procedimentos</span></div>
+    <div class="colunas">
+      <div class="cartao col"><h4>Produção restrita (v0)</h4><div class="meta">Tenant DRW · 3 pessoas · dados reais</div>
+        <ul>
+          <li>Negócios, etapas e kanban <span class="etq ok">Pronta</span></li>
+          <li>Data room com versões e anonimização <span class="etq ok">Pronta</span></li>
+          <li>Busca por conteúdo e por assunto <span class="etq ok">Pronta</span></li>
+          <li>IA externa etapa 1 <span class="etq ok">Ligada</span></li>
+          <li>Editor de Word no navegador <span class="etq ok">Ligado</span></li>
+          <li>Antivírus ClamAV <span class="etq esp">Em construção</span></li>
+          <li>Chaves no KMS <span class="etq esp">Em construção</span></li>
+          <li>Aceite dos termos de uso <span class="etq neu">Desligado</span></li>
+          <li>Login Google e Microsoft <span class="etq neu">Depois</span></li>
+        </ul></div>
+      <div class="cartao col"><h4>v1 · Versão cliente</h4><div class="meta">Escritórios contratantes · Vercel + AWS</div>
+        <ul>
+          <li>Aceite dos termos de uso <span class="etq esp">Ligar</span></li>
+          <li>Login Google e Microsoft <span class="etq esp">Configurar</span></li>
+          <li>Roteiro do administrador + vídeos <span class="etq neu">Backlog M</span></li>
+          <li>Passkey ou autenticador para todos <span class="etq neu">Backlog M</span></li>
+          <li>Antivírus GuardDuty <span class="etq neu">Configurar</span></li>
+          <li>IA para clientes <span class="etq esp">Após contrato</span></li>
+        </ul></div>
+      <div class="cartao col"><h4>Futura · depois da v1</h4><div class="meta">Depois da versão cliente</div>
+        <ul>
+          <li>Lado comprador (buy side) <span class="etq neu">Futura</span></li>
+          <li>IA etapa 2 completa <span class="etq neu">Futura</span></li>
+          <li>Resumos automáticos com IA <span class="etq neu">A decidir</span></li>
+          <li>…</li>
+        </ul></div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ 4. BACKLOG ============ -->
+<h2>4. Histórico: funcionalidades implementadas</h2>
+<p class="sub">Da mais nova para a mais antiga, agrupadas por dia. Filtro por área e por versão em que entrou; cada linha leva ao commit e, quando houver, ao ADR.</p>
+<div class="tela">
+  <nav class="menu">
+    <div class="marca">RGRUBER</div>
+    <div class="grupo">Plataforma</div>
+    <a>▦ Escritórios</a><a>👥 Equipe</a><a>✦ Inteligência artificial</a><a>📈 Referências de mercado</a>
+    <div class="grupo">Consulta</div>
+    <a class="ativo">📘 Documentação</a><a>ℹ Sobre</a>
+  </nav>
+  <section class="conteudo">
+    <div class="topo">
+      <div class="titulo"><small>Consulta</small><b>Documentação</b><span class="ajuda">?</span></div>
+      <div class="busca">Buscar em toda a documentação <kbd>Ctrl K</kbd></div>
+    </div>
+    <div class="abas"><span>Decisões</span><span>Arquitetura</span><span>Versões</span><span class="ativa">Histórico</span><span>Backlog</span><span>Roteiro de testes</span><span>Pendências</span><span>Procedimentos</span></div>
+    <div class="cartao">
+      <div class="filtros">Área: <span class="chip on">Todas</span><span class="chip">Segurança</span><span class="chip">Documentos</span><span class="chip">Produção</span><span class="chip">IA</span> &nbsp;Período: <span class="chip on">Últimos 30 dias</span><span class="chip">Tudo</span><span style="margin-left:auto;color:var(--text-muted)">186 funcionalidades</span></div>
+      <table>
+        <thead><tr><th>Data</th><th>Área</th><th>Funcionalidade</th><th>Ref.</th></tr></thead>
+        <tbody>
+          <tr><td class="n" rowspan="7">08/12/2026</td><td>Produção</td><td>Cópia diária do banco criptografada com chave do KMS no S3</td><td class="n">ADR-0034</td></tr>
+          <tr><td>Produção</td><td>ClamAV real; produção recusa o antivírus simulado</td><td class="n">ADR-0016</td></tr>
+          <tr><td>Produção</td><td>Cofre da chave mestra no AWS KMS</td><td class="n">ADR-0017</td></tr>
+          <tr><td>Produção</td><td>E-mail SMTP com usuário, senha e TLS</td><td class="n">ADR-0034</td></tr>
+          <tr><td>Acesso</td><td>Aceite dos termos de uso <span class="etq neu">desligado na v0</span></td><td class="n">—</td></tr>
+          <tr><td>Documentos</td><td>Tarja com código em imagens e PDFs escaneados</td><td class="n">ADR-0029</td></tr>
+          <tr><td>Segurança</td><td>Lista de IPs do escritório com marcação por perfil</td><td class="n">ADR-0033</td></tr>
+          <tr><td class="n">07/12/2026</td><td>Envios</td><td>Aprovador do envio para fora também avisado por e-mail</td><td class="n">—</td></tr>
+          <tr><td class="n">…</td><td></td><td style="color:var(--text-muted)">mostrar mais 30 dias</td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<h2>5. Roteiro de testes</h2>
+<p class="sub">O roteiro de testes manuais (testes-manuais-2026-12.md) em blocos recolhíveis, com o progresso de cada bloco pelas caixas marcadas no arquivo. Só leitura: marcar continua sendo no arquivo (ou numa versão futura, direto aqui).</p>
+<div class="tela">
+  <nav class="menu">
+    <div class="marca">RGRUBER</div>
+    <div class="grupo">Plataforma</div>
+    <a>▦ Escritórios</a><a>👥 Equipe</a><a>✦ Inteligência artificial</a><a>📈 Referências de mercado</a>
+    <div class="grupo">Consulta</div>
+    <a class="ativo">📘 Documentação</a><a>ℹ Sobre</a>
+  </nav>
+  <section class="conteudo">
+    <div class="topo">
+      <div class="titulo"><small>Consulta</small><b>Documentação</b><span class="ajuda">?</span></div>
+      <div class="busca">Buscar em toda a documentação <kbd>Ctrl K</kbd></div>
+    </div>
+    <div class="abas"><span>Decisões</span><span>Arquitetura</span><span>Versões</span><span>Histórico</span><span>Backlog</span><span class="ativa">Roteiro de testes</span><span>Pendências</span><span>Procedimentos</span></div>
+    <div class="cartao">
+      <div style="background:var(--warning-soft);color:var(--warning);border-radius:8px;padding:8px 12px;font-size:12.5px;margin-bottom:12px"><b>Em espera desde 08/12/2026:</b> prioridade para a produção restrita (v0, ADR-0034).</div>
+      <div class="filtros">Roteiro: <span class="chip on">Dezembro de 2026 · versão 3 (08/12)</span><span class="chip">Anteriores ▾</span><span style="margin-left:auto;color:var(--text-muted)">0 de 52 itens testados</span></div>
+      <table>
+        <thead><tr><th>Bloco</th><th>Itens</th><th>Progresso</th><th></th></tr></thead>
+        <tbody>
+          <tr class="sel"><td><b>1. Login e segurança da conta</b></td><td class="n">7</td><td><span class="etq neu">0 de 7</span></td><td>▾</td></tr>
+          <tr><td colspan="4" style="font-size:12px;padding-left:24px">
+            ☐ <b>Google e Microsoft</b>: entrar com as credenciais reais…<br>
+            ☐ <b>Senha errada</b>: na 6ª tentativa errada em 15 minutos…<br>
+            ☐ <b>Tour guiado</b>: com um usuário que nunca entrou…<br>
+            ☐ <b>Rede do escritório</b> (lista de IPs, ADR-0033)…<br>
+            ☐ <b>Aceite dos termos de uso</b> (desligado na v0; para testar, <code>TERMOS_DE_USO=exigir</code>)…<br>
+            ☐ <b>"Confirme que é você"</b>…</td></tr>
+          <tr><td><b>2. Templates</b></td><td class="n">4</td><td><span class="etq neu">0 de 4</span></td><td>▸</td></tr>
+          <tr><td><b>3. Cadastro por documento</b></td><td class="n">3</td><td><span class="etq neu">0 de 3</span></td><td>▸</td></tr>
+          <tr><td><b>4. Mensagens e e-mails</b></td><td class="n">3</td><td><span class="etq neu">0 de 3</span></td><td>▸</td></tr>
+          <tr><td><b>5. IA</b></td><td class="n">2</td><td><span class="etq neu">0 de 2</span></td><td>▸</td></tr>
+          <tr><td><b>6. Lado comprador (sigilo)</b></td><td class="n">9</td><td><span class="etq neu">0 de 9</span></td><td>▸</td></tr>
+          <tr><td><b>7. Data room e anonimização</b></td><td class="n">6</td><td><span class="etq neu">0 de 6</span></td><td>▸</td></tr>
+          <tr><td><b>8. Segurança (revisão manual)</b></td><td class="n">—</td><td><span class="etq neu">—</span></td><td>▸</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<h2>6. Backlog</h2>
+<p class="sub">Lista do backlog-futuro.md com filtros por versão, esforço (P, M, configuração) e área; busca no texto; contagem. Itens concluídos somem quando saem do arquivo.</p>
+<div class="tela">
+  <nav class="menu">
+    <div class="marca">RGRUBER</div>
+    <div class="grupo">Plataforma</div>
+    <a>▦ Escritórios</a><a>👥 Equipe</a><a>✦ Inteligência artificial</a><a>📈 Referências de mercado</a>
+    <div class="grupo">Consulta</div>
+    <a class="ativo">📘 Documentação</a><a>ℹ Sobre</a>
+  </nav>
+  <section class="conteudo">
+    <div class="topo">
+      <div class="titulo"><small>Consulta</small><b>Documentação</b><span class="ajuda">?</span></div>
+      <div class="busca">Buscar em toda a documentação <kbd>Ctrl K</kbd></div>
+    </div>
+    <div class="abas"><span>Decisões</span><span>Arquitetura</span><span>Versões</span><span>Histórico</span><span class="ativa">Backlog</span><span>Roteiro de testes</span><span>Pendências</span><span>Procedimentos</span></div>
+    <div class="cartao">
+      <div class="filtros">Lista: <span class="chip on">v1 · versão cliente (24)</span><span class="chip">Futura (41)</span> &nbsp;Esforço: <span class="chip">Configuração</span><span class="chip">P</span><span class="chip on">M</span> &nbsp;Área: <span class="chip">Todas ▾</span><span style="margin-left:auto;color:var(--text-muted)">6 itens</span></div>
+      <table>
+        <thead><tr><th>Área</th><th>Item</th><th>Esforço</th><th>Pedido em</th></tr></thead>
+        <tbody>
+          <tr><td>Segurança</td><td><b>Passkey ou autenticador obrigatório para todos</b><br><span style="color:var(--text-muted)">Uma senha vazada sozinha não basta para entrar.</span></td><td><span class="etq neu">M</span></td><td class="n">07/12/2026</td></tr>
+          <tr><td>Assinatura</td><td><b>Atualização automática das assinaturas</b><br><span style="color:var(--text-muted)">Frequência e horário em Configurações → Prazos.</span></td><td><span class="etq neu">M</span></td><td class="n">—</td></tr>
+          <tr><td>Primeiro acesso</td><td><b>Roteiro do administrador e vídeos de chamada</b><br><span style="color:var(--text-muted)">Link em Configurações; vídeo do administrador e do usuário.</span></td><td><span class="etq neu">M</span></td><td class="n">08/12/2026</td></tr>
+          <tr><td>Documentos</td><td><b>Documentos padrão das etapas por negócio</b></td><td><span class="etq neu">M</span></td><td class="n">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<!-- ============ 5. PROCEDIMENTOS ============ -->
+<h2>7. Pendências</h2>
+<p class="sub">Aba própria com pendencias.md, nas seções do arquivo; as resolvidas ficam recolhidas no fim. As "Dúvidas pendentes" do backlog entram aqui também.</p>
+<div class="tela">
+  <nav class="menu">
+    <div class="marca">RGRUBER</div>
+    <div class="grupo">Plataforma</div>
+    <a>▦ Escritórios</a><a>👥 Equipe</a><a>✦ Inteligência artificial</a><a>📈 Referências de mercado</a>
+    <div class="grupo">Consulta</div>
+    <a class="ativo">📘 Documentação</a><a>ℹ Sobre</a>
+  </nav>
+  <section class="conteudo">
+    <div class="topo">
+      <div class="titulo"><small>Consulta</small><b>Documentação</b><span class="ajuda">?</span></div>
+      <div class="busca">Buscar em toda a documentação <kbd>Ctrl K</kbd></div>
+    </div>
+    <div class="abas"><span>Decisões</span><span>Arquitetura</span><span>Versões</span><span>Histórico</span><span>Backlog</span><span>Roteiro de testes</span><span class="ativa">Pendências</span><span>Procedimentos</span></div>
+    <div class="colunas">
+      <div class="cartao col"><h4>Antes da produção</h4><div class="meta">Bloqueiam os dados reais</div>
+        <ul>
+          <li>Papel do Neon com BYPASSRLS para a cópia <span class="etq esp">A confirmar</span></li>
+          <li>Teste de restauração da cópia do banco <span class="etq nao">Falta</span></li>
+          <li>Termo da v0 assinado (GOV.BR) <span class="etq esp">Em revisão</span></li>
+          <li>Contratos e DPA dos fornecedores <span class="etq esp">Guardar cópia</span></li>
+        </ul></div>
+      <div class="cartao col"><h4>Dependem de terceiros ou de tempo</h4><div class="meta">Fora do nosso controle</div>
+        <ul>
+          <li>SES fora do modo de teste <span class="etq esp">AWS</span></li>
+          <li>Logo transparente da DRW <span class="etq neu">DRW</span></li>
+          <li>Domínio definitivo do produto <span class="etq neu">Pendente</span></li>
+        </ul></div>
+      <div class="cartao col"><h4>Dúvidas pendentes</h4><div class="meta">Do backlog</div>
+        <ul>
+          <li>Resumos automáticos: local ou IA? <span class="etq neu">A decidir</span></li>
+          <li>… <span></span></li>
+        </ul>
+        <p style="font-size:12px;color:var(--text-muted);margin:10px 0 0">▸ Resolvidas (31)</p></div>
+    </div>
+  </section>
+</div>
+
+<h2>8. Procedimentos</h2>
+<p class="sub">No topo, a <b>situação real das rotinas</b>, lida na hora em que a aba abre; abaixo, o passo a passo em cartões, com botão "Copiar" em cada comando.</p>
+<div class="tela">
+  <nav class="menu">
+    <div class="marca">RGRUBER</div>
+    <div class="grupo">Plataforma</div>
+    <a>▦ Escritórios</a><a>👥 Equipe</a><a>✦ Inteligência artificial</a><a>📈 Referências de mercado</a>
+    <div class="grupo">Consulta</div>
+    <a class="ativo">📘 Documentação</a><a>ℹ Sobre</a>
+  </nav>
+  <section class="conteudo">
+    <div class="topo">
+      <div class="titulo"><small>Consulta</small><b>Documentação</b><span class="ajuda">?</span></div>
+      <div class="busca">Buscar em toda a documentação <kbd>Ctrl K</kbd></div>
+    </div>
+    <div class="abas"><span>Decisões</span><span>Arquitetura</span><span>Versões</span><span>Histórico</span><span>Backlog</span><span>Roteiro de testes</span><span>Pendências</span><span class="ativa">Procedimentos</span></div>
+    <div class="cartao" style="margin-bottom:14px">
+      <h4 style="margin:0 0 8px;font-size:14px">Situação das rotinas <span style="font-weight:400;color:var(--text-muted);font-size:12px">· produção restrita (v0) · atualizado às 16:05</span></h4>
+      <table>
+        <thead><tr><th>Rotina</th><th>Última vez</th><th>Situação</th><th>Próxima</th></tr></thead>
+        <tbody>
+          <tr><td>Cópia diária do banco (S3, criptografada)</td><td class="n">hoje 03:10 · 4,2 MB</td><td><span class="etq ok">OK</span></td><td class="n">amanhã 03:10</td></tr>
+          <tr><td>Teste de restauração da cópia</td><td class="n">—</td><td><span class="etq nao">Nunca feito</span></td><td class="n">mensal</td></tr>
+          <tr><td>Assinaturas do antivírus (ClamAV)</td><td class="n">hoje 14:00</td><td><span class="etq ok">OK</span></td><td class="n">a cada 2 h</td></tr>
+          <tr><td>Atualização de segurança do servidor</td><td class="n">hoje 04:00 · 3 pacotes</td><td><span class="etq ok">OK</span></td><td class="n">amanhã 04:00</td></tr>
+          <tr><td>Certificados HTTPS</td><td class="n">vencem em 74 dias</td><td><span class="etq ok">OK</span></td><td class="n">renova sozinho</td></tr>
+          <tr><td>Backup local no GitHub (desenvolvimento)</td><td class="n">08/12 · commit 4cd2b5a</td><td><span class="etq esp">1 dia</span></td><td class="n">diário</td></tr>
+          <tr><td>Disponibilidade (monitor externo)</td><td class="n">99,9% em 30 dias</td><td><span class="etq ok">No ar</span></td><td class="n">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="proc">
+      <div class="cartao"><h4>Backup diário (local)</h4><ol>
+        <li>Abrir o terminal na pasta do projeto: <code>cd C:\dev\mna</code></li>
+        <li>Gerar: <code>pnpm.cmd backup:gerar</code> <span class="copiar">Copiar</span></li>
+        <li>Commit do arquivo <code>backup/mna-backup.enc</code></li>
+        <li>Enviar: <code>git push</code> <span class="copiar">Copiar</span></li>
+      </ol><p style="color:var(--text-muted);font-size:11.5px;margin:8px 0 0">Uma vez por dia. Arquivo criptografado: banco, arquivos e .env.</p></div>
+      <div class="cartao"><h4>Restaurar o backup</h4><ol>
+        <li><code>docker compose up -d</code></li>
+        <li><code>pnpm.cmd backup:restaurar -- --confirmar</code> <span class="copiar">Copiar</span></li>
+        <li>Conferir a entrada em <code>bt.localhost:3000</code></li>
+      </ol></div>
+      <div class="cartao"><h4>Cópia diária do banco (v0)</h4><ol>
+        <li>Automática às 03:10 (cron da máquina)</li>
+        <li>Listar: <code>pnpm banco:copia listar</code> <span class="copiar">Copiar</span></li>
+        <li>Testar: <code>pnpm banco:copia restaurar AAAA-MM-DD &lt;banco vazio&gt; --confirmar</code></li>
+      </ol></div>
+      <div class="cartao"><h4>Publicar a v0</h4><ol>
+        <li>Contas com 2FA (Oracle, AWS, Neon)</li>
+        <li>AWS em São Paulo: S3, KMS, SES</li>
+        <li>Máquina, contêineres e DNS</li>
+        <li>Primeiro administrador do console</li>
+        <li>Tenant DRW e teste final</li>
+      </ol></div>
+      <div class="cartao"><h4>Primeiro acesso ao console</h4><ol>
+        <li><code>pnpm.cmd console:convidar-admin &lt;e-mail&gt; "&lt;Nome&gt;"</code></li>
+        <li>Abrir o link do e-mail, criar senha e passkey</li>
+      </ol></div>
+      <div class="cartao"><h4>Rotinas de segurança (regra 10)</h4><ol>
+        <li>Atualização automática diária do sistema</li>
+        <li>Dependabot: revisar os pedidos semanais</li>
+        <li>Monitor de disponibilidade com alerta por e-mail</li>
+      </ol></div>
+    </div>
+  </section>
+</div>
+
+<h2>Pendências desta proposta</h2>
+<div class="notas"><ul>
+  <li><b>1.</b> <b>Situação das rotinas</b> exige programar a leitura de cada uma: a cópia do banco grava um registro ao terminar; o antivírus é consultado na hora (versão das assinaturas); o servidor manda um resumo diário das atualizações; os certificados são lidos do servidor web; o backup local no GitHub vem do último commit de backup; a disponibilidade vem do monitor externo (se ele tiver API gratuita). Pode ser assim?</li>
+  <li><b>2.</b> <b>Histórico</b> pelos commits "feat": a frase do commit é técnica (ex.: "feat(cripto): cofre…"). Mostro como está, ou reescrevo em linguagem simples numa lista própria (docs/projeto/historico.md), atualizada a cada entrega?</li>
+  <li><b>3.</b> <b>Roteiro de testes</b> só leitura por enquanto (marcar continua no arquivo). Quer marcar direto na tela numa versão futura?</li>
+</ul></div>
+
+</body>
+</html>
