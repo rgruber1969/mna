@@ -86,7 +86,8 @@ Dois compradores fictícios de compradoras diferentes (A e B) no mesmo negócio 
 - [ ] **Envio para fora** (Negócio → Documentos → caixas das versões → "Enviar para fora"; ou Envios externos → "Novo envio"):
   - [ ] o pedido aguarda a aprovação de um coordenador do vendedor (aviso no sino e e-mail no Mailpit, sem o nome do documento nem o destinatário);
   - [ ] aprovado, o destinatário recebe o link; a página `/e/...` pede o código de 6 dígitos enviado em outro e-mail;
-  - [ ] o download aparece na auditoria; revogado ou vencido, o link não abre.
+  - [ ] o download aparece na auditoria; revogado ou vencido, o link não abre;
+  - [ ] **pedido de documentos:** em "Novo envio", marcar um pedido em "Pedidos de documentos"; aprovado, a página do link mostra a planilha respondida (`...-respondido.xlsx`) com as respostas do momento em que o envio foi montado.
 
 ## 8. Segurança (revisão manual)
 

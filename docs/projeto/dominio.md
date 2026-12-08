@@ -1401,6 +1401,14 @@ em 2026-12-02, alternativa A; a B, anexo no e-mail, ficou no backlog).
   pode baixar e pode enviar para fora na etapa do documento; e-book e OnePager
   só depois de liberados e para quem pode liberar. Negócio concluído ou
   encerrado não cria envio.
+* **Pedidos de documentos (desde 2026-12-08):** o envio também pode levar
+  pedidos de documentos do negócio, como a **planilha respondida** (a mesma
+  de "Exportar"), para quem vê o pedido e tem "Pedidos × baixar". A
+  planilha é gerada **ao montar o envio** e guardada: o coordenador aprova
+  exatamente o arquivo que sai, e mudanças no pedido depois disso não entram
+  nesse envio (para mandar a versão nova, monta-se outro envio). Os
+  documentos ligados aos itens do pedido não vão junto: cada um entra no
+  envio como versão do data room.
 * **Aprovação:** o envio nasce "Aguardando aprovação" e os coordenadores do
   vendedor são avisados no sino e por e-mail (desde 2026-12-07; o e-mail
   não traz o nome dos documentos nem o destinatário). Aprova (ou recusa) um Coordenador do negócio

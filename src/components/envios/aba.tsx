@@ -43,6 +43,7 @@ export function AbaDeEnviosExternos({
   const [escolhidas, setEscolhidas] = useState<Set<string>>(
     new Set(preSelecionadas.filter((id) => dados.opcoes.some((o) => o.versaoId === id))),
   );
+  const [pedidos, setPedidos] = useState<Set<string>>(new Set());
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
   const [mensagem, setMensagem] = useState("");
@@ -99,6 +100,7 @@ export function AbaDeEnviosExternos({
             iniciar(async () => {
               const r = await criarEnvioExternoAcao(dealId, {
                 versaoIds: [...escolhidas],
+                pedidoIds: [...pedidos],
                 nome,
                 email,
                 mensagem,
@@ -112,6 +114,7 @@ export function AbaDeEnviosExternos({
               setOk(t("criado"));
               setAberto(false);
               setEscolhidas(new Set());
+              setPedidos(new Set());
               setNome("");
               setEmail("");
               setMensagem("");
@@ -147,6 +150,36 @@ export function AbaDeEnviosExternos({
               </ul>
             )}
           </fieldset>
+          {dados.pedidos.length > 0 && (
+            <fieldset>
+              <legend className="text-text mb-1 text-sm font-medium">{t("pedidos")}</legend>
+              <p className="text-muted mb-2 text-xs">{t("pedidosAjuda")}</p>
+              <ul className="border-border max-h-48 divide-y overflow-auto rounded-md border">
+                {dados.pedidos.map((o) => (
+                  <li key={o.pedidoId}>
+                    <label className="flex cursor-pointer items-start gap-3 px-3 py-2 text-sm">
+                      <input
+                        type="checkbox"
+                        checked={pedidos.has(o.pedidoId)}
+                        onChange={() =>
+                          setPedidos((x) => {
+                            const n = new Set(x);
+                            if (n.has(o.pedidoId)) n.delete(o.pedidoId);
+                            else n.add(o.pedidoId);
+                            return n;
+                          })
+                        }
+                        className="mt-1"
+                      />
+                      <span className="text-text">
+                        {t("pedidoItem", { numero: o.numero, titulo: o.titulo })}
+                      </span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            </fieldset>
+          )}
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block">
               <span className="text-text mb-1 block text-sm font-medium">{t("nome")}</span>
@@ -215,7 +248,7 @@ export function AbaDeEnviosExternos({
                 previaDoEnvioExternoAcao(dealId, {
                   nome,
                   email,
-                  itens: escolhidas.size,
+                  itens: escolhidas.size + pedidos.size,
                   mensagem,
                   prazoDias: Number(prazo),
                 })
@@ -253,7 +286,8 @@ export function AbaDeEnviosExternos({
                     <ul className="space-y-0.5 text-xs">
                       {e.itens.map((i) => (
                         <li key={i.id} className="text-text">
-                          {i.titulo} (v{i.numero})
+                          {i.titulo}
+                          {i.numero !== null ? ` (v${i.numero})` : ` (${t("planilhaDoPedido")})`}
                           {i.downloads > 0 && (
                             <span className="text-muted"> · {t("downloads", { n: i.downloads })}</span>
                           )}

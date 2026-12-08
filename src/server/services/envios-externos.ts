@@ -1,4 +1,4 @@
-import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, randomInt, randomUUID, timingSafeEqual } from "node:crypto";
 import { previaDoEmail, type PreviaDoEmail } from "@/server/email/previa";
 import { CATALOGO_DE_EMAILS } from "@/server/email/catalogo";
 import { and, asc, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
@@ -16,12 +16,13 @@ import {
   envioExternoItem,
   eventoAuditoria,
   participacaoDeal,
+  pedidoDocumentos,
   perfil,
   pessoa,
   usuario,
   type SituacaoDoEnvioExterno,
 } from "@/server/db/esquema";
-import { gerarLinkDeDownload } from "@/server/arquivos/armazenamento";
+import { chaveDoArquivo, gerarLinkDeDownload, gravarArquivo } from "@/server/arquivos/armazenamento";
 import { enviarEmail } from "@/server/email/enviar";
 import { montarEmail } from "@/server/email/modelo";
 import { urlDaArea } from "@/server/enderecos";
@@ -39,6 +40,7 @@ import {
 import { notificar } from "./notificacoes";
 import { contextoDoDataRoom, versaoAcessivel } from "./documentos";
 import { exigirPermissao, pode } from "./permissoes/verificador";
+import { exportarPedido, pedidosDoNegocio } from "./pedidos";
 
 /**
  * Envio de materiais para fora do sistema (decisão de 2026-12-02, alternativa A: link com prazo;
@@ -49,7 +51,9 @@ import { exigirPermissao, pode } from "./permissoes/verificador";
  * uma mensagem curta e o prazo (padrão 7 dias, máximo 30). Um coordenador do vendedor aprova (quem montou
  * não aprova o próprio envio, salvo administrador). Ao aprovar, o destinatário recebe um e-mail com o
  * link de uma página pública; ao abri-la, pede um código de 6 dígitos enviado ao mesmo e-mail. Nenhum
- * arquivo vai anexado. O token do link, o código e a sessão ficam só como hash; o envio pode ser
+ * arquivo vai anexado. Desde 2026-12-08 o envio também leva pedidos de documentos: a planilha respondida,
+ * gerada ao montar o envio (com as regras de "Pedidos × baixar") e guardada, para o coordenador aprovar
+ * exatamente o arquivo que sai. O token do link, o código e a sessão ficam só como hash; o envio pode ser
  * revogado a qualquer momento; cada download é registrado e auditado.
  */
 
@@ -183,6 +187,18 @@ export async function itensEnviaveis(a: AcessoTenant, dealId: string): Promise<I
   return lista;
 }
 
+/** Pedido de documentos que pode ir no envio (a planilha respondida). */
+export type PedidoEnviavel = { pedidoId: string; numero: number; titulo: string };
+
+/** Pedidos do negócio que a pessoa vê e pode exportar ("Pedidos × baixar"). */
+export async function pedidosEnviaveis(a: AcessoTenant, dealId: string): Promise<PedidoEnviavel[]> {
+  if (!(await pode(a, "pedidos", "baixar", { dealId }))) return [];
+  const lista = await pedidosDoNegocio(a, dealId);
+  return (lista?.pedidos ?? []).map((p) => ({ pedidoId: p.id, numero: p.numero, titulo: p.titulo }));
+}
+
+const XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
 export type EnvioNaTela = {
   id: string;
   destinatarioNome: string;
@@ -195,7 +211,8 @@ export type EnvioNaTela = {
   decididoPor: string | null;
   decididoEm: string | null;
   expiraEm: string | null;
-  itens: { id: string; nomeArquivo: string; numero: number; titulo: string; downloads: number }[];
+  /** Número da versão (null nos pedidos de documentos). */
+  itens: { id: string; nomeArquivo: string; numero: number | null; titulo: string; downloads: number }[];
   downloads: { itemId: string; em: string }[];
   podeDecidir: boolean;
   podeRevogar: boolean;
@@ -207,6 +224,8 @@ export type EnviosDoNegocio = {
   fechado: boolean;
   /** Versões que a pessoa pode incluir (vazio se não pode montar). */
   opcoes: ItemEnviavel[];
+  /** Pedidos de documentos que a pessoa pode incluir (planilha respondida). */
+  pedidos: PedidoEnviavel[];
 };
 
 /**
@@ -247,13 +266,13 @@ export async function enviosDoNegocio(
         .select({
           id: envioExternoItem.id,
           envioId: envioExternoItem.envioId,
-          nomeArquivo: documentoVersao.nomeArquivo,
+          nomeArquivo: sql<string>`coalesce(${documentoVersao.nomeArquivo}, ${envioExternoItem.nomeArquivo})`,
           numero: documentoVersao.numero,
-          titulo: documento.titulo,
+          titulo: sql<string>`coalesce(${documento.titulo}, ${envioExternoItem.titulo})`,
         })
         .from(envioExternoItem)
-        .innerJoin(documentoVersao, eq(documentoVersao.id, envioExternoItem.versaoId))
-        .innerJoin(documento, eq(documento.id, documentoVersao.documentoId))
+        .leftJoin(documentoVersao, eq(documentoVersao.id, envioExternoItem.versaoId))
+        .leftJoin(documento, eq(documento.id, documentoVersao.documentoId))
         .where(inArray(envioExternoItem.envioId, ids)),
       tx
         .select()
@@ -276,6 +295,7 @@ export async function enviosDoNegocio(
     podeMontar,
     fechado: Boolean(fechado),
     opcoes: podeMontar && !fechado ? await itensEnviaveis(a, dealId) : [],
+    pedidos: podeMontar && !fechado ? await pedidosEnviaveis(a, dealId) : [],
     envios: linhas.envios.map(({ e, criador }) => {
       const situacao = situacaoMostrada(e);
       const meus = e.criadoPor === a.usuario.id;
@@ -316,10 +336,8 @@ export async function enviosDoNegocio(
 // --- Montar o envio ---------------------------------------------------------------------------
 
 const DadosDoEnvio = z.object({
-  versaoIds: z
-    .array(z.string())
-    .min(1, "envios.erros.escolhaItens")
-    .max(MAXIMO_DE_ITENS_POR_ENVIO, "envios.erros.itensDemais"),
+  versaoIds: z.array(z.string()).max(MAXIMO_DE_ITENS_POR_ENVIO, "envios.erros.itensDemais"),
+  pedidoIds: z.array(z.string()).max(MAXIMO_DE_ITENS_POR_ENVIO, "envios.erros.itensDemais").default([]),
   nome: z.string().trim().min(2, "envios.erros.nomeObrigatorio").max(120, "envios.erros.textoLongo"),
   email: z
     .string()
@@ -359,7 +377,32 @@ export async function criarEnvioExterno(
   }
   const d = r.data;
   const ids = [...new Set(d.versaoIds)];
-  if (!ids.every(uuidValido)) return { erro: "envios.erros.itemInvalido" };
+  const pedidoIds = [...new Set(d.pedidoIds)];
+  if (ids.length + pedidoIds.length === 0) return { erro: "envios.erros.escolhaItens" };
+  if (ids.length + pedidoIds.length > MAXIMO_DE_ITENS_POR_ENVIO) return { erro: "envios.erros.itensDemais" };
+  if (![...ids, ...pedidoIds].every(uuidValido)) return { erro: "envios.erros.itemInvalido" };
+  // Pedidos: só os que a pessoa vê e pode exportar; a planilha é gerada agora e guardada.
+  const pedidosOk = new Set((await pedidosEnviaveis(a, dealId)).map((p) => p.pedidoId));
+  if (pedidoIds.some((id) => !pedidosOk.has(id))) return { erro: "envios.erros.itemSemPermissao" };
+  const planilhas: { id: string; pedidoId: string; titulo: string; nomeArquivo: string; conteudo: Buffer }[] =
+    [];
+  for (const pedidoId of pedidoIds) {
+    const x = await exportarPedido(a, pedidoId);
+    if ("erro" in x) return x;
+    const [p] = await comTenant(a.tenant.id, (tx) =>
+      tx
+        .select({ titulo: pedidoDocumentos.titulo })
+        .from(pedidoDocumentos)
+        .where(eq(pedidoDocumentos.id, pedidoId)),
+    );
+    planilhas.push({
+      id: randomUUID(),
+      pedidoId,
+      titulo: p?.titulo ?? x.nome,
+      nomeArquivo: x.nome,
+      conteudo: Buffer.from(x.conteudo, "base64"),
+    });
+  }
   // Cada item passa pelas mesmas regras do download no data room, mais "enviar para fora".
   const enviaveis = new Set((await itensEnviaveis(a, dealId)).map((i) => i.versaoId));
   for (const id of ids) {
@@ -382,15 +425,31 @@ export async function criarEnvioExterno(
         prazoDias: d.prazoDias,
       })
       .returning({ id: envioExterno.id });
-    await tx
-      .insert(envioExternoItem)
-      .values(ids.map((versaoId) => ({ tenantId: a.tenant.id, envioId: e.id, versaoId })));
+    if (ids.length)
+      await tx
+        .insert(envioExternoItem)
+        .values(ids.map((versaoId) => ({ tenantId: a.tenant.id, envioId: e.id, versaoId })));
+    for (const pl of planilhas) {
+      const chave = chaveDoArquivo(a.tenant.id, "envios", e.id, `${pl.id}.xlsx`);
+      await gravarArquivo(chave, pl.conteudo, XLSX);
+      await tx.insert(envioExternoItem).values({
+        id: pl.id,
+        tenantId: a.tenant.id,
+        envioId: e.id,
+        pedidoId: pl.pedidoId,
+        titulo: pl.titulo,
+        nomeArquivo: pl.nomeArquivo,
+        chave,
+        tamanho: pl.conteudo.length,
+      });
+    }
     return e.id;
   });
   // Auditoria sem nome nem e-mail do destinatário (ADR-0007): só o código do envio e as contagens.
   await auditar(a, "envio_externo.criado", "deal", dealId, {
     envioId,
-    itens: ids.length,
+    itens: ids.length + pedidoIds.length,
+    pedidos: pedidoIds.length,
     prazoDias: d.prazoDias,
   });
   await avisarAprovadores(a, dealId);
@@ -476,12 +535,13 @@ export async function aprovarEnvioExterno(acesso: Acesso | null, envioId: string
   // Os arquivos precisam continuar disponíveis (antivírus) na hora da aprovação.
   const itens = await comTenant(a.tenant.id, (tx) =>
     tx
-      .select({ situacao: documentoVersao.situacao })
+      .select({ situacao: documentoVersao.situacao, chave: envioExternoItem.chave })
       .from(envioExternoItem)
-      .innerJoin(documentoVersao, eq(documentoVersao.id, envioExternoItem.versaoId))
+      .leftJoin(documentoVersao, eq(documentoVersao.id, envioExternoItem.versaoId))
       .where(eq(envioExternoItem.envioId, e.id)),
   );
-  if (itens.length === 0 || itens.some((i) => i.situacao !== "disponivel"))
+  // A planilha do pedido já foi gerada e guardada ao montar o envio.
+  if (itens.length === 0 || itens.some((i) => !i.chave && i.situacao !== "disponivel"))
     return { erro: "envios.erros.itemIndisponivel" };
 
   const token = randomBytes(24).toString("base64url");
@@ -671,13 +731,20 @@ export async function situacaoDoLink(slug: string, token: string, sessao?: strin
     tx
       .select({
         id: envioExternoItem.id,
-        nomeArquivo: documentoVersao.nomeArquivo,
-        tamanho: documentoVersao.tamanho,
+        nomeArquivo: sql<string>`coalesce(${documentoVersao.nomeArquivo}, ${envioExternoItem.nomeArquivo})`,
+        tamanho: sql<number>`coalesce(${documentoVersao.tamanho}, ${envioExternoItem.tamanho})`.mapWith(
+          Number,
+        ),
       })
       .from(envioExternoItem)
-      .innerJoin(documentoVersao, eq(documentoVersao.id, envioExternoItem.versaoId))
-      .where(and(eq(envioExternoItem.envioId, r.e.id), eq(documentoVersao.situacao, "disponivel")))
-      .orderBy(asc(documentoVersao.nomeArquivo)),
+      .leftJoin(documentoVersao, eq(documentoVersao.id, envioExternoItem.versaoId))
+      .where(
+        and(
+          eq(envioExternoItem.envioId, r.e.id),
+          sql`(${documentoVersao.situacao} = 'disponivel' or ${envioExternoItem.chave} is not null)`,
+        ),
+      )
+      .orderBy(sql`2`),
   );
   return { estado: "liberado", escritorio, expiraEm, mensagem: r.e.mensagem, itens };
 }
@@ -845,15 +912,17 @@ export async function baixarPeloLink(
   const [item] = await comTenant(r.t.id, (tx) =>
     tx
       .select({
-        chave: documentoVersao.chave,
-        nomeArquivo: documentoVersao.nomeArquivo,
+        chave: sql<string>`coalesce(${envioExternoItem.chave}, ${documentoVersao.chave})`,
+        nomeArquivo: sql<string>`coalesce(${envioExternoItem.nomeArquivo}, ${documentoVersao.nomeArquivo})`,
         situacao: documentoVersao.situacao,
+        guardado: sql<boolean>`${envioExternoItem.chave} is not null`,
       })
       .from(envioExternoItem)
-      .innerJoin(documentoVersao, eq(documentoVersao.id, envioExternoItem.versaoId))
+      .leftJoin(documentoVersao, eq(documentoVersao.id, envioExternoItem.versaoId))
       .where(and(eq(envioExternoItem.id, itemId), eq(envioExternoItem.envioId, r.e.id))),
   );
-  if (!item || item.situacao !== "disponivel") return { erro: "envios.publico.erros.indisponivel" };
+  if (!item || (!item.guardado && item.situacao !== "disponivel"))
+    return { erro: "envios.publico.erros.indisponivel" };
   await comTenant(r.t.id, (tx) =>
     tx.insert(envioExternoDownload).values({ tenantId: r.t.id, envioId: r.e.id, itemId }),
   );
