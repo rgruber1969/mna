@@ -26,7 +26,7 @@ import { TransformarEmTemplate } from "@/components/templates/novo-template";
 import { Janela } from "@/components/ui/janela";
 import { usePaginacao } from "@/components/ui/paginacao-local";
 import type { EbookDoNegocio, VersaoDoEbook } from "@/server/services/ebook";
-import { LiberadaPara, LiberarParaCompradoras } from "@/components/ebook/liberar";
+import { LiberadaPara, LiberarParaCompradoras, PedidoDeLiberacao } from "@/components/ebook/liberar";
 
 /**
  * Gaveta de materiais (proposta aprovada em 2026-11-29, modelo 1): uma aba
@@ -203,7 +203,10 @@ function LinhaDaVersao({
     };
   }, [menu]);
   const material = t(`materiais.${v.material}`);
-  const executar = (fn: () => Promise<{ erro?: string; avisados?: number }>, confirmar?: string) => {
+  const executar = (
+    fn: () => Promise<{ erro?: string; avisados?: number; pendente?: boolean }>,
+    confirmar?: string,
+  ) => {
     if (confirmar && !window.confirm(confirmar)) return;
     setMenu(false);
     iniciar(async () => {
@@ -212,6 +215,7 @@ function LinhaDaVersao({
       const r = await fn();
       if (r.erro) return setErro(r.erro);
       if (r.avisados !== undefined) setAviso(t("liberada", { n: r.avisados }));
+      if (r.pendente) setAviso(t("liberacao.pedida"));
       aoMudar();
     });
   };
@@ -303,6 +307,19 @@ function LinhaDaVersao({
             >
               {t("aprovar")}
             </button>
+          ) : v.liberacao ? (
+            <>
+              <PedidoDeLiberacao versao={v} pendente={pendente} executar={executar} />
+              {v.podeLiberar && (
+                <LiberarParaCompradoras
+                  versao={v}
+                  material={material}
+                  pendente={pendente}
+                  className={passo}
+                  executar={(fn) => executar(fn)}
+                />
+              )}
+            </>
           ) : v.podeLiberar ? (
             <LiberarParaCompradoras
               versao={v}

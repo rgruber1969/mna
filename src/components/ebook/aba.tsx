@@ -30,7 +30,7 @@ import { enderecoDaPrevia } from "@/components/ebook/previa";
 import { Atualizando } from "@/components/ui/atualizando";
 import { baixarBase64 } from "@/components/ui/baixar";
 import type { EbookDoNegocio, VersaoDoEbook } from "@/server/services/ebook";
-import { LiberadaPara, LiberarParaCompradoras } from "@/components/ebook/liberar";
+import { LiberadaPara, LiberarParaCompradoras, PedidoDeLiberacao } from "@/components/ebook/liberar";
 
 /** Aba "E-book" do negócio (item 19): versões dos quatro materiais, revisão e liberação. */
 
@@ -356,13 +356,17 @@ export function Versao({
   const [pendente, iniciar] = useTransition();
   const material = t(`materiais.${v.material}`);
   const previa = enderecoDaPrevia(v, vendedor);
-  const executar = (fn: () => Promise<{ erro?: string; avisados?: number }>, confirmar?: string) => {
+  const executar = (
+    fn: () => Promise<{ erro?: string; avisados?: number; pendente?: boolean }>,
+    confirmar?: string,
+  ) => {
     if (confirmar && !window.confirm(confirmar)) return;
     iniciar(async () => {
       setErro(null);
       const r = await fn();
       if (r.erro) return setErro(r.erro);
       if (r.avisados !== undefined) setAviso(t("liberada", { n: r.avisados }));
+      if (r.pendente) setAviso(t("liberacao.pedida"));
       aoMudar();
     });
   };
@@ -499,6 +503,7 @@ export function Versao({
             {t("aprovar")}
           </button>
         )}
+        <PedidoDeLiberacao versao={v} pendente={pendente} executar={executar} />
         {v.podeLiberar && (
           <LiberarParaCompradoras
             versao={v}

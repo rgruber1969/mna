@@ -76,6 +76,7 @@ Dois compradores fictícios de compradoras diferentes (A e B) no mesmo negócio 
   - [ ] **alçada simples:** marcar "alçada simples" em quem envia; o documento que ele libera a A aparece para A na hora, sem pedido pendente; na auditoria, pedido e aprovação pela mesma pessoa; se o arquivo ainda está no OCR, o pedido fica pendente e a própria pessoa clica em "Aprovar" depois;
   - [ ] o "?" ao lado de "Quem vê" (envio e "Alterar quem vê") e ao lado de "Aguardando aprovação" mostra as mesmas regras;
   - [ ] na auditoria e no histórico do negócio (só o lado vendedor vê): pedido, aprovação, recusa; na auditoria, a marcação de aprovador.
+- [ ] **E-book e OnePager com alçada** (mesmas regras dos documentos): sem alçada simples, "Liberar ao comprador" abre o pedido; a versão mostra "Aguardando aprovação para o lado comprador (compradoras), pedida por ..." com o "?"; quem tem alçada recebe o aviso no sino e vê Aprovar e Recusar (com o "?" da recusa); a compradora só vê depois de aprovado; recusado, aparece "Liberação recusada" e quem pediu recebe o aviso; com alçada dupla, o próprio pedido precisa de outro aprovador; com alçada simples, libera na hora; tudo na auditoria e no histórico do negócio.
 - [ ] **Pedido de compradora sem NDA:** no item do pedido, o "?" ao lado de "Documentos no data room" (e ao lado de "Aguardando aprovação do Coordenador") explica as regras: só categorias "Pode ir sem NDA", a compradora só vê depois que o Coordenador (ou administrador) clica em "Aprovar envio", e vale também a alçada da liberação.
 
 ## 7. Data room e anonimização

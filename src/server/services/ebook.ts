@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, max, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull, max, sql } from "drizzle-orm";
 import { z } from "zod";
 import { tradutor, type ErroDeServico } from "@/i18n/servidor";
 import { estaLigada } from "@/config/funcionalidades";
@@ -11,7 +11,9 @@ import { chaveDoArquivo, gravarArquivo } from "@/server/arquivos/armazenamento";
 import {
   categoriaDocumento,
   documento,
+  documentoOcr,
   documentoVersao,
+  vinculoTenant,
   versaoAcesso,
   deal,
   ebookComentario,
@@ -28,7 +30,8 @@ import {
   type MaterialDoEbook,
   type SituacaoDoEbook,
 } from "@/server/db/esquema";
-import { exigirTenant, type Acesso, type AcessoTenant } from "./acesso";
+import { acessoDeOutraPessoa, exigirTenant, type Acesso, type AcessoTenant } from "./acesso";
+import { alcadaDeLiberacao } from "./liberacao-ao-comprador";
 import { auditar } from "./empresas";
 import {
   compradoraDaEmpresa,
@@ -140,6 +143,13 @@ export type VersaoDoEbook = {
   podeComentar: boolean;
   podeAprovar: boolean;
   podeLiberar: boolean;
+  /**
+   * Liberação com alçada (2026-12-08): "pendente" = aguarda um aprovador (com as compradoras
+   * pedidas); "recusada" = o último pedido foi recusado. Só o lado vendedor vê.
+   */
+  liberacao: { situacao: "pendente" | "recusada"; compradoras: string[]; pedidaPor: string | null } | null;
+  /** Tem alçada e pode aprovar ou recusar o pedido pendente. */
+  podeDecidirLiberacao: boolean;
   podeExcluir: boolean;
   /** Versão do arquivo no data room (para visualizar na tela); vazio nas versões antigas de demonstração. */
   documentoVersaoId: string | null;
@@ -259,7 +269,7 @@ export async function ebookDoNegocio(acesso: Acesso | null, dealId: string): Pro
   const pessoas = [
     ...new Set(
       [
-        ...linhas.flatMap((v) => [v.criadoPor, v.aprovadoPor, v.liberadoPor]),
+        ...linhas.flatMap((v) => [v.criadoPor, v.aprovadoPor, v.liberadoPor, v.liberacaoPedidaPor]),
         ...comentarios.map((c) => c.autorId),
       ].filter((x): x is string => Boolean(x)),
     ),
@@ -288,6 +298,7 @@ export async function ebookDoNegocio(acesso: Acesso | null, dealId: string): Pro
     aberto && ctx.vendedor && linhas.some((v) => v.situacao === "disponivel" && v.documentoVersaoId)
       ? new Set((await itensEnviaveis(a, dealId)).map((i) => i.versaoId))
       : new Set<string>();
+  const alcada = ctx.vendedor && aberto ? await alcadaDeLiberacao(a) : null;
   const versoes: VersaoDoEbook[] = linhas.map((v) => ({
     id: v.id,
     material: v.material,
@@ -323,8 +334,21 @@ export async function ebookDoNegocio(acesso: Acesso | null, dealId: string): Pro
     podeComentar: aberto && v.situacao === "em_revisao" && ctx.pode("comentar"),
     podeAprovar: aberto && v.situacao === "em_revisao" && ctx.pode("aprovar"),
     // Liberar (de novo) enquanto houver compradora que pode receber e ainda não recebeu.
+    liberacao:
+      ctx.vendedor && v.liberacaoSituacao
+        ? {
+            situacao: v.liberacaoSituacao,
+            compradoras: (v.liberacaoPedida ?? []).map((c) => nomesDasCompradoras.get(c) ?? "—"),
+            pedidaPor: nomeDe(v.liberacaoPedidaPor, nomes),
+          }
+        : null,
+    podeDecidirLiberacao:
+      v.liberacaoSituacao === "pendente" &&
+      alcada !== null &&
+      (v.liberacaoPedidaPor !== a.usuario.id || alcada === "simples"),
     podeLiberar:
       aberto &&
+      v.liberacaoSituacao !== "pendente" &&
       (v.situacao === "aprovada" ||
         (v.situacao === "disponivel" &&
           compradorasQuePodemReceber(ctx.empresas, v.material).some((c) => !v.compradoras.includes(c)))) &&
@@ -662,16 +686,17 @@ export async function aprovarVersaoDoEbook(acesso: Acesso | null, versaoId: stri
 }
 
 /**
- * Libera a versão aprovada ao lado comprador ("E-book × liberar"): passa a
- * "disponível ao comprador" e avisa no sino quem do lado comprador passa a
- * vê-la. O e-mail com o link fica para a versão real (simulado).
+ * "Liberar ao comprador" ("E-book × liberar"), com alçada desde 2026-12-08 (igual aos
+ * documentos): abre o pedido com as compradoras escolhidas. Quem tem alçada simples libera na
+ * hora (aprovação automática, salvo leitura do arquivo em andamento); os demais esperam um
+ * aprovador, avisado no sino. Pedido e decisão vão para a auditoria.
  */
 export async function liberarVersaoDoEbook(
   acesso: Acesso | null,
   versaoId: string,
   /** Compradoras escolhidas; sem lista = todas as que podem receber (atalho "todas"). */
   escolhidas?: string[],
-): Promise<{ ok: true; avisados: number } | ErroDeServico> {
+): Promise<{ ok: true; avisados: number; pendente?: true } | ErroDeServico> {
   const a = exigirTenant(acesso);
   const atual = await versaoVisivel(a, versaoId);
   // Versão já disponível: liberar de novo a outras compradoras (ou a quem entrou na equipe).
@@ -683,14 +708,178 @@ export async function liberarVersaoDoEbook(
   );
   if ("erro" in r) return r;
   const { v } = r;
+  if (v.liberacaoSituacao === "pendente") return { erro: "ebook.erros.liberacaoPendente" };
   const podem = compradorasQuePodemReceber(r.ctx.empresas, v.material);
   const novas = escolhidas === undefined ? podem : podem.filter((c) => escolhidas.includes(c));
   if (novas.length === 0) return { erro: "ebook.erros.semCompradoras" };
-  const compradoras = [...new Set([...v.compradoras, ...novas])];
   if (v.documentoVersaoId) {
     const indisponivel = await arquivoIndisponivel(a, v.documentoVersaoId);
     if (indisponivel) return indisponivel;
   }
+  const pedido = await comTenant(a.tenant.id, (tx) =>
+    tx
+      .update(ebookVersao)
+      .set({
+        liberacaoSituacao: "pendente",
+        liberacaoPedida: novas,
+        liberacaoPedidaPor: a.usuario.id,
+        liberacaoPedidaEm: new Date(),
+        liberacaoDecididaPor: null,
+        liberacaoDecididaEm: null,
+      })
+      .where(
+        and(
+          eq(ebookVersao.id, versaoId),
+          sql`(${ebookVersao.liberacaoSituacao} is null or ${ebookVersao.liberacaoSituacao} <> 'pendente')`,
+        ),
+      )
+      .returning({ id: ebookVersao.id }),
+  );
+  if (!pedido.length) return { erro: "ebook.erros.liberacaoPendente" };
+  await auditar(a, "ebook.liberacao_pedida", "deal", v.dealId, {
+    material: v.material,
+    numero: v.numero,
+    compradoras: novas.length,
+  });
+  // Alçada simples: libera sozinha (se o arquivo ainda está na leitura, fica pendente).
+  if ((await alcadaDeLiberacao(a)) === "simples") {
+    const d = await decidirLiberacaoDoEbook(a, versaoId, true);
+    if ("ok" in d) return d;
+  }
+  await avisarAprovadoresDoEbook(a, { ...v, liberacaoPedidaPor: a.usuario.id });
+  return { ok: true, avisados: 0, pendente: true };
+}
+
+/** Avisa no sino os aprovadores (com alçada, lado vendedor ou administradores) que veem o material. */
+async function avisarAprovadoresDoEbook(a: AcessoTenant, v: typeof ebookVersao.$inferSelect) {
+  const candidatos = await comTenant(a.tenant.id, (tx) =>
+    tx
+      .select({
+        usuarioId: vinculoTenant.usuarioId,
+        administrador: vinculoTenant.administrador,
+        nome: usuario.name,
+        email: usuario.email,
+      })
+      .from(vinculoTenant)
+      .innerJoin(usuario, eq(usuario.id, vinculoTenant.usuarioId))
+      .where(and(eq(vinculoTenant.situacao, "ativo"), isNotNull(vinculoTenant.alcadaLiberacao))),
+  );
+  const aprovadores: string[] = [];
+  for (const c of candidatos) {
+    if (c.usuarioId === v.liberacaoPedidaPor) continue;
+    const ctx = await contexto(acessoDeOutraPessoa(a.tenant, c), v.dealId).catch(() => null);
+    if (ctx?.vendedor) aprovadores.push(c.usuarioId);
+  }
+  if (!aprovadores.length) return;
+  const tr = await tradutor();
+  const negocio = await nomeDoNegocio(a, v.dealId);
+  await comTenant(a.tenant.id, async (tx) => {
+    for (const u of aprovadores)
+      await notificar(
+        tx,
+        a.tenant.id,
+        u,
+        "ebook_liberacao_pendente",
+        { negocio, material: tr(`ebook.materiais.${v.material}`), numero: String(v.numero) },
+        `/negocios/${v.dealId}?aba=compradoras`,
+      );
+  });
+}
+
+async function nomeDoNegocio(a: AcessoTenant, dealId: string) {
+  const [n] = await comTenant(a.tenant.id, (tx) =>
+    tx.select({ numero: deal.numero, codinome: deal.codinome }).from(deal).where(eq(deal.id, dealId)),
+  );
+  return n ? nomeVisivel(n.numero, n.codinome) : "";
+}
+
+/**
+ * Aprova ou recusa o pedido de liberação de um material (2026-12-08). Basta um aprovador com
+ * alçada; quem pediu só aprova o próprio pedido com alçada simples. Aprovado, as compradoras
+ * pedidas passam a ver a versão e quem trabalha para elas é avisado; quem pediu recebe a decisão.
+ */
+export async function decidirLiberacaoDoEbook(
+  acesso: Acesso | null,
+  versaoId: string,
+  aprovar: boolean,
+): Promise<{ ok: true; avisados: number } | ErroDeServico> {
+  const a = exigirTenant(acesso);
+  if (!estaLigada("ebook")) return desligada;
+  const r = await versaoVisivel(a, versaoId);
+  if (!r || !r.ctx.vendedor) return { erro: "ebook.erros.naoEncontrado" };
+  if (r.ctx.fechado) return { erro: "ebook.erros.negocioFechado" };
+  const alcada = await alcadaDeLiberacao(a);
+  if (!alcada) return { erro: "documentos.erros.liberacao.semPermissao" };
+  const { v } = r;
+  if (v.liberacaoSituacao !== "pendente") return { erro: "documentos.erros.liberacao.naoPendente" };
+  const proprio = v.liberacaoPedidaPor === a.usuario.id;
+  if (proprio && alcada !== "simples") return { erro: "documentos.erros.liberacao.quemPediuNaoAprova" };
+  if (aprovar && v.documentoVersaoId) {
+    const [ocr] = await comTenant(a.tenant.id, (tx) =>
+      tx
+        .select({ situacao: documentoOcr.situacao })
+        .from(documentoOcr)
+        .where(eq(documentoOcr.versaoId, v.documentoVersaoId!)),
+    );
+    if (ocr && (ocr.situacao === "pendente" || ocr.situacao === "processando"))
+      return { erro: "documentos.erros.liberacao.ocrEmAndamento" };
+    const indisponivel = await arquivoIndisponivel(a, v.documentoVersaoId);
+    if (indisponivel) return indisponivel;
+  }
+  const pedidas = v.liberacaoPedida ?? [];
+  const feito = await comTenant(a.tenant.id, (tx) =>
+    tx
+      .update(ebookVersao)
+      .set({
+        liberacaoSituacao: aprovar ? null : "recusada",
+        liberacaoPedida: null,
+        liberacaoDecididaPor: a.usuario.id,
+        liberacaoDecididaEm: new Date(),
+      })
+      .where(and(eq(ebookVersao.id, versaoId), eq(ebookVersao.liberacaoSituacao, "pendente")))
+      .returning({ id: ebookVersao.id }),
+  );
+  if (!feito.length) return { erro: "documentos.erros.liberacao.naoPendente" };
+  let avisados = 0;
+  if (aprovar) {
+    const podem = compradorasQuePodemReceber(r.ctx.empresas, v.material);
+    const novas = pedidas.filter((c) => podem.includes(c));
+    if (novas.length) avisados = await efetivarLiberacao(a, v, novas);
+  }
+  await auditar(a, aprovar ? "ebook.liberacao_aprovada" : "ebook.liberacao_recusada", "deal", v.dealId, {
+    material: v.material,
+    numero: v.numero,
+    compradoras: pedidas.length,
+    alcada: proprio ? "simples" : "dupla",
+  });
+  if (v.liberacaoPedidaPor && !proprio) {
+    const tr = await tradutor();
+    const negocio = await nomeDoNegocio(a, v.dealId);
+    await comTenant(a.tenant.id, (tx) =>
+      notificar(
+        tx,
+        a.tenant.id,
+        v.liberacaoPedidaPor!,
+        aprovar ? "ebook_liberacao_aprovada" : "ebook_liberacao_recusada",
+        { negocio, material: tr(`ebook.materiais.${v.material}`), numero: String(v.numero) },
+        `/negocios/${v.dealId}?aba=compradoras`,
+      ),
+    );
+  }
+  return { ok: true, avisados };
+}
+
+/**
+ * Deixa a versão disponível às compradoras (já aprovadas) e avisa no sino quem do lado
+ * comprador passa a vê-la. O e-mail com o link fica para a versão real (simulado).
+ */
+async function efetivarLiberacao(
+  a: AcessoTenant,
+  v: typeof ebookVersao.$inferSelect,
+  novas: string[],
+): Promise<number> {
+  const versaoId = v.id;
+  const compradoras = [...new Set([...v.compradoras, ...novas])];
   const empresas = await empresasDoNegocio(a, v.dealId);
   const tr = await tradutor();
   const avisados = await comTenant(a.tenant.id, async (tx) => {
@@ -776,7 +965,7 @@ export async function liberarVersaoDoEbook(
     avisados,
     compradoras: novas.length,
   });
-  return { ok: true, avisados };
+  return avisados;
 }
 
 /** Exclui uma versão ainda em revisão ("E-book × excluir"). */

@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { liberarVersaoDoEbookAcao } from "@/app/acoes/ebook";
+import { decidirLiberacaoDoEbookAcao, liberarVersaoDoEbookAcao } from "@/app/acoes/ebook";
+import { Ajuda } from "@/components/ui/basicos";
 import { Janela } from "@/components/ui/janela";
 import type { VersaoDoEbook } from "@/server/services/ebook";
 
@@ -21,7 +22,7 @@ export function LiberarParaCompradoras({
   material: string;
   pendente: boolean;
   className: string;
-  executar: (fn: () => Promise<{ erro?: string; avisados?: number }>) => void;
+  executar: (fn: () => Promise<{ erro?: string; avisados?: number; pendente?: boolean }>) => void;
 }) {
   const t = useTranslations("ebook");
   const [aberta, setAberta] = useState(false);
@@ -46,7 +47,9 @@ export function LiberarParaCompradoras({
           fechar={() => setAberta(false)}
           largura="max-w-md"
         >
-          <p className="text-muted mb-3 text-sm">{t("liberarExplicacao")}</p>
+          <p className="text-muted mb-3 text-sm">
+            {t("liberarExplicacao")} <Ajuda texto={t("liberacao.ajuda")} />
+          </p>
           <label className="text-text mb-2 flex items-center gap-2 text-sm font-semibold">
             <input
               type="checkbox"
@@ -103,4 +106,59 @@ export function LiberadaPara({ versao }: { versao: VersaoDoEbook }) {
   const nomes = versao.compradoras.filter((c) => c.liberada).map((c) => c.nome);
   if (!nomes.length) return null;
   return <span className="text-muted text-xs">{t("liberadaPara", { nomes: nomes.join(", ") })}</span>;
+}
+
+/**
+ * Pedido de liberação com alçada (2026-12-08): "Aguardando aprovação para o lado comprador"
+ * (ou "recusada") com o "?" das regras e, para quem tem alçada, Aprovar e Recusar.
+ */
+export function PedidoDeLiberacao({
+  versao,
+  pendente,
+  executar,
+}: {
+  versao: VersaoDoEbook;
+  pendente: boolean;
+  executar: (fn: () => Promise<{ erro?: string; avisados?: number }>, confirmar?: string) => void;
+}) {
+  const t = useTranslations("ebook.liberacao");
+  const l = versao.liberacao;
+  if (!l) return null;
+  return (
+    <span className="block text-xs whitespace-normal">
+      <span
+        className={
+          l.situacao === "recusada"
+            ? "text-danger flex items-center gap-1"
+            : "text-warning flex items-center gap-1"
+        }
+      >
+        {t(l.situacao, { compradoras: l.compradoras.join(", "), nome: l.pedidaPor ?? "—" })}
+        <Ajuda texto={t("ajuda")} />
+      </span>
+      {versao.podeDecidirLiberacao && (
+        <span className="flex items-center gap-3">
+          <button
+            type="button"
+            disabled={pendente}
+            onClick={() => executar(() => decidirLiberacaoDoEbookAcao(versao.id, true))}
+            className="text-primary font-medium"
+          >
+            {t("aprovar")}
+          </button>
+          <button
+            type="button"
+            disabled={pendente}
+            onClick={() =>
+              executar(() => decidirLiberacaoDoEbookAcao(versao.id, false), t("confirmarRecusa"))
+            }
+            className="text-danger font-medium"
+          >
+            {t("recusar")}
+          </button>
+          <Ajuda texto={t("ajudaRecusar")} />
+        </span>
+      )}
+    </span>
+  );
 }
