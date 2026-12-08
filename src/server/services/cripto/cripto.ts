@@ -2,6 +2,7 @@ import { createCipheriv, createDecipheriv, createHmac, randomBytes } from "node:
 import { desc, eq } from "drizzle-orm";
 import { banco, comTenant, type Banco } from "@/server/db/cliente";
 import { chaveTenant } from "@/server/db/esquema";
+import { cofreDoAmbiente } from "./cofre-kms";
 
 /**
  * Módulo único de criptografia de campos (ADR-0007, ADR-0017 e adendo):
@@ -61,11 +62,17 @@ export const cofreLocal: Cofre = {
   },
 };
 
-let cofreAtual: Cofre = cofreLocal;
+let cofreEscolhido: Cofre | undefined;
 
-/** Troca o cofre (produção: KMS; testes: cofre controlado). */
+/** Cofre em uso: o do KMS com CRIPTO_COFRE=kms; senão, o local. */
+const cofreAtual: Cofre = {
+  trancar: (chave) => (cofreEscolhido ??= cofreDoAmbiente() ?? cofreLocal).trancar(chave),
+  destrancar: (t) => (cofreEscolhido ??= cofreDoAmbiente() ?? cofreLocal).destrancar(t),
+};
+
+/** Troca o cofre (testes: cofre controlado). */
 export function usarCofre(cofre: Cofre): void {
-  cofreAtual = cofre;
+  cofreEscolhido = cofre;
   cache.clear();
 }
 

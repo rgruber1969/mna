@@ -15,4 +15,6 @@ export async function register() {
   conferirEntradaDeDesenvolvimento();
   const { conferirSmtp } = await import("@/server/email/transporte");
   conferirSmtp();
+  const { conferirCofre } = await import("@/server/services/cripto/cofre-kms");
+  conferirCofre();
 }

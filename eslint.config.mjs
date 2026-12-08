@@ -115,6 +115,23 @@ export default defineConfig([
     },
   },
 
+  {
+    // Módulo de criptografia: só ele fala com o cofre de chaves (AWS KMS, ADR-0017).
+    files: ["src/server/services/cripto/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: sdkRestritos.filter((s) => s.name !== "pg" && s.name !== "drizzle-orm/node-postgres"),
+          patterns: [
+            { group: ["@aws-sdk/*", "!@aws-sdk/client-kms"], message: sdkPadroes[0].message },
+            sdkPadroes[1],
+          ],
+        },
+      ],
+    },
+  },
+
   // Telas: sem cor fixa (ADR-0010) e sem nome do produto escrito (decisão
   // "Nome do produto": usar produto.nome de src/config/produto).
   {
