@@ -8,11 +8,11 @@
  */
 export type NomeDoAmbiente = "local" | "demonstracao" | "producao";
 
-export function nomeDoAmbiente(ambiente: { AMBIENTE?: string } = process.env): NomeDoAmbiente {
+export function nomeDoAmbiente(ambiente: Record<string, string | undefined> = process.env): NomeDoAmbiente {
   const v = (ambiente.AMBIENTE ?? "").trim().toLowerCase();
   return v === "producao" || v === "demonstracao" ? v : "local";
 }
 
 /** Produção com dados reais. */
-export const emProducaoReal = (ambiente: { AMBIENTE?: string } = process.env) =>
+export const emProducaoReal = (ambiente: Record<string, string | undefined> = process.env) =>
   nomeDoAmbiente(ambiente) === "producao";

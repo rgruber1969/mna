@@ -12,9 +12,10 @@ import { emProducaoReal } from "@/config/ambiente";
  * Certificado do servidor sempre conferido; TLS 1.2 ou mais novo.
  */
 
-type Ambiente = Partial<
-  Record<"SMTP_HOST" | "SMTP_PORT" | "SMTP_USUARIO" | "SMTP_SENHA" | "SMTP_SEGURANCA" | "AMBIENTE", string>
->;
+type Ambiente = Record<string, string | undefined> &
+  Partial<
+    Record<"SMTP_HOST" | "SMTP_PORT" | "SMTP_USUARIO" | "SMTP_SENHA" | "SMTP_SEGURANCA" | "AMBIENTE", string>
+  >;
 
 export type SegurancaSmtp = "nenhuma" | "starttls" | "tls";
 
