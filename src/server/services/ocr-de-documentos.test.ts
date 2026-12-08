@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import pg from "pg";
+import { strToU8, zipSync } from "fflate";
 import { auth } from "@/server/auth/auth";
 import { imagemComTexto, pdfEscaneado } from "@/server/arquivos/ocr.fixture";
 import type { AcessoTenant } from "./acesso";
@@ -141,6 +142,29 @@ describe("OCR das versões do data room", () => {
       const branca = await enviar("Em branco", "branca.png", await imagemComTexto([""]));
       expect(await executarOcrDaVersao(tenantId, branca)).toBe("sem_texto");
       expect(await situacaoDoOcr(branca)).toMatchObject({ situacao: "sem_texto" });
+    },
+    LENTO,
+  );
+
+  it(
+    "Word com texto e imagem: o texto das imagens se soma ao do arquivo",
+    async () => {
+      const docx = zipSync({
+        "[Content_Types].xml": strToU8("<Types/>"),
+        "word/document.xml": strToU8(
+          "<w:document><w:body><w:p><w:r><w:t>Relatorio de diligencia</w:t></w:r></w:p></w:body></w:document>",
+        ),
+        "word/media/image1.png": await imagemComTexto(["Tabela de recebiveis", "saldo devedor"]),
+      });
+      const versaoId = await enviar("Word misto", "misto.docx", docx);
+      // Já tem texto, mas as imagens também vão para o OCR.
+      expect(await situacaoDoOcr(versaoId)).toMatchObject({ situacao: "pendente" });
+      expect(await executarOcrDaVersao(tenantId, versaoId)).toBe("concluido");
+      for (const termo of ["diligencia", "recebiveis"]) {
+        const r = await buscarDocumentos(acesso(), { termo, dealId });
+        if (!("resultados" in r)) throw new Error(r.erro);
+        expect(r.resultados.some((x) => x.versaoId === versaoId && x.noConteudo)).toBe(true);
+      }
     },
     LENTO,
   );

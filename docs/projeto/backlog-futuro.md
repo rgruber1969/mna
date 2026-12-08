@@ -67,9 +67,6 @@ tudo o que não for só o lado vendedor.
 
 ### Esforço P
 
-- [ ] [Documentos] OCR também em DOCX/PPTX que têm texto **e** imagens
-      (hoje só lê as imagens quando o arquivo não tem texto nenhum) e em
-      imagens EMF/WMF/TIFF; reler os DOCX já enviados antes de 07/12.
 - [ ] [Qualidade] Teste que confere se as chaves de erro devolvidas pelos
       serviços (`erro: "..."`) existem no arquivo de mensagens (em
       07/12 achamos `negocios.erros.fechado`, que não existia).
@@ -208,7 +205,9 @@ tudo o que não for só o lado vendedor.
 - [ ] [OCR, ADR-0029] Páginas de PDF sem imagem única (escaneadas em
       pedaços ou vetoriais com texto convertido em curvas) não são lidas;
       rasterizar a página exigiria biblioteca nativa. Também: idiomas além
-      do português, motor de melhor qualidade como segunda opção (AWS
+      do português, imagens EMF/WMF dentro do Word e do PowerPoint
+      (desenhos vetoriais: exigem conversor, como o servidor do editor),
+      motor de melhor qualidade como segunda opção (AWS
       Textract, após avaliar a LGPD) e OCR de mais páginas no cadastro por
       documento (hoje lê só as 8 primeiras páginas de um escaneado, para a
       pessoa não esperar demais na tela, e avisa que a leitura foi

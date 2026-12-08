@@ -153,3 +153,11 @@ Regras:
 * Pendente (backlog): imagem anonimizada (cobrir os nomes), OCR de página
   sem imagem única (PDF vetorial ou escaneado em pedaços), idiomas além do
   português, uso na importação de carta de oferta.
+* Adendo (2026-12-07): **arquivos com texto e imagens.** Word, PowerPoint e
+  PDF que já têm texto também passam pelo OCR quando têm imagens (ex.:
+  tabela colada como imagem); o texto lido das imagens se soma ao do
+  arquivo, na busca e no aviso de nomes de clientes. Imagens pequenas
+  (menos de 200 × 200 pixels, como logos e ícones) ficam de fora. Dentro do
+  Word e do PowerPoint, além de PNG, JPEG e WebP, o OCR lê TIFF e GIF;
+  EMF/WMF (desenhos vetoriais) ainda não. Os Word e PowerPoint enviados
+  antes ganham a leitura com `pnpm documentos:indexar`.

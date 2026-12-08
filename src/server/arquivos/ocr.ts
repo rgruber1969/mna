@@ -67,7 +67,7 @@ async function imagensDoPdf(conteudo: Uint8Array, limite: number) {
   for (let p = 1; p <= Math.min(total, limite); p++) {
     const imagens = await extractImages(pdf, p).catch(() => []);
     const maior = imagens
-      .filter((i) => i.width * i.height <= PIXELS_MAXIMOS)
+      .filter((i) => i.width * i.height <= PIXELS_MAXIMOS && i.width * i.height >= 200 * 200)
       .sort((x, y) => y.width * y.height - x.width * x.height)[0];
     if (!maior) continue;
     const c = Math.round(maior.data.length / (maior.width * maior.height));
@@ -83,10 +83,28 @@ async function imagensDoPdf(conteudo: Uint8Array, limite: number) {
   return { paginas, total };
 }
 
-/** Imagens PNG, JPEG e WebP guardadas no DOCX/PPTX, na ordem dos nomes; ícones pequenos ficam de fora. */
+/** Imagens que o OCR consegue ler dentro do DOCX/PPTX (EMF/WMF, desenhos vetoriais, ficam de fora). */
+const IMAGEM_DO_OFFICE = /^(word|ppt)\/media\/[^/]+\.(png|jpe?g|webp|tiff?|gif)$/i;
+
+/** O DOCX/PPTX tem alguma imagem legível pelo OCR (para ler também os que já têm texto). */
+export function officeTemImagens(conteudo: Uint8Array): boolean {
+  try {
+    return (
+      Object.keys(
+        descompactarZip(conteudo, {
+          filter: (f) => IMAGEM_DO_OFFICE.test(f.name) && f.originalSize > 5_000,
+        }),
+      ).length > 0
+    );
+  } catch {
+    return false;
+  }
+}
+
+/** Imagens PNG, JPEG, WebP, TIFF e GIF guardadas no DOCX/PPTX, na ordem dos nomes; ícones pequenos ficam de fora. */
 async function imagensDoOffice(conteudo: Uint8Array, limite: number) {
   const zip = descompactarZip(conteudo, {
-    filter: (f) => /^(word|ppt)\/media\/[^/]+\.(png|jpe?g|webp)$/i.test(f.name),
+    filter: (f) => IMAGEM_DO_OFFICE.test(f.name),
   });
   const nomes = Object.keys(zip).sort((x, y) => x.localeCompare(y, undefined, { numeric: true }));
   const imagens: Buffer[] = [];
