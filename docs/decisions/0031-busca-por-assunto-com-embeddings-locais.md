@@ -93,3 +93,13 @@ aparecem.
 * ADR-0022 (busca por conteúdo), ADR-0029 (OCR), ADR-0015 (tarefas em
   segundo plano), ADR-0003 (banco).
 * Revisitar se a qualidade não bastar (trocar o modelo, mantendo o índice).
+* **Adendo de 2026-12-08 (troca do modelo):** o modelo passou do
+  multilingual-e5-small (384 dimensões) para o **multilingual-e5-base**
+  (768 dimensões, quantizado, revisão fixada), escolha do responsável. Numa
+  amostra pequena, o small acertou 4 de 6 perguntas e o base, 6 de 6.
+  Continua local, sem custo de IA por uso; o base ocupa mais disco
+  (~280 MB quantizado) e memória e é mais lento para indexar. A coluna de
+  vetores virou `vector(768)`: os vetores antigos foram apagados e são
+  recalculados pela tarefa periódica ou por `pnpm documentos:indexar`. O
+  corte de similaridade foi recalibrado (0,80, com folga de 0,01 do melhor
+  resultado) e deve ser revisto com casos reais.

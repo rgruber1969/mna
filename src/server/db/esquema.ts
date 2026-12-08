@@ -1756,8 +1756,8 @@ export const documentoOcr = pgTable(
   (t) => [uniqueIndex("documento_ocr_versao_uq").on(t.tenantId, t.versaoId), isolamento()],
 ).enableRLS();
 
-const vetor384 = customType<{ data: number[]; driverData: string }>({
-  dataType: () => "vector(384)",
+const vetor768 = customType<{ data: number[]; driverData: string }>({
+  dataType: () => "vector(768)",
   toDriver: (v) => `[${v.join(",")}]`,
   fromDriver: (v) => JSON.parse(v) as number[],
 });
@@ -1765,8 +1765,9 @@ const vetor384 = customType<{ data: number[]; driverData: string }>({
 /**
  * Trechos do texto de uma versão com o vetor de significado, para a busca por
  * assunto (ADR-0031). O texto do trecho é o mesmo de `documento_texto`
- * (ADR-0022): mesma proteção, nunca em logs. Vetor de 384 dimensões do
- * modelo multilíngue local; índice HNSW por cosseno (pgvector).
+ * (ADR-0022): mesma proteção, nunca em logs. Vetor de 768 dimensões do
+ * modelo multilíngue local (e5-base desde 2026-12-08); índice HNSW por
+ * cosseno (pgvector).
  */
 export const documentoTrecho = pgTable(
   "documento_trecho",
@@ -1779,7 +1780,7 @@ export const documentoTrecho = pgTable(
     /** Posição do trecho dentro do texto da versão (0, 1, 2...). */
     posicao: integer("posicao").notNull(),
     texto: text("texto").notNull(),
-    vetor: vetor384("vetor").notNull(),
+    vetor: vetor768("vetor").notNull(),
     criadoEm: criadoEm(),
   },
   (t) => [

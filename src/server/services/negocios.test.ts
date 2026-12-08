@@ -99,7 +99,7 @@ import { eq } from "drizzle-orm";
 import { comTenant } from "@/server/db/cliente";
 import { mensagem } from "@/server/db/esquema";
 import { buscarDocumentos } from "./busca-de-documentos";
-import { definirGeradorDeEmbeddings } from "@/server/arquivos/embeddings";
+import { DIMENSOES, definirGeradorDeEmbeddings } from "@/server/arquivos/embeddings";
 import { indexarVetoresDaVersao } from "./vetores-de-documentos";
 import { resumoDasMensagens, resumoDoDocumento } from "./resumos";
 import { anexoParaDocumento, concluirAnexo, iniciarAnexo, linkDoAnexo } from "./mensagens-anexos";
@@ -1717,7 +1717,7 @@ describe("busca por assunto (ADR-0031)", () => {
     textos.map((t) => {
       const v: number[] = grupos.map((g): number => (g.test(t) ? 1 : 0)).concat([0.01]);
       const n = Math.hypot(...v);
-      return [...v.map((x) => x / n), ...new Array(384 - v.length).fill(0)];
+      return [...v.map((x) => x / n), ...new Array(DIMENSOES - v.length).fill(0)];
     });
   beforeAll(() => definirGeradorDeEmbeddings(falso));
   afterAll(() => definirGeradorDeEmbeddings(null));

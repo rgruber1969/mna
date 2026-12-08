@@ -28,7 +28,9 @@ Esforço estimado na escala do `escopo-v1.md`: **P** (pequeno), **M**
       console "Contrato de tratamento de dados com o provedor assinado" de
       cada escritório só depois do contrato e da revisão jurídica.
 - [ ] [Busca, ADR-0031] Produção: pgvector 0.8 ou mais novo no Neon e o
-      modelo de embeddings incluído no build (ou num servidor próprio).
+      modelo de embeddings (e5-base, ~280 MB) incluído no build (ou num
+      servidor próprio). Apagar de `.cache/modelos` o e5-small, que não é
+      mais usado.
 - [ ] [Assinatura] Plano com API na ZapSign para o ambiente de produção e
       token de produção em Configurações → Assinatura Eletrônica de cada
       escritório (ADR-0024); cadastrar o endereço do aviso automático.
@@ -73,12 +75,6 @@ Esforço estimado na escala do `escopo-v1.md`: **P** (pequeno), **M**
         `x-middleware-rewrite` não expõe a rota interna (S6);
       - avaliar exigir login para `/api/docs` e `/api/openapi.json` em
         produção (S7).
-- [ ] [Busca, ADR-0031] Modelo da busca por assunto: o atual (e5-small)
-      acertou 4 de 6 numa amostra pequena; o e5-base acertaria 6 de 6. Os
-      dois rodam no nosso servidor, sem custo de IA por uso; o e5-base é
-      maior (~1,1 GB em vez de ~470 MB), mais lento para indexar e exige
-      vetores maiores (`vector(768)`), migração e reindexação. Depois,
-      apagar de `.cache/modelos` o que não for usado.
 - [ ] [Segurança] Pendências da revisão de 2026-12
       (`docs/seguranca/revisao-2026-12.md`), a decidir: registro aberto de
       apps OAuth com nome livre (M2, risco de phishing na tela de
