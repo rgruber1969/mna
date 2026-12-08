@@ -9,6 +9,7 @@ import { Suspense } from "react";
 import { cancelarConviteAcao, exigirDeTodosAcao, reenviarConviteAcao } from "@/app/acoes/usuarios";
 import { obterAcesso } from "@/server/services/acesso";
 import { listarUsuarios } from "@/server/services/usuarios";
+import { aceitesDosUsuarios, type AceiteDaPessoa } from "@/server/services/termos";
 import { lerPedido, paginarEmMemoria } from "@/config/paginacao";
 import { Paginacao, TituloOrdenavel } from "@/components/ui/lista";
 import { listarPerfis } from "@/server/services/perfis";
@@ -18,6 +19,27 @@ import { BotaoDeAcao, FormConvidarUsuario } from "@/components/usuarios/formular
 import { Avatar, Cartao, Etiqueta, Titulo, estiloTabela } from "@/components/ui/basicos";
 
 const DATA_E_HORA = { dateStyle: "short", timeStyle: "medium" } as const;
+
+/** Aceite dos termos de uso da versão atual: data e hora; IP e navegador ao passar o mouse. */
+async function SituacaoDosTermos({ aceite, exigido }: { aceite?: AceiteDaPessoa; exigido: boolean }) {
+  const tt = await getTranslations("termos.situacao");
+  const formatar = await getFormatter();
+  if (aceite)
+    return (
+      <span title={[aceite.ip, aceite.navegador].filter(Boolean).join(" · ")}>
+        <Etiqueta tom="sucesso">
+          {tt("aceito", {
+            data: formatar.dateTime(aceite.aceitoEm, { dateStyle: "short", timeStyle: "short" }),
+          })}
+        </Etiqueta>
+      </span>
+    );
+  return exigido ? (
+    <Etiqueta tom="perigo">{tt("pendente")}</Etiqueta>
+  ) : (
+    <Etiqueta tom="neutra">{tt("naoExigido")}</Etiqueta>
+  );
+}
 
 /** Administração de usuários do tenant (só administradores). */
 async function Painel({ consulta }: { consulta: Promise<Record<string, string | string[] | undefined>> }) {
@@ -38,6 +60,11 @@ async function Painel({ consulta }: { consulta: Promise<Record<string, string | 
   );
   const pagina = paginarEmMemoria(ordenados, pedido);
   const usuarios = pagina.itens;
+  const termos = await aceitesDosUsuarios(
+    acesso,
+    usuarios.map((u) => u.id),
+  );
+  const tt = await getTranslations("termos.situacao");
   const perfisDoTenant = (await listarPerfis(acesso)).perfis.filter((p) => p.camada === "tenant");
   const t = await getTranslations("administracao.usuarios");
   const formatar = await getFormatter();
@@ -65,6 +92,7 @@ async function Painel({ consulta }: { consulta: Promise<Record<string, string | 
                     />
                     <th className={estiloTabela.th}>{t("colunaPerfil")}</th>
                     <th className={estiloTabela.th}>{t("colunaDoisFatores")}</th>
+                    <th className={estiloTabela.th}>{tt("coluna")}</th>
                     <th className={`${estiloTabela.th} text-right`}>
                       <span className="sr-only">{t("colunaAcoes")}</span>
                     </th>
@@ -105,6 +133,9 @@ async function Painel({ consulta }: { consulta: Promise<Record<string, string | 
                         ) : (
                           <Etiqueta tom="neutra">{t("doisFatoresNaoConfigurado")}</Etiqueta>
                         )}
+                      </td>
+                      <td className={estiloTabela.td}>
+                        <SituacaoDosTermos aceite={termos.aceites.get(u.id)} exigido={termos.exigido} />
                       </td>
                       <td className={`${estiloTabela.td} text-right`}>
                         <Link

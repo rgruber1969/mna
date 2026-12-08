@@ -27,6 +27,7 @@ async function Detalhe({ id }: { id: Promise<string> }) {
   const dominio = process.env.APP_DOMINIO ?? "localhost:3000";
   const t = await getTranslations("console.tenant");
   const formatar = await getFormatter();
+  const tt = await getTranslations("termos.console");
 
   return (
     <EstruturaDoConsole usuario={acesso.usuario}>
@@ -42,7 +43,12 @@ async function Detalhe({ id }: { id: Promise<string> }) {
               {ten.slug}.{dominio}
             </dd>
             <dt className="text-muted">{t("administradores")}</dt>
-            <dd className="text-text mb-4">{ten.administradores}</dd>
+            <dd className="text-text mb-4">
+              {ten.administradores}
+              <Link href={`/tenants/${ten.id}/usuarios`} className="text-primary ml-3">
+                {tt("ver")}
+              </Link>
+            </dd>
             <dt className="text-muted">{t("situacao")}</dt>
             <dd className="mb-4">
               {ten.suspensoEm ? (

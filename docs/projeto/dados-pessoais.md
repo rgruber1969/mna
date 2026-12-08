@@ -16,6 +16,7 @@ novo com dado pessoal é registrado aqui no mesmo commit.
 |---|---|---|---|---|
 | Usuários | Nome, e-mail, telefone | Pessoal | Contrato | E-mail usado no login e nos convites |
 | Usuários | CPF | **Sensível** | Contrato | |
+| Usuários | Aceite dos termos de uso: nome e e-mail no momento do aceite, endereço IP, navegador (user agent, até 500 caracteres), idioma, endereço do tenant, sessão, data e hora, versão e hash do texto | Pessoal | Legítimo interesse (prova do aceite) e obrigação de demonstrar conformidade (LGPD, art. 6º, X) | Tabela `aceite_de_termos` (2026-12-08), imutável (a aplicação só insere e lê); vista pelos administradores do tenant (lista de usuários) e pelo console (usuários do tenant, consulta auditada); a auditoria guarda só versão e hash, sem IP nem navegador; apagada com a conta ou o tenant |
 | Usuários | Endereço IP e navegador da sessão | Pessoal | Legítimo interesse (segurança) | Tabela `sessao`; apagados quando a sessão termina |
 | Quem tenta entrar ou usa a API | Hash (SHA-256) do e-mail, do IP e da credencial, com contagem por janela | Pessoal (pseudonimizado) | Legítimo interesse (segurança: limite de tentativas) | Tabela `limite_de_uso` (2026-12-01); nunca o e-mail, o IP ou a chave em claro; janelas com mais de 2 dias são apagadas aos poucos pela própria aplicação |
 | Usuários | Passkeys: chave pública e nome dado ao aparelho | Pessoal | Contrato | Tabela `chave_de_acesso`; a chave privada nunca sai do aparelho |

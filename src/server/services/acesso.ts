@@ -3,6 +3,7 @@ import { and, desc, eq, isNull } from "drizzle-orm";
 import { auth, SESSAO_DURACAO_MAXIMA_S } from "@/server/auth/auth";
 import { banco, comTenant } from "@/server/db/cliente";
 import {
+  aceiteDeTermos,
   chaveApi,
   chaveDeAcesso,
   eventoAuditoria,
@@ -15,6 +16,7 @@ import {
 import { resolverArea } from "@/server/enderecos";
 import { exigidosPorPerfil } from "./exigencia-2fa";
 import { foraDaRede } from "./rede-do-escritorio";
+import { termosExigidos, VERSAO_DOS_TERMOS } from "@/config/termos";
 import { enderecoDaFoto } from "./foto-da-conta";
 import { enderecoDaImagem } from "@/config/marca";
 import { entradaDeDesenvolvimentoLigada, hostLocal } from "@/server/auth/entrada-de-desenvolvimento";
@@ -73,6 +75,8 @@ export type Acesso =
        * Guarda o endereço visto (para a tela de aviso); nada do tenant pode ser usado.
        */
       foraDaRede?: { ip: string | null };
+      /** Ainda não aceitou a versão atual dos termos de uso (src/config/termos.ts). */
+      termosPendentes?: true;
       sessaoId: string;
       segundoFatorNaSessao: boolean;
     };
@@ -312,7 +316,8 @@ export async function obterAcesso(headers: Headers): Promise<Acesso | null> {
       .from(vinculoTenant)
       .where(and(eq(vinculoTenant.usuarioId, u.id), eq(vinculoTenant.situacao, "ativo")));
     const porPerfil = vinculos.length > 0 && (await exigidosPorPerfil(tx, [u.id])).has(u.id);
-    return vinculos.map((x) => ({ ...x, porPerfil }));
+    const termosPendentes = vinculos.length > 0 && !(await aceitouTermos(tx, u.id));
+    return vinculos.map((x) => ({ ...x, porPerfil, termosPendentes }));
   });
   if (!v) {
     await revogarSessao(s.id);
@@ -330,7 +335,22 @@ export async function obterAcesso(headers: Headers): Promise<Acesso | null> {
     ...((await foraDaRede(t!.id, u.id, ipDoPedido(headers)))
       ? { foraDaRede: { ip: ipDoPedido(headers) } }
       : {}),
+    ...(v.termosPendentes ? { termosPendentes: true as const } : {}),
   };
+}
+
+/** A pessoa já aceitou a versão atual dos termos neste tenant? (na transação do tenant). */
+export async function aceitouTermos(
+  tx: Parameters<Parameters<typeof comTenant>[1]>[0],
+  usuarioId: string,
+): Promise<boolean> {
+  if (!termosExigidos()) return true;
+  const [a] = await tx
+    .select({ id: aceiteDeTermos.id })
+    .from(aceiteDeTermos)
+    .where(and(eq(aceiteDeTermos.usuarioId, usuarioId), eq(aceiteDeTermos.versao, VERSAO_DOS_TERMOS)))
+    .limit(1);
+  return Boolean(a);
 }
 
 /**
@@ -346,7 +366,12 @@ export function pendenciaDeDoisFatores(acesso: Acesso): "configurar" | "reentrar
 
 /** Acesso de tenant em dia com a exigência de 2FA. Toda operação de tenant passa por aqui. */
 export function exigirTenant(acesso: Acesso | null): AcessoTenant {
-  if (acesso?.area !== "tenant" || pendenciaDeDoisFatores(acesso) || acesso.foraDaRede)
+  if (
+    acesso?.area !== "tenant" ||
+    pendenciaDeDoisFatores(acesso) ||
+    acesso.foraDaRede ||
+    acesso.termosPendentes
+  )
     throw new AcessoNegado();
   return acesso;
 }

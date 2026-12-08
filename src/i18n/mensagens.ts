@@ -38,6 +38,7 @@ export const AREAS = [
   "titulares",
   "confirmacao",
   "ia",
+  "termos",
 ] as const;
 
 export type Mensagens = Record<string, unknown>;

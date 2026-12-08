@@ -1,0 +1,83 @@
+{
+  "termos": {
+    "texto": {
+      "titulo": "Termos de uso",
+      "secoes": [
+        {
+          "titulo": "1. O que é este ambiente",
+          "paragrafos": [
+            "Este é o ambiente de {tenant} no {produto}, sistema de gestão de processos de fusões e aquisições, usado na versão restrita, anterior à versão comercial. O uso pela sua empresa ou escritório é regido pelo contrato ou termo assinado entre as partes; estes termos tratam do seu uso pessoal."
+          ]
+        },
+        {
+          "titulo": "2. Seu acesso",
+          "paragrafos": [
+            "O acesso é pessoal e intransferível. Não compartilhe a senha, o aparelho da verificação em duas etapas nem os links recebidos por e-mail.",
+            "Avise o administrador do ambiente, no mesmo dia, se suspeitar de uso indevido da sua conta."
+          ]
+        },
+        {
+          "titulo": "3. Confidencialidade",
+          "paragrafos": [
+            "Todas as informações dos processos (documentos, números, nomes de empresas e pessoas) são confidenciais. Use-as só para o processo em que você trabalha, não as divulgue a terceiros e baixe apenas o necessário.",
+            "Visualizações, downloads e alterações ficam registrados na auditoria do ambiente."
+          ]
+        },
+        {
+          "titulo": "4. Dados pessoais",
+          "paragrafos": [
+            "Seus dados de cadastro e os dados pessoais que você incluir são tratados só para prestar o serviço, conforme a Lei Geral de Proteção de Dados (LGPD). Dados sensíveis, como CPF e RG, são guardados criptografados.",
+            "Para segurança e prova, registramos seus acessos e este aceite: data, hora, endereço IP, navegador e a versão destes termos. Pedidos sobre os seus dados podem ser feitos ao administrador do ambiente."
+          ]
+        },
+        {
+          "titulo": "5. Inteligência artificial",
+          "paragrafos": [
+            "As perguntas ao sistema são respondidas primeiro por um motor local, sem enviar nada para fora. Só quando você pede \"Melhorar a resposta com IA\" a pergunta segue para um provedor externo de IA, com CPF, CNPJ, e-mail e telefone mascarados e nomes trocados por apelidos; documentos nunca são enviados."
+          ]
+        },
+        {
+          "titulo": "6. Versão restrita",
+          "paragrafos": [
+            "Por ser uma versão anterior à comercial, o sistema pode ter falhas, pausas e mudanças sem aviso. Mantenha cópia dos documentos importantes fora dele."
+          ]
+        },
+        {
+          "titulo": "7. Mudanças nestes termos",
+          "paragrafos": [
+            "Quando estes termos mudarem, você verá a nova versão e precisará aceitá-la no próximo acesso."
+          ]
+        }
+      ]
+    },
+    "tela": {
+      "sobre": "Primeiro acesso",
+      "intro": "Antes de usar o ambiente de {tenant}, leia e aceite os termos de uso (versão de {versao}).",
+      "concordo": "Li e aceito os termos de uso.",
+      "aceitar": "Aceitar e continuar",
+      "aceitando": "Registrando…",
+      "registro": "Registramos a data, a hora, o endereço IP e o navegador deste aceite.",
+      "erros": {
+        "marque": "Marque a caixa para aceitar os termos."
+      }
+    },
+    "situacao": {
+      "coluna": "Termos",
+      "aceito": "Aceito em {data}",
+      "pendente": "Pendente",
+      "naoExigido": "Não exigido"
+    },
+    "console": {
+      "titulo": "Usuários e aceite dos termos",
+      "sobre": "Usuários do tenant",
+      "intro": "Pessoas com vínculo ativo e o aceite dos termos de uso da versão atual ({versao}). A consulta fica registrada na auditoria do tenant.",
+      "colunaNome": "Pessoa",
+      "colunaAceite": "Aceite",
+      "colunaOrigem": "IP e navegador",
+      "administrador": "Administrador",
+      "nenhum": "Nenhum usuário ativo.",
+      "ver": "Usuários e aceite dos termos",
+      "voltar": "Voltar ao tenant"
+    }
+  }
+}

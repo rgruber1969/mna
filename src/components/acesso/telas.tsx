@@ -7,6 +7,8 @@ import { Suspense, type ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import { useTranslations } from "next-intl";
 import { produto } from "@/config/produto";
+import { textoDosTermos, VERSAO_DOS_TERMOS } from "@/config/termos";
+import { FormAceitarTermos } from "./aceite-dos-termos";
 import { obterAcesso, pendenciaDeDoisFatores, type Acesso } from "@/server/services/acesso";
 import { obterConvite } from "@/server/services/convites";
 import { Cartao, Carregando, Moldura, Titulo } from "@/components/ui/basicos";
@@ -217,7 +219,45 @@ export function portaoDeDoisFatores(acesso: Acesso) {
   if (acesso.area === "tenant" && acesso.foraDaRede) return <ForaDaRede acesso={acesso} />;
   const pendencia = pendenciaDeDoisFatores(acesso);
   if (pendencia === "configurar") redirect("/configurar-2fa");
-  return pendencia === "reentrar" ? <ExigeSegundoFator /> : null;
+  if (pendencia === "reentrar") return <ExigeSegundoFator />;
+  // Termos de uso: depois do 2FA em dia (o aceite já sai de uma sessão segura).
+  if (acesso.area === "tenant" && acesso.termosPendentes) return <AceiteDosTermos acesso={acesso} />;
+  return null;
+}
+
+/** Primeiro acesso: os termos de uso por inteiro, a caixa "Li e aceito" e Sair. */
+async function AceiteDosTermos({ acesso }: { acesso: Extract<Acesso, { area: "tenant" }> }) {
+  const t = await getTranslations("termos.tela");
+  const texto = textoDosTermos(acesso.tenant.nomeExibido);
+  const versao = VERSAO_DOS_TERMOS.split("-").reverse().join("/");
+  return (
+    <Moldura>
+      <Cartao largura="max-w-2xl">
+        <Titulo sobre={t("sobre")}>{texto.titulo}</Titulo>
+        <p className="text-muted mb-4 text-sm">{t("intro", { tenant: acesso.tenant.nomeExibido, versao })}</p>
+        <div
+          className="border-border bg-surface mb-6 max-h-[50vh] overflow-y-auto rounded-md border p-4 text-sm"
+          tabIndex={0}
+          aria-label={texto.titulo}
+        >
+          {texto.secoes.map((secao) => (
+            <section key={secao.titulo} className="mb-4 last:mb-0">
+              <h2 className="text-text mb-1 font-semibold">{secao.titulo}</h2>
+              {secao.paragrafos.map((paragrafo) => (
+                <p key={paragrafo} className="text-text mb-2 leading-relaxed last:mb-0">
+                  {paragrafo}
+                </p>
+              ))}
+            </section>
+          ))}
+        </div>
+        <FormAceitarTermos />
+        <div className="mt-4 text-sm">
+          <FormSair />
+        </div>
+      </Cartao>
+    </Moldura>
+  );
 }
 
 async function ConteudoConfigurar2fa() {

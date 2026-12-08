@@ -2815,3 +2815,37 @@ export const remetenteDoTenant = pgTable(
   },
   (t) => [uniqueIndex("remetente_do_tenant_uq").on(t.tenantId), isolamento()],
 ).enableRLS();
+
+/**
+ * Aceite dos termos de uso (v0, 2026-12-08): um registro por pessoa, tenant e
+ * versão dos termos, com o máximo de contexto para servir de prova (quando,
+ * de onde, com qual navegador, qual texto). Imutável: a aplicação só insere
+ * e lê. IP, navegador e e-mail são dados pessoais (inventário em
+ * docs/projeto/dados-pessoais.md); nunca em log.
+ */
+export const aceiteDeTermos = pgTable(
+  "aceite_de_termos",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: doTenant(),
+    usuarioId: uuid("usuario_id")
+      .notNull()
+      .references(() => usuario.id, { onDelete: "cascade" }),
+    /** Versão dos termos aceita (src/config/termos.ts). */
+    versao: text("versao").notNull(),
+    /** SHA-256 do texto exibido, para provar qual texto foi aceito. */
+    hashDoTexto: text("hash_do_texto").notNull(),
+    /** E-mail da conta no momento do aceite (a conta pode mudar depois). */
+    email: text("email").notNull(),
+    nome: text("nome").notNull(),
+    ip: text("ip"),
+    /** Navegador (user agent), limitado a 500 caracteres. */
+    navegador: text("navegador"),
+    idioma: text("idioma"),
+    /** Endereço em que aceitou (ex.: drw.mna.rgruber.com.br). */
+    endereco: text("endereco"),
+    sessaoId: text("sessao_id"),
+    aceitoEm: timestamp("aceito_em", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("aceite_de_termos_uq").on(t.tenantId, t.usuarioId, t.versao), isolamento()],
+).enableRLS();

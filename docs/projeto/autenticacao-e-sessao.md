@@ -268,6 +268,28 @@ Só para agilizar testes locais: entrar informando apenas o e-mail.
 * Valem as demais regras: vínculo ativo, tenant não suspenso, papel do
   console.
 
+## Aceite dos termos de uso (construído em 2026-12-08, para a v0)
+
+* No primeiro acesso a cada tenant, **depois de entrar e do 2FA em dia**,
+  a pessoa vê os termos de uso inteiros, marca "Li e aceito" e clica em
+  "Aceitar e continuar"; até aceitar, nenhuma tela, ação, API por sessão ou
+  token do MCP do tenant funciona (só Sair). Chaves de API de usuários de
+  serviço não pedem aceite (quem cria a chave é o administrador, que aceitou).
+* Texto em `src/i18n/mensagens/pt-BR/termos.json`; versão em
+  `src/config/termos.ts`. Mudou o texto: subir a versão, e todos aceitam de
+  novo no próximo acesso.
+* Ligado por ambiente: `TERMOS_DE_USO=exigir` ou `nao`; sem a variável,
+  exigido só em produção.
+* Prova: tabela `aceite_de_termos` (imutável) com tenant, pessoa, nome e
+  e-mail do momento, data e hora, IP, navegador, idioma, endereço, sessão,
+  versão e hash SHA-256 do texto exibido; evento de auditoria
+  "termos.aceitos" com versão e hash (sem IP). Visível na lista de usuários
+  do tenant (coluna Termos; IP e navegador ao passar o mouse) e no console
+  (tenant → "Usuários e aceite dos termos", consulta auditada).
+* O termo assinado entre as empresas (minuta em
+  `docs/projeto/juridico/termo-versao-restrita-v0.md`) é separado deste
+  aceite individual.
+
 ## Sessão
 
 * **Duração máxima:** 8 horas; depois, novo login.
