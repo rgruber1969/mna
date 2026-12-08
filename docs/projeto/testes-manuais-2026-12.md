@@ -61,13 +61,15 @@ Dois compradores fictícios de compradoras diferentes (A e B) no mesmo negócio 
 - [ ] E-book: ao liberar, o vendedor escolhe as compradoras ("Todas" como atalho); compradora não liberada não vê a versão.
 - [ ] Documento "Todos os participantes" enviado por A: só a equipe de A e o vendedor veem.
 - [ ] "Quem vê" e assinaturas não mostram pessoas de outra compradora.
-- [ ] **Liberação ao lado comprador (dupla checagem):**
-  - [ ] em **Usuários e acesso → (usuário) → Liberação ao lado comprador**, marcar um aprovador (pede "Confirme que é você");
+- [ ] **Liberação ao lado comprador (alçada dupla e simples):**
+  - [ ] em **Usuários e acesso → (usuário) → Liberação ao lado comprador**, o "?" explica as regras; "Marcar alçada dupla" num aprovador (pede "Confirme que é você");
   - [ ] o vendedor envia um documento liberado a A: o vendedor vê "Aguardando aprovação para o lado comprador"; A não vê; o aprovador recebe o aviso no sino;
   - [ ] quem pediu não tem os botões; o aprovador aprova: A passa a ver e recebe o aviso; quem pediu recebe "aprovada";
   - [ ] incluir B em "Alterar quem vê" abre novo pedido (B só vê depois de aprovado); tirar A tira o acesso na hora;
   - [ ] **Recusar** (botão ao lado de "Aguardando aprovação", na coluna da versão): o comprador continua sem ver; a lista "quem vê" não muda; quem pediu recebe "recusada";
   - [ ] imagem ou PDF escaneado: "Aprovar" espera a leitura (OCR) terminar;
+  - [ ] **alçada simples:** marcar "alçada simples" em quem envia; o documento que ele libera a A aparece para A na hora, sem pedido pendente; na auditoria, pedido e aprovação pela mesma pessoa;
+  - [ ] o "?" ao lado de "Quem vê" (envio e "Alterar quem vê") e ao lado de "Aguardando aprovação" mostra as mesmas regras;
   - [ ] na auditoria e no histórico do negócio (só o lado vendedor vê): pedido, aprovação, recusa; na auditoria, a marcação de aprovador.
 
 ## 7. Data room e anonimização

@@ -65,6 +65,7 @@ export function RevisaoDeAnonimizacao({
       ) : (
         <div className="space-y-4 text-sm">
           <p className="text-text">{t("explicacao", { titulo: revisao.titulo })}</p>
+          <p className="text-muted text-xs">{t("avisoDaDecisao")}</p>
           {erro && <Aviso>{erro}</Aviso>}
           {revisao.clientes.length > 0 && (
             <div>

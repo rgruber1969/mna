@@ -227,6 +227,7 @@ function EscolhaDeAcesso({
   mudar: (e: Escolha) => void;
 }) {
   const t = useTranslations("documentos");
+  const tl = useTranslations("documentos.liberacao");
   const alternar = (campo: "perfis" | "usuarios", id: string) => {
     const n = new Set(escolha[campo]);
     if (n.has(id)) n.delete(id);
@@ -252,7 +253,10 @@ function EscolhaDeAcesso({
   );
   return (
     <fieldset className="mt-4">
-      <legend className="text-text text-sm font-medium">{t("quemVe")}</legend>
+      <legend className="text-text flex items-center gap-2 text-sm font-medium">
+        {t("quemVe")}
+        <Ajuda texto={tl("ajuda")} />
+      </legend>
       <p className="text-muted mb-1 text-xs">{t("quemVeAjuda")}</p>
       <label className="text-text mb-2 flex items-center gap-2 text-sm font-medium">
         <input
@@ -1386,8 +1390,15 @@ function LiberacaoAoComprador({ versao }: { versao: Versao }) {
   };
   return (
     <span className="block whitespace-normal">
-      <span className={versao.liberacao === "recusada" ? "text-danger block" : "text-warning block"}>
+      <span
+        className={
+          versao.liberacao === "recusada"
+            ? "text-danger flex items-center gap-1"
+            : "text-warning flex items-center gap-1"
+        }
+      >
         {t(versao.liberacao)}
+        <Ajuda texto={t("ajuda")} />
       </span>
       {versao.podeDecidirLiberacao && (
         <span className="flex gap-3">

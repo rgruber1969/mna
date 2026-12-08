@@ -159,7 +159,7 @@ const pedido = { pagina: 1, porPagina: 25, ordem: "numero" as const, direcao: "a
 /** Dupla checagem (2026-12-07): o administrador do teste aprova a liberação ao lado comprador. */
 async function aprovarLiberacao(versaoId: string) {
   await dono.query(
-    `update vinculo_tenant set aprova_liberacao = true, administrador = true where tenant_id = $1 and usuario_id = $2`,
+    `update vinculo_tenant set alcada_liberacao = 'dupla', administrador = true where tenant_id = $1 and usuario_id = $2`,
     [tenantId, contas.admin],
   );
   const { decidirLiberacao } = await import("./liberacao-ao-comprador");

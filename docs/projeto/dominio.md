@@ -827,14 +827,23 @@ Etapas padrão:
   negócio. O e-mail sai agrupado por pessoa e negócio, só com a quantidade
   e sem o nome dos documentos, se o aviso não foi lido em 10 minutos
   (tarefa a cada 15 minutos).
-* **Liberação ao lado comprador com dupla checagem** (2026-12-07; adendo ao
-  ADR-0013): versão enviada pelo lado vendedor só aparece para alguém do
-  lado comprador (pessoa escolhida ou "Todos os participantes") depois que
-  **um aprovador** aprova. Aprovador = pessoa marcada individualmente em
-  Usuários e acesso ("Pode aprovar a liberação ao lado comprador"), além do
-  perfil; precisa ver o documento e ser do lado vendedor (ou administrador).
-  **Basta um**; quem pediu (quem enviou ou alterou a lista) não aprova o
-  próprio pedido. Regras:
+* **Liberação ao lado comprador com alçada dupla ou simples** (2026-12-07;
+  adendo ao ADR-0013): versão enviada pelo lado vendedor só aparece para
+  alguém do lado comprador (pessoa escolhida ou "Todos os participantes")
+  depois que **um aprovador** aprova. Aprovador = pessoa com **alçada**
+  marcada individualmente em Usuários e acesso, além do perfil; precisa ver
+  o documento e ser do lado vendedor (ou administrador). **Basta um.**
+  * **Alçada dupla** ("Liberação ao lado comprador - alçada dupla"): aprova
+    ou recusa pedidos de outras pessoas; o próprio pedido (de quem enviou ou
+    alterou a lista) precisa de outro aprovador.
+  * **Alçada simples** ("Liberação ao lado comprador - alçada simples"):
+    também libera sozinha os próprios pedidos: o pedido é aberto e aprovado
+    na hora (auditados os dois, com `alcada: "simples"`). Com OCR em
+    andamento, fica pendente e a pessoa aprova depois.
+  * A ajuda ("?") com estas regras fica na tela do usuário, ao lado de
+    "Quem vê" e ao lado de "Aguardando aprovação" no data room.
+
+  Regras:
   * O lado vendedor vê a versão na hora, com "Aguardando aprovação para o
     lado comprador"; os aprovadores que veem o documento recebem aviso no
     sino.
@@ -843,13 +852,15 @@ Etapas padrão:
     remover vale na hora.
   * Imagem ou PDF escaneado só pode ser aprovado depois que a leitura de
     texto (OCR) terminar, para o aviso de nomes de clientes chegar antes.
-  * Recusar mantém fechado ao lado comprador; para pedir de novo, altera-se
-    "quem vê".
+  * Recusar (botão ao lado de "Aguardando aprovação", na coluna da versão)
+    mantém fechado ao lado comprador e não muda a lista de quem vê; para
+    pedir de novo, altera-se "quem vê".
   * Depois da decisão, quem pediu e quem enviou recebem aviso no sino;
     aprovada, quem passou a ver recebe o aviso de documento novo.
   * Auditoria: pedido, aprovação e recusa (`documento.liberacao_*`) e a
-    marcação de aprovador (`usuario.aprova_liberacao.alterado`, com a
-    confirmação "Confirme que é você").
+    alçada (`usuario.alcada_liberacao.alterada`, com a confirmação
+    "Confirme que é você"). Pedido, aprovação e recusa também aparecem no
+    histórico do negócio, só para o lado vendedor e administradores.
   * A liberação do **e-book/OnePager** já é a escolha das compradoras por
     quem tem "E-book × liberar" e conta como aprovada. A aprovação do envio
     sem NDA em Pedidos inclui a compradora na lista e passa pela dupla

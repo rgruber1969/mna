@@ -220,3 +220,11 @@ Elementos:
   Consequência: a marcação individual é uma exceção ao "tudo vem do
   perfil", limitada a esta aprovação; o detalhe está em
   `docs/projeto/dominio.md` (Documentos).
+* Adendo (2026-12-07, mesmo dia): **alçada dupla ou simples.** A pedido do
+  responsável, a marcação de aprovador vira duas opções por usuário:
+  "Liberação ao lado comprador - alçada dupla" (a marcação anterior: aprova
+  pedidos de outras pessoas; o próprio pedido precisa de outro aprovador) e
+  "Liberação ao lado comprador - alçada simples" (também libera sozinha os
+  próprios pedidos, com aprovação automática auditada; com OCR em
+  andamento, a própria pessoa aprova depois). Quem era aprovador ficou com
+  alçada dupla. A regra 1 acima passa a valer só para a alçada dupla.

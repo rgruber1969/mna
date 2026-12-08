@@ -6,7 +6,7 @@ import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import {
-  aprovaLiberacaoAcao,
+  alcadaLiberacaoAcao,
   definirAdministradorAcao,
   exigirDoUsuarioAcao,
   redefinirDoisFatoresAcao,
@@ -22,7 +22,7 @@ import { FormPerfisDoUsuario, GradeDaMatriz } from "@/components/perfis/formular
 import { EstruturaDoTenant } from "@/components/acesso/cabecalho";
 import { portaoDeDoisFatores } from "@/components/acesso/telas";
 import { BotaoDeAcao } from "@/components/usuarios/formularios";
-import { Cartao, Titulo } from "@/components/ui/basicos";
+import { Ajuda, Cartao, Titulo } from "@/components/ui/basicos";
 
 /** Detalhe de um usuário do tenant: papel, exigência e recuperação do 2FA, revogação. */
 async function Detalhe({ id }: { id: Promise<string> }) {
@@ -39,6 +39,8 @@ async function Detalhe({ id }: { id: Promise<string> }) {
   const t = await getTranslations("administracao.usuarios");
   const d = await getTranslations("administracao.usuarios.detalhe");
   const formatar = await getFormatter();
+  const tl = await getTranslations("documentos.liberacao");
+  const alcada = u.alcadaLiberacao ?? "nenhuma";
   const campos = { id: u.id };
   // Regras somadas (autenticacao-e-sessao.md): mostra todas as que valem.
   const motivos = [
@@ -68,17 +70,34 @@ async function Detalhe({ id }: { id: Promise<string> }) {
             />
           </div>
 
-          <h2 className="text-text mb-2 text-sm font-semibold">{d("aprovacao")}</h2>
-          <p className="text-muted mb-2 text-sm">
-            {u.aprovaLiberacao ? d("aprovacaoSim") : d("aprovacaoNao")}
-          </p>
+          <h2 className="text-text mb-2 flex items-center gap-2 text-sm font-semibold">
+            {d("aprovacao")}
+            <Ajuda texto={tl("ajuda")} />
+          </h2>
+          <p className="text-muted mb-2 text-sm">{d(`alcada.${alcada}`)}</p>
           <p className="text-muted mb-2 text-xs">{d("aprovacaoExplica")}</p>
-          <div className="mb-6">
-            <BotaoDeAcao
-              acao={aprovaLiberacaoAcao}
-              campos={{ ...campos, valor: u.aprovaLiberacao ? "nao" : "sim" }}
-              rotulo={u.aprovaLiberacao ? d("aprovacaoRetirar") : d("aprovacaoMarcar")}
-            />
+          <div className="mb-6 flex flex-wrap gap-2">
+            {alcada !== "dupla" && (
+              <BotaoDeAcao
+                acao={alcadaLiberacaoAcao}
+                campos={{ ...campos, valor: "dupla" }}
+                rotulo={d("alcada.marcarDupla")}
+              />
+            )}
+            {alcada !== "simples" && (
+              <BotaoDeAcao
+                acao={alcadaLiberacaoAcao}
+                campos={{ ...campos, valor: "simples" }}
+                rotulo={d("alcada.marcarSimples")}
+              />
+            )}
+            {alcada !== "nenhuma" && (
+              <BotaoDeAcao
+                acao={alcadaLiberacaoAcao}
+                campos={{ ...campos, valor: "nenhuma" }}
+                rotulo={d("alcada.retirar")}
+              />
+            )}
           </div>
 
           <h2 className="text-text mb-2 text-sm font-semibold">{d("doisFatores")}</h2>

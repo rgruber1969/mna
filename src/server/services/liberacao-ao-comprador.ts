@@ -17,13 +17,17 @@ import { negocioFechado, nomeVisivel } from "./negocios";
 import { notificar } from "./notificacoes";
 
 /**
- * Liberação ao lado comprador com dupla checagem (pedido de 2026-12-07; adendo
- * ao ADR-0013). Uma versão do lado vendedor só aparece para alguém do lado
- * comprador depois que um aprovador aprova a lista de quem vê. Aprovador =
- * pessoa marcada individualmente em Usuários e acesso ("Pode aprovar a
- * liberação ao lado comprador"), do lado vendedor, que vê o documento e não
- * foi quem pediu. Basta um. Tudo vai para a auditoria.
+ * Liberação ao lado comprador (pedido de 2026-12-07; adendo ao ADR-0013). Uma
+ * versão do lado vendedor só aparece para alguém do lado comprador depois que
+ * a lista de quem vê é aprovada. Aprovador = pessoa com alçada marcada
+ * individualmente em Usuários e acesso, do lado vendedor (ou administrador),
+ * que vê o documento. Alçada dupla: aprova pedidos de outras pessoas (quem
+ * pediu não aprova o próprio). Alçada simples: também libera sozinha os
+ * próprios pedidos (aprovação automática, salvo OCR em andamento). Basta um.
+ * Tudo vai para a auditoria.
  */
+
+export type AlcadaDeLiberacao = "dupla" | "simples";
 
 type Liberacao = { todos: boolean; usuarios: string[] } | null;
 
@@ -89,7 +93,7 @@ export async function aprovadoresDaVersao(
       })
       .from(vinculoTenant)
       .innerJoin(usuario, eq(usuario.id, vinculoTenant.usuarioId))
-      .where(and(eq(vinculoTenant.situacao, "ativo"), eq(vinculoTenant.aprovaLiberacao, true))),
+      .where(and(eq(vinculoTenant.situacao, "ativo"), isNotNull(vinculoTenant.alcadaLiberacao))),
   );
   const r: string[] = [];
   for (const c of candidatos) {
@@ -136,6 +140,12 @@ export async function atualizarPedidoDeLiberacao(a: AcessoTenant, versaoId: stri
     versao: d.v.numero,
     todos: d.v.todos,
   });
+  // Alçada simples: quem pediu libera sozinho (se o OCR ainda roda, o pedido fica
+  // pendente e a própria pessoa, ou outro aprovador, aprova depois).
+  if ((await alcadaDeLiberacao(a)) === "simples") {
+    const r = await decidirLiberacao(a, versaoId, true);
+    if ("ok" in r) return;
+  }
   const aprovadores = await aprovadoresDaVersao(a, versaoId, new Set([a.usuario.id]));
   if (!aprovadores.length) return;
   await comTenant(a.tenant.id, async (tx) => {
@@ -157,7 +167,10 @@ export async function atualizarPedidoDeLiberacao(a: AcessoTenant, versaoId: stri
   });
 }
 
-/** Aprova ou recusa a liberação ao lado comprador. Basta um aprovador; quem pediu não aprova. */
+/**
+ * Aprova ou recusa a liberação ao lado comprador. Basta um aprovador; quem pediu
+ * só aprova o próprio pedido com alçada simples.
+ */
 export async function decidirLiberacao(
   acesso: Acesso | null,
   versaoId: string,
@@ -169,16 +182,11 @@ export async function decidirLiberacao(
     return { erro: "documentos.erros.naoEncontrado" };
   const fechado = await negocioFechado(a, x.dealId);
   if (fechado) return fechado;
-  const [vinculo] = await comTenant(a.tenant.id, (tx) =>
-    tx
-      .select({ aprova: vinculoTenant.aprovaLiberacao })
-      .from(vinculoTenant)
-      .where(and(eq(vinculoTenant.usuarioId, a.usuario.id), eq(vinculoTenant.situacao, "ativo"))),
-  );
-  if (!vinculo?.aprova) return { erro: "documentos.erros.liberacao.semPermissao" };
+  const alcada = await alcadaDeLiberacao(a);
+  if (!alcada) return { erro: "documentos.erros.liberacao.semPermissao" };
   if (x.v.liberacaoSituacao !== "pendente") return { erro: "documentos.erros.liberacao.naoPendente" };
-  if (x.v.liberacaoPedidaPor === a.usuario.id)
-    return { erro: "documentos.erros.liberacao.quemPediuNaoAprova" };
+  const proprioPedido = x.v.liberacaoPedidaPor === a.usuario.id;
+  if (proprioPedido && alcada !== "simples") return { erro: "documentos.erros.liberacao.quemPediuNaoAprova" };
   if (aprovar) {
     // Imagem ou escaneado: espera o OCR terminar (o aviso de nomes de clientes vem dele).
     const [ocr] = await comTenant(a.tenant.id, (tx) =>
@@ -217,6 +225,7 @@ export async function decidirLiberacao(
       versao: d.v.numero,
       todos: d.v.todos,
       pessoas: d.usuarios.length,
+      alcada: proprioPedido ? "simples" : "dupla",
     },
   );
   // Envolvidos: quem pediu e quem enviou a versão (menos quem decidiu).
@@ -244,13 +253,13 @@ export async function decidirLiberacao(
   return { ok: true };
 }
 
-/** A pessoa está marcada como aprovadora (para a tela do data room). */
-export async function aprovaLiberacao(a: AcessoTenant): Promise<boolean> {
+/** Alçada da pessoa na liberação ao lado comprador (null: não aprova). */
+export async function alcadaDeLiberacao(a: AcessoTenant): Promise<AlcadaDeLiberacao | null> {
   const [v] = await comTenant(a.tenant.id, (tx) =>
     tx
-      .select({ aprova: vinculoTenant.aprovaLiberacao })
+      .select({ alcada: vinculoTenant.alcadaLiberacao })
       .from(vinculoTenant)
       .where(and(eq(vinculoTenant.usuarioId, a.usuario.id), eq(vinculoTenant.situacao, "ativo"))),
   );
-  return Boolean(v?.aprova);
+  return v?.alcada ?? null;
 }
