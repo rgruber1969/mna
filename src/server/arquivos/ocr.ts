@@ -101,6 +101,20 @@ export function officeTemImagens(conteudo: Uint8Array): boolean {
   }
 }
 
+/**
+ * PDF com texto que também tem imagem de bom tamanho (ao menos 5% de alguma página, para
+ * não ler logos): vale passar pelo OCR (ex.: tabela colada como imagem).
+ */
+export async function pdfTemImagens(conteudo: Uint8Array): Promise<boolean> {
+  try {
+    const { inspectPages } = await import("unpdf");
+    const { pages } = await inspectPages(new Uint8Array(conteudo));
+    return pages.slice(0, LIMITE_DE_PAGINAS_OCR).some((p) => p.imageCount > 0 && p.imageCoverage >= 0.05);
+  } catch {
+    return false;
+  }
+}
+
 /** Imagens PNG, JPEG, WebP, TIFF e GIF guardadas no DOCX/PPTX, na ordem dos nomes; ícones pequenos ficam de fora. */
 async function imagensDoOffice(conteudo: Uint8Array, limite: number) {
   const zip = descompactarZip(conteudo, {

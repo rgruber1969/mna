@@ -157,7 +157,10 @@ Regras:
   PDF que já têm texto também passam pelo OCR quando têm imagens (ex.:
   tabela colada como imagem); o texto lido das imagens se soma ao do
   arquivo, na busca e no aviso de nomes de clientes. Imagens pequenas
-  (menos de 200 × 200 pixels, como logos e ícones) ficam de fora. Dentro do
+  (menos de 200 × 200 pixels, como logos e ícones) ficam de fora; o PDF
+  com texto só vai ao OCR se alguma imagem cobre ao menos 5% de uma página
+  (assim a aprovação da liberação ao lado comprador, que espera o OCR, não
+  atrasa em todo PDF). Dentro do
   Word e do PowerPoint, além de PNG, JPEG e WebP, o OCR lê TIFF e GIF;
   EMF/WMF (desenhos vetoriais) ainda não. Os Word e PowerPoint enviados
   antes ganham a leitura com `pnpm documentos:indexar`.
