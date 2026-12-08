@@ -8,7 +8,9 @@
       "sair": "Sair",
       "enviando": "Enviando...",
       "seguranca": "Segurança",
-      "verificacaoEmDuasEtapas": "Verificação em duas etapas"
+      "verificacaoEmDuasEtapas": "Verificação em duas etapas",
+      "bloqueioAjuda": "Por que bloqueou: foram mais de 5 senhas erradas seguidas em 15 minutos neste computador ou celular. É uma proteção contra quem tenta adivinhar a senha; enquanto dura, nem a senha certa entra por aqui.\n\nComo libera: sozinho, em no máximo cerca de 15 minutos. Não precisa de administrador.\n\nPara não esperar:\n• \"Esqueci minha senha\": troque a senha pelo link que chega por e-mail, neste mesmo computador ou celular; com a senha nova, a entrada é liberada na hora.\n• Ou entre sem a senha: passkey (rosto, digital ou PIN), Google ou Microsoft, ou o link de acesso por e-mail.\n• De outro endereço de internet (ex.: celular no 4G), a conta entra normalmente.",
+      "bloqueioComoLiberar": "Libera sozinho em até cerca de 15 minutos, sem administrador. Para não esperar, veja o \"?\"."
     },
     "entrada": {
       "tituloConsole": "Console do Administrador",

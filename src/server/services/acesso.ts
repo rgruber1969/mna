@@ -17,7 +17,13 @@ import { exigidosPorPerfil } from "./exigencia-2fa";
 import { enderecoDaFoto } from "./foto-da-conta";
 import { enderecoDaImagem } from "@/config/marca";
 import { entradaDeDesenvolvimentoLigada, hostLocal } from "@/server/auth/entrada-de-desenvolvimento";
-import { consumirLimite, devolverNoLimite, ipDoPedido, type RegraDeLimite } from "./limite-de-uso";
+import {
+  consumirLimite,
+  devolverNoLimite,
+  ipDoPedido,
+  zerarLimite,
+  type RegraDeLimite,
+} from "./limite-de-uso";
 
 /**
  * Acesso e sessão (ADR-0011, ADR-0019; docs/projeto/autenticacao-e-sessao.md).
@@ -458,6 +464,16 @@ export async function tentativaDeAcesso(
     if (!ja.bloqueado) await auditarBloqueio(motivo, headers, email).catch(() => undefined);
   }
   return { bloqueado: r.bloqueado, regras };
+}
+
+/**
+ * Senha trocada por "Esqueci minha senha" (quem trocou provou que recebe os
+ * e-mails da conta): apaga as falhas de senha da conta e deste endereço, e o
+ * bloqueio acaba na hora. A regra só por IP (password spraying) continua.
+ */
+export async function zerarFalhasDeSenha(headers: Headers, email: string): Promise<void> {
+  const regras = (await regrasDeAcesso("senha", headers, email)).filter((r) => r.partes[0] !== "senha:ip");
+  await zerarLimite(regras).catch(() => undefined);
 }
 
 /** A tentativa deu certo: não conta como falha. */

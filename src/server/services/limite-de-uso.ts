@@ -95,6 +95,14 @@ export async function devolverNoLimite(regras: RegraDeLimite[]): Promise<void> {
   await Promise.all(regras.map((r) => umaRegra(r, -1)));
 }
 
+/** Apaga as contagens das regras (janela atual e anterior): o bloqueio delas acaba na hora. */
+export async function zerarLimite(regras: RegraDeLimite[]): Promise<void> {
+  for (const regra of regras) {
+    const chave = hash(regra);
+    await executar(regra.tenantId, (tx) => tx.execute(sql`delete from limite_de_uso where chave = ${chave}`));
+  }
+}
+
 /**
  * IP do cliente. Na Vercel, `x-real-ip` e o primeiro item de
  * `x-forwarded-for` são definidos pelo próprio proxy (o cliente não consegue

@@ -16,7 +16,7 @@ Saíram desta versão, já aprovados: telas e textos, prévia de e-mail, a maior
   - [ ] **Google** (console.cloud.google.com): projeto; tela de consentimento tipo **Externo**, escopos básicos, publicada ("Em produção"); credencial "ID do cliente OAuth" tipo **Aplicativo da Web** com o endereço de retorno `http://exemplo.localhost:3000/api/auth/callback/google` (e o de cada escritório); copiar para `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET`;
   - [ ] **Microsoft** (entra.microsoft.com): "Registros de aplicativo → Novo registro", contas de qualquer diretório e pessoais, plataforma **Web** com `http://exemplo.localhost:3000/api/auth/callback/microsoft`; copiar o ID do aplicativo para `MICROSOFT_CLIENT_ID`, criar um segredo e copiar o **Valor** para `MICROSOFT_CLIENT_SECRET` (anotar o vencimento); `MICROSOFT_TENANT_ID` vazio;
   - [ ] pôr as variáveis no `.env` (local) ou na Vercel (demonstração) e reiniciar (`pnpm dev:reiniciar`).
-- [ ] **Senha errada:** na 6ª tentativa errada em 15 minutos aparece "Muitas tentativas seguidas. Aguarde alguns minutos", mesmo com a senha certa; de outro endereço (ex.: celular no 4G) a conta entra.
+- [ ] **Senha errada:** na 6ª tentativa errada em 15 minutos aparece "Muitas tentativas seguidas. Aguarde alguns minutos", mesmo com a senha certa; de outro endereço (ex.: celular no 4G) a conta entra. Junto do aviso aparece "Libera sozinho em até cerca de 15 minutos, sem administrador" com o "?"; "Esqueci minha senha" no mesmo computador, com a senha nova, entra na hora, sem esperar.
 - [ ] **"Confirme que é você":**
   - [ ] aparece ao excluir, baixar ZIP, ver dados sensíveis, salvar permissões, excluir perfil e atender titular;
   - [ ] aceita passkey, código do autenticador ou senha;
@@ -78,6 +78,7 @@ Dois compradores fictícios de compradoras diferentes (A e B) no mesmo negócio 
 - [ ] **Escaneado que cita cliente** de negócio anonimizado: quem enviou recebe o aviso no sino.
 - [ ] **Sigla de 2 letras:** em **Anonimização**, adicionar um cliente "KS" (ou com nome fantasia "KS"); num documento com "KS Fomento" e "ks" minúsculo, só o "KS" em maiúsculas vira o código.
 - [ ] **Erro ao adicionar** (ex.: razão social com 1 letra): a mensagem aparece logo acima da linha de inclusão.
+- [ ] **Lista de clientes paginada:** numa anonimização com mais de 25 clientes (ex.: importada de planilha), a lista mostra 25 por página, com "x–y de total", anterior/próxima e "Por página"; filtro e ordem valem para a lista toda.
 - [ ] **Envio para fora** (Negócio → Documentos → caixas das versões → "Enviar para fora"; ou Envios externos → "Novo envio"):
   - [ ] o pedido aguarda a aprovação de um coordenador do vendedor (aviso no sino);
   - [ ] aprovado, o destinatário recebe o link; a página `/e/...` pede o código de 6 dígitos enviado em outro e-mail;

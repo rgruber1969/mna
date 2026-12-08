@@ -19,6 +19,7 @@ import { Abas, PainelDeAba } from "@/components/ui/abas";
 import { Janela } from "@/components/ui/janela";
 import { Aviso, Titulo, estiloTabela } from "@/components/ui/basicos";
 import { BotaoDeIcone } from "@/components/ui/icone-de-acao";
+import { usePaginacao } from "@/components/ui/paginacao-local";
 import type { DetalheDaAnonimizacao as Detalhe, PreviaDaImportacao } from "@/server/services/anonimizacoes";
 
 /**
@@ -240,6 +241,8 @@ function Clientes({ detalhe }: { detalhe: Detalhe }) {
         .includes(f),
     );
   }, [detalhe.clientes, filtro, grupo, ordem]);
+  // Listas grandes (importadas de planilha): 25 por página, com o seletor "Por página".
+  const { atual: daPagina, controles } = usePaginacao(lista);
   const cabecalho = (campo: CampoDeOrdem, rotulo: string, dica?: string) => (
     <th
       className={estiloTabela.th}
@@ -344,7 +347,7 @@ function Clientes({ detalhe }: { detalhe: Detalhe }) {
                 </td>
               </tr>
             )}
-            {lista.map((c) =>
+            {daPagina.map((c) =>
               editando === c.id ? (
                 <tr key={c.id} className={estiloTabela.linha}>
                   <td className={`${estiloTabela.td} font-mono text-xs`}>{c.codigo}</td>
@@ -445,6 +448,7 @@ function Clientes({ detalhe }: { detalhe: Detalhe }) {
           </tbody>
         </table>
       </div>
+      {controles}
       <p className="text-muted mt-2 text-xs">
         {t("variacoesDica")} {t("grupoDica")}
       </p>

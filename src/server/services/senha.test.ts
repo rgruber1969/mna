@@ -88,4 +88,20 @@ describe("esqueci minha senha", () => {
     expect(await entrar({ email, senha: senhaNova }, host(slugA))).not.toHaveProperty("erro");
     expect(enviados.at(-1)?.para).toBe(email); // aviso de senha alterada
   });
+
+  it("trocar a senha pelo link acaba com o bloqueio por senhas erradas", async () => {
+    const daqui = new Headers({ host: `${slugA}.${dominio}`, "x-real-ip": `10.9.${sufixo.length}.7` });
+    for (let i = 0; i < 6; i++) await entrar({ email, senha: "errada-de-proposito" }, daqui);
+    expect(await entrar({ email, senha: senhaNova }, daqui)).toHaveProperty(
+      "erro",
+      "acesso.erros.muitasTentativas",
+    );
+    enviados.length = 0;
+    await pedirRedefinicaoDeSenha(email, daqui);
+    const outra = "senha-depois-do-bloqueio-3";
+    expect(await redefinirSenha(ultimoToken(), { senha: outra, confirmacao: outra }, daqui)).toEqual({
+      ok: true,
+    });
+    expect(await entrar({ email, senha: outra }, daqui)).not.toHaveProperty("erro");
+  });
 });
