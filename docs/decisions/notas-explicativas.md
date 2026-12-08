@@ -760,3 +760,22 @@ quem não distingue cores.
 * **Por que não o servidor de e-mail do escritório (SMTP):** seria preciso
   guardar a senha do e-mail dele, e a entrega e o registro do que saiu
   ficariam fora do nosso controle.
+
+## Lista de IPs do escritório (ADR-0033)
+
+* **Endereço IP:** o "número de telefone" de onde vem cada acesso à
+  internet. Um escritório com internet de IP fixo sai sempre pelo mesmo
+  número; a VPN do escritório faz quem está em casa sair por ele também.
+* **Faixa (`/prefixo`):** um bloco de números seguidos, como "todos os
+  ramais de 200 a 299". `203.0.113.0/24` cobre de 203.0.113.0 a
+  203.0.113.255. Quanto menor o número depois da barra, maior o bloco.
+* **IPv4 e IPv6:** dois formatos de endereço; o IPv6 é o mais novo e longo
+  (ex.: `2001:db8::1`). A lista aceita os dois.
+* **Por que por perfil:** a equipe interna tem perfis próprios; marcando o
+  perfil, todos que o recebem ficam presos à rede, sem lembrar de marcar
+  pessoa por pessoa. Compradores e assessores, com outros perfis, não são
+  afetados.
+* **Por que o IP pode ser forjado fora da hospedagem:** o endereço chega num
+  cabeçalho preenchido pelo proxy da hospedagem. Sem esse proxy, o próprio
+  cliente pode escrever qualquer número ali; por isso a lista é uma camada a
+  mais, não substitui senha e segundo fator.
