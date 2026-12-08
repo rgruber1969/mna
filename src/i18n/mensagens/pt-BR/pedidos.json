@@ -140,7 +140,8 @@
       "confirmarExcluir": "Excluir este item do pedido?",
       "conversa": "Conversa",
       "aguardandoAprovacao": "Aguardando aprovação do Coordenador (compradora sem NDA)",
-      "aprovarEnvio": "Aprovar envio"
+      "aprovarEnvio": "Aprovar envio",
+      "semNdaAjuda": "Documentos para compradora sem NDA:\n\n• Compradora sem NDA é a que, no funil do negócio, ainda não chegou a \"NDA assinado\" (nem a \"Proposta recebida\" ou \"Escolhida\").\n\n• No pedido dessa compradora só podem ser ligados documentos de categorias marcadas como \"Pode ir sem NDA\" (Configurações › Categorias de documentos).\n\n• A ligação fica \"Aguardando aprovação do Coordenador\": a compradora ainda não vê o documento.\n\n• Só o Coordenador do negócio (ou um administrador) do lado vendedor aprova, pelo botão \"Aprovar envio\".\n\n• Aprovado, as pessoas daquela compradora passam a ver a versão atual do documento. Se a versão depende da liberação ao lado comprador, vale também a regra da alçada (dupla ou simples).\n\n• Depois do NDA assinado, os documentos ligados não precisam dessa aprovação.\n\n• Ligação, pedido de aprovação e aprovação vão para a auditoria."
     },
     "painel": {
       "assunto": "Assunto",

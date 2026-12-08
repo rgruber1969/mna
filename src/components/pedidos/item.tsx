@@ -315,7 +315,9 @@ export function JanelaDoItem({
         {item && (
           <section className="border-border grid gap-4 border-t pt-4 sm:grid-cols-2">
             <div>
-              <span className={rotulo}>{t("documentos")}</span>
+              <span className={rotulo}>
+                {t("documentos")} <Ajuda texto={t("semNdaAjuda")} />
+              </span>
               {item.documentos.length === 0 ? (
                 <p className="text-muted text-sm">{t("documentosVazio")}</p>
               ) : (
@@ -327,7 +329,9 @@ export function JanelaDoItem({
                           {doc.titulo}
                         </a>
                         {doc.aguardandoAprovacao && (
-                          <span className="text-warning block text-xs">{t("aguardandoAprovacao")}</span>
+                          <span className="text-warning flex items-center gap-1 text-xs">
+                            {t("aguardandoAprovacao")} <Ajuda texto={t("semNdaAjuda")} />
+                          </span>
                         )}
                       </span>
                       {doc.aguardandoAprovacao && d.podeAprovarSemNda && (

@@ -1401,7 +1401,7 @@ function LiberacaoAoComprador({ versao }: { versao: Versao }) {
         <Ajuda texto={t("ajuda")} />
       </span>
       {versao.podeDecidirLiberacao && (
-        <span className="flex gap-3">
+        <span className="flex items-center gap-3">
           <button
             type="button"
             disabled={ocupado}
@@ -1418,6 +1418,7 @@ function LiberacaoAoComprador({ versao }: { versao: Versao }) {
           >
             {t("recusar")}
           </button>
+          <Ajuda texto={t("ajudaRecusar")} />
         </span>
       )}
       {erro && <span className="text-danger block">{erro}</span>}

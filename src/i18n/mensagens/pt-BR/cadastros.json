@@ -353,6 +353,7 @@
       "semTexto": "Não foi possível ler texto neste documento (mesmo com a leitura de imagem). Cadastre à mão ou envie uma versão mais nítida ou digital.",
       "viaOcr": "Este documento é uma imagem ou PDF escaneado e foi lido por reconhecimento de texto. A leitura pode errar letras e números: confira com atenção cada CNPJ, CPF e nome antes de cadastrar.",
       "viaOcrParcial": "Este documento é uma imagem ou PDF escaneado, lido por reconhecimento de texto, e só as primeiras páginas foram lidas. A leitura pode errar letras e números: confira tudo com atenção e complete à mão o que faltar.",
+      "ocrAjuda": "Leitura de imagem ou PDF escaneado (reconhecimento de texto, OCR):\n\n• Quando o arquivo não tem texto (foto, imagem ou PDF escaneado), o sistema reconhece as letras da imagem, no nosso próprio servidor.\n\n• Aqui, no cadastro por documento, são lidas só as 8 primeiras páginas, para você não esperar demais na tela. Se o arquivo tiver mais, aparece o aviso de leitura parcial: complete à mão o que estiver nas outras páginas.\n\n• No data room a leitura é feita em segundo plano e vai até 30 páginas; ela alimenta a busca e o aviso de clientes da anonimização.\n\n• O reconhecimento pode errar letras e números (principalmente CPF, RG e datas): confira tudo antes de confirmar. Nada é gravado sem a sua confirmação.",
       "nadaEncontrado": "Nenhum CNPJ ou CPF válido foi encontrado no documento.",
       "empresa": "Empresa {cnpj}",
       "jaCadastrada": "já cadastrada",
