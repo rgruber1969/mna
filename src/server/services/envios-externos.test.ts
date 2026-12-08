@@ -358,6 +358,11 @@ describe("aprovação", () => {
     );
     expect(avisos.rows.map((a) => a.usuario_id)).toContain(contas.gestor);
     expect(avisos.rows.map((a) => a.usuario_id)).not.toContain(contas.coord2);
+    // Também por e-mail, sem o nome do documento nem o destinatário.
+    const aoAprovador = emails.find((e) => e.assunto.includes("aguardando a sua aprovação"));
+    expect(aoAprovador).toBeDefined();
+    expect(aoAprovador!.texto).not.toContain("Contrato social");
+    expect(aoAprovador!.texto).not.toContain(destinatario);
     // Quem montou não decide; quem não é coordenador também não.
     expect(await aprovarEnvioExterno(acesso("coord2"), id)).toEqual({ erro: "envios.erros.proprioEnvio" });
     expect(await recusarEnvioExterno(acesso("coord2"), id)).toEqual({ erro: "envios.erros.proprioEnvio" });

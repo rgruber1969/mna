@@ -138,10 +138,10 @@ tudo o que não for só o lado vendedor.
       V1 em 2026-12-07, com as respostas às 14 perguntas do protótipo
       `docs/design/tour-guiado-v1.html`).
 - [ ] [Materiais] **Envio para fora, o que sobrou:** o envio por link com
-      prazo já cobre versões do data room, e-book e OnePager. Faltam o
-      **pedido de documentos** (planilha respondida) como item do envio e o
-      aviso por **e-mail** ao aprovador (hoje só o sino). O envio por anexo
-      no e-mail (alternativa B) não foi escolhido.
+      prazo já cobre versões do data room, e-book e OnePager, e o aprovador
+      já é avisado também por e-mail (2026-12-07). Falta o **pedido de
+      documentos** (planilha respondida) como item do envio. O envio por
+      anexo no e-mail (alternativa B) não foi escolhido.
 - [ ] [OCR, ADR-0029] **Anonimização de imagens e PDFs escaneados:** hoje o
       sistema só detecta nomes de clientes depois do OCR e avisa quem
       enviou; falta gerar a imagem anonimizada (tapar os nomes dentro da
