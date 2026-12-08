@@ -1,3 +1,4 @@
+import { marcacaoTrancariaQuemSalva } from "./rede-do-escritorio";
 import { notificar } from "./notificacoes";
 import { and, asc, count, eq, inArray, isNotNull } from "drizzle-orm";
 import { z } from "zod";
@@ -120,6 +121,7 @@ export type PerfilResumo = {
   camada: Camada;
   /** Perfil do tenant que exige 2FA de quem o tem. */
   exigeDoisFatores: boolean;
+  soRedeDoEscritorio: boolean;
   /** Usuários com este perfil no tenant (perfis de deal: participações, na 2ª entrega). */
   emUso: number;
   /** Quem tem o perfil (perfis do tenant), com a foto, para mostrar ao lado da quantidade. */
@@ -138,6 +140,7 @@ export async function listarPerfis(acesso: Acesso | null): Promise<PainelDePerfi
         descricao: perfil.descricao,
         camada: perfil.camada,
         exigeDoisFatores: perfil.exigeDoisFatores,
+        soRedeDoEscritorio: perfil.soRedeDoEscritorio,
       })
       .from(perfil)
       .orderBy(asc(perfil.camada), asc(perfil.nome));
@@ -179,6 +182,7 @@ async function perfilDoTenant(tx: Transacao, perfilId: string) {
       descricao: perfil.descricao,
       camada: perfil.camada,
       exigeDoisFatores: perfil.exigeDoisFatores,
+      soRedeDoEscritorio: perfil.soRedeDoEscritorio,
       matriz: perfil.matriz,
     })
     .from(perfil)
@@ -307,6 +311,35 @@ export async function definirExigenciaDoPerfil(
     return { ok: true };
   });
   if ("ok" in r) await auditar(a, "perfil.2fa.exigencia", "perfil", perfilId, { exige });
+  return r;
+}
+
+/**
+ * "Só entra pela rede do escritório" do perfil (só perfis do tenant; ADR-0033).
+ * Não deixa marcar um perfil que tiraria de dentro quem está marcando.
+ */
+export async function definirRedeDoPerfil(
+  acesso: Acesso | null,
+  perfilId: string,
+  soRede: boolean,
+  ip: string | null,
+): Promise<Resultado> {
+  const a = exigirAdministrador(acesso);
+  const confirmacao = await exigirConfirmacaoRecente(a);
+  if (confirmacao) return confirmacao;
+  const r = await comTenant(a.tenant.id, async (tx): Promise<Resultado> => {
+    const p = await perfilDoTenant(tx, perfilId);
+    if (!p) return { erro: "administracao.erros.perfilNaoEncontrado" };
+    if (p.camada !== "tenant") return { erro: "administracao.erros.redeSoTenant" };
+    if (soRede && (await marcacaoTrancariaQuemSalva(a, tx, p.id, ip)))
+      return { erro: "configuracoes.rede.erros.voceFicariaDeFora" };
+    await tx
+      .update(perfil)
+      .set({ soRedeDoEscritorio: soRede, atualizadoEm: new Date() })
+      .where(eq(perfil.id, p.id));
+    return { ok: true };
+  });
+  if ("ok" in r) await auditar(a, "perfil.rede_do_escritorio", "perfil", perfilId, { soRede });
   return r;
 }
 

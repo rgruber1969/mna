@@ -1,5 +1,6 @@
 import { getFormatter, getTranslations } from "next-intl/server";
 import { connection } from "next/server";
+import { BotaoLimparRede } from "@/components/cadastros/rede-do-escritorio";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
@@ -86,6 +87,10 @@ async function Detalhe({ id }: { id: Promise<string> }) {
             <Titulo sobre={t("edicaoSobre")}>{t("nomeTitulo")}</Titulo>
             <p className="text-muted mb-4 text-sm">{t("enderecoFixo")}</p>
             <FormRenomearTenant id={ten.id} nome={ten.nome} />
+          </Cartao>
+          <Cartao largura="max-w-sm">
+            <Titulo sobre={t("redeSobre")}>{t("redeTitulo")}</Titulo>
+            <BotaoLimparRede tenantId={ten.id} itens={ten.itensDaRede} />
           </Cartao>
           <Cartao largura="max-w-sm">
             <Titulo sobre={t("edicaoSobre")}>{t("retencaoTitulo")}</Titulo>

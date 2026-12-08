@@ -1,3 +1,5 @@
+import { foraDaRede } from "./rede-do-escritorio";
+import { ipDoPedido } from "./limite-de-uso";
 import { createHash } from "node:crypto";
 import { and, desc, eq, inArray, isNull, max } from "drizzle-orm";
 import { ESCOPO_MCP, PREFIXO_TOKEN_OAUTH } from "@/server/auth/auth";
@@ -282,6 +284,8 @@ export async function acessoPorTokenOAuth(headers: Headers): Promise<AcessoOAuth
   const exigeDoisFatores = v.administrador || t.exigeDoisFatoresDeTodos || v.porPerfil || v.exige;
   // Passou a ser obrigado e ainda não tem segundo fator: bloqueado, como nas telas.
   if (exigeDoisFatores && !doisFatoresAtivo) return null;
+  // Lista de IPs do escritório (ADR-0033): fora da rede, o token não vale.
+  if (await foraDaRede(t.id, usuarioId, ipDoPedido(headers))) return null;
   return {
     cliente: tk.cliente ?? "",
     acesso: {

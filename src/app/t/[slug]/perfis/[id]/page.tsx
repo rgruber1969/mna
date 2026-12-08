@@ -1,5 +1,6 @@
 import { EsqueletoDeTela } from "@/components/ui/esqueletos";
 import { getTranslations } from "next-intl/server";
+import { BotaoRedeDoPerfil } from "@/components/cadastros/rede-do-escritorio";
 import { connection } from "next/server";
 import Link from "next/link";
 import { headers } from "next/headers";
@@ -60,6 +61,12 @@ async function Detalhe({ id }: { id: Promise<string> }) {
                 campos={{ id: p.id, valor: p.exigeDoisFatores ? "nao" : "sim" }}
                 rotulo={p.exigeDoisFatores ? t("deixarDeExigir") : t("exigir")}
               />
+            </Cartao>
+          )}
+          {p.camada === "tenant" && (
+            <Cartao largura="max-w-sm">
+              <Titulo sobre={t("segurancaSobre")}>{t("redeDoEscritorio")}</Titulo>
+              <BotaoRedeDoPerfil perfilId={p.id} soRede={p.soRedeDoEscritorio} />
             </Cartao>
           )}
           {p.camada === "tenant" && (

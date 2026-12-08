@@ -14,6 +14,7 @@ import {
 } from "@/server/db/esquema";
 import { resolverArea } from "@/server/enderecos";
 import { exigidosPorPerfil } from "./exigencia-2fa";
+import { foraDaRede } from "./rede-do-escritorio";
 import { enderecoDaFoto } from "./foto-da-conta";
 import { enderecoDaImagem } from "@/config/marca";
 import { entradaDeDesenvolvimentoLigada, hostLocal } from "@/server/auth/entrada-de-desenvolvimento";
@@ -67,6 +68,11 @@ export type Acesso =
       administrador: boolean;
       /** 2FA exigido desta pessoa neste tenant (as regras se somam). */
       exigeDoisFatores: boolean;
+      /**
+       * Fora da rede do escritório (ADR-0033): perfil marcado e endereço fora da lista.
+       * Guarda o endereço visto (para a tela de aviso); nada do tenant pode ser usado.
+       */
+      foraDaRede?: { ip: string | null };
       sessaoId: string;
       segundoFatorNaSessao: boolean;
     };
@@ -238,7 +244,11 @@ export async function obterAcesso(headers: Headers): Promise<Acesso | null> {
   if (autorizacao?.startsWith(`Bearer ${PREFIXO_DA_CHAVE}`)) {
     if (area.tipo !== "tenant") return null;
     const t = await tenantPorSlug(area.slug);
-    return t ? acessoPorChave(t, autorizacao.slice("Bearer ".length)) : null;
+    const porChave = t ? await acessoPorChave(t, autorizacao.slice("Bearer ".length)) : null;
+    // Lista de IPs do escritório (ADR-0033): fora da rede, a chave não vale.
+    if (porChave && (await foraDaRede(porChave.tenant.id, porChave.usuario.id, ipDoPedido(headers))))
+      return null;
+    return porChave;
   }
 
   const atual = await auth.api.getSession({ headers });
@@ -317,6 +327,9 @@ export async function obterAcesso(headers: Headers): Promise<Acesso | null> {
     exigeDoisFatores: v.administrador || t!.exigeDoisFatoresDeTodos || v.porPerfil || v.exige,
     sessaoId: s.id,
     segundoFatorNaSessao,
+    ...((await foraDaRede(t!.id, u.id, ipDoPedido(headers)))
+      ? { foraDaRede: { ip: ipDoPedido(headers) } }
+      : {}),
   };
 }
 
@@ -333,7 +346,8 @@ export function pendenciaDeDoisFatores(acesso: Acesso): "configurar" | "reentrar
 
 /** Acesso de tenant em dia com a exigência de 2FA. Toda operação de tenant passa por aqui. */
 export function exigirTenant(acesso: Acesso | null): AcessoTenant {
-  if (acesso?.area !== "tenant" || pendenciaDeDoisFatores(acesso)) throw new AcessoNegado();
+  if (acesso?.area !== "tenant" || pendenciaDeDoisFatores(acesso) || acesso.foraDaRede)
+    throw new AcessoNegado();
   return acesso;
 }
 

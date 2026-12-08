@@ -18,6 +18,14 @@ Saíram desta versão, já aprovados: telas e textos, prévia de e-mail, a maior
   - [ ] pôr as variáveis no `.env` (local) ou na Vercel (demonstração) e reiniciar (`pnpm dev:reiniciar`).
 - [ ] **Senha errada:** na 6ª tentativa errada em 15 minutos aparece "Muitas tentativas seguidas. Aguarde alguns minutos", mesmo com a senha certa; de outro endereço (ex.: celular no 4G) a conta entra. Junto do aviso aparece "Libera sozinho em até cerca de 15 minutos, sem administrador" com o "?"; "Esqueci minha senha" no mesmo computador ou celular, com a senha nova, entra na hora, sem esperar (antes não pulava a espera). Passkey, Google, Microsoft e o link por e-mail nunca passam por esse bloqueio: com a senha bloqueada, entram normalmente.
 - [ ] **Tour guiado:** com um usuário que nunca entrou (ou do outro lado), o tour abre sozinho no painel: 7 passos no lado vendedor (painel, menu, Negócios, Documentos de um negócio, mensagens, busca, conta) e 6 no comprador; Voltar, Próximo e Pular tour; teclado (Enter ou →, ←, Esc); clicar fora não fecha. Concluído ou pulado, não volta a abrir; "Ver o tour de novo" em Minha conta (com a data do último) e o "?" da barra superior recomeçam do passo 1. No celular: cartão no rodapé e gaveta do menu aberta nos passos do menu. A auditoria mostra concluído, pulado e visto de novo.
+- [ ] **Rede do escritório (lista de IPs, ADR-0033):** administrador em **Configurações → Rede do escritório**:
+  - [ ] a tela mostra "Seu endereço agora" (no computador local, `::1` ou `127.0.0.1`), os perfis marcados e o "?" com as regras; "Incluir meu endereço atual" preenche a linha; endereço inválido (ex.: "escritorio" ou `0.0.0.0/0`) é recusado com a mensagem;
+  - [ ] em **Usuários e acesso → Perfis → (perfil de um usuário fictício)**, cartão "Rede do escritório" → "Só entra pela rede do escritório" (pede "Confirme que é você");
+  - [ ] com a lista só com um endereço que não é o seu (ex.: `203.0.113.10`), o usuário fictício desse perfil vê "Acesso só pela rede do escritório" com o endereço dele e o botão "Sair"; a chave de API dele também deixa de funcionar; com o endereço dele na lista, entra normalmente;
+  - [ ] usuário de outro perfil (não marcado) entra normalmente;
+  - [ ] marcar um perfil que você mesmo tem, ou salvar uma lista sem o seu endereço tendo perfil marcado, é recusado ("Assim você ficaria de fora");
+  - [ ] **console** → escritório → "Lista de IPs do escritório" mostra a quantidade e "Limpar a lista de IPs" libera todos;
+  - [ ] na auditoria: lista alterada (só a quantidade), perfil marcado, bloqueio fora da rede (uma vez por hora, sem o endereço) e lista limpa pela plataforma.
 - [ ] **"Confirme que é você":**
   - [ ] aparece ao excluir, baixar ZIP, ver dados sensíveis, salvar permissões, excluir perfil e atender titular;
   - [ ] aceita passkey, código do autenticador ou senha;

@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { headers } from "next/headers";
+import { registrarBloqueioPorRede } from "@/server/services/rede-do-escritorio";
 import { notFound, redirect } from "next/navigation";
 import Image from "next/image";
 import { Suspense, type ReactNode } from "react";
@@ -213,6 +214,7 @@ async function TokenDoLink({ token }: { token: Promise<string> }) {
  * senha ou link, pede para entrar de novo. Devolve null quando está tudo em dia.
  */
 export function portaoDeDoisFatores(acesso: Acesso) {
+  if (acesso.area === "tenant" && acesso.foraDaRede) return <ForaDaRede acesso={acesso} />;
   const pendencia = pendenciaDeDoisFatores(acesso);
   if (pendencia === "configurar") redirect("/configurar-2fa");
   return pendencia === "reentrar" ? <ExigeSegundoFator /> : null;
@@ -257,6 +259,26 @@ export function TelaConfigurar2fa() {
 }
 
 /** Aviso para quem precisa entrar de novo com dois fatores (ex.: só usou a senha). */
+/** Fora da rede do escritório (ADR-0033): aviso com o endereço da própria pessoa e "Sair". */
+async function ForaDaRede({ acesso }: { acesso: Extract<Acesso, { area: "tenant" }> }) {
+  await registrarBloqueioPorRede(acesso).catch(() => undefined);
+  const t = await getTranslations("acesso");
+  return (
+    <Moldura>
+      <Cartao>
+        <Titulo sobre={t("geral.seguranca")}>{t("foraDaRede.titulo")}</Titulo>
+        <p className="text-muted mb-3 text-sm">
+          {t("foraDaRede.texto", { tenant: acesso.tenant.nomeExibido })}
+        </p>
+        <p className="text-text mb-6 text-sm">
+          {t("foraDaRede.seuIp")} <strong>{acesso.foraDaRede?.ip ?? t("foraDaRede.desconhecido")}</strong>
+        </p>
+        <FormSair />
+      </Cartao>
+    </Moldura>
+  );
+}
+
 export function ExigeSegundoFator() {
   const t = useTranslations("acesso");
   return (

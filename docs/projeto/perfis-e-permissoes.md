@@ -59,6 +59,13 @@ determinam o acesso**, inclusive para advogados do próprio contratante.
   outras pessoas) ou **alçada simples** (também libera sozinha os próprios
   pedidos). Só administradores marcam, com "Confirme que é você". Regras em
   dominio.md › Documentos e no "?" da tela.
+* **Rede do escritório (2026-12-08, ADR-0033):** perfil do tenant pode ser
+  marcado **"Só entra pela rede do escritório"**. Com a lista de IPs
+  cadastrada em Configurações → Rede do escritório, quem tem um perfil
+  marcado só usa o tenant (telas, API e MCP) a partir desses endereços; sem
+  lista, nada muda. Só administradores alteram, com "Confirme que é você";
+  o sistema recusa lista ou marcação que tire de dentro quem salva; a
+  administração da plataforma limpa a lista pelo console.
 * **Granularidade:** cada item de menu × ações **ver, criar, editar, excluir
   e baixar** (quando aplicável).
 * **Duas camadas de perfil:** perfil no tenant (cadastros, configurações,

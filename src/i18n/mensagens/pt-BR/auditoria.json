@@ -196,7 +196,11 @@
       "cadastro_fonte_editada": "Documento da Fontes de documentos alterado",
       "cadastro_fonte_excluida": "Documento excluído da Fontes de documentos",
       "cadastro_prioridades_definidas": "Prioridades dos pedidos alteradas",
-      "assistente_pergunta": "Pergunta ao sistema"
+      "assistente_pergunta": "Pergunta ao sistema",
+      "acesso_fora_da_rede": "Acesso bloqueado fora da rede do escritório",
+      "tenant_rede_do_escritorio_alterada": "Lista de IPs do escritório alterada",
+      "tenant_rede_do_escritorio_limpa_pela_plataforma": "Lista de IPs do escritório limpa pela administração da plataforma",
+      "perfil_rede_do_escritorio": "Perfil: \"Só entra pela rede do escritório\" alterado"
     },
     "limpeza": {
       "titulo": "Limpeza da auditoria",

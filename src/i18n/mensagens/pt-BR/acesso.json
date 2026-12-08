@@ -229,6 +229,12 @@
       "revogar": "Revogar",
       "confirmarRevogar": "Revogar a conexão de {cliente}? O assistente perde o acesso na hora e precisará ser autorizado de novo.",
       "revogada": "Conexão revogada."
+    },
+    "foraDaRede": {
+      "titulo": "Acesso só pela rede do escritório",
+      "texto": "Seu perfil em {tenant} só pode usar o sistema a partir da rede do escritório (ou da VPN dele). Conecte-se à rede ou à VPN e entre de novo. Se você está na rede e ainda vê este aviso, fale com um administrador do escritório.",
+      "seuIp": "Seu endereço agora:",
+      "desconhecido": "não identificado"
     }
   }
 }
