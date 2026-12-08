@@ -614,7 +614,7 @@
     "abaEmails": "E-mails",
     "emails": {
       "titulo": "E-mails que o sistema envia",
-      "explicacao": "Todos os e-mails que saem do sistema, com a marca do escritório. \"Por uma pessoa\": alguém do escritório dispara, e a tela de envio tem o botão \"Ver prévia do e-mail\" antes de enviar. \"Automático\": o sistema envia sozinho (pedidos de acesso, prazos, resumos). A prévia aqui usa dados fictícios; nada é enviado.",
+      "explicacao": "Todos os e-mails que saem do sistema, com a marca do escritório. \"Por uma pessoa\": alguém do escritório dispara, e a tela de envio tem o botão \"Ver prévia do e-mail\" antes de enviar. \"Automático\": o sistema envia sozinho (pedidos de acesso, prazos, resumos). Em \"Personalizar\", o escritório escreve a introdução e a assinatura de cada e-mail. A prévia aqui usa dados fictícios; nada é enviado.",
       "colEmail": "E-mail",
       "colQuem": "Quem recebe",
       "colQuando": "Quando sai",
@@ -626,7 +626,8 @@
       "ver": "Ver prévia",
       "verDe": "Ver prévia de {nome}",
       "erros": {
-        "naoEncontrado": "Modelo de e-mail não encontrado."
+        "naoEncontrado": "Modelo de e-mail não encontrado.",
+        "textoLongo": "Texto longo demais: até 600 caracteres na introdução, 400 na assinatura e 8 linhas em cada."
       },
       "tipos": {
         "convite": {
@@ -728,6 +729,73 @@
           "nome": "Documentos novos disponíveis",
           "quem": "Cada pessoa que passou a ver um documento do negócio (não vai para quem enviou nem para quem mudou a lista de acesso).",
           "quando": "Até uns 25 minutos depois de o documento ficar disponível para a pessoa, agrupando os documentos do mesmo negócio num e-mail só; não vai se ela já viu o aviso no sino."
+        }
+      },
+      "abaModelos": "Modelos",
+      "abaEnvio": "Envio e remetente",
+      "ajudaModelos": "O escritório pode acrescentar, em cada e-mail, uma introdução (logo depois do \"Olá\") e uma assinatura (no fim). O assunto, o texto principal, o botão, o link e os códigos continuam fixos: assim nenhum e-mail perde o link nem passa a mostrar dados que não devia.\n\nSó texto, sem formatação; as quebras de linha são mantidas. Não escreva dados pessoais nem sigilosos: o mesmo texto vai para todos que recebem aquele e-mail.\n\nDeixe os dois em branco (ou use \"Voltar ao padrão\") para o e-mail sair como o sistema escreve.",
+      "personalizado": "Personalizado",
+      "personalizar": "Personalizar",
+      "editor": {
+        "explicacao": "A introdução entra logo depois da saudação; a assinatura, no fim. O restante do e-mail continua igual. Use \"Ver prévia\" para conferir antes de salvar.",
+        "introducao": "Introdução",
+        "introducaoDica": "Ex.: \"Seguem as informações do nosso escritório sobre o andamento do processo.\"",
+        "assinatura": "Assinatura",
+        "assinaturaDica": "Ex.: \"Atenciosamente,\" e, na linha de baixo, o nome do escritório e o telefone.",
+        "contador": "{n} de {max} caracteres",
+        "salvar": "Salvar",
+        "previa": "Ver prévia",
+        "voltarAoPadrao": "Voltar ao padrão",
+        "confirmarPadrao": "Apagar a introdução e a assinatura deste e-mail? Ele volta a sair como o sistema escreve.",
+        "fechar": "Fechar"
+      },
+      "envio": {
+        "titulo": "Serviço de envio",
+        "servico": "Os e-mails saem pelo serviço da plataforma ({servico}), não pelo servidor de e-mail do escritório. Isso garante a entrega e o registro de tudo o que sai.",
+        "servicos": {
+          "mailpit": "Mailpit, só no computador local: nada sai da máquina",
+          "resend": "Resend, no ambiente de demonstração",
+          "ses": "Amazon SES, em São Paulo"
+        },
+        "remetenteAtual": "Remetente atual:",
+        "nomeDoEscritorio": "Nome do escritório",
+        "proprioTitulo": "Remetente com o domínio do escritório",
+        "proprioExplica": "Os e-mails podem sair com um endereço do próprio escritório (ex.: nao-responda@escritorio.com.br), ainda pelo serviço da plataforma. Para isso, o escritório publica no DNS do domínio os registros que aparecem abaixo. Até a verificação, os e-mails continuam saindo pelo remetente atual.",
+        "simulado": "Ambiente de teste: os registros abaixo são exemplos e a verificação é simulada (aceita na hora). Na produção, os registros vêm do serviço de envio.",
+        "endereco": "Endereço (antes do @)",
+        "dominio": "Domínio",
+        "nome": "Nome de exibição",
+        "configurar": "Configurar",
+        "atualizar": "Atualizar",
+        "remover": "Remover",
+        "confirmarRemover": "Remover o remetente próprio? Os e-mails voltam a sair pelo remetente da plataforma.",
+        "salvo": "Remetente salvo. Publique os registros no DNS do domínio e clique em \"Verificar agora\".",
+        "situacao": "Situação:",
+        "situacoes": {
+          "pendente": "aguardando os registros no DNS",
+          "verificado": "verificado (em uso)"
+        },
+        "registrosExplica": "Publique estes registros na zona de DNS de {dominio}. Os de assinatura (DKIM) são obrigatórios; o DMARC é recomendado se o domínio ainda não tiver um.",
+        "colTipo": "Tipo",
+        "colNome": "Nome (host)",
+        "colValor": "Valor (aponta para)",
+        "colFinalidade": "Para quê",
+        "finalidades": {
+          "dkim": "Assinatura (DKIM), obrigatório",
+          "dmarc": "Política (DMARC), recomendado"
+        },
+        "copiar": "Copiar",
+        "copiado": "Copiado",
+        "verificar": "Verificar agora",
+        "verificadoOk": "Domínio verificado. Os próximos e-mails já saem com o remetente do escritório.",
+        "aindaNao": "Os registros ainda não foram encontrados. A propagação do DNS costuma levar minutos, mas pode chegar a 72 horas; tente de novo mais tarde.",
+        "ajudaDns": "Como configurar o DNS do domínio do escritório:\n\n1. Preencha o endereço (ex.: nao-responda), o domínio (ex.: escritorio.com.br) e o nome que aparece como remetente, e clique em \"Configurar\".\n\n2. Entre no painel onde o domínio está registrado ou hospedado (Registro.br, Cloudflare, GoDaddy, Locaweb, Hostgator, Microsoft 365, Google Workspace etc.), na parte de \"DNS\" ou \"Zona de DNS\". No Registro.br: domínio › DNS › \"Configurar zona DNS\" (ou no provedor de DNS indicado lá).\n\n3. Crie cada registro da tabela: escolha o tipo (CNAME ou TXT), cole o \"Nome (host)\" e o \"Valor\" com o botão Copiar. Alguns painéis já completam o domínio no nome: nesse caso, cole só a parte antes de \".escritorio.com.br\". No Cloudflare, deixe o CNAME como \"Somente DNS\" (nuvem cinza).\n\n4. O DMARC (_dmarc) só é necessário se o domínio ainda não tiver um. Se já tiver, não crie outro.\n\n5. Não apague registros que já existem (como MX e SPF do e-mail do escritório): estes registros só acrescentam a assinatura.\n\n6. Volte aqui e clique em \"Verificar agora\". Costuma levar alguns minutos; em alguns provedores, até 72 horas.\n\nDica: se o escritório tem uma pessoa ou empresa de TI, encaminhe para ela esta tela.",
+        "erros": {
+          "dadosInvalidos": "Confira os campos.",
+          "dominio": "Domínio inválido. Use o domínio do escritório (ex.: escritorio.com.br); domínios de e-mail pessoal (Gmail, Outlook etc.) não servem.",
+          "endereco": "Endereço inválido. Use letras, números, ponto, hífen ou sublinhado (ex.: nao-responda).",
+          "provedor": "O serviço de envio deste ambiente ainda não permite remetente próprio.",
+          "semRemetente": "Configure o remetente antes de verificar."
         }
       }
     }

@@ -9,6 +9,7 @@ import type { Tradutor } from "@/i18n/servidor";
 import { previaDoEmail, type PreviaDoEmail } from "@/server/email/previa";
 import { exigirAdministrador, type Acesso } from "./acesso";
 import { marcaParaEmail } from "./marca";
+import { LIMITES_DO_TEXTO, limparTexto } from "./emails-personalizados";
 
 /**
  * Modelos de e-mail (Configurações → E-mails): a lista de todos os e-mails
@@ -26,6 +27,8 @@ export function modelosDeEmail(acesso: Acesso | null): ModeloDeEmailNaLista[] {
 export async function previaDoModeloDeEmail(
   acesso: Acesso | null,
   tipo: string,
+  /** Textos ainda não gravados (editor da aba E-mails), para conferir antes de salvar. */
+  rascunho?: { introducao: string; assinatura: string },
 ): Promise<PreviaDoEmail | ErroDeServico> {
   const a = exigirAdministrador(acesso);
   if (!(TIPOS_DE_EMAIL as string[]).includes(tipo))
@@ -34,6 +37,19 @@ export async function previaDoModeloDeEmail(
     montar: (t: Tradutor, p: unknown) => ConteudoMontado;
     exemplo: (t: Tradutor) => unknown;
   };
-  const [t, marca] = await Promise.all([tradutor(), marcaParaEmail(a.tenant.id)]);
+  const [t, marcaGravada] = await Promise.all([tradutor(), marcaParaEmail(a.tenant.id)]);
+  const marca =
+    rascunho && marcaGravada
+      ? {
+          ...marcaGravada,
+          textos: {
+            ...marcaGravada.textos,
+            [tipo]: {
+              introducao: limparTexto(rascunho.introducao.slice(0, LIMITES_DO_TEXTO.introducao)),
+              assinatura: limparTexto(rascunho.assinatura.slice(0, LIMITES_DO_TEXTO.assinatura)),
+            },
+          },
+        }
+      : marcaGravada;
   return previaDoEmail({ para: ["maria.exemplo@exemplo.test"], conteudo: d.montar(t, d.exemplo(t)), marca });
 }

@@ -48,6 +48,12 @@ ADRs 0011 (endereços), 0012 (arquivos) e 0014 (e-mail).
   a reputação do e-mail corporativo (Zoho).
 * **Tarefa de configuração:** acrescentar DMARC em `rgruber.com.br`,
   começando em `p=none`.
+* **Remetente com o domínio do escritório** (ADR-0032): Configurações →
+  E-mails → Envio e remetente. Local e demonstração: registros de exemplo e
+  verificação simulada (`EMAIL_DOMINIOS=simulado`). Produção:
+  `EMAIL_DOMINIOS=ses`, que ainda precisa da integração com a API do SES
+  (pendência em `pendencias.md`). `EMAIL_SERVICO` só informa na tela o
+  serviço do ambiente (mailpit, resend ou ses).
 
 ## Pendente: nome comercial, marca e domínio definitivo
 

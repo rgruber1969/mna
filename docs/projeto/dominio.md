@@ -1200,6 +1200,18 @@ Ajustes de 2026-11-24:
 * Mensagens entram na **exportação do deal** e na **retenção de 10 anos**.
 * **Configuração do tenant** (administradores): avisos por e-mail, sistema
   ou ambos; antecedência dos lembretes de prazo.
+* **E-mails do escritório** (ADR-0032, 2026-12-07): Configurações → E-mails,
+  abas **Modelos** e **Envio e remetente**. Em Modelos, cada e-mail tem a
+  prévia e "Personalizar": introdução (depois da saudação, até 600
+  caracteres) e assinatura (no fim, até 400), só texto, até 8 linhas; o
+  resto do e-mail (assunto, texto, botão, link, códigos) fica fixo; "Voltar
+  ao padrão" apaga. Em Envio: o serviço do ambiente, o remetente atual e o
+  **remetente com o domínio do escritório** (endereço, domínio, nome),
+  com a tabela de registros DNS para copiar, a ajuda passo a passo e
+  "Verificar agora"; até a verificação, sai o remetente da plataforma.
+  Domínio de e-mail pessoal e o da plataforma são recusados. Só
+  administradores; configurar e remover pedem "Confirme que é você"; tudo
+  auditado sem o texto (`email.*`).
 * **Índice dos avisos** (a regra de cada um fica na seção da área):
   * Negócio (inclusão, remoção, situação, etapa, prazos): "Deal (Negócio)".
   * Documento novo e liberação ao lado comprador: "Documentos".

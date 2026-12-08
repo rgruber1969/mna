@@ -128,11 +128,20 @@ export async function lerImagemDaMarca(
   return { conteudo, tipo: chave.endsWith(".svg") ? "image/svg+xml" : "image/png" };
 }
 
-/** Marca do tenant para os e-mails: nome de exibição, cor primária e logo (fundo claro). */
+/**
+ * Marca do tenant para os e-mails: nome de exibição, cor primária, logo (fundo claro), introdução e
+ * assinatura de cada e-mail e o remetente próprio verificado (ADR-0032).
+ */
 export async function marcaParaEmail(tenantId: string): Promise<MarcaDoEmail | null> {
   const marca = await marcaDoTenant(tenantId);
   if (!marca) return null;
-  return { nome: marca.nome, corPrimaria: marca.corPrimaria, logo: await logoParaEmail(tenantId) };
+  const { remetenteVerificado, textosDoTenant } = await import("./emails-personalizados");
+  const [logo, textos, remetente] = await Promise.all([
+    logoParaEmail(tenantId),
+    textosDoTenant(tenantId),
+    remetenteVerificado(tenantId, marca.nome),
+  ]);
+  return { nome: marca.nome, corPrimaria: marca.corPrimaria, logo, textos, remetente };
 }
 
 /** Idem, pelo endereço do tenant (e-mails pedidos na tela de entrada, como o link de acesso). */

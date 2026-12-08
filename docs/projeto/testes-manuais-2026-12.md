@@ -40,6 +40,8 @@ Antes de começar:
 - [ ] **Mensagem por e-mail:** marcar "Mensagens × enviar por e-mail" no perfil Coordenador do negócio; na conversa, "Enviar também por e-mail" manda o aviso com link, sem o texto da mensagem.
 - [ ] **Prévia de e-mail** (nada é enviado; o Mailpit continua vazio):
   - [ ] administrador fictício: **Configurações → E-mails** lista todos os e-mails (quem recebe, quando, pessoa ou sistema); "Ver prévia" mostra De, Para, Assunto, a mensagem com o logo e o texto puro;
+  - [ ] **Personalizar** (Configurações → E-mails → Modelos): escrever introdução e assinatura no Convite, "Ver prévia" mostra os dois antes de salvar; salvo, aparece o selo "Personalizado" e o convite real (Mailpit) sai com eles; "Voltar ao padrão" apaga;
+  - [ ] **Envio e remetente:** mostra o serviço e o remetente atual; configurar `nao-responda` + um domínio fictício (ex.: `escritorio-exemplo.com.br`) mostra os registros DNS com "Copiar" e o "?" com o passo a passo; "Verificar agora" (simulado) passa a "verificado" e o próximo e-mail no Mailpit sai com o endereço do domínio; `gmail.com` é recusado; "Remover" volta ao remetente da plataforma;
   - [ ] "Ver prévia do e-mail" em convidar usuário, novo envio para fora, mensagem com "Também enviar por e-mail", "Enviar ao financeiro" do contrato e apuração, com os dados digitados.
 - [ ] **Documento novo disponível:**
   - [ ] o vendedor envia um documento liberado a um comprador fictício; depois da aprovação (bloco 7), o comprador recebe o aviso no sino ("documento ... disponível para você"); quem enviou não recebe;

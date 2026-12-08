@@ -21,8 +21,9 @@ import {
   obterHorasDeExclusaoDeVersao,
 } from "@/server/services/negocios-andamento";
 import { FormPainelPrincipal } from "@/components/cadastros/painel-principal";
-import { ModelosDeEmail } from "@/components/cadastros/modelos-de-email";
+import { EmailsDoEscritorio } from "@/components/cadastros/emails-do-escritorio";
 import { modelosDeEmail } from "@/server/services/emails";
+import { envioDoTenant, personalizacoesDeEmail } from "@/server/services/emails-personalizados";
 import { GatilhosDeTarefas } from "@/components/cadastros/gatilhos";
 import { estaLigada } from "@/config/funcionalidades";
 import { telaDeTemplates } from "@/server/services/templates";
@@ -207,7 +208,11 @@ async function Painel({
             )}
             {acesso.administrador && (
               <PainelDeAba id="emails">
-                <ModelosDeEmail modelos={modelosDeEmail(acesso)} />
+                <EmailsDoEscritorio
+                  modelos={modelosDeEmail(acesso)}
+                  textos={await personalizacoesDeEmail(acesso)}
+                  envio={await envioDoTenant(acesso)}
+                />
               </PainelDeAba>
             )}
             {verCadastros && (

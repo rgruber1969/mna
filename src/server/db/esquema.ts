@@ -2725,3 +2725,48 @@ export const pedidoTitular = pgTable(
     isolamento(),
   ],
 ).enableRLS();
+
+// --- Personalização dos e-mails (ADR-0032) ---
+
+/** Introdução e assinatura de um e-mail do catálogo, gravadas pelo tenant (texto puro). */
+export const emailPersonalizado = pgTable(
+  "email_personalizado",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: doTenant(),
+    /** Tipo do catálogo de e-mails (src/server/email/catalogo.ts). */
+    tipo: text("tipo").notNull(),
+    introducao: text("introducao"),
+    assinatura: text("assinatura"),
+    atualizadoPor: uuid("atualizado_por").references(() => usuario.id, { onDelete: "set null" }),
+    atualizadoEm: timestamp("atualizado_em", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("email_personalizado_uq").on(t.tenantId, t.tipo), isolamento()],
+).enableRLS();
+
+/**
+ * Remetente com o domínio do tenant (um por tenant). Os e-mails só saem com
+ * ele depois que o provedor confirma os registros DNS (situação "verificado").
+ */
+export const remetenteDoTenant = pgTable(
+  "remetente_do_tenant",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: doTenant(),
+    dominio: text("dominio").notNull(),
+    /** Parte antes do @ (ex.: nao-responda). */
+    endereco: text("endereco").notNull(),
+    /** Nome de exibição; vazio = nome do escritório na marca. */
+    nome: text("nome"),
+    situacao: text("situacao").$type<"pendente" | "verificado">().notNull().default("pendente"),
+    /** Registros a publicar no DNS (src/server/email/dominios.ts). */
+    registros: jsonb("registros")
+      .$type<{ tipo: "CNAME" | "TXT"; nome: string; valor: string; finalidade: "dkim" | "dmarc" }[]>()
+      .notNull()
+      .default([]),
+    verificadoEm: timestamp("verificado_em", { withTimezone: true }),
+    atualizadoPor: uuid("atualizado_por").references(() => usuario.id, { onDelete: "set null" }),
+    atualizadoEm: timestamp("atualizado_em", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("remetente_do_tenant_uq").on(t.tenantId), isolamento()],
+).enableRLS();

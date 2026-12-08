@@ -33,7 +33,7 @@ export function previaDoEmail(d: {
       `data:${a.tipo};base64,${Buffer.from(a.conteudo).toString("base64")}`,
     );
   return {
-    remetente: remetenteDosEmails(),
+    remetente: email.de ?? remetenteDosEmails(),
     para: d.para,
     cc: [],
     cco: [],

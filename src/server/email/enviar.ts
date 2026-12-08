@@ -7,6 +7,8 @@ import nodemailer, { type Transporter } from "nodemailer";
  */
 export type Email = {
   para: string;
+  /** Remetente próprio do tenant, verificado (ADR-0032); sem ele, o da plataforma. */
+  de?: string;
   assunto: string;
   texto: string;
   html?: string;
@@ -32,7 +34,7 @@ export async function enviarEmail(email: Email): Promise<void> {
   // Usuários de serviço (chaves de API) têm e-mail técnico no domínio reservado .invalid.
   if (email.para.endsWith(".invalid")) return;
   await obterTransporte().sendMail({
-    from: remetenteDosEmails(),
+    from: email.de ?? remetenteDosEmails(),
     to: email.para,
     subject: email.assunto,
     text: email.texto,
