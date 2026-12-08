@@ -150,7 +150,7 @@ Regras:
   documento; adendo), ADR-0022 (busca por conteúdo; adendo).
 * Revisitar a alternativa (B) como segundo motor (mesmo módulo) se a
   qualidade do Tesseract não bastar, após avaliar a LGPD do envio à AWS.
-* Pendente (backlog): imagem anonimizada (cobrir os nomes), OCR de página
+* Pendente (backlog): OCR de página
   sem imagem única (PDF vetorial ou escaneado em pedaços), idiomas além do
   português, uso na importação de carta de oferta.
 * Adendo (2026-12-07): **arquivos com texto e imagens.** Word, PowerPoint e
@@ -164,3 +164,32 @@ Regras:
   Word e do PowerPoint, além de PNG, JPEG e WebP, o OCR lê TIFF e GIF;
   EMF/WMF (desenhos vetoriais) ainda não. Os Word e PowerPoint enviados
   antes ganham a leitura com `pnpm documentos:indexar`.
+* Adendo (2026-12-08): **anonimização em imagens (substitui a regra 7).**
+  Escolha do responsável entre (A) tarja automática, (B) só segurar a
+  versão e (C) as duas: ficou a **(C)**.
+  1. Em negócio com anonimização de clientes, a versão com imagem (foto
+     PNG/JPEG/WebP, PDF escaneado, PDF com imagem que cobre ao menos 5% de
+     uma página, Word ou PowerPoint com imagem) fica **retida** até quem
+     enviou decidir, mesmo que nenhum nome seja encontrado: o OCR erra
+     letras, então a conferência é sempre da pessoa.
+  2. O OCR lê as imagens com a **posição de cada palavra** e propõe uma
+     **tarja branca com o código** sobre cada nome exato; trechos parecidos
+     só recebem a tarja se a pessoa marcar. A proposta (posições, códigos e
+     trechos) fica guardada com a leitura da versão, com a mesma proteção
+     do texto (RLS, nunca em log); o texto só vai para a busca depois da
+     decisão.
+  3. A decisão espera a leitura terminar (aviso no sino quando fica
+     pronta). "Ver prévia" baixa o arquivo como vai ficar (auditado).
+  4. A tarja é pintada nos **pixels** da imagem; a imagem original sai do
+     arquivo (no PDF, o objeto da imagem é trocado por um JPEG novo em
+     todas as páginas que o usam; no Word/PowerPoint, o arquivo da imagem
+     dentro do pacote, no mesmo formato). Se não for possível localizar a
+     imagem com segurança, recusa em vez de liberar. O original fica
+     guardado à parte, com o acesso restrito de sempre.
+  5. PDF: até 30 páginas e até 4 imagens por página (as maiores); imagens
+     menores que 200 × 200 pixels ficam de fora.
+  6. Depois de liberado, o arquivo final é lido de novo (busca e
+     conferência): se a pessoa trocou os nomes e algum ainda aparecer, ela
+     recebe o aviso; se manteve o original, não há novo aviso.
+  7. Quem enviou pode sempre manter o original (decisão registrada na
+     auditoria, como no texto).

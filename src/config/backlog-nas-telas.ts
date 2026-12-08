@@ -19,7 +19,8 @@ export const BACKLOG_NAS_TELAS = {
     { chave: "govbr", versao: "futura" },
     { chave: "pdfAssinadoNoDataRoom", versao: "futura" },
   ],
-  anonimizacao: [{ chave: "ocr", versao: "cliente" }],
+  // Anonimização de imagens concluída em 08/12; a tela fica sem bandeirinha.
+  anonimizacao: [],
   // Itens concluídos em 02/12 (CPF nos contratos e selo de origem); a tela fica sem bandeirinha.
   templates: [],
   ofertas: [{ chave: "cartaPelaApi", versao: "futura" }],

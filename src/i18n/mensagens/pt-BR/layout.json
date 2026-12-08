@@ -121,7 +121,8 @@
       "envio_externo_aguardando": "Negócio {negocio}: há um envio para fora esperando a sua aprovação",
       "envio_externo_aprovado": "Negócio {negocio}: o envio para fora que você montou foi aprovado e enviado",
       "envio_externo_recusado": "Negócio {negocio}: o envio para fora que você montou foi recusado",
-      "contrato_apuracao": "Contrato {contrato}: apuração de {mes} lançada ({valor}); a contratada não tem e-mail do financeiro cadastrado"
+      "contrato_apuracao": "Contrato {contrato}: apuração de {mes} lançada ({valor}); a contratada não tem e-mail do financeiro cadastrado",
+      "documento_imagem_revisar": "As imagens de um documento que você enviou foram lidas: revise a anonimização para liberar a versão"
     }
   },
   "rodape": {

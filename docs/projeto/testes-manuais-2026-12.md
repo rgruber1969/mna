@@ -93,7 +93,16 @@ Dois compradores fictícios de compradoras diferentes (A e B) no mesmo negócio 
 - [ ] **OCR em arquivo com texto e imagem:** um Word, PowerPoint ou PDF com texto e uma tabela colada como imagem é encontrado pela busca por uma palavra que só está na imagem (em alguns minutos); o texto lido se soma ao do arquivo e entra também no aviso de clientes: se a imagem cita um cliente de negócio anonimizado, quem enviou recebe o aviso. Word enviado antes de 07/12: rodar `pnpm documentos:indexar` e buscar de novo.
   - [ ] **PDF com texto:** o OCR só roda se alguma imagem ocupar pelo menos 5% de uma página; um PDF só de texto (sem imagem grande) fica disponível e pode ser liberado sem esperar o OCR;
   - [ ] imagens TIFF e GIF dentro do Word e do PowerPoint também são lidas (EMF/WMF, desenhos vetoriais, não: estão na Versão futura).
-- [ ] **Escaneado que cita cliente** de negócio anonimizado: quem enviou recebe o aviso no sino.
+- [ ] **Anonimização em imagens (08/12, opção C):** num negócio com anonimização de clientes, enviar uma foto (PNG/JPEG) ou um PDF escaneado com o nome de um cliente, e um PDF com texto e uma tabela colada como imagem com nome de cliente (o caso real do "ATLAN"):
+  - [ ] a versão fica retida ("Revisar anonimização"); ninguém mais vê; a janela de revisão mostra "Lendo as imagens (OCR)…" e os botões ficam travados até terminar;
+  - [ ] terminada a leitura (alguns minutos), chega o aviso no sino "As imagens de um documento que você enviou foram lidas…";
+  - [ ] a revisão mostra "Nas imagens: N tarjas propostas", os clientes achados (texto + imagens) e os parecidos para marcar; o "?" explica as regras;
+  - [ ] **"Ver prévia"** baixa o arquivo com tarja branca e o código (ex.: C00001) no lugar do nome; o resto da imagem continua legível;
+  - [ ] **"Trocar pelos códigos"** libera a versão com o selo "Anonimizado"; "Baixar original" continua só para quem pode; a busca por conteúdo não acha o nome do cliente (acha outras palavras da imagem) depois de alguns minutos;
+  - [ ] imagem **sem** nome de cliente também fica retida; a revisão diz "Nenhum nome de cliente encontrado nas imagens" e só oferece "Liberar como está";
+  - [ ] "Manter o original" libera sem trocar e sem aviso novo;
+  - [ ] na auditoria: envio com anonimização, prévia baixada e documento anonimizado (com o número de tarjas, sem nomes);
+  - [ ] em negócio **sem** anonimização, a imagem fica disponível direto, como antes.
 - [ ] **Busca por assunto com o modelo novo (e5-base, 08/12):** depois de `pnpm documentos:indexar` (recalcula os vetores; a tarefa periódica também faz, aos poucos), a busca "Por assunto" com uma pergunta sem as palavras exatas (ex.: "cláusula de não concorrência", "como será o pagamento") traz o documento certo; uma pergunta sem relação (ex.: "receita de bolo") não traz nada.
 - [ ] **Sigla de 2 letras:** em **Anonimização**, adicionar um cliente "KS" (ou com nome fantasia "KS"); num documento com "KS Fomento" e "ks" minúsculo, só o "KS" em maiúsculas vira o código.
 - [ ] **Erro ao adicionar** (ex.: razão social com 1 letra): a mensagem aparece logo acima da linha de inclusão.
