@@ -1,0 +1,141 @@
+{
+  "documentacao": {
+    "sobre": "Consulta",
+    "titulo": "Documentação",
+    "ajuda": "Consulta, só leitura, dos documentos do projeto: decisões de arquitetura, desenho por ambiente, versões, histórico de funcionalidades, backlog, roteiro de testes, pendências e procedimentos. Tudo é lido dos arquivos de docs/ do repositório: mudou o arquivo e a aplicação foi publicada, esta tela muda junto. Só a equipe da plataforma vê; os escritórios nunca veem. A situação das rotinas é lida na hora em que a aba Procedimentos abre.",
+    "buscar": "Buscar em toda a documentação",
+    "atalho": "Ctrl K",
+    "resultados": "{quantidade, plural, =0 {Nada encontrado} one {# resultado} other {# resultados}}",
+    "limpar": "Limpar",
+    "abas": {
+      "decisoes": "Decisões",
+      "arquitetura": "Arquitetura",
+      "versoes": "Versões",
+      "historico": "Histórico",
+      "backlog": "Backlog",
+      "roteiro": "Roteiro de testes",
+      "pendencias": "Pendências",
+      "procedimentos": "Procedimentos"
+    },
+    "todos": "Todos",
+    "todas": "Todas",
+    "vazio": "Nada nesta lista.",
+    "fechar": "Fechar",
+    "copiar": "Copiar",
+    "copiado": "Copiado",
+    "carregando": "Carregando…",
+    "decisoes": {
+      "colunaNumero": "Nº",
+      "colunaTema": "Tema",
+      "colunaDecisao": "Decisão",
+      "filtrar": "Filtrar decisões",
+      "porAmbiente": "O que vale em cada ambiente",
+      "porAmbienteTexto": "Tabela de ambientes-e-dominios.md. Escolha um ambiente para destacar a coluna.",
+      "ambiente": "Ambiente:",
+      "abrir": "Clique numa decisão para ler o ADR completo.",
+      "naoEncontrado": "ADR não encontrado."
+    },
+    "arquitetura": {
+      "ambiente": "Ambiente:",
+      "navegador": "Navegador",
+      "brasil": "Dentro do servidor e serviços do ambiente",
+      "fora": "Serviços fora do Brasil",
+      "foraTexto": "Saem do Brasil: tarefas (só identificadores) e IA externa (só dados não pessoais e apelidos, quando ligada).",
+      "legenda": "Valores lidos da tabela de ambientes; o desenho das ligações é o da aplicação.",
+      "endereco": "Endereço"
+    },
+    "versoes": {
+      "v0": "Produção restrita (v0)",
+      "v0Texto": "O que está ligado na v0 (tabela de ambientes).",
+      "v1": "v1 · versão cliente",
+      "v1Texto": "Backlog da versão cliente: {quantidade} itens.",
+      "futura": "Futura · depois da v1",
+      "futuraTexto": "Backlog da versão futura: {quantidade} itens."
+    },
+    "historico": {
+      "area": "Área:",
+      "periodo": "Período:",
+      "ultimos30": "Últimos 30 dias",
+      "tudo": "Tudo",
+      "contagem": "{quantidade, plural, one {# funcionalidade} other {# funcionalidades}}",
+      "colunaData": "Data",
+      "colunaArea": "Área",
+      "colunaFuncionalidade": "Funcionalidade",
+      "semArquivo": "O histórico (docs/projeto/historico.md) ainda não existe."
+    },
+    "backlog": {
+      "lista": "Lista:",
+      "v1": "v1 · versão cliente ({quantidade})",
+      "futura": "Futura ({quantidade})",
+      "esforco": "Esforço:",
+      "configuracao": "Configuração",
+      "area": "Área:",
+      "contagem": "{quantidade, plural, one {# item} other {# itens}}",
+      "colunaArea": "Área",
+      "colunaItem": "Item",
+      "colunaEsforco": "Esforço",
+      "duvidas": "Dúvidas pendentes"
+    },
+    "roteiro": {
+      "progresso": "{feitos} de {total} itens testados",
+      "colunaBloco": "Bloco",
+      "colunaItens": "Itens",
+      "colunaProgresso": "Progresso",
+      "somenteLeitura": "Só leitura: marcar continua sendo no arquivo {arquivo}.",
+      "semArquivo": "Nenhum roteiro de testes encontrado."
+    },
+    "pendencias": {
+      "resolvidas": "Resolvidas ({quantidade})",
+      "duvidas": "Dúvidas pendentes (do backlog)",
+      "nenhuma": "Nenhuma pendência aberta."
+    },
+    "rotinas": {
+      "titulo": "Situação das rotinas",
+      "atualizado": "lida às {hora}",
+      "atualizar": "Ler de novo",
+      "colunaRotina": "Rotina",
+      "colunaUltima": "Última vez",
+      "colunaSituacao": "Situação",
+      "colunaFrequencia": "Frequência",
+      "nomes": {
+        "copia": "Cópia diária do banco (S3, criptografada)",
+        "restauracao": "Teste de restauração da cópia",
+        "antivirus": "Assinaturas do antivírus (ClamAV)",
+        "atualizacoes": "Atualização de segurança do servidor",
+        "certificados": "Certificados HTTPS",
+        "backupLocal": "Backup local no GitHub (desenvolvimento)",
+        "disponibilidade": "Disponibilidade (monitor externo)"
+      },
+      "frequencias": {
+        "copia": "diária, 03:10",
+        "restauracao": "mensal",
+        "antivirus": "a cada 2 h",
+        "atualizacoes": "diária, 04:00",
+        "certificados": "renova sozinho",
+        "backupLocal": "diário",
+        "disponibilidade": "a cada 5 min"
+      },
+      "situacoes": {
+        "ok": "OK",
+        "atencao": "Atenção",
+        "falha": "Falha",
+        "naoSeAplica": "Não se aplica aqui",
+        "naoLida": "Ver fora do sistema"
+      },
+      "detalhes": {
+        "copiaFalha": "Nenhuma cópia encontrada ou bucket inacessível",
+        "restauracaoNunca": "Nunca feito (anotar em publicacao-v0-drw.md)",
+        "antivirusSimulado": "Antivírus simulado neste ambiente",
+        "antivirusFalha": "ClamAV não respondeu",
+        "atualizacoes": "Resumo diário por e-mail do servidor",
+        "certificados": "vencem em {dias} dias",
+        "certificadosFalha": "Não foi possível ler o certificado",
+        "certificadosLocal": "Sem HTTPS no ambiente local",
+        "backupLocalFora": "Só no ambiente local",
+        "backupLocalFalha": "Nenhum backup encontrado no git",
+        "disponibilidade": "Ver no painel do monitor externo",
+        "copiaFora": "Cópia do banco não configurada neste ambiente"
+      }
+    }
+  }
+}
