@@ -99,16 +99,12 @@ Esforço estimado na escala do `escopo-v1.md`: **P** (pequeno), **M**
 
 ### Esforço M
 
-- [ ] [Segurança] **Passkey ou autenticador obrigatório para todos + lista
-      de IPs opcional por escritório** (pedido de 2026-12-07). Hoje o
-      segundo fator é obrigatório só para administradores; passa a valer
-      para todos os usuários (passkey ou código do autenticador), de modo
-      que uma senha vazada sozinha não basta para entrar. Além disso, cada
-      escritório pode cadastrar, em Configurações, os IPs do escritório e da
-      VPN dele: a equipe interna só entra a partir desses endereços,
-      enquanto compradores, assessores e convidados continuam entrando de
-      qualquer lugar (com o segundo fator). Sem lista cadastrada, nada muda.
-      Exige ADR antes de começar.
+- [ ] [Segurança] **Passkey ou autenticador obrigatório para todos**
+      (pedido de 2026-12-07; decisão posterior, 2026-12-08). Hoje o segundo
+      fator é obrigatório só para administradores (e para quem o perfil ou o
+      escritório exige); passaria a valer para todos os usuários, de modo
+      que uma senha vazada sozinha não basta para entrar. A lista de IPs
+      opcional por escritório já foi decidida e feita (ADR-0033).
 - [ ] [OCR, ADR-0029] **Anonimização de imagens e PDFs escaneados:** hoje o
       sistema só detecta nomes de clientes depois do OCR e avisa quem
       enviou; falta gerar a imagem anonimizada (tapar os nomes dentro da
@@ -232,7 +228,4 @@ Esforço estimado na escala do `escopo-v1.md`: **P** (pequeno), **M**
 
 ## Dúvidas pendentes
 
-* **Camada extra de acesso antes da produção** (pergunta de 2026-12-07):
-  caminho anotado na versão cliente (passkey ou autenticador para todos +
-  IPs opcionais por escritório). Confirmar a escolha e registrar o ADR
-  antes de implementar.
+Nenhuma no momento.
