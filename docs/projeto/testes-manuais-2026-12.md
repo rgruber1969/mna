@@ -1,5 +1,7 @@
 # Roteiro de testes manuais (dezembro de 2026, versão 3 de 08/12)
 
+> **Em espera desde 2026-12-08:** prioridade para a produção restrita (v0, ADR-0034).
+
 Antes de começar:
 
 - Serviços: `docker compose up -d`. Aplicação: `pnpm dev` (ou `pnpm dev:reiniciar`).

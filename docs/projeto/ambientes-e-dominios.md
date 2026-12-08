@@ -15,20 +15,25 @@ ADRs 0011 (endereços), 0012 (arquivos) e 0014 (e-mail).
 
 ## Ambientes
 
-| | Local | Demonstração | Produção |
-|---|---|---|---|
-| Endereço base | `localhost:3000` | `mna.rgruber.com.br` | Domínio definitivo (pendente) |
-| Console | `admin.localhost:3000` | `admin.mna.rgruber.com.br` | `admin.<domínio>` |
-| Tenant | `bt.localhost:3000` | `bt.mna.rgruber.com.br` | `bt.<domínio>` |
-| Banco | Postgres no Docker | Neon, qualquer região gratuita | Neon em São Paulo |
-| Funções da aplicação | Máquina local | Vercel, São Paulo (`gru1`), de preferência | Vercel, São Paulo (`gru1`) |
-| Arquivos | RustFS no Docker | Cloudflare R2 | AWS S3 São Paulo |
-| E-mail | Mailpit no Docker | Resend | Amazon SES São Paulo |
-| Tarefas | Servidor local do Inngest | Inngest (franquia gratuita) | Inngest |
-| Antivírus | Simulado (bloqueia EICAR) | Simulado | AWS GuardDuty (S3) |
-| Chaves de criptografia | Fixa no `.env` | Configuração secreta da Vercel | AWS KMS, chave por tenant |
-| Resumos automáticos | Local, sem IA | Local, sem IA | A decidir (local ou IA) |
-| Dados | Fictícios | **Só fictícios** | Reais |
+| | Local | Demonstração | Produção restrita (v0, ADR-0034) | Produção futura |
+|---|---|---|---|---|
+| Endereço base | `localhost:3000` | `demo-mna.rgruber.com.br` (quando publicada) | `mna.rgruber.com.br` | Domínio definitivo (pendente) |
+| Console | `admin.localhost:3000` | `admin.demo-mna.rgruber.com.br` | `admin.mna.rgruber.com.br` | `admin.<domínio>` |
+| Tenant | `bt.localhost:3000` | `bt.demo-mna.rgruber.com.br` | `drw.mna.rgruber.com.br` | `<slug>.<domínio>` |
+| Banco | Postgres no Docker | Neon, qualquer região gratuita | Neon gratuito, São Paulo | Neon em São Paulo |
+| Funções da aplicação | Máquina local | Vercel, São Paulo (`gru1`), de preferência | Máquina gratuita da Oracle, São Paulo | Vercel, São Paulo (`gru1`) |
+| Arquivos | RustFS no Docker | Cloudflare R2 | AWS S3 São Paulo | AWS S3 São Paulo |
+| E-mail | Mailpit no Docker | Resend | Amazon SES São Paulo | Amazon SES São Paulo |
+| Tarefas | Servidor local do Inngest | Inngest (franquia gratuita) | Inngest (gratuito) | Inngest |
+| Antivírus | Simulado (bloqueia EICAR) | Simulado | ClamAV na máquina | AWS GuardDuty (S3) |
+| Chaves de criptografia | Fixa no `.env` | Configuração secreta da Vercel | AWS KMS, chave por tenant | AWS KMS, chave por tenant |
+| Resumos automáticos | Local, sem IA | Local, sem IA | Local, sem IA | A decidir (local ou IA) |
+| Dados | Fictícios | **Só fictícios** | Reais (3 pessoas do lado vendedor) | Reais |
+
+* **Produção restrita (v0), decidida em 2026-12-08:** `mna.rgruber.com.br`
+  passa a ser a produção; a demonstração, quando for publicada, vai para
+  `demo-mna.rgruber.com.br`. Cada tenant ganha um registro de DNS no
+  Registro.br (ex.: `drw`); o certificado é emitido sozinho pelo servidor.
 
 ## Funcionalidades simuladas na demonstração
 

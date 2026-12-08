@@ -779,3 +779,27 @@ quem não distingue cores.
   cabeçalho preenchido pelo proxy da hospedagem. Sem esse proxy, o próprio
   cliente pode escrever qualquer número ali; por isso a lista é uma camada a
   mais, não substitui senha e segundo fator.
+
+## Produção restrita em servidor gratuito (ADR-0034)
+
+* **Máquina virtual (VM):** um computador "alugado" dentro de um data
+  center, que acessamos pela internet. A Oracle oferece uma de graça, sem
+  prazo ("Always Free"), em São Paulo. Analogia: uma sala grande cedida de
+  graça; a limpeza e a manutenção ficam por nossa conta.
+* **Contêiner:** uma "caixa" com o programa e tudo de que ele precisa,
+  que roda igual no computador local e no servidor. Na v0 são três: a
+  aplicação, o antivírus e o servidor web.
+* **Servidor web com HTTPS automático (ex.: Caddy):** a "portaria" que
+  recebe os acessos, pede e renova sozinha os certificados do cadeado do
+  navegador e encaminha cada endereço (console, tenant) para a aplicação.
+* **ClamAV:** antivírus gratuito, de código aberto, que roda na própria
+  máquina; baixa as listas de vírus novas várias vezes por dia.
+* **Atualização automática de segurança (unattended-upgrades):** recurso
+  do Linux que instala sozinho, todo dia, só as correções de segurança do
+  sistema, e reinicia de madrugada quando preciso.
+* **Dependabot:** robô gratuito do GitHub que avisa quando um pacote ou
+  imagem usado pelo projeto tem correção de segurança e já abre o pedido
+  de atualização, para testarmos antes de publicar.
+* **Monitor de disponibilidade:** serviço gratuito que acessa o site a
+  cada poucos minutos e manda e-mail se ele sair do ar.
+
