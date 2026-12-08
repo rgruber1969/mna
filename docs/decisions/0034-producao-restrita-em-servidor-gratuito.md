@@ -169,3 +169,7 @@ Regras:
   adendo), ADR-0017 (chaves), ADR-0029 (OCR), ADR-0031 (busca por assunto).
 * Revisitar ao passar para a versão para clientes (produção futura em
   `docs/projeto/producao.md`), ou se a máquina gratuita for recolhida.
+* Adendo (2026-12-08): o passo a passo da publicação da v0 e o registro do
+  teste de restauração da cópia do banco passaram para
+  `docs/projeto/publicacao-v0-drw.md`; `producao.md` ficou só como
+  referência da produção futura e do piloto BT.
