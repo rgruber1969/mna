@@ -1,42 +1,21 @@
-# MNA: backlog (versão 8 do arquivo, 2026-12-07)
+# MNA: backlog (versão 9 do arquivo, 2026-12-08)
 
 Checklist do que ficou fora da versão 1. Todo item declarado "fora da
 versão 1" é anotado aqui. A ordem é a de trabalho:
 
-1. **Testar primeiro:** o que já foi construído e falta conferir na tela.
-2. **Versão cliente:** o que vai para os primeiros clientes pagantes,
+1. **Versão cliente:** o que vai para os primeiros clientes pagantes,
    dividido por esforço.
-3. **Versão futura:** depois dos primeiros clientes.
+2. **Versão futura:** depois dos primeiros clientes.
 
-No fim ficam as decisões a implementar e as dúvidas. O que já foi feito
+O que já foi construído e falta conferir na tela está no roteiro de testes
+(`testes-manuais-2026-12.md`). No fim ficam as dúvidas. O que já foi feito
 fica em `dominio.md` e no histórico do git (inclusive as versões anteriores
 deste arquivo, com a lista do que foi concluído depois da V1).
 
 Esforço estimado na escala do `escopo-v1.md`: **P** (pequeno), **M**
 (médio) e **G** (grande). Entre colchetes, o assunto.
 
-## 1. Testar primeiro
-
-O passo a passo de cada bloco, com as caixas para marcar, está em
-`testes-manuais-2026-12.md` (versão 2 de 07/12; saíram os blocos já
-aprovados). Use o escritório fictício "exemplo" (`demo@exemplo.test`) para
-tudo o que não for só o lado vendedor.
-
-1. **Login e segurança da conta:** Google e Microsoft (com a criação dos
-   aplicativos); bloqueio na 6ª senha errada; "Confirme que é você".
-2. **Templates:** CPF, endereços, selo do template, templates nas etapas.
-3. **Cadastro por documento:** DOCX, imagem e escaneado; "Ler com IA".
-4. **Mensagens e e-mails:** mensagem por e-mail; e-mails do escritório
-   (ADR-0032); aviso de documento novo, inclusive a regra do aviso na
-   decisão da anonimização.
-5. **IA:** OnePager teaser → "Gerar com IA".
-6. **Lado comprador (sigilo):** inclui a liberação ao lado comprador com
-   dupla checagem.
-7. **Data room e anonimização:** OCR, aviso de escaneado, sigla de 2
-   letras, envio para fora.
-8. **Segurança (revisão manual).**
-
-## 2. Versão cliente
+## 1. Versão cliente
 
 ### Para colocar no ar (configuração, sem código)
 
@@ -149,9 +128,10 @@ tudo o que não for só o lado vendedor.
       situação dos envios pendentes (o mesmo que o botão "Atualizar
       situação"), por tarefa em segundo plano (ADR-0015); para de consultar
       quando o envio termina ou expira.
-- [ ] [Templates] Versão de material "em preparação" só em Word, se
-      pedirem (hoje o material gerado de template grava o PDF; "Converter em
-      PDF" continua valendo para qualquer Word).
+- [ ] [Templates] **Versão de material em preparação só em Word:** hoje um
+      material gerado de template é gravado em PDF. O item seria guardar a
+      versão em revisão como Word, para editar antes de virar PDF. Só se
+      alguém pedir.
 - [ ] [Ofertas] "Editar no navegador" direto no aviso de documento gerado a
       partir da oferta (hoje: baixar; a edição fica no data room).
 - [ ] [Documentos] Documentos padrão das etapas: cópia para cada negócio
@@ -159,18 +139,22 @@ tudo o que não for só o lado vendedor.
       API/MCP e escolha de campos livres ao gerar da etapa (hoje usa o
       exemplo do modelo).
 
-### Esforço G
+## 2. Versão futura
 
-- [ ] [IA, ADR-0031] **IA externa, etapa 2: perguntas sobre o conteúdo dos
-      documentos.** Exemplo: "Quais contratos deste negócio têm cláusula de
-      não concorrência e por quanto tempo?". A busca por assunto (já feita,
-      local) acha os trechos; a IA externa leria esses trechos e escreveria
-      a resposta, citando os documentos. Como os trechos podem ter nomes e
-      dados pessoais, exige novo ADR, contrato com retenção zero e revisão
-      jurídica (ver "Dúvidas pendentes": é o mesmo assunto).
-
-## 3. Versão futura
-
+- [ ] [IA, ADR-0031] **IA externa, etapa 2 (IA completa), inclusive as
+      perguntas sobre o conteúdo dos documentos** (Esforço G). Exemplo:
+      "Quais contratos deste negócio têm cláusula de não concorrência e por
+      quanto tempo?". A busca por assunto (já feita, local) acha os trechos;
+      a IA externa leria esses trechos e escreveria a resposta, citando os
+      documentos. Como os trechos podem ter nomes e dados pessoais, exige
+      novo ADR, contrato com retenção zero e revisão jurídica (a etapa 1 foi
+      decidida no ADR-0023; a etapa 1,5, só o texto do e-book teaser com
+      apelidos para o OnePager, no adendo de 2026-12-01).
+- [ ] [Assinatura] **Guardar o PDF assinado como nova versão no data
+      room:** quando todos assinam, o sistema baixaria sozinho o PDF
+      assinado da ZapSign e o gravaria como nova versão do documento (com o
+      selo "Assinado"). Hoje o PDF assinado fica na ZapSign e é baixado sob
+      pedido, pelo botão do envio de assinatura.
 - [ ] [Primeiro acesso] **Novidades no tour guiado:** quando surgir um
       recurso novo, mostrar só os passos novos a quem já viu o tour (hoje,
       só "Ver o tour de novo"); resposta 10 do protótipo, 2026-12-07.
@@ -194,8 +178,22 @@ tudo o que não for só o lado vendedor.
       referências de mercado". No WACC, cada número sugerido mostra a fonte
       ("RGRUBER" ou "do escritório") e a data. Alternativas descartadas: só
       no console (A) e só por escritório (B).
-- [ ] [Valuation] Provedor pago de dados de mercado (opção B do WACC, com o
-      primeiro cliente pagante; detalhes em "Decisões tomadas").
+- [ ] [Valuation] **Provedor pago de dados de mercado** (decisão de
+      2026-11-29, opção B do WACC, quando houver o primeiro cliente
+      pagante): contratar um provedor com API de dados brasileiros (curva de
+      juros e NTN-B, betas setoriais de empresas listadas na B3, prêmio de
+      risco Brasil e múltiplos de transações comparáveis). O que avaliar na
+      escolha: cobertura do setor dos clientes, frequência de atualização,
+      licença para exibir os números dentro do sistema e no PDF do valuation
+      (redistribuição), custo por usuário ou por consulta, SLA e contrato
+      (LGPD: só dados de mercado, nenhum dado de cliente sai). Como entra: um
+      módulo único de "dados de mercado" com dois fornecedores possíveis
+      (tabela da RGRUBER ou provedor pago), escolhido por configuração, sem
+      mudar as telas; cache diário no servidor; cada número mostra a fonte e
+      a data. Exige ADR na hora da contratação. (Já feito: taxa livre de
+      risco do Banco Central e tabela de referência no console; o aviso de
+      que os valores iniciais são exemplos está na ajuda do WACC e na tela
+      "Referências de mercado".)
 - [ ] [Valuation] Integração direta com sistemas contábeis para importar
       números.
 - [ ] [OCR, ADR-0029] Páginas de PDF sem imagem única (escaneadas em
@@ -232,32 +230,9 @@ tudo o que não for só o lado vendedor.
       do assinador do ITI para empresas privadas (anunciada, ainda sem
       regras publicadas); quando houver, entra como outra plataforma do
       módulo único (ADR-0024).
-- [ ] [Assinatura] **Guardar o PDF assinado como nova versão no data
-      room:** quando todos assinam, o sistema baixaria sozinho o PDF
-      assinado da ZapSign e o gravaria como nova versão do documento (com o
-      selo "Assinado"). Hoje o PDF assinado fica na ZapSign e é baixado sob
-      pedido, pelo botão do envio de assinatura.
 - [ ] [Ofertas] Importar a carta pela API v1 e pelo MCP (hoje só pela
       tela); PDF escaneado (sem texto) ainda não passa pelo OCR nesse fluxo
       (o OCR do ADR-0029 cobre data room e cadastro por documento).
-
-## Decisões tomadas (a implementar)
-
-* **WACC — provedor pago de dados de mercado** (decisão de 2026-11-29,
-  opção B, quando houver o primeiro cliente pagante): contratar um provedor
-  com API de dados brasileiros (curva de juros e NTN-B, betas setoriais de
-  empresas listadas na B3, prêmio de risco Brasil e múltiplos de transações
-  comparáveis). O que avaliar na escolha: cobertura do setor dos clientes,
-  frequência de atualização, licença para exibir os números dentro do
-  sistema e no PDF do valuation (redistribuição), custo por usuário ou por
-  consulta, SLA e contrato (LGPD: só dados de mercado, nenhum dado de
-  cliente sai). Como entra: um módulo único de "dados de mercado" com dois
-  fornecedores possíveis (tabela da RGRUBER ou provedor pago), escolhido
-  por configuração, sem mudar as telas; cache diário no servidor; cada
-  número mostra a fonte e a data. Exige ADR na hora da contratação. (Já
-  feito: taxa livre de risco do Banco Central e tabela de referência no
-  console; o aviso de que os valores iniciais são exemplos está na ajuda do
-  WACC e na tela "Referências de mercado".)
 
 ## Dúvidas pendentes
 
@@ -265,8 +240,3 @@ tudo o que não for só o lado vendedor.
   caminho anotado na versão cliente (passkey ou autenticador para todos +
   IPs opcionais por escritório). Confirmar a escolha e registrar o ADR
   antes de implementar.
-* **IA externa, etapa 2 (IA completa)**, inclusive as perguntas sobre o
-  conteúdo dos documentos (Esforço G): exigem novo ADR, contrato com
-  retenção zero e revisão jurídica (a etapa 1 foi decidida no ADR-0023; a
-  etapa 1,5, só o texto do e-book teaser com apelidos para o OnePager, no
-  adendo de 2026-12-01).

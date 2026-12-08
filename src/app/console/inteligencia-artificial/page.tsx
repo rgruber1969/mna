@@ -19,6 +19,7 @@ import { Aviso, Cartao, Carregando, Titulo } from "@/components/ui/basicos";
 const PAINEL_DO_PROVEDOR = {
   uso: "https://platform.claude.com/spending/api-usage",
   chaves: "https://platform.claude.com/settings/keys",
+  saldo: "https://platform.claude.com/spending/billing",
 };
 
 async function Painel() {
@@ -91,6 +92,14 @@ async function Painel() {
                 className="text-primary underline"
               >
                 {t("consumo.linkChaves")}
+              </a>
+              <a
+                href={PAINEL_DO_PROVEDOR.saldo}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary underline"
+              >
+                {t("consumo.linkSaldo")}
               </a>
             </div>
           </Cartao>

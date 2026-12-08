@@ -1,4 +1,4 @@
-# Roteiro de testes manuais (dezembro de 2026, versão 2 de 07/12)
+# Roteiro de testes manuais (dezembro de 2026, versão 3 de 08/12)
 
 Antes de começar:
 
@@ -8,7 +8,7 @@ Antes de começar:
 - Nos escritórios que já existem (BT e "exemplo"), marque à mão em **Usuários e acesso → Perfis** as ações novas dos perfis (ex.: "Documentos × enviar para fora" e "Empresas e pessoas × atender titular (LGPD)").
 - Marque ☑ o que passou; anote o que falhou, com print.
 
-Saíram desta versão, já aprovados: telas e textos, prévia de e-mail, a maior parte de "Pergunte ao sistema" e histórico e auditoria.
+Saíram desta versão, já aprovados: telas e textos, prévia de e-mail, a maior parte de "Pergunte ao sistema", histórico e auditoria, a lista paginada de clientes da anonimização (25 por página) e os links "API usage" e "API keys" do console.
 
 ## 1. Login e segurança da conta
 
@@ -16,7 +16,7 @@ Saíram desta versão, já aprovados: telas e textos, prévia de e-mail, a maior
   - [ ] **Google** (console.cloud.google.com): projeto; tela de consentimento tipo **Externo**, escopos básicos, publicada ("Em produção"); credencial "ID do cliente OAuth" tipo **Aplicativo da Web** com o endereço de retorno `http://exemplo.localhost:3000/api/auth/callback/google` (e o de cada escritório); copiar para `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET`;
   - [ ] **Microsoft** (entra.microsoft.com): "Registros de aplicativo → Novo registro", contas de qualquer diretório e pessoais, plataforma **Web** com `http://exemplo.localhost:3000/api/auth/callback/microsoft`; copiar o ID do aplicativo para `MICROSOFT_CLIENT_ID`, criar um segredo e copiar o **Valor** para `MICROSOFT_CLIENT_SECRET` (anotar o vencimento); `MICROSOFT_TENANT_ID` vazio;
   - [ ] pôr as variáveis no `.env` (local) ou na Vercel (demonstração) e reiniciar (`pnpm dev:reiniciar`).
-- [ ] **Senha errada:** na 6ª tentativa errada em 15 minutos aparece "Muitas tentativas seguidas. Aguarde alguns minutos", mesmo com a senha certa; de outro endereço (ex.: celular no 4G) a conta entra. Junto do aviso aparece "Libera sozinho em até cerca de 15 minutos, sem administrador" com o "?"; "Esqueci minha senha" no mesmo computador, com a senha nova, entra na hora, sem esperar.
+- [ ] **Senha errada:** na 6ª tentativa errada em 15 minutos aparece "Muitas tentativas seguidas. Aguarde alguns minutos", mesmo com a senha certa; de outro endereço (ex.: celular no 4G) a conta entra. Junto do aviso aparece "Libera sozinho em até cerca de 15 minutos, sem administrador" com o "?"; "Esqueci minha senha" no mesmo computador ou celular, com a senha nova, entra na hora, sem esperar (antes não pulava a espera). Passkey, Google, Microsoft e o link por e-mail nunca passam por esse bloqueio: com a senha bloqueada, entram normalmente.
 - [ ] **Tour guiado:** com um usuário que nunca entrou (ou do outro lado), o tour abre sozinho no painel: 7 passos no lado vendedor (painel, menu, Negócios, Documentos de um negócio, mensagens, busca, conta) e 6 no comprador; Voltar, Próximo e Pular tour; teclado (Enter ou →, ←, Esc); clicar fora não fecha. Concluído ou pulado, não volta a abrir; "Ver o tour de novo" em Minha conta (com a data do último) e o "?" da barra superior recomeçam do passo 1. No celular: cartão no rodapé e gaveta do menu aberta nos passos do menu. A auditoria mostra concluído, pulado e visto de novo.
 - [ ] **"Confirme que é você":**
   - [ ] aparece ao excluir, baixar ZIP, ver dados sensíveis, salvar permissões, excluir perfil e atender titular;
@@ -34,6 +34,7 @@ Saíram desta versão, já aprovados: telas e textos, prévia de e-mail, a maior
 ## 3. Cadastro por documento
 
 - [ ] Lê um DOCX e uma imagem ou PDF escaneado (OCR) e propõe os campos para conferência.
+- [ ] **Escaneado com mais de 8 páginas:** lê só as 8 primeiras e mostra o aviso de leitura parcial; o "?" ao lado do aviso (e ao lado do texto de explicação, acima do campo do arquivo) explica o limite de 8 páginas aqui e de 30 no data room, em segundo plano.
 - [ ] **"Ler com IA":** nomes, cargos e participações melhores que a leitura local; CPF e RG corretos; nada é gravado sem confirmar; o uso conta no consumo e aparece na auditoria sem o texto.
 
 ## 4. Mensagens e e-mails
@@ -52,7 +53,7 @@ Saíram desta versão, já aprovados: telas e textos, prévia de e-mail, a maior
 
 - [ ] **OnePager teaser → "Gerar com IA":** pede confirmação, traz a proposta com os nomes reais e nunca oferece o e-book completo.
 
-- [ ] **Console → Inteligência artificial:** os links do painel do provedor abrem "API usage" (`platform.claude.com/spending/api-usage`) e "API keys" (`platform.claude.com/settings/keys`) depois de entrar na conta da Anthropic.
+- [ ] **Console → Inteligência artificial:** o link novo "Saldo de créditos no painel do provedor" abre o saldo (`platform.claude.com/spending/billing`) depois de entrar na conta da Anthropic (os de uso e de chaves já foram aprovados).
 
 ## 6. Lado comprador (sigilo)
 
@@ -65,24 +66,27 @@ Dois compradores fictícios de compradoras diferentes (A e B) no mesmo negócio 
 - [ ] Documento "Todos os participantes" enviado por A: só a equipe de A e o vendedor veem.
 - [ ] "Quem vê" e assinaturas não mostram pessoas de outra compradora.
 - [ ] **Liberação ao lado comprador (alçada dupla e simples):**
-  - [ ] em **Usuários e acesso → (usuário) → Liberação ao lado comprador**, o "?" explica as regras; "Marcar alçada dupla" num aprovador (pede "Confirme que é você");
+  - [ ] em **Usuários e acesso → (usuário) → Liberação ao lado comprador** há duas opções, **alçada dupla** e **alçada simples**, além de retirar a alçada; o "?" explica as regras; marcar pede "Confirme que é você"; quem era aprovador antes ficou com alçada dupla;
   - [ ] o vendedor envia um documento liberado a A: o vendedor vê "Aguardando aprovação para o lado comprador"; A não vê; o aprovador recebe o aviso no sino;
   - [ ] quem pediu não tem os botões; o aprovador aprova: A passa a ver e recebe o aviso; quem pediu recebe "aprovada";
   - [ ] incluir B em "Alterar quem vê" abre novo pedido (B só vê depois de aprovado); tirar A tira o acesso na hora;
-  - [ ] **Recusar** (botão ao lado de "Aguardando aprovação", na coluna da versão): o comprador continua sem ver; a lista "quem vê" não muda; quem pediu recebe "recusada";
+  - [ ] **Recusar** (botão ao lado de "Aguardando aprovação para o lado comprador", na coluna da versão do data room): só aparece para quem tem alçada; o comprador continua sem ver; a lista "quem vê" não muda; quem pediu recebe "recusada"; o "?" ao lado do botão explica essas regras;
   - [ ] imagem ou PDF escaneado: "Aprovar" espera a leitura (OCR) terminar;
-  - [ ] **alçada simples:** marcar "alçada simples" em quem envia; o documento que ele libera a A aparece para A na hora, sem pedido pendente; na auditoria, pedido e aprovação pela mesma pessoa;
+  - [ ] **alçada dupla** (o antigo "aprovador"): aprova pedidos de outras pessoas, nunca o próprio (o próprio pedido não mostra os botões);
+  - [ ] **alçada simples:** marcar "alçada simples" em quem envia; o documento que ele libera a A aparece para A na hora, sem pedido pendente; na auditoria, pedido e aprovação pela mesma pessoa; se o arquivo ainda está no OCR, o pedido fica pendente e a própria pessoa clica em "Aprovar" depois;
   - [ ] o "?" ao lado de "Quem vê" (envio e "Alterar quem vê") e ao lado de "Aguardando aprovação" mostra as mesmas regras;
   - [ ] na auditoria e no histórico do negócio (só o lado vendedor vê): pedido, aprovação, recusa; na auditoria, a marcação de aprovador.
+- [ ] **Pedido de compradora sem NDA:** no item do pedido, o "?" ao lado de "Documentos no data room" (e ao lado de "Aguardando aprovação do Coordenador") explica as regras: só categorias "Pode ir sem NDA", a compradora só vê depois que o Coordenador (ou administrador) clica em "Aprovar envio", e vale também a alçada da liberação.
 
 ## 7. Data room e anonimização
 
 - [ ] **OCR:** um PDF escaneado, uma imagem ou um Word só com imagem é encontrado pela busca por uma palavra dele.
-- [ ] **OCR em arquivo com texto e imagem:** um Word (ou PDF) com texto e uma tabela colada como imagem é encontrado pela busca por uma palavra que só está na imagem (em alguns minutos); se a imagem cita um cliente de negócio anonimizado, quem enviou recebe o aviso. Word enviado antes de 07/12: rodar `pnpm documentos:indexar` e buscar de novo.
+- [ ] **OCR em arquivo com texto e imagem:** um Word, PowerPoint ou PDF com texto e uma tabela colada como imagem é encontrado pela busca por uma palavra que só está na imagem (em alguns minutos); o texto lido se soma ao do arquivo e entra também no aviso de clientes: se a imagem cita um cliente de negócio anonimizado, quem enviou recebe o aviso. Word enviado antes de 07/12: rodar `pnpm documentos:indexar` e buscar de novo.
+  - [ ] **PDF com texto:** o OCR só roda se alguma imagem ocupar pelo menos 5% de uma página; um PDF só de texto (sem imagem grande) fica disponível e pode ser liberado sem esperar o OCR;
+  - [ ] imagens TIFF e GIF dentro do Word e do PowerPoint também são lidas (EMF/WMF, desenhos vetoriais, não: estão na Versão futura).
 - [ ] **Escaneado que cita cliente** de negócio anonimizado: quem enviou recebe o aviso no sino.
 - [ ] **Sigla de 2 letras:** em **Anonimização**, adicionar um cliente "KS" (ou com nome fantasia "KS"); num documento com "KS Fomento" e "ks" minúsculo, só o "KS" em maiúsculas vira o código.
 - [ ] **Erro ao adicionar** (ex.: razão social com 1 letra): a mensagem aparece logo acima da linha de inclusão.
-- [ ] **Lista de clientes paginada:** numa anonimização com mais de 25 clientes (ex.: importada de planilha), a lista mostra 25 por página, com "x–y de total", anterior/próxima e "Por página"; filtro e ordem valem para a lista toda.
 - [ ] **Envio para fora** (Negócio → Documentos → caixas das versões → "Enviar para fora"; ou Envios externos → "Novo envio"):
   - [ ] o pedido aguarda a aprovação de um coordenador do vendedor (aviso no sino e e-mail no Mailpit, sem o nome do documento nem o destinatário);
   - [ ] aprovado, o destinatário recebe o link; a página `/e/...` pede o código de 6 dígitos enviado em outro e-mail;

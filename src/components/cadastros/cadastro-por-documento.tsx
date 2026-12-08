@@ -147,7 +147,9 @@ export function CadastroPorDocumento({ iaDisponivel = false }: { iaDisponivel?: 
         </div>
       )}
 
-      <p className="text-muted mb-4 text-sm">{t("explicacao")}</p>
+      <p className="text-muted mb-4 text-sm">
+        {t("explicacao")} <Ajuda texto={t("ocrAjuda")} />
+      </p>
       <input
         type="file"
         name="arquivo"
@@ -177,7 +179,11 @@ export function CadastroPorDocumento({ iaDisponivel = false }: { iaDisponivel?: 
       {lida && (
         <section aria-label={t("proposta")} className="border-border mt-6 border-t pt-4">
           {!lida.temTexto && <Aviso>{t("semTexto")}</Aviso>}
-          {lida.viaOcr && <Aviso>{t(lida.ocrParcial ? "viaOcrParcial" : "viaOcr")}</Aviso>}
+          {lida.viaOcr && (
+            <Aviso>
+              {t(lida.ocrParcial ? "viaOcrParcial" : "viaOcr")} <Ajuda texto={t("ocrAjuda")} />
+            </Aviso>
+          )}
           {lida.leituraPorIa && (
             <Aviso tipo={lida.leituraPorIa === "usada" ? "ok" : "erro"}>{tIa(lida.leituraPorIa)}</Aviso>
           )}

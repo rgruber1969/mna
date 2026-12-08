@@ -34,7 +34,8 @@
       "custoMes": "Custo no mês",
       "estimado": "Custo estimado com a tabela de preços do sistema. O valor efetivamente cobrado, o saldo de créditos e o limite de gasto ficam no painel do provedor.",
       "linkUso": "Uso e custo no painel do provedor",
-      "linkChaves": "Chaves de API no painel do provedor"
+      "linkChaves": "Chaves de API no painel do provedor",
+      "linkSaldo": "Saldo de créditos no painel do provedor"
     },
     "nenhumTenant": "Nenhum escritório cadastrado.",
     "salvando": "Salvando…",
