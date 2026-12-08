@@ -45,9 +45,8 @@ ou com a entrada de desenvolvimento ligada (`src/instrumentation.ts`).
 
 ## 3. Antes de começar (decisões e conferências)
 
-- [ ] **Neon e BYPASSRLS:** conferir se o plano gratuito deixa criar papel
-      com `BYPASSRLS` (passo 4). Sem isso, a cópia diária precisa de outra
-      saída, **a decidir antes de dados reais**.
+- [x] **Neon e BYPASSRLS:** o plano gratuito permite criar papel com
+      `BYPASSRLS` (testado em 2026-12-08).
 - [ ] **Termo da v0** revisado e enviado à DRW.
 - [ ] **Logo e cores da DRW:** `docs/marca/drw/` (já atualizado).
 - [ ] **E-mail que recebe os avisos** (certificado HTTPS, atualizações da
@@ -105,14 +104,18 @@ a dia.
 
 ### Passo 4. Banco no Neon (região São Paulo)
 
-1. Criar o projeto no Neon, região AWS São Paulo. Anotar o endereço de
+1. Criar o projeto no Neon, região AWS São Paulo (feito em 2026-12-08:
+   projeto `mna`, banco `mnadb`, PostgreSQL 17, igual ao ambiente local e ao
+   `pg_dump` da cópia; papel com `BYPASSRLS` testado). Não ligar o
+   "Better Auth" do Neon (o login é o da aplicação) nem usar o "Agent
+   prompt"; usar a conexão direta, sem "pooler". Anotar o endereço de
    conexão do dono (é o `DATABASE_URL_MIGRACAO`).
 2. No editor SQL do Neon, criar os papéis (trocar as senhas por valores
    fortes do gerenciador de senhas):
    ```sql
    CREATE ROLE mna_app NOLOGIN NOSUPERUSER NOBYPASSRLS;
    CREATE ROLE mna_app_login LOGIN NOSUPERUSER NOBYPASSRLS IN ROLE mna_app PASSWORD 'SENHA_FORTE_1';
-   CREATE ROLE mna_copia LOGIN NOSUPERUSER BYPASSRLS PASSWORD 'SENHA_FORTE_2'; -- a confirmar (seção 3)
+   CREATE ROLE mna_copia LOGIN NOSUPERUSER BYPASSRLS PASSWORD 'SENHA_FORTE_2';
    GRANT pg_read_all_data TO mna_copia;
    ```
 3. Aplicar as migrações a partir do seu computador (PowerShell):

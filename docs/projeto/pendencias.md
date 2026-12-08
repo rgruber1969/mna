@@ -38,9 +38,8 @@ registrado.
 
 Roteiro em `publicacao-v0-drw.md`.
 
-- [ ] **Papel do Neon com BYPASSRLS para a cópia do banco:** confirmar se o
-      plano gratuito permite; sem isso, a cópia diária precisa de outra
-      saída, a decidir.
+- [x] **Papel do Neon com BYPASSRLS para a cópia do banco:** o plano
+      gratuito permite (testado em 2026-12-08, Neon com PostgreSQL 17).
 - [ ] **Teste de restauração da cópia do banco:** fazer e anotar a data em
       `publicacao-v0-drw.md`.
 - [ ] **Termo da v0 assinado pela DRW:** minuta em
