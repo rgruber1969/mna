@@ -165,7 +165,7 @@
       "documento_liberacao_pedida": "Liberação de documento ao lado comprador pedida (aguarda um aprovador)",
       "documento_liberacao_aprovada": "Liberação de documento ao lado comprador aprovada",
       "documento_liberacao_recusada": "Liberação de documento ao lado comprador recusada",
-      "usuario_aprova_liberacao_alterado": "Marcação de aprovador da liberação ao lado comprador alterada",
+      "usuario_alcada_liberacao_alterada": "Alçada da liberação ao lado comprador alterada",
       "documento_ocr_cita_clientes": "Imagem ou PDF escaneado cita clientes da anonimização (detectado pela leitura de texto; nada foi trocado)",
       "documento_anonimizacao_recusada": "Documento liberado sem trocar os nomes de clientes",
       "documento_original_baixado": "Original de documento anonimizado baixado",

@@ -552,10 +552,12 @@ export const vinculoTenant = pgTable(
     /** 2FA exigido individualmente (soma-se às demais regras). */
     exigeDoisFatores: boolean("exige_2fa").notNull().default(false),
     /**
-     * Pode aprovar a liberação de documentos do lado vendedor ao lado comprador
-     * (marcação individual, além do perfil; 2026-12-07, adendo ao ADR-0013).
+     * Alçada na liberação de documentos do lado vendedor ao lado comprador
+     * (marcação individual, além do perfil; 2026-12-07, adendo ao ADR-0013):
+     * "dupla" aprova pedidos de outras pessoas; "simples" também libera os
+     * próprios pedidos sozinha. Null: não aprova.
      */
-    aprovaLiberacao: boolean("aprova_liberacao").notNull().default(false),
+    alcadaLiberacao: text("alcada_liberacao").$type<"dupla" | "simples">(),
     /** Recebe o resumo de mensagens novas por e-mail (cada pessoa pode desligar; M2). */
     resumoMensagens: boolean("resumo_mensagens").notNull().default(true),
     /** Quando saiu o último resumo (as mensagens depois disso entram no próximo). */

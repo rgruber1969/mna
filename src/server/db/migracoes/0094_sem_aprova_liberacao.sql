@@ -1,0 +1,1 @@
+ALTER TABLE "vinculo_tenant" DROP COLUMN "aprova_liberacao";

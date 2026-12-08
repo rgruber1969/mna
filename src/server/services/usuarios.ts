@@ -161,7 +161,7 @@ export type DetalheDoUsuario = UsuarioDoTenant & {
   fatores: FatoresDaConta;
   ehVoce: boolean;
   /** Pode aprovar a liberação de documentos ao lado comprador (marcação individual). */
-  aprovaLiberacao: boolean;
+  alcadaLiberacao: "dupla" | "simples" | null;
 };
 
 /** Vínculo ativo da pessoa neste tenant (o RLS garante que é só deste tenant). */
@@ -175,7 +175,7 @@ async function vinculoAtivo(a: AcessoTenant, usuarioId: string) {
         email: usuario.email,
         administrador: vinculoTenant.administrador,
         exigeIndividual: vinculoTenant.exigeDoisFatores,
-        aprovaLiberacao: vinculoTenant.aprovaLiberacao,
+        alcadaLiberacao: vinculoTenant.alcadaLiberacao,
       })
       .from(vinculoTenant)
       .innerJoin(usuario, eq(usuario.id, vinculoTenant.usuarioId))
@@ -340,15 +340,18 @@ export async function definirExigenciaIndividual(
 }
 
 /**
- * Marca quem pode aprovar a liberação de documentos do lado vendedor ao lado
- * comprador (dupla checagem). Individual, além do perfil; só administradores;
- * pede a confirmação recente (muda quem controla o sigilo) e vai para a auditoria.
+ * Alçada na liberação de documentos do lado vendedor ao lado comprador: dupla
+ * (aprova pedidos de outras pessoas), simples (também libera sozinha) ou
+ * nenhuma. Individual, além do perfil; só administradores; pede a confirmação
+ * recente (muda quem controla o sigilo) e vai para a auditoria.
  */
-export async function definirAprovacaoDeLiberacao(
+export async function definirAlcadaDeLiberacao(
   acesso: Acesso | null,
   usuarioId: string,
-  aprova: boolean,
+  valor: string,
 ): Promise<Resultado> {
+  const alcada = valor === "dupla" || valor === "simples" ? valor : null;
+  if (valor !== "nenhuma" && !alcada) return { erro: "administracao.erros.dadosInvalidos" };
   const a = exigirAdministrador(acesso);
   const confirmacao = await exigirConfirmacaoRecente(a);
   if (confirmacao) return confirmacao;
@@ -357,10 +360,10 @@ export async function definirAprovacaoDeLiberacao(
   await comTenant(a.tenant.id, (tx) =>
     tx
       .update(vinculoTenant)
-      .set({ aprovaLiberacao: aprova, atualizadoEm: new Date() })
+      .set({ alcadaLiberacao: alcada, atualizadoEm: new Date() })
       .where(eq(vinculoTenant.usuarioId, v.id)),
   );
-  await auditar(a, "usuario.aprova_liberacao.alterado", "usuario", v.id, { aprova });
+  await auditar(a, "usuario.alcada_liberacao.alterada", "usuario", v.id, { alcada: alcada ?? "nenhuma" });
   return { ok: true };
 }
 

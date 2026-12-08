@@ -109,11 +109,7 @@
       "detalhe": {
         "voltar": "← Usuários",
         "aprovacao": "Liberação ao lado comprador",
-        "aprovacaoSim": "Pode aprovar a liberação de documentos ao lado comprador.",
-        "aprovacaoNao": "Não aprova a liberação de documentos ao lado comprador.",
-        "aprovacaoExplica": "Documento do lado vendedor só aparece para o lado comprador depois que um aprovador confere quem vai ver. Basta um; quem pediu não aprova o próprio pedido. Os aprovadores que veem o documento recebem o aviso no sino. Vale além do perfil.",
-        "aprovacaoMarcar": "Marcar como aprovador",
-        "aprovacaoRetirar": "Deixar de ser aprovador",
+        "aprovacaoExplica": "Escolha a alçada desta pessoa. Vale além do perfil; marcar ou retirar pede \"Confirme que é você\" e vai para a auditoria.",
         "papel": "Papel",
         "retirarAdministracao": "Retirar administração",
         "tornarAdministrador": "Tornar administrador",
@@ -149,7 +145,15 @@
         "personalizadas": "personalizadas",
         "comoOPerfil": "como o perfil",
         "ajustar": "Ajustar",
-        "resultantes": "Permissões resultantes"
+        "resultantes": "Permissões resultantes",
+        "alcada": {
+          "nenhuma": "Não aprova a liberação de documentos ao lado comprador.",
+          "dupla": "Liberação ao lado comprador - alçada dupla: aprova os pedidos de outras pessoas; os próprios pedidos precisam de outro aprovador.",
+          "simples": "Liberação ao lado comprador - alçada simples: aprova os pedidos de outras pessoas e libera sozinha os próprios.",
+          "marcarDupla": "Marcar alçada dupla",
+          "marcarSimples": "Marcar alçada simples",
+          "retirar": "Retirar a alçada"
+        }
       },
       "permissoesIndividuais": {
         "perfilSobre": "Perfil: {nome}",

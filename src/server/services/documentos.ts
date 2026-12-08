@@ -567,9 +567,9 @@ async function dataRoomDoNegocioSemCache(acesso: Acesso | null, dealId: string):
   const acessosPor = Map.groupBy(acessos, (x) => x.versaoId);
   const veOriginais = versoes.some(({ v }) => v.anonimizada) && (await veTabelaDoNegocio(a, dealId));
   const prazoExclusao = await prazoDeExclusaoMs(a.tenant.id);
-  const souAprovador =
-    versoes.some(({ v }) => v.liberacaoSituacao === "pendente") &&
-    (await import("./liberacao-ao-comprador").then((m) => m.aprovaLiberacao(a)));
+  const minhaAlcada = versoes.some(({ v }) => v.liberacaoSituacao === "pendente")
+    ? await import("./liberacao-ao-comprador").then((m) => m.alcadaDeLiberacao(a))
+    : null;
   const versoesPor = Map.groupBy(versoes, (x) => x.v.documentoId);
   const vendedor = a.administrador || ctx.meusGrupos.has("vendedor");
   const podeVerVendedora =
@@ -652,9 +652,9 @@ async function dataRoomDoNegocioSemCache(acesso: Acesso | null, dealId: string):
         podeDecidirLiberacao:
           !fechado &&
           vendedor &&
-          souAprovador &&
+          !!minhaAlcada &&
           v.liberacaoSituacao === "pendente" &&
-          v.liberacaoPedidaPor !== a.usuario.id,
+          (v.liberacaoPedidaPor !== a.usuario.id || minhaAlcada === "simples"),
         podeExcluir:
           !fechado &&
           !v.baixadaPorOutros &&

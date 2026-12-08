@@ -198,7 +198,7 @@ beforeAll(async () => {
     });
   // Aprovador da liberação ao lado comprador (dupla checagem): o administrador.
   await dono.query(
-    `update vinculo_tenant set aprova_liberacao = true, administrador = true where tenant_id = $1 and usuario_id = $2`,
+    `update vinculo_tenant set alcada_liberacao = 'dupla', administrador = true where tenant_id = $1 and usuario_id = $2`,
     [tenantId, contas.admin],
   );
   const g = acesso("gestor");
@@ -402,7 +402,7 @@ describe("liberação ao lado comprador com dupla checagem (2026-12-07)", () => 
       erro: "documentos.erros.liberacao.semPermissao",
     });
     // Quem pediu não aprova o próprio pedido, mesmo marcado.
-    await dono.query(`update vinculo_tenant set aprova_liberacao = true where usuario_id = $1`, [
+    await dono.query(`update vinculo_tenant set alcada_liberacao = 'dupla' where usuario_id = $1`, [
       contas.gestor,
     ]);
     expect(await decidirLiberacao(acesso("gestor"), v, true)).toEqual({
@@ -432,7 +432,7 @@ describe("liberação ao lado comprador com dupla checagem (2026-12-07)", () => 
     expect(new Set(eventos.rows.map((e) => e.tipo))).toEqual(
       new Set(["documento.liberacao_pedida", "documento.liberacao_aprovada", "documento.liberacao_recusada"]),
     );
-    await dono.query(`update vinculo_tenant set aprova_liberacao = false where usuario_id = $1`, [
+    await dono.query(`update vinculo_tenant set alcada_liberacao = null where usuario_id = $1`, [
       contas.gestor,
     ]);
   });
@@ -442,6 +442,31 @@ describe("liberação ao lado comprador com dupla checagem (2026-12-07)", () => 
     expect(await docDe("b1", "Apresentação geral")).toBeUndefined();
     await aprovar(v);
     expect(await docDe("b1", "Apresentação geral")).toBeDefined();
+  });
+
+  it("alçada simples libera sozinha o próprio pedido, com pedido e aprovação na auditoria", async () => {
+    await dono.query(`update vinculo_tenant set alcada_liberacao = 'simples' where usuario_id = $1`, [
+      contas.gestor,
+    ]);
+    const v = await enviar(acesso("gestor"), "Balanço resumido", { usuarios: [contas.a1] });
+    expect(await docDe("a1", "Balanço resumido")).toBeDefined();
+    expect((await docDe("gestor", "Balanço resumido"))!.versoes[0].liberacao).toBe("aprovada");
+    // Nenhum aprovador é chamado: já está liberado.
+    expect(await notificados("liberacao_pendente", v)).toEqual([]);
+    const eventos = await dono.query<{ tipo: string; detalhes: { alcada?: string } }>(
+      `select tipo, detalhes from evento_auditoria where tenant_id = $1 and tipo like 'documento.liberacao_%' and detalhes->>'titulo' = 'Balanço resumido'`,
+      [tenantId],
+    );
+    expect(eventos.rows.map((e) => e.tipo).sort()).toEqual([
+      "documento.liberacao_aprovada",
+      "documento.liberacao_pedida",
+    ]);
+    expect(eventos.rows.find((e) => e.tipo === "documento.liberacao_aprovada")?.detalhes.alcada).toBe(
+      "simples",
+    );
+    await dono.query(`update vinculo_tenant set alcada_liberacao = null where usuario_id = $1`, [
+      contas.gestor,
+    ]);
   });
 });
 
