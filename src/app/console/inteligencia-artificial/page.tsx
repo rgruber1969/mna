@@ -17,8 +17,8 @@ import { Aviso, Cartao, Carregando, Titulo } from "@/components/ui/basicos";
  */
 /** Painel do provedor de IA (a conta da plataforma, não a dos escritórios). */
 const PAINEL_DO_PROVEDOR = {
-  uso: "https://platform.claude.com/usage",
-  chaves: "https://platform.claude.com/keys/api-keys",
+  uso: "https://platform.claude.com/spending/api-usage",
+  chaves: "https://platform.claude.com/settings/keys",
 };
 
 async function Painel() {

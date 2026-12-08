@@ -51,6 +51,8 @@ Saíram desta versão, já aprovados: telas e textos, prévia de e-mail, a maior
 
 - [ ] **OnePager teaser → "Gerar com IA":** pede confirmação, traz a proposta com os nomes reais e nunca oferece o e-book completo.
 
+- [ ] **Console → Inteligência artificial:** os links do painel do provedor abrem "API usage" (`platform.claude.com/spending/api-usage`) e "API keys" (`platform.claude.com/settings/keys`) depois de entrar na conta da Anthropic.
+
 ## 6. Lado comprador (sigilo)
 
 Dois compradores fictícios de compradoras diferentes (A e B) no mesmo negócio do "exemplo":

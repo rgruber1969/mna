@@ -103,8 +103,6 @@ tudo o que não for só o lado vendedor.
       maior (~1,1 GB em vez de ~470 MB), mais lento para indexar e exige
       vetores maiores (`vector(768)`), migração e reindexação. Depois,
       apagar de `.cache/modelos` o que não for usado.
-- [ ] [IA] Conferir o link "Uso e custo no painel do provedor" do console
-      (`platform.claude.com/usage`, ainda não verificado).
 - [ ] [Segurança] Pendências da revisão de 2026-12
       (`docs/seguranca/revisao-2026-12.md`), a decidir: registro aberto de
       apps OAuth com nome livre (M2, risco de phishing na tela de
