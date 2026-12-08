@@ -1,0 +1,15 @@
+# Nunca vai para a imagem: segredos, dados locais e artefatos.
+.env
+.env*.local
+.env.restaurado
+backup/
+.git/
+node_modules/
+.next/
+.cache/
+coverage/
+test-results/
+playwright-report/
+e2e/
+.claude/
+*.pem

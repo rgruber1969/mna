@@ -1,0 +1,89 @@
+# Produção restrita (v0, ADR-0034): tudo numa máquina gratuita da Oracle em
+# São Paulo. Banco (Neon), arquivos (S3), chaves (KMS), e-mail (SES) e
+# tarefas (Inngest) ficam fora, nos serviços gerenciados.
+#
+# Na máquina (pasta /opt/mna, com o repositório e o arquivo .env.producao):
+#   docker compose -f deploy/docker-compose.producao.yml --env-file .env.producao up -d --build
+# Cópia diária do banco (agendada no cron da máquina, 03:10):
+#   docker compose -f deploy/docker-compose.producao.yml --env-file .env.producao run --rm copia
+# Nenhuma porta aberta além de 80 e 443 (servidor web); os demais contêineres
+# só se falam pela rede interna.
+name: mna-producao
+
+services:
+  # Servidor web: HTTPS automático (certificado por endereço, renovado sozinho).
+  web:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SITE_ENDERECOS: ${SITE_ENDERECOS}
+      EDITOR_ENDERECO: ${EDITOR_ENDERECO}
+      ACME_EMAIL: ${ACME_EMAIL}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-dados:/data
+      - caddy-config:/config
+    depends_on: [aplicacao]
+
+  aplicacao:
+    build: { context: .., target: aplicacao }
+    restart: unless-stopped
+    env_file: ../.env.producao
+    environment:
+      AMBIENTE: producao
+      ANTIVIRUS: clamav
+      CLAMAV_HOST: antivirus
+      CLAMAV_PORTA: "3310"
+      EDITOR_DOCX_URL_INTERNA: http://editor-docx
+    volumes:
+      # Modelo da busca por assunto (~280 MB): baixado uma vez e guardado.
+      - modelos:/app/.cache/modelos
+    depends_on:
+      antivirus: { condition: service_healthy }
+
+  # Antivírus (ADR-0016, adendo): assinaturas atualizadas sozinhas (freshclam).
+  antivirus:
+    image: clamav/clamav:stable
+    restart: unless-stopped
+    environment:
+      # Arquivos do data room podem ser grandes: aceita até 200 MB por verificação.
+      CLAMD_CONF_StreamMaxLength: 200M
+      CLAMD_CONF_MaxFileSize: 200M
+      CLAMD_CONF_MaxScanSize: 400M
+    volumes:
+      - clamav-assinaturas:/var/lib/clamav
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 60s
+      timeout: 10s
+      start_period: 300s
+      retries: 3
+
+  # Editor de Word no navegador (ADR-0026): trocas assinadas com JWT.
+  editor-docx:
+    image: onlyoffice/documentserver:8.2.2
+    restart: unless-stopped
+    environment:
+      JWT_ENABLED: "true"
+      JWT_SECRET: ${EDITOR_DOCX_SEGREDO}
+      JWT_HEADER: Authorization
+    volumes:
+      - editor-docx-dados:/var/www/onlyoffice/Data
+
+  # Cópia diária do banco: roda e termina (agendada no cron da máquina).
+  copia:
+    build: { context: .., target: copia }
+    profiles: ["copia"]
+    env_file: ../.env.producao
+    command: ["gerar"]
+
+volumes:
+  caddy-dados:
+  caddy-config:
+  modelos:
+  clamav-assinaturas:
+  editor-docx-dados:

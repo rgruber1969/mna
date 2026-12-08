@@ -1,0 +1,38 @@
+# Servidor web da produção restrita (ADR-0034, regras 2 e 11).
+# Um certificado por endereço, emitido e renovado sozinho (Let's Encrypt).
+# SITE_ENDERECOS: produto, console e cada tenant, separados por vírgula
+#   (ex.: "mna.rgruber.com.br, admin.mna.rgruber.com.br, drw.mna.rgruber.com.br");
+#   tenant novo = registro no DNS + endereço aqui + reiniciar o contêiner "web".
+# EDITOR_ENDERECO: endereço do editor de Word (ex.: editor.mna.rgruber.com.br).
+{
+	email {$ACME_EMAIL}
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
+(seguranca) {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		-Server
+	}
+	encode zstd gzip
+}
+
+{$SITE_ENDERECOS} {
+	import seguranca
+	request_body {
+		max_size 250MB
+	}
+	reverse_proxy aplicacao:3000 {
+		header_up X-Real-IP {remote_host}
+	}
+}
+
+{$EDITOR_ENDERECO} {
+	import seguranca
+	header -X-Frame-Options
+	reverse_proxy editor-docx:80
+}

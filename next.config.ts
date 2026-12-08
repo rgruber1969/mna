@@ -5,7 +5,8 @@ import createNextIntlPlugin from "next-intl/plugin";
 const comIdiomas = createNextIntlPlugin("./src/i18n/request.ts");
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Produção restrita (ADR-0034): a imagem do contêiner usa a saída "standalone" (Dockerfile).
+  ...(process.env.NEXT_SAIDA === "standalone" ? { output: "standalone" as const } : {}),
   cacheComponents: true,
   partialPrefetching: true,
   // O estado das telas vai no endereço (negócio aberto, aba, filtros, busca). Para ele não
