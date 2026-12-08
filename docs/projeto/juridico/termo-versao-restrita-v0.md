@@ -62,8 +62,13 @@ downloads; cópias de segurança diárias.
 
 4.2. Fornecedores usados (suboperadores): Oracle Cloud (servidor, São
 Paulo), Neon (banco de dados, São Paulo), Amazon Web Services (arquivos,
-chaves e e-mail, São Paulo) e Inngest (agendamento de tarefas, EUA; recebe
-só códigos internos, sem documentos nem dados pessoais).
+chaves e e-mail, São Paulo), Inngest (agendamento de tarefas, EUA; recebe
+só códigos internos, sem documentos nem dados pessoais) e Anthropic
+(inteligência artificial, EUA; usada só quando a pessoa pede "Melhorar a
+resposta com IA", recebe a pergunta com CPF, CNPJ, e-mail e telefone
+mascarados e dados do processo sem nomes, trocados por apelidos; nunca
+recebe documentos, mensagens nem dados de cadastro; não usa os dados para
+treinar modelos).
 
 4.3. Todas as informações do processo são **confidenciais**; as partes
 não as divulgam a terceiros sem autorização da Vendedora, salvo por

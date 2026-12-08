@@ -33,7 +33,9 @@ necessário para manter os dados seguros. Baseado nos ADRs 0002, 0003, 0006,
 | Chaves | AWS KMS (envelope, chave por tenant) | São Paulo | ~US$ 1/mês |
 | E-mail | Amazon SES por SMTP com usuário, senha e TLS | São Paulo | centavos |
 | Tarefas | Inngest gratuito (só identificadores) | EUA | US$ 0 |
-| Editor de Word, IA externa, login Google/Microsoft | Desligados na v0 | — | US$ 0 |
+| Editor de Word (OnlyOffice) | Ligado, contêiner no mesmo servidor | São Paulo | US$ 0 |
+| IA externa (etapa 1, "Melhorar a resposta com IA") | Ligada no tenant DRW; só dados não pessoais e apelidos | EUA (Anthropic) | por uso, dos créditos da chave |
+| Login Google/Microsoft | Para depois | — | US$ 0 |
 
 Falta programar antes de subir: KMS, ClamAV, SMTP autenticado com TLS,
 contêineres de produção e cópia diária do banco. Termo da v0:

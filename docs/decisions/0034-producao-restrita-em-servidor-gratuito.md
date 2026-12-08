@@ -79,9 +79,14 @@ Regras:
    conexão segura (TLS)**, domínio autenticado (SPF, DKIM, DMARC).
 8. **Tarefas em segundo plano** no Inngest gratuito (só identificadores,
    ADR-0015).
-9. **Desligados na v0** (podem ser ligados depois, sem nova decisão de
-   arquitetura): editor de Word no navegador, IA externa e login com
-   Google e Microsoft.
+9. **Editor de Word no navegador** (ADR-0026) **ligado na v0**, no mesmo
+   servidor, em contêiner próprio (sem custo). **IA externa da etapa 1**
+   (ADR-0023) **ligada no tenant da v0**: o motor local responde primeiro
+   e "Melhorar a resposta com IA" usa a chave da Anthropic (pago por uso,
+   dos créditos da conta), com os termos comerciais e o acordo de
+   tratamento de dados da Anthropic e a Anthropic listada no termo da v0.
+   **Login com Google e Microsoft fica para depois** (decisões do
+   responsável em 2026-12-08).
 10. **Atualizações de segurança** (proposta a confirmar pelo responsável):
     atualização automática diária só dos pacotes de segurança do sistema,
     com reinício programado de madrugada quando necessário e resumo por
@@ -100,7 +105,7 @@ Regras:
 
 * Positiva: custo de cerca de US$ 1 a 3/mês (KMS, S3 e SES; créditos
   iniciais da AWS tendem a zerar no começo); dados no Brasil; memória para
-  o modelo de busca, o OCR e, se ligado depois, o editor de Word; sem
+  o modelo de busca, o OCR e o editor de Word; sem
   limite de tamanho de arquivo imposto pela hospedagem.
 * Positiva: um antivírus único para todos os arquivos, inclusive os
   criptografados.
