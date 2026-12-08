@@ -35,3 +35,6 @@ Thumbs.db
 
 # Cache do modelo de embeddings (ADR-0031)
 /.cache/
+
+# Produção (na máquina; nunca no git)
+.env.producao

@@ -37,10 +37,69 @@ necessário para manter os dados seguros. Baseado nos ADRs 0002, 0003, 0006,
 | IA externa (etapa 1, "Melhorar a resposta com IA") | Ligada no tenant DRW; só dados não pessoais e apelidos | EUA (Anthropic) | por uso, dos créditos da chave |
 | Login Google/Microsoft | Para depois | — | US$ 0 |
 
-Falta programar antes de subir: KMS, ClamAV, SMTP autenticado com TLS,
-contêineres de produção e cópia diária do banco. Termo da v0:
+**Programado em 2026-12-08** (antes de subir): cofre KMS, ClamAV, SMTP com
+usuário, senha e TLS, contêineres de produção e cópia diária do banco. Com
+`AMBIENTE=producao`, a aplicação **recusa iniciar** sem KMS, com a chave
+mestra no ambiente, com antivírus simulado ou com e-mail sem autenticação e
+TLS (`src/instrumentation.ts`). Aceite dos termos de uso: desligado na v0
+(ligar na versão cliente). Termo da v0:
 [juridico/termo-versao-restrita-v0.md](juridico/termo-versao-restrita-v0.md)
 (minuta). Os testes do roteiro de 2026-12 ficam em espera.
+
+### 0.1 Peças programadas
+
+| Peça | Onde | Variáveis |
+|---|---|---|
+| Ambiente | `src/config/ambiente.ts` | `AMBIENTE=producao` |
+| E-mail SES | `src/server/email/transporte.ts` | `SMTP_HOST` (ex.: `email-smtp.sa-east-1.amazonaws.com`), `SMTP_PORT=587`, `SMTP_SEGURANCA=starttls`, `SMTP_USUARIO`, `SMTP_SENHA` (credenciais SMTP do SES, não a senha da conta), `EMAIL_REMETENTE` |
+| Cofre KMS | `src/server/services/cripto/cofre-kms.ts` | `CRIPTO_COFRE=kms`, `KMS_CHAVE_ID` (ex.: `alias/mna-producao`), `KMS_REGIAO=sa-east-1`; `CRIPTO_CHAVE_MESTRA` **vazia**; `CRIPTO_CHAVE_INDICE` continua |
+| Antivírus | `src/server/services/antivirus.ts` | `ANTIVIRUS=clamav` (o compose já define); ClamAV fora do ar = envio falha, nunca libera sem verificar |
+| Cópia do banco | `scripts/banco-copia.mts` | `BACKUP_DATABASE_URL` (papel com BYPASSRLS), `BACKUP_BUCKET`, `BACKUP_REGIAO`, `BACKUP_AVISO_URL` (opcional) |
+| Contêineres | `Dockerfile`, `deploy/docker-compose.producao.yml`, `deploy/Caddyfile` | `SITE_ENDERECOS`, `EDITOR_ENDERECO`, `ACME_EMAIL`, `EDITOR_DOCX_SEGREDO` e as demais do `.env.example` |
+
+### 0.2 Publicar a v0 (passo a passo, na ordem)
+
+1. **Contas com 2FA:** Oracle Cloud, AWS, Neon, Inngest; credenciais no
+   gerenciador de senhas.
+2. **AWS São Paulo (`sa-east-1`):**
+   * S3: bucket de arquivos (privado, com versões) e bucket de cópias do
+     banco (privado, com regra de ciclo de vida apagando cópias com mais de
+     35 dias);
+   * KMS: uma chave simétrica, alias `alias/mna-producao`;
+   * IAM: usuário da aplicação com permissão só nos dois buckets e
+     `kms:Encrypt`, `kms:Decrypt` e `kms:GenerateDataKey` nessa chave;
+   * SES: domínio verificado (SPF, DKIM, DMARC no Registro.br), saída do
+     modo de teste ("sandbox") e credenciais SMTP.
+3. **Neon (São Paulo):** projeto, papel da aplicação sem BYPASSRLS (como
+   no local), papel de migração e papel da cópia com BYPASSRLS (**a
+   confirmar** se o plano gratuito permite criar papel com BYPASSRLS; sem
+   isso, o pg_dump do dono recusa as tabelas com RLS forçado e a cópia
+   precisa de outra saída, a decidir); `pnpm db:migrar` apontando para o
+   Neon.
+4. **Máquina Oracle (Ampere, Ubuntu LTS):** só SSH com chave; firewall da
+   Oracle e da máquina liberando 80 e 443; Docker; atualização automática
+   de segurança (regra 10): `sudo apt install unattended-upgrades` com
+   reinício às 04:00 e resumo por e-mail.
+5. **Código e variáveis:** clonar o repositório em `/opt/mna`; criar
+   `/opt/mna/.env.producao` (modelo: `.env.example`; `chmod 600`).
+6. **DNS (Registro.br):** `mna`, `admin.mna`, `drw.mna` e `editor.mna`
+   apontando para o IP da máquina.
+7. **Subir:** `docker compose -f deploy/docker-compose.producao.yml
+   --env-file .env.producao up -d --build`. Na primeira vez o ClamAV leva
+   alguns minutos baixando as assinaturas.
+8. **Cópia diária:** no cron da máquina (`crontab -e`):
+   `10 3 * * * cd /opt/mna && docker compose -f deploy/docker-compose.producao.yml --env-file .env.producao run --rm copia`.
+   Testar a restauração num banco vazio (`pnpm banco:copia restaurar`) e
+   anotar aqui a data e o resultado.
+9. **Monitor de disponibilidade** gratuito chamando `/api/status` (e, se
+   quiser, `BACKUP_AVISO_URL` para a cópia); Dependabot ligado no GitHub.
+10. **Primeiro acesso:** `console:convidar-admin` dentro do contêiner da
+    aplicação; criar o tenant DRW no console; identidade visual
+    (`docs/marca/drw/`); IA ligada no tenant.
+11. **Teste final** com dados fictícios (envio de arquivo, EICAR bloqueado,
+    e-mail chegando, editor de Word, IA) antes dos dados reais.
+
+Teste de restauração da cópia do banco: _ainda não feito_.
 
 ### Recomendação anterior do piloto (substituída)
 
