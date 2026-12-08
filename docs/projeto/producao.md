@@ -19,7 +19,28 @@ necessário para manter os dados seguros. Baseado nos ADRs 0002, 0003, 0006,
 
 ---
 
-## 0. Produção - Piloto (gratuito, só para o escritório piloto)
+## 0. Produção restrita (v0), decidida em 2026-12-08
+
+**Substitui a recomendação de piloto abaixo** (ADR-0034). Tenant DRW
+(`drw.mna.rgruber.com.br`), 3 pessoas do lado vendedor, dados reais.
+
+| Peça | Escolha | Região | Custo |
+|---|---|---|---|
+| Aplicação | Máquina gratuita da Oracle Cloud (contêineres + HTTPS automático) | São Paulo | US$ 0 |
+| Banco | Neon gratuito + cópia diária criptografada no S3 | São Paulo | US$ 0 |
+| Arquivos | AWS S3, privado, com versões | São Paulo | centavos |
+| Antivírus | ClamAV na máquina | São Paulo | US$ 0 |
+| Chaves | AWS KMS (envelope, chave por tenant) | São Paulo | ~US$ 1/mês |
+| E-mail | Amazon SES por SMTP com usuário, senha e TLS | São Paulo | centavos |
+| Tarefas | Inngest gratuito (só identificadores) | EUA | US$ 0 |
+| Editor de Word, IA externa, login Google/Microsoft | Desligados na v0 | — | US$ 0 |
+
+Falta programar antes de subir: KMS, ClamAV, SMTP autenticado com TLS,
+contêineres de produção e cópia diária do banco. Termo da v0:
+[juridico/termo-versao-restrita-v0.md](juridico/termo-versao-restrita-v0.md)
+(minuta). Os testes do roteiro de 2026-12 ficam em espera.
+
+### Recomendação anterior do piloto (substituída)
 
 Recomendação para a fase do piloto não pagante. **Conferir planos, regiões e
 termos atuais antes de contratar** (mudam com frequência; não verificados na

@@ -24,7 +24,7 @@ projeto e em `docs/projeto/`.
 | [0013](0013-modelo-de-permissoes.md) | Permissões | Perfis configuráveis, por função (lado vem do papel); participação com alcance; lista de acesso de quem cria; negado por padrão; aprovador individual da liberação ao lado comprador (adendo) |
 | [0014](0014-envio-de-email.md) | E-mail | Mailpit / Resend / SES São Paulo |
 | [0015](0015-tarefas-em-segundo-plano-inngest.md) | Tarefas em segundo plano | Inngest; lógica separada da orquestração; só identificadores |
-| [0016](0016-antivirus-nos-uploads.md) | Antivírus | Simulado (local/demo), GuardDuty (produção); download só após "Disponível" |
+| [0016](0016-antivirus-nos-uploads.md) | Antivírus | Simulado (local/demo), GuardDuty (produção); ClamAV na produção restrita v0 (adendo); download só após "Disponível" |
 | [0017](0017-gestao-de-chaves-de-criptografia.md) | Chaves | Envelope com chave por tenant em todos os ambientes; chave mestra no `.env` / Vercel (fora da produção) ou AWS KMS (produção); anexos de cadastro também criptografados (adendo) |
 | [0018](0018-ferramentas-de-desenvolvimento.md) | Ferramentas | Drizzle; shadcn/ui + Tailwind; Vitest + Playwright; ESLint + Prettier; pnpm |
 | [0019](0019-identidade-unica-e-vinculo-por-tenant.md) | Identidade | Conta única + vínculo por tenant (tabelas próprias, RLS); sessão única por endereço |
@@ -42,6 +42,7 @@ projeto e em `docs/projeto/`.
 | [0031](0031-busca-por-assunto-com-embeddings-locais.md) | Busca por assunto | Embeddings calculados no servidor (e5-base desde o adendo, Inngest) e pgvector; nada sai; só versões visíveis |
 | [0032](0032-textos-de-email-por-tenant-e-remetente-com-dominio-proprio.md) | Textos e remetente dos e-mails | Introdução e assinatura editáveis por tenant (texto puro); remetente com domínio do tenant pelo provedor da plataforma (DKIM no DNS do tenant); sem SMTP do tenant |
 | [0033](0033-lista-de-ips-por-tenant-com-marcacao-por-perfil.md) | Lista de IPs | Opcional por tenant; perfil marcado "só entra pela rede do escritório"; sem lista nada muda; não deixa trancar quem salva; console limpa |
+| [0034](0034-producao-restrita-em-servidor-gratuito.md) | Produção restrita (v0) | Máquina gratuita da Oracle em São Paulo (contêineres, HTTPS automático); Neon gratuito; S3, KMS e SES em São Paulo; ClamAV; ~US$ 1–3/mês |
 
 ## Premissas de arquitetura
 

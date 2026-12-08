@@ -119,3 +119,8 @@ Regras:
 
 * Relacionado: ADR-0006 (baseline de segurança), ADR-0012 (armazenamento),
   ADR-0015 (tarefas em segundo plano).
+* Adendo (2026-12-08, ADR-0034): na **produção restrita (v0)**, o antivírus
+  é o **ClamAV** na própria máquina da aplicação (alternativa B), com
+  assinaturas atualizadas automaticamente. Verifica todo arquivo antes de
+  ficar disponível, inclusive os anexos de cadastro antes da criptografia.
+  O GuardDuty continua sendo a escolha para a produção futura na AWS.
