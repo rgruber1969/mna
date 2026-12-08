@@ -70,14 +70,15 @@
     "console": {
       "titulo": "Usuários e aceite dos termos",
       "sobre": "Usuários do tenant",
-      "intro": "Pessoas com vínculo ativo e o aceite dos termos de uso da versão atual ({versao}). A consulta fica registrada na auditoria do tenant.",
+      "intro": "Pessoas com vínculo ativo e o aceite dos termos de uso da versão atual ({versao}). A consulta fica registrada na auditoria do console.",
       "colunaNome": "Pessoa",
       "colunaAceite": "Aceite",
       "colunaOrigem": "IP e navegador",
       "administrador": "Administrador",
       "nenhum": "Nenhum usuário ativo.",
       "ver": "Usuários e aceite dos termos",
-      "voltar": "Voltar ao tenant"
+      "voltar": "Voltar ao tenant",
+      "ajuda": "Regras do aceite: cada pessoa aceita os termos de uso no primeiro acesso a cada escritório, depois de entrar e da verificação em duas etapas; até aceitar, nada do escritório funciona (telas, API e MCP), só Sair. Chaves de API de usuários de serviço não pedem aceite. Fica gravado, sem possibilidade de alterar ou apagar: escritório, pessoa (nome e e-mail do momento), data e hora, IP, navegador, idioma, endereço, sessão, versão e o código (hash) do texto exibido. A auditoria do escritório registra só a versão e o código, sem IP. Quando o texto mudar, a versão sobe e todos aceitam de novo. Ligado só com TERMOS_DE_USO=exigir no ambiente: desligado na v0 (aparece \"Não exigido\"), a ligar na versão cliente. Esta consulta fica registrada na auditoria do console."
     }
   }
 }

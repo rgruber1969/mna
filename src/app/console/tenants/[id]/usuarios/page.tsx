@@ -33,7 +33,7 @@ async function Lista({ id }: { id: Promise<string> }) {
           <Link href={`/tenants/${dados.tenant.id}`} className="text-primary text-sm">
             {t("voltar")}
           </Link>
-          <Titulo sobre={t("sobre")}>{`${t("titulo")}: ${dados.tenant.nome}`}</Titulo>
+          <Titulo sobre={t("sobre")} ajuda={t("ajuda")}>{`${t("titulo")}: ${dados.tenant.nome}`}</Titulo>
           <p className="text-muted mb-4 text-sm">{t("intro", { versao })}</p>
           {dados.usuarios.length === 0 ? (
             <p className="text-muted text-sm">{t("nenhum")}</p>
