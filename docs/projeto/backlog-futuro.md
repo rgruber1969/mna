@@ -42,6 +42,12 @@ Esforço estimado na escala do `escopo-v1.md`: **P** (pequeno), **M**
       servidor dedicado na mesma região dos dados, `EDITOR_DOCX_*` no
       ambiente e licença paga se passar do limite de edições simultâneas
       da edição gratuita (ADR-0026).
+- [ ] [Acesso] **Ligar o aceite dos termos de uso** (já construído em
+      2026-12-08; desligado na v0): `TERMOS_DE_USO=exigir` no ambiente e
+      revisão jurídica do texto (`src/i18n/mensagens/pt-BR/termos.json`:
+      trocar "versão restrita" pelo texto da versão comercial e subir a
+      versão em `src/config/termos.ts`). Regras em
+      autenticacao-e-sessao.md, "Aceite dos termos de uso".
 - [ ] [E-mail, ADR-0032] Remetente com o domínio do escritório na
       produção: integração com a API do Amazon SES (pendência em
       `pendencias.md`).

@@ -268,7 +268,11 @@ Só para agilizar testes locais: entrar informando apenas o e-mail.
 * Valem as demais regras: vínculo ativo, tenant não suspenso, papel do
   console.
 
-## Aceite dos termos de uso (construído em 2026-12-08, para a v0)
+## Aceite dos termos de uso (construído em 2026-12-08; desligado na v0)
+
+> **Desligado na v0** (decisão de 2026-12-08): na v0 vale o termo assinado
+> entre as empresas. Ligar na versão cliente (`TERMOS_DE_USO=exigir`;
+> item no backlog).
 
 * No primeiro acesso a cada tenant, **depois de entrar e do 2FA em dia**,
   a pessoa vê os termos de uso inteiros, marca "Li e aceito" e clica em
@@ -278,8 +282,8 @@ Só para agilizar testes locais: entrar informando apenas o e-mail.
 * Texto em `src/i18n/mensagens/pt-BR/termos.json`; versão em
   `src/config/termos.ts`. Mudou o texto: subir a versão, e todos aceitam de
   novo no próximo acesso.
-* Ligado por ambiente: `TERMOS_DE_USO=exigir` ou `nao`; sem a variável,
-  exigido só em produção.
+* Ligado por ambiente: só com `TERMOS_DE_USO=exigir`; sem a variável,
+  desligado (a coluna e a consulta mostram "Não exigido").
 * Prova: tabela `aceite_de_termos` (imutável) com tenant, pessoa, nome e
   e-mail do momento, data e hora, IP, navegador, idioma, endereço, sessão,
   versão e hash SHA-256 do texto exibido; evento de auditoria

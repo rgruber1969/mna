@@ -28,6 +28,13 @@ Saíram desta versão, já aprovados: telas e textos, prévia de e-mail, a maior
   - [ ] marcar um perfil que você mesmo tem, ou salvar uma lista sem o seu endereço tendo perfil marcado, é recusado ("Assim você ficaria de fora");
   - [ ] **console** → escritório → "Lista de IPs do escritório" mostra a quantidade e "Limpar a lista de IPs" libera todos;
   - [ ] na auditoria: lista alterada (só a quantidade), perfil marcado, bloqueio fora da rede (uma vez por hora, sem o endereço) e lista limpa pela plataforma.
+- [ ] **Aceite dos termos de uso** (desligado na v0; para testar, `TERMOS_DE_USO=exigir` no `.env` e `pnpm dev:reiniciar`):
+  - [ ] usuário que ainda não aceitou: depois de entrar (e do 2FA, se exigido) vê "Termos de uso" com o texto inteiro, a versão e o nome do escritório; "Aceitar e continuar" só libera com "Li e aceito" marcado; "Sair" funciona;
+  - [ ] antes de aceitar, nenhuma tela do escritório abre (qualquer endereço mostra os termos) e o MCP do usuário não responde;
+  - [ ] aceito, a página pedida abre e os termos não aparecem de novo (nem em outra sessão); em outro escritório da mesma conta, pede de novo;
+  - [ ] **Usuários e acesso → Usuários**: coluna "Termos" com "Aceito em (data e hora)" (passando o mouse: IP e navegador) ou "Pendente"; sem a variável, "Não exigido";
+  - [ ] **console** → escritório → "Usuários e aceite dos termos": lista com data e hora, IP e navegador; o "?" explica as regras;
+  - [ ] **auditoria**: "Termos de uso aceitos" (com versão e código do texto, sem IP).
 - [ ] **"Confirme que é você":**
   - [ ] aparece ao excluir, baixar ZIP, ver dados sensíveis, salvar permissões, excluir perfil e atender titular;
   - [ ] aceita passkey, código do autenticador ou senha;

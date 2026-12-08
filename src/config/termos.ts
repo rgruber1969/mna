@@ -10,14 +10,11 @@ import { produto } from "./produto";
 export const VERSAO_DOS_TERMOS = "2026-12-08";
 
 /**
- * Exigir o aceite? `TERMOS_DE_USO=exigir` liga, `nao` desliga; sem a
- * variável, liga só em produção (local e testes seguem sem a tela).
+ * Exigir o aceite? Só com `TERMOS_DE_USO=exigir`. Desligado na v0
+ * (decisão de 2026-12-08); ligar na versão cliente (backlog).
  */
 export function termosExigidos(): boolean {
-  const v = process.env.TERMOS_DE_USO?.trim().toLowerCase();
-  if (v === "exigir") return true;
-  if (v === "nao") return false;
-  return process.env.NODE_ENV === "production";
+  return process.env.TERMOS_DE_USO?.trim().toLowerCase() === "exigir";
 }
 
 export type SecaoDosTermos = { titulo: string; paragrafos: string[] };
