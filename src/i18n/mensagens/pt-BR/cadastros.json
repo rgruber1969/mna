@@ -799,6 +799,44 @@
           "semRemetente": "Configure o remetente antes de verificar."
         }
       }
+    },
+    "abaRede": "Rede do escritório",
+    "rede": {
+      "titulo": "Rede do escritório (lista de IPs)",
+      "explicacao": "Cadastre os endereços IP (ou faixas) da rede do escritório e da VPN. Quem tem um perfil marcado \"Só entra pela rede do escritório\" (em Usuários e acesso → Perfis) só usa o sistema a partir deles. Sem lista, nada muda.",
+      "ajuda": "Lista de IPs do escritório:\n\n• Endereço IP é o \"número\" de onde vem o acesso à internet. Um escritório com IP fixo sai sempre pelo mesmo número; a VPN do escritório faz quem está fora sair por ele também. Peça à pessoa ou empresa de TI os endereços do escritório e da VPN.\n\n• Aceita um endereço (ex.: 203.0.113.10) ou uma faixa (ex.: 203.0.113.0/24, que cobre de .0 a .255), em IPv4 ou IPv6. Até 50 itens.\n\n• A regra vale só para quem tem um perfil marcado \"Só entra pela rede do escritório\" (marque no perfil da equipe interna). Compradores, assessores e convidados, com outros perfis, continuam entrando de qualquer lugar.\n\n• Sem nenhum item na lista, a marcação dos perfis não tem efeito.\n\n• Fora da rede, a pessoa vê um aviso com o endereço dela e não consegue usar o sistema; a API e o MCP dela também param de funcionar. O bloqueio vai para a auditoria (sem o endereço).\n\n• O sistema não deixa salvar uma lista que tire você mesmo de dentro. Se a equipe inteira ficar de fora (ex.: o IP do escritório mudou), a administração da plataforma pode limpar a lista.\n\n• É uma camada a mais: não substitui a senha e a verificação em duas etapas.",
+      "seuIp": "Seu endereço agora:",
+      "desconhecido": "não identificado",
+      "perfisMarcados": "Perfis marcados \"Só entra pela rede do escritório\": {nomes}.",
+      "nenhumPerfil": "Nenhum perfil marcado ainda: a lista não tem efeito até você marcar um perfil.",
+      "voceRestrito": "Você tem um perfil marcado: a lista precisa incluir o seu endereço atual, senão você ficaria de fora.",
+      "endereco": "Endereço ou faixa",
+      "descricao": "Descrição",
+      "descricaoExemplo": "Ex.: Escritório, VPN",
+      "remover": "Remover",
+      "incluir": "Incluir endereço",
+      "incluirMeuIp": "Incluir meu endereço atual",
+      "salvar": "Salvar lista",
+      "salvando": "Salvando…",
+      "salva": "Lista salva.",
+      "erros": {
+        "enderecoInvalido": "\"{endereco}\" não é um endereço IP ou faixa válida (ex.: 203.0.113.10 ou 203.0.113.0/24; faixas muito largas não são aceitas).",
+        "itensDemais": "A lista aceita até {n} itens.",
+        "voceFicariaDeFora": "Assim você ficaria de fora: você tem um perfil marcado \"Só entra pela rede do escritório\" e o seu endereço atual não está na lista. Inclua o seu endereço (ou a faixa dele) antes."
+      },
+      "perfil": {
+        "marcado": "Só entra pela rede do escritório: quem tem este perfil só usa o sistema a partir dos endereços de Configurações → Rede do escritório.",
+        "naoMarcado": "Entra de qualquer lugar (sem restrição de rede por este perfil).",
+        "marcar": "Só entra pela rede do escritório",
+        "desmarcar": "Permitir entrar de qualquer lugar",
+        "ajuda": "Marque nos perfis da equipe interna. Quem tem o perfil só usa o sistema a partir dos endereços cadastrados em Configurações → Rede do escritório (telas, API e MCP). Sem lista cadastrada, a marcação não tem efeito. Não é possível marcar um perfil seu se o seu endereço atual estiver fora da lista. Pede \"Confirme que é você\" e fica na auditoria."
+      },
+      "console": {
+        "comLista": "{n, plural, one {O escritório tem # endereço na lista de IPs.} other {O escritório tem # endereços na lista de IPs.}}",
+        "semLista": "O escritório não tem lista de IPs: ninguém fica preso à rede.",
+        "limpar": "Limpar a lista de IPs",
+        "confirmar": "Limpar a lista de IPs deste escritório? Quem tem perfil marcado volta a entrar de qualquer lugar até a lista ser cadastrada de novo."
+      }
     }
   }
 }

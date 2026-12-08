@@ -41,7 +41,8 @@
       "contrasteDestaque": "A cor secundária ficou com contraste {razao}:1 sobre fundo branco (mínimo {minimo}:1). Escolha um tom mais escuro.",
       "contrasteAcento": "O texto do botão sobre a cor de destaque ficou com contraste {razao}:1 (mínimo {minimo}:1). Escolha um tom mais escuro.",
       "tamanhoInvalido": "Escolha um dos tamanhos de texto.",
-      "temaIlegivel": "Há combinações de cores ilegíveis no modo avançado. Ajuste as cores apontadas e salve de novo."
+      "temaIlegivel": "Há combinações de cores ilegíveis no modo avançado. Ajuste as cores apontadas e salve de novo.",
+      "redeSoTenant": "A restrição por rede vale para perfis do tenant."
     },
     "acoes": {
       "conviteEnviado": "Convite enviado. Ele vale por 3 dias.",
@@ -208,7 +209,8 @@
         "excluirSobre": "Excluir",
         "excluirTitulo": "Excluir perfil",
         "excluirTexto": "Só é possível quando ninguém usa o perfil.",
-        "confirmarExcluir": "Excluir este perfil?"
+        "confirmarExcluir": "Excluir este perfil?",
+        "redeDoEscritorio": "Rede do escritório"
       },
       "formulario": {
         "nome": "Nome do perfil",
@@ -512,7 +514,9 @@
       "edicaoSobre": "Edição",
       "nomeTitulo": "Nome do tenant",
       "enderecoFixo": "O endereço é fixo depois de criado.",
-      "retencaoTitulo": "Retenção da auditoria"
+      "retencaoTitulo": "Retenção da auditoria",
+      "redeSobre": "Segurança",
+      "redeTitulo": "Lista de IPs do escritório"
     },
     "equipe": {
       "sobre": "Console",

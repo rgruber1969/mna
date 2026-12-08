@@ -1,10 +1,11 @@
-import { and, desc, eq, gt, isNull } from "drizzle-orm";
+import { and, desc, eq, gt, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { ErroDeServico } from "@/i18n/servidor";
 import { banco, comTenant } from "@/server/db/cliente";
 import {
   convite,
   convitePlataforma,
+  eventoAuditoria,
   eventoPlataforma,
   sessao,
   tenant,
@@ -86,6 +87,7 @@ export async function criarTenant(
 export type TenantDetalhe = TenantResumo & {
   administradores: number;
   retencaoAuditoriaMeses: number;
+  itensDaRede: number;
   convitesPendentes: { email: string; nome: string; expiraEm: Date }[];
 };
 
@@ -101,6 +103,7 @@ export async function obterTenant(acesso: Acesso | null, id: string): Promise<Te
       criadoEm: tenant.criadoEm,
       suspensoEm: tenant.suspensoEm,
       retencaoAuditoriaMeses: tenant.retencaoAuditoriaMeses,
+      itensDaRede: sql<number>`jsonb_array_length(${tenant.redeDoEscritorio})`.mapWith(Number),
     })
     .from(tenant)
     .where(eq(tenant.id, id));
@@ -246,6 +249,32 @@ export async function definirSuspensao(
       .delete(sessao)
       .where(eq(sessao.area, `tenant:${tenantId}`));
   await auditar(a.usuario.id, suspender ? "tenant.suspenso" : "tenant.reativado", tenantId);
+  return { ok: true };
+}
+
+/** Socorro (ADR-0033): limpa a lista de IPs do escritório; ninguém fica mais preso à rede. */
+export async function limparRedeDoEscritorio(
+  acesso: Acesso | null,
+  tenantId: string,
+): Promise<{ ok: true } | ErroDeServico> {
+  const a = exigirConsole(acesso);
+  if (!z.uuid().safeParse(tenantId).success) return { erro: "console.erros.tenantNaoEncontrado" };
+  const feito = await banco()
+    .update(tenant)
+    .set({ redeDoEscritorio: [] })
+    .where(eq(tenant.id, tenantId))
+    .returning({ id: tenant.id });
+  if (feito.length === 0) return { erro: "console.erros.tenantNaoEncontrado" };
+  await auditar(a.usuario.id, "tenant.rede_do_escritorio_limpa", tenantId);
+  await comTenant(tenantId, (tx) =>
+    tx.insert(eventoAuditoria).values({
+      tenantId,
+      tipo: "tenant.rede_do_escritorio_limpa_pela_plataforma",
+      atorId: null,
+      alvoTipo: "tenant",
+      alvoId: tenantId,
+    }),
+  );
   return { ok: true };
 }
 

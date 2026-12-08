@@ -1,5 +1,8 @@
 import { EsqueletoDeTela } from "@/components/ui/esqueletos";
 import { connection } from "next/server";
+import { FormRedeDoEscritorio } from "@/components/cadastros/rede-do-escritorio";
+import { redeDoEscritorio } from "@/server/services/rede-do-escritorio";
+import { ipDoPedido } from "@/server/services/limite-de-uso";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -144,6 +147,7 @@ async function Painel({
         { id: "emails", rotulo: t("abaEmails") },
         { id: "identidade", rotulo: t("abaIdentidade") },
         { id: "chaves", rotulo: t("abaChaves") },
+        { id: "rede", rotulo: t("abaRede") },
         { id: "assinatura", rotulo: t("abaAssinatura") },
         ...(estaLigada("gatilhosDeTarefas") ? [{ id: "gatilhos", rotulo: t("abaGatilhos") }] : []),
         ...abaDeTitulares,
@@ -271,6 +275,11 @@ async function Painel({
             )}
             {acesso.administrador && (
               <>
+                <PainelDeAba id="rede">
+                  <FormRedeDoEscritorio
+                    dados={await redeDoEscritorio(acesso, ipDoPedido(new Headers(await headers())))}
+                  />
+                </PainelDeAba>
                 <PainelDeAba id="identidade">
                   <PainelDeIdentidade acesso={acesso} />
                 </PainelDeAba>

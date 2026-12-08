@@ -52,6 +52,11 @@ export const tenant = pgTable("tenant", {
   retencaoAuditoriaMeses: integer("retencao_auditoria_meses").notNull().default(60),
   /** Modo de permissões do tenant (ADR-0013, elemento 5). */
   modoPermissoes: text("modo_permissoes").$type<"perfil" | "usuario">().notNull().default("perfil"),
+  /** Lista de IPs e faixas da rede do escritório (ADR-0033); vazia = sem restrição. */
+  redeDoEscritorio: jsonb("rede_do_escritorio")
+    .$type<{ endereco: string; descricao: string }[]>()
+    .notNull()
+    .default([]),
   // Identidade visual (white label, ADR-0010), editada pelo administrador do
   // tenant. Vazio = padrão RGRUBER. Imagens: chaves no armazenamento (PNG).
   nomeExibicao: text("nome_exibicao"),
@@ -664,6 +669,8 @@ export const perfil = pgTable(
     matriz: jsonb("matriz").$type<MatrizGravada>().notNull().default({}),
     /** Perfil do tenant que exige 2FA de quem o tem (soma-se às demais regras). */
     exigeDoisFatores: boolean("exige_2fa").notNull().default(false),
+    /** Perfil do tenant que só entra pela rede do escritório (ADR-0033). */
+    soRedeDoEscritorio: boolean("so_rede_do_escritorio").notNull().default(false),
     /** Código do perfil padrão de origem (só informativo; o perfil é do tenant). */
     padrao: text("padrao"),
     criadoEm: criadoEm(),
