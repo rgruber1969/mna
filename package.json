@@ -7,6 +7,7 @@
     "backup:conferir": "node scripts/backup-local.mjs conferir",
     "backup:gerar": "node scripts/backup-local.mjs gerar",
     "backup:restaurar": "node scripts/backup-local.mjs restaurar",
+    "banco:copia": "tsx scripts/banco-copia.mts",
     "prebuild": "pnpm licencas:gerar",
     "build": "next build",
     "console:convidar-admin": "tsx --env-file=.env scripts/console-convidar-admin.mts",
