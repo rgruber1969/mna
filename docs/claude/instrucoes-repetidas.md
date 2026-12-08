@@ -18,6 +18,7 @@ arquivo criado) ou `recusado`.
 | 3 | Reiniciar o servidor de desenvolvimento (encerrar o processo da porta e subir `pnpm dev`) | 4 | Script `pnpm dev:reiniciar` | aprovado: [scripts/dev-reiniciar.mjs](../../scripts/dev-reiniciar.mjs) |
 | 4 | Ao instalar pacote, conferir builds bloqueados pelo pnpm e registrar em `pnpm-workspace.yaml` | 3 | Hook após `pnpm add` | aprovado: [.claude/hooks/apos-instalar.mjs](../../.claude/hooks/apos-instalar.mjs) |
 | 5 | Usar `/c/Users/suporte/AppData/Roaming/npm` no PATH do Bash para achar o `pnpm` | 20+ | Hook `SessionStart` local (`.claude/settings.local.json`, fora do git) | aprovado |
+| 6 | A cada entrega de funcionalidade, acrescentar a linha em linguagem do usuário final em `docs/projeto/historico.md` (aba Histórico da Documentação do console) | 1 (2026-12-08) | Se esquecer: lembrete num hook ao commitar `feat` | observando |
 
 ## Histórico de propostas
 

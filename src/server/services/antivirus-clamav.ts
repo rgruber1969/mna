@@ -64,3 +64,32 @@ export function verificarNoClamav(
     });
   });
 }
+
+/**
+ * Versão do ClamAV e data das assinaturas (comando VERSION do clamd), para a
+ * situação das rotinas no console. Resposta: "ClamAV 1.4.1/27480/Mon Dec  8 08:24:01 2026".
+ */
+export function versaoDoClamav(opcoes: {
+  host: string;
+  porta: number;
+  limiteMs?: number;
+}): Promise<{ versao: string; assinaturas: string | null }> {
+  return new Promise((resolver, rejeitar) => {
+    const socket = connect({ host: opcoes.host, port: opcoes.porta });
+    const partes: Buffer[] = [];
+    socket.setTimeout(opcoes.limiteMs ?? 3_000, () => {
+      socket.destroy();
+      rejeitar(new AntivirusIndisponivel("tempo esgotado"));
+    });
+    socket.on("error", (e: NodeJS.ErrnoException) =>
+      rejeitar(new AntivirusIndisponivel(e.code ?? "falha de rede")),
+    );
+    socket.on("data", (d) => partes.push(d));
+    socket.on("end", () => {
+      const [versao, , data] = Buffer.concat(partes).toString("utf8").replace(/\0/g, "").trim().split("/");
+      if (!versao?.startsWith("ClamAV")) return rejeitar(new AntivirusIndisponivel("resposta inesperada"));
+      resolver({ versao, assinaturas: data?.trim() || null });
+    });
+    socket.on("connect", () => socket.write("zVERSION\0"));
+  });
+}

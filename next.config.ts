@@ -33,6 +33,8 @@ const nextConfig: NextConfig = {
   // OCR: motor WASM e idioma português acompanham todas as rotas (leitura no envio e na tarefa).
   outputFileTracingIncludes: {
     "/api/[[...rota]]": ["./node_modules/@scalar/api-reference/dist/browser/standalone.js"],
+    // Página Documentação do console: lê os próprios arquivos de docs/ (fonte única).
+    "/console/documentacao": ["./docs/decisions/*.md", "./docs/projeto/*.md"],
     "/**": [
       "./node_modules/@tesseract.js-data/por/4.0.0_best_int/**",
       "./node_modules/tesseract.js/**",

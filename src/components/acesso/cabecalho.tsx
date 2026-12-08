@@ -67,6 +67,7 @@ export async function EstruturaDoConsole({
     { href: "/inteligencia-artificial", nome: t("ia") },
     { href: "/login-google-microsoft", nome: t("loginSocial") },
     { href: "/equipe", nome: t("equipe") },
+    { href: "/documentacao", nome: t("documentacao") },
     { href: "/sobre", nome: t("sobre") },
   ];
   return (

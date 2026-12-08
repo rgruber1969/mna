@@ -34,13 +34,25 @@ registrado.
 - [x] **API REST de empresas, pessoas e cadastros (item 25):** feita em
       2026-11-22 com as chaves de API (rotas v1; ver autenticacao-e-sessao.md).
 
+## Antes da v0 (dados reais da DRW)
+
+Roteiro em `publicacao-v0-drw.md`.
+
+- [ ] **Papel do Neon com BYPASSRLS para a cópia do banco:** confirmar se o
+      plano gratuito permite; sem isso, a cópia diária precisa de outra
+      saída, a decidir.
+- [ ] **Teste de restauração da cópia do banco:** fazer e anotar a data em
+      `publicacao-v0-drw.md`.
+- [ ] **Termo da v0 assinado pela DRW:** minuta em
+      `juridico/termo-versao-restrita-v0.md`.
+
 ## Antes da produção
 
-- [ ] **Cofre AWS KMS (ADR-0017):** a criptografia de campos já usa chave
-      por tenant em envelope; falta o cofre de produção (hoje só o local,
-      com a chave mestra no `.env`).
+- [x] **Cofre AWS KMS (ADR-0017):** programado em 2026-12-08
+      (`services/cripto/cofre-kms.ts`); falta só criar a chave na AWS.
 
-- [ ] **Antivírus real na produção (ADR-0016):** hoje só o verificador
+- [x] **Antivírus real na produção (ADR-0016):** ClamAV programado em
+      2026-12-08 (verifica antes de criptografar). Texto original: hoje só o verificador
       simulado (`services/antivirus.ts`). Atenção: os anexos do cadastro são
       verificados **antes** de serem criptografados; um verificador que
       lê o armazenamento (GuardDuty no S3) não enxerga arquivos
