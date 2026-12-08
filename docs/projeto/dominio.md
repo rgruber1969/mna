@@ -1402,7 +1402,8 @@ em 2026-12-02, alternativa A; a B, anexo no e-mail, ficou no backlog).
   só depois de liberados e para quem pode liberar. Negócio concluído ou
   encerrado não cria envio.
 * **Aprovação:** o envio nasce "Aguardando aprovação" e os coordenadores do
-  vendedor são avisados no sino. Aprova (ou recusa) um Coordenador do negócio
+  vendedor são avisados no sino e por e-mail (desde 2026-12-07; o e-mail
+  não traz o nome dos documentos nem o destinatário). Aprova (ou recusa) um Coordenador do negócio
   do lado vendedor ou administrador; quem montou não aprova o próprio envio,
   salvo administrador. Ao aprovar, os arquivos precisam continuar disponíveis.
 * **O que sai:** e-mail com o link (`/e/<token>` no endereço do tenant), a

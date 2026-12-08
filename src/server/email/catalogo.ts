@@ -110,7 +110,8 @@ export type TipoDeAvisoPorEmail =
   | "participacaoVencida"
   | "tarefaPrazo"
   | "mencao"
-  | "documentosDisponiveis";
+  | "documentosDisponiveis"
+  | "envioExternoAguardando";
 
 type ParametrosDoAviso = { nome: string; negocio: string; url: string } & Record<string, string | number>;
 
@@ -139,6 +140,7 @@ const EXEMPLOS_DO_AVISO: Record<TipoDeAvisoPorEmail, Record<string, string | num
   tarefaPrazo: { tarefa: "Enviar balancete", prazo: "amanhã" },
   mencao: { autor: "João Exemplo" },
   documentosDisponiveis: { n: 3 },
+  envioExternoAguardando: { autor: "João Exemplo" },
 };
 
 const avisoDoNegocio = (tipo: TipoDeAvisoPorEmail, origem: "pessoa" | "sistema") =>
@@ -317,6 +319,7 @@ export const CATALOGO_DE_EMAILS = comTipo({
   negocioParticipacaoVencida: avisoDoNegocio("participacaoVencida", "sistema"),
   negocioTarefaPrazo: avisoDoNegocio("tarefaPrazo", "sistema"),
   negocioDocumentosDisponiveis: avisoDoNegocio("documentosDisponiveis", "sistema"),
+  negocioEnvioExternoAguardando: avisoDoNegocio("envioExternoAguardando", "pessoa"),
   avisoDeMensagem,
   resumoDeMensagens,
   avisoAoFinanceiro,

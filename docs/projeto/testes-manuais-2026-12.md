@@ -83,7 +83,7 @@ Dois compradores fictícios de compradoras diferentes (A e B) no mesmo negócio 
 - [ ] **Erro ao adicionar** (ex.: razão social com 1 letra): a mensagem aparece logo acima da linha de inclusão.
 - [ ] **Lista de clientes paginada:** numa anonimização com mais de 25 clientes (ex.: importada de planilha), a lista mostra 25 por página, com "x–y de total", anterior/próxima e "Por página"; filtro e ordem valem para a lista toda.
 - [ ] **Envio para fora** (Negócio → Documentos → caixas das versões → "Enviar para fora"; ou Envios externos → "Novo envio"):
-  - [ ] o pedido aguarda a aprovação de um coordenador do vendedor (aviso no sino);
+  - [ ] o pedido aguarda a aprovação de um coordenador do vendedor (aviso no sino e e-mail no Mailpit, sem o nome do documento nem o destinatário);
   - [ ] aprovado, o destinatário recebe o link; a página `/e/...` pede o código de 6 dígitos enviado em outro e-mail;
   - [ ] o download aparece na auditoria; revogado ou vencido, o link não abre.
 

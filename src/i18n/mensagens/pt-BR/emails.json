@@ -68,6 +68,10 @@
       "documentosDisponiveis": {
         "assunto": "Negócio {negocio}: {n, plural, one {um documento novo disponível} other {# documentos novos disponíveis}} para você",
         "paragrafo": "{n, plural, one {Um documento novo ficou disponível} other {# documentos novos ficaram disponíveis}} para você no negócio {negocio}. Entre no sistema para ver quais são (por sigilo, os nomes dos documentos não vão por e-mail)."
+      },
+      "envioExternoAguardando": {
+        "assunto": "Negócio {negocio}: envio para fora aguardando a sua aprovação",
+        "paragrafo": "{autor} pediu um envio de documentos para fora do sistema no negócio {negocio}. Um coordenador do lado vendedor precisa aprovar antes de o destinatário receber o link. Entre no sistema para conferir o que vai e para quem (por sigilo, os detalhes não vão por e-mail)."
       }
     },
     "mensagens": {

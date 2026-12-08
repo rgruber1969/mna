@@ -5,6 +5,7 @@ import { and, asc, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { tradutor, type ErroDeServico } from "@/i18n/servidor";
 import { comTenant } from "@/server/db/cliente";
+import { avisarPorEmail } from "./negocios-avisos";
 import {
   deal,
   documento,
@@ -396,10 +397,10 @@ export async function criarEnvioExterno(
   return { id: envioId };
 }
 
-/** Notifica os coordenadores do lado vendedor (menos quem montou) de que há um envio para aprovar. */
+/** Avisa os coordenadores do lado vendedor (menos quem montou), no sino e por e-mail, de que há um envio para aprovar. */
 async function avisarAprovadores(a: AcessoTenant, dealId: string) {
   const empresas = await empresasDoNegocio(a, dealId);
-  await comTenant(a.tenant.id, async (tx) => {
+  const aviso = await comTenant(a.tenant.id, async (tx) => {
     const [n] = await tx
       .select({ numero: deal.numero, codinome: deal.codinome })
       .from(deal)
@@ -436,7 +437,18 @@ async function avisarAprovadores(a: AcessoTenant, dealId: string) {
         { negocio: n ? nomeVisivel(n.numero, n.codinome) : "" },
         `/negocios/${dealId}?aba=envios`,
       );
+    return { destinos: [...destinos], negocio: n ? nomeVisivel(n.numero, n.codinome) : "" };
   });
+  // Também por e-mail (2026-12-07), sem o que vai nem para quem (sigilo).
+  await avisarPorEmail(
+    a,
+    aviso.destinos,
+    "envioExternoAguardando",
+    aviso.negocio,
+    dealId,
+    { autor: a.usuario.nome },
+    `/negocios/${dealId}?aba=envios`,
+  );
 }
 
 // --- Decidir e revogar ------------------------------------------------------------------------
