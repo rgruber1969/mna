@@ -13,6 +13,7 @@ import {
   opcoesParaNovoNegocio,
 } from "./negocios";
 import { concluirEnvio, iniciarEnvio } from "./documentos";
+import { criarPedido } from "./pedidos";
 import {
   aprovarEnvioExterno,
   baixarPeloLink,
@@ -455,6 +456,37 @@ describe("página pública", () => {
     expect(await baixarPeloLink(slug, token, certo.sessao, aberto.itens[0].id)).toEqual({
       erro: "envios.publico.erros.indisponivel",
     });
+  });
+
+  it("pedido de documentos vai como planilha respondida, guardada ao montar (2026-12-08)", async () => {
+    const adm = acesso("admin", true);
+    const pd = await criarPedido(adm, negocioId, { titulo: "Lista da diligencia", data: "2026-12-08" });
+    if (!("id" in pd)) throw new Error(pd.erro);
+    // Quem não pode exportar pedidos não os vê na montagem nem consegue incluí-los.
+    expect((await enviosDoNegocio(acesso("env"), negocioId))!.pedidos).toEqual([]);
+    expect(
+      await criarEnvioExterno(acesso("env"), negocioId, { ...dadosDoEnvio([]), pedidoIds: [pd.id] }),
+    ).toEqual({ erro: "envios.erros.itemSemPermissao" });
+
+    const opcoes = (await enviosDoNegocio(adm, negocioId))!.pedidos;
+    expect(opcoes.map((o) => o.titulo)).toContain("Lista da diligencia");
+    const r = await criarEnvioExterno(adm, negocioId, { ...dadosDoEnvio([]), pedidoIds: [pd.id] });
+    if (!("id" in r)) throw new Error(r.erro);
+    const naTela = (await enviosDoNegocio(adm, negocioId))!.envios.find((e) => e.id === r.id)!;
+    expect(naTela.itens).toEqual([expect.objectContaining({ titulo: "Lista da diligencia", numero: null })]);
+    // Mudança no pedido depois de montar não entra no arquivo aprovado.
+    await dono.query(`update pedido_documentos set titulo = 'Mudou depois' where id = $1`, [pd.id]);
+
+    const { token } = await aprovarEPegarToken(adm, r.id);
+    const codigo = await pedirCodigo(token);
+    const certo = await verificarCodigoDoLink(slug, token, codigo, null);
+    if (!("sessao" in certo)) throw new Error(certo.erro);
+    const aberto = await situacaoDoLink(slug, token, certo.sessao);
+    if (aberto.estado !== "liberado") throw new Error("não liberou");
+    expect(aberto.itens).toHaveLength(1);
+    expect(aberto.itens[0].nomeArquivo).toBe("lista-da-diligencia-respondido.xlsx");
+    expect(aberto.itens[0].tamanho).toBeGreaterThan(0);
+    expect(await baixarPeloLink(slug, token, certo.sessao, aberto.itens[0].id)).toHaveProperty("url");
   });
 
   it("código errado é limitado: depois de 5 erros nem o código certo passa", async () => {

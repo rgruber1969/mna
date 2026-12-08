@@ -2655,7 +2655,11 @@ export const envioExterno = pgTable(
   ],
 ).enableRLS();
 
-/** Versão do data room incluída no envio (e-book e OnePager também são versões do data room). */
+/**
+ * Item do envio: uma versão do data room (e-book e OnePager também são versões do data room) ou,
+ * desde 2026-12-08, um pedido de documentos: a planilha respondida, gerada ao montar o envio e
+ * guardada (o coordenador aprova exatamente o arquivo que sai).
+ */
 export const envioExternoItem = pgTable(
   "envio_externo_item",
   {
@@ -2664,9 +2668,13 @@ export const envioExternoItem = pgTable(
     envioId: uuid("envio_id")
       .notNull()
       .references(() => envioExterno.id, { onDelete: "cascade" }),
-    versaoId: uuid("versao_id")
-      .notNull()
-      .references(() => documentoVersao.id, { onDelete: "cascade" }),
+    versaoId: uuid("versao_id").references(() => documentoVersao.id, { onDelete: "cascade" }),
+    pedidoId: uuid("pedido_id").references(() => pedidoDocumentos.id, { onDelete: "cascade" }),
+    /** Planilha respondida do pedido (só nos itens de pedido). */
+    titulo: text("titulo"),
+    nomeArquivo: text("nome_arquivo"),
+    chave: text("chave"),
+    tamanho: integer("tamanho"),
   },
   (t) => [
     uniqueIndex("envio_externo_item_uq").on(t.tenantId, t.envioId, t.versaoId),

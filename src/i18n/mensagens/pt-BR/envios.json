@@ -2,7 +2,7 @@
   "envios": {
     "aba": "Envios externos",
     "titulo": "Envios para fora do sistema",
-    "ajuda": "Manda versões do data room a quem não usa o sistema, por e-mail: o destinatário recebe um link com prazo (nenhum arquivo vai anexado) e, ao abri-lo, digita um código de 6 dígitos enviado ao mesmo e-mail. Um coordenador do vendedor precisa aprovar antes do envio (quem montou não aprova o próprio envio, salvo administrador). Você pode revogar o link a qualquer momento.",
+    "ajuda": "Manda versões do data room e pedidos de documentos (a planilha respondida) a quem não usa o sistema, por e-mail: o destinatário recebe um link com prazo (nenhum arquivo vai anexado) e, ao abri-lo, digita um código de 6 dígitos enviado ao mesmo e-mail. Um coordenador do vendedor precisa aprovar antes do envio (quem montou não aprova o próprio envio, salvo administrador). Você pode revogar o link a qualquer momento.",
     "vazio": "Nenhum envio para fora até agora.",
     "botao": "Enviar para fora",
     "botaoSelecionados": "Enviar para fora ({n})",
@@ -103,6 +103,10 @@
         "indisponivel": "Este arquivo não está disponível no momento.",
         "geral": "Algo deu errado. Tente novamente."
       }
-    }
+    },
+    "pedidos": "Pedidos de documentos",
+    "pedidosAjuda": "Vai a planilha respondida (a mesma de \"Exportar\"), gerada agora: o coordenador aprova exatamente este arquivo. Mudanças no pedido depois disso não entram neste envio.",
+    "pedidoItem": "Pedido {numero}: {titulo}",
+    "planilhaDoPedido": "planilha respondida"
   }
 }

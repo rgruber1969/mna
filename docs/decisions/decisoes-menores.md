@@ -45,3 +45,4 @@ Os links abaixo partem desta pasta.
 | Prazo do "Confirme que é você" | Configurável por tenant em Configurações → Prazos, de 1 a 15 minutos (padrão 5); menos tempo é mais seguro; mudança auditada. | 2026-12-07 |
 | Siglas curtas na anonimização | Nomes de cliente com 2 letras (ex.: "KS", "FS") passam a ser aceitos e trocados, mas só quando aparecem exatamente assim, em maiúsculas e como palavra inteira; termos de 1 letra continuam ignorados | 2026-12-07 |
 | Senha errada | Limite por IP + conta baixa de 10 para 5 falhas em 15 minutos (pela conta e por IP continuam 30/h e 100/15 min) | 2026-12-07 |
+| Pedido no envio para fora | A planilha respondida do pedido é gerada ao montar o envio e guardada (não no download): o coordenador aprova exatamente o arquivo que sai; para mandar o pedido atualizado, monta-se outro envio | 2026-12-08 |
