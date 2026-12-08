@@ -701,6 +701,13 @@
       "when": 1796729881350,
       "tag": "0099_rede_do_escritorio",
       "breakpoints": true
+    },
+    {
+      "idx": 100,
+      "version": "7",
+      "when": 1796739992369,
+      "tag": "0100_anonimizacao_de_imagens",
+      "breakpoints": true
     }
   ]
 }

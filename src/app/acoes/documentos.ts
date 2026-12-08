@@ -12,6 +12,7 @@ import {
   editarDocumento,
   concluirEnvio,
   decidirAnonimizacao,
+  previaDaAnonimizacao,
   excluirCategoria,
   excluirVersao,
   iniciarEnvio,
@@ -65,6 +66,15 @@ export async function decidirAnonimizacaoAcao(
 ): Promise<{ erro?: string; substituicoes?: number }> {
   const r = await decidirAnonimizacao(await acesso(), versaoId, decisao);
   return "erro" in r ? { erro: await traduzirErro(r) } : { substituicoes: r.substituicoes };
+}
+
+/** Prévia do arquivo anonimizado (tarjas nas imagens), para conferir antes de decidir. */
+export async function previaDaAnonimizacaoAcao(
+  versaoId: string,
+  parecidos: string[],
+): Promise<{ erro?: string; url?: string }> {
+  const r = await previaDaAnonimizacao(await acesso(), versaoId, { parecidos });
+  return "erro" in r ? { erro: await traduzirErro(r) } : { url: r.url };
 }
 
 export async function decidirLiberacaoAcao(versaoId: string, aprovar: boolean): Promise<{ erro?: string }> {

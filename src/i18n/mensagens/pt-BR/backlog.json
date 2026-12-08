@@ -13,7 +13,6 @@
       "assinaturaAutomatica": "Atualização automática da situação das assinaturas, com frequência configurável em Prazos",
       "govbr": "Assinatura pelo GOV.BR, quando a API do ITI abrir para empresas privadas",
       "pdfAssinadoNoDataRoom": "Guardar o PDF assinado como nova versão no data room",
-      "ocr": "Anonimizar também imagens e PDFs escaneados (hoje o sistema só avisa quem enviou que o arquivo cita clientes)",
       "cartaPelaApi": "Importar a carta de intenções pela API e pelo MCP",
       "dominioProprio": "Endereço próprio do escritório (ex.: mna.escritorio.com.br)",
       "doisFatoresEntreEscritorios": "Redefinição de 2FA aprovada pelos administradores dos outros escritórios",

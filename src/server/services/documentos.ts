@@ -10,6 +10,7 @@ import {
   categoriaDocumento,
   documento,
   documentoVersao,
+  documentoOcr,
   dealEmpresa,
   empresa,
   eventoAuditoria,
@@ -34,7 +35,7 @@ import {
 import { AcessoNegado, exigirTenant, type Acesso, type AcessoTenant } from "./acesso";
 import { tipoRealDoArquivo, verificarArquivo } from "./antivirus";
 import { auditar } from "./empresas";
-import { guardarTextoDaVersao } from "./texto-de-documento";
+import { guardarTextoDaVersao, solicitarOcrDaVersao, temImagensParaOcr } from "./texto-de-documento";
 import { contextoDeEtapas } from "./etapas";
 import { ordenarEtapas } from "./tarefas";
 import {
@@ -49,6 +50,8 @@ import { notificar } from "./notificacoes";
 import { concede, type Acao } from "./permissoes/catalogo";
 import { exigirPermissao, pode } from "./permissoes/verificador";
 import { analisarArquivo, anonimizarArquivo, tipoSuportado } from "@/server/anonimizacao";
+import { aplicarTarjas, tarjasEscolhidas, type PropostaDeImagens } from "@/server/anonimizacao/imagem";
+import { normalizar } from "@/server/anonimizacao/termos";
 import { acrescentarVariacoes, nomesPorCodigo, termosDoNegocio, veTabelaDoNegocio } from "./anonimizacoes";
 import { exigirConfirmacaoRecente } from "./confirmacao-recente";
 
@@ -887,18 +890,24 @@ export async function concluirEnvio(
   await efetivarEnvio(linha.v.chave, conteudo, tipo);
   // Anonimização de clientes: se o documento cita clientes de uma anonimização do
   // negócio, fica esperando a decisão de quem enviou (ninguém mais vê até lá).
-  if (await citaClientes(a.tenant.id, linha.dealId, conteudo, tipo)) {
+  // Arquivo com imagem (foto, escaneado, tabela colada) em negócio com anonimização:
+  // espera sempre; o OCR lê as imagens e propõe as tarjas (ADR-0029, adendo de 2026-12-08).
+  const termos = await termosDoNegocio(a.tenant.id, linha.dealId);
+  const comImagens = termos.length > 0 && (await temImagensParaOcr(conteudo, tipo));
+  if (comImagens || (await citaClientes(termos, conteudo, tipo))) {
     await comTenant(a.tenant.id, (tx) =>
       tx
         .update(documentoVersao)
         .set({ situacao: "anonimizacao", tipoDeConteudo: tipo })
         .where(eq(documentoVersao.id, versaoId)),
     );
+    if (comImagens) await solicitarOcrDaVersao(a.tenant.id, versaoId);
     await auditar(a, "documento.enviado", "deal", linha.dealId, {
       documentoId: linha.v.documentoId,
       versao: linha.v.numero,
       titulo: linha.titulo,
       anonimizacao: true,
+      ...(comImagens ? { imagens: true } : {}),
     });
     return { ok: true, anonimizacao: true };
   }
@@ -1307,9 +1316,12 @@ export const dataRoomDoNegocio = cache(dataRoomDoNegocioSemCache);
 
 // --- Anonimização de clientes nos documentos (item 33 e V2) ---------------------------------
 
-async function citaClientes(tenantId: string, dealId: string, conteudo: Uint8Array, tipo: string) {
+async function citaClientes(
+  termos: Awaited<ReturnType<typeof termosDoNegocio>>,
+  conteudo: Uint8Array,
+  tipo: string,
+) {
   if (!tipoSuportado(tipo)) return false;
-  const termos = await termosDoNegocio(tenantId, dealId);
   if (!termos.length) return false;
   const r = await analisarArquivo(conteudo, tipo, termos);
   return r.porCodigo.size > 0 || r.parecidos.length > 0;
@@ -1331,10 +1343,39 @@ async function versaoEmRevisao(a: AcessoTenant, versaoId: string) {
   return linha;
 }
 
+/** Leitura das imagens (OCR) de uma versão em revisão, se houver. */
+async function ocrDaRevisao(tenantId: string, versaoId: string) {
+  const [o] = await comTenant(tenantId, (tx) =>
+    tx
+      .select({
+        situacao: documentoOcr.situacao,
+        proposta: documentoOcr.proposta,
+        paginasLidas: documentoOcr.paginasLidas,
+        paginasTotal: documentoOcr.paginasTotal,
+      })
+      .from(documentoOcr)
+      .where(eq(documentoOcr.versaoId, versaoId)),
+  );
+  return o ?? null;
+}
+const aindaLendo = (o: { situacao: string } | null) =>
+  !!o && (o.situacao === "pendente" || o.situacao === "processando");
+
 export type RevisaoDaAnonimizacao = {
   versaoId: string;
   titulo: string;
   nomeArquivo: string;
+  /**
+   * Imagens do arquivo (foto, escaneado, tabela colada), lidas por OCR: "lendo"
+   * enquanto a leitura não termina (a decisão espera); tarjas propostas para
+   * os nomes exatos (os parecidos entram se aprovados).
+   */
+  imagens: {
+    situacao: "lendo" | "pronta" | "sem_texto" | "falhou";
+    tarjas: number;
+    paginasLidas: number | null;
+    paginasTotal: number | null;
+  } | null;
   /** Quem vê a tabela de correspondência vê os nomes; os demais, só os códigos e os trechos. */
   veTabela: boolean;
   clientes: { codigo: string; nome: string | null; ocorrencias: number }[];
@@ -1360,15 +1401,41 @@ export async function revisaoDaAnonimizacao(
   const analise = await analisarArquivo(conteudo, x.v.tipoDeConteudo, termos);
   const veTabela = await veTabelaDoNegocio(a, x.dealId);
   const nomes = veTabela ? await nomesPorCodigo(a.tenant.id, x.dealId) : new Map<string, string>();
+  // Nomes e parecidos do texto somados aos das imagens.
+  const ocr = await ocrDaRevisao(a.tenant.id, versaoId);
+  const proposta = aindaLendo(ocr) ? null : (ocr?.proposta ?? null);
+  const porCodigo = new Map(analise.porCodigo);
+  for (const [codigo, n] of Object.entries(proposta?.porCodigo ?? {}))
+    porCodigo.set(codigo, (porCodigo.get(codigo) ?? 0) + n);
+  const parecidos = [...analise.parecidos];
+  for (const p of proposta?.parecidos ?? []) {
+    const igual = parecidos.find((q) => normalizar(q.trecho) === normalizar(p.trecho));
+    if (igual) igual.ocorrencias += p.ocorrencias;
+    else parecidos.push(p);
+  }
   return {
     versaoId,
     titulo: x.titulo,
     nomeArquivo: x.v.nomeArquivo,
     veTabela,
-    clientes: [...analise.porCodigo]
+    imagens: ocr
+      ? {
+          situacao: aindaLendo(ocr)
+            ? "lendo"
+            : ocr.situacao === "concluido"
+              ? "pronta"
+              : ocr.situacao === "sem_texto"
+                ? "sem_texto"
+                : "falhou",
+          tarjas: proposta?.tarjas.filter((t) => t.parecido === null).length ?? 0,
+          paginasLidas: ocr.paginasLidas,
+          paginasTotal: ocr.paginasTotal,
+        }
+      : null,
+    clientes: [...porCodigo]
       .sort((p, q) => q[1] - p[1])
       .map(([codigo, ocorrencias]) => ({ codigo, nome: nomes.get(codigo) ?? null, ocorrencias })),
-    parecidos: analise.parecidos.slice(0, 50).map((p) => ({
+    parecidos: parecidos.slice(0, 50).map((p) => ({
       trecho: p.trecho,
       codigo: veTabela ? p.codigo : null,
       nome: veTabela ? p.termo : null,
@@ -1387,9 +1454,104 @@ const Decisao = z.object({
 });
 
 /**
- * Decide a anonimização de uma versão: troca os nomes pelos códigos (guarda o
- * original com acesso restrito) ou mantém o arquivo como foi enviado.
- * Libera a versão nos dois casos e registra na auditoria (sem os nomes).
+ * Monta o arquivo anonimizado (sem gravar): troca os nomes do texto pelos
+ * códigos e pinta as tarjas nas imagens (nomes exatos e os parecidos
+ * aprovados). `mudou` falso: não havia nada para trocar.
+ */
+async function montarAnonimizado(
+  a: AcessoTenant,
+  dealId: string,
+  conteudo: Uint8Array,
+  tipo: string,
+  proposta: PropostaDeImagens | null,
+  aprovados: string[],
+) {
+  const termos = await termosDoNegocio(a.tenant.id, dealId);
+  const analise = tipoSuportado(tipo) ? await analisarArquivo(conteudo, tipo, termos) : null;
+  const aceitos = new Set(aprovados.map(normalizar));
+  const extras = (analise?.parecidos ?? []).filter((p) => aceitos.has(normalizar(p.trecho)));
+  let final = conteudo;
+  let porCodigo = new Map<string, number>();
+  let mudou = false;
+  if (analise && (analise.porCodigo.size > 0 || extras.length > 0)) {
+    const r = await anonimizarArquivo(conteudo, tipo, [
+      ...termos,
+      ...extras.map((p) => ({ termo: p.trecho, codigo: p.codigo, clienteId: p.clienteId })),
+    ]);
+    if ("erro" in r) return { erro: `documentos.erros.anonimizacao.${r.erro}` } as ErroDeServico;
+    final = r.conteudo;
+    porCodigo = new Map(r.porCodigo);
+    mudou = true;
+  }
+  let tarjas = 0;
+  if (proposta) {
+    const escolhidas = tarjasEscolhidas(proposta, aprovados);
+    const r = await aplicarTarjas(final, tipo, proposta, escolhidas);
+    if ("erro" in r) return { erro: `documentos.erros.anonimizacao.${r.erro}` } as ErroDeServico;
+    if (r.aplicadas) {
+      final = r.conteudo;
+      tarjas = r.aplicadas;
+      mudou = true;
+      for (const t of escolhidas) porCodigo.set(t.codigo, (porCodigo.get(t.codigo) ?? 0) + 1);
+    }
+    for (const p of proposta.parecidos)
+      if (
+        aceitos.has(normalizar(p.trecho)) &&
+        !extras.some((e) => normalizar(e.trecho) === normalizar(p.trecho))
+      )
+        extras.push(p);
+  }
+  return { conteudo: final, mudou, porCodigo, tarjas, extras };
+}
+
+const chaveDaPrevia = (tenantId: string, dealId: string, versaoId: string) =>
+  chaveDoArquivo(tenantId, "documentos", dealId, versaoId, "previa");
+
+/**
+ * Prévia da anonimização (opção C do adendo de 2026-12-08 ao ADR-0029): o
+ * arquivo como vai ficar, para quem enviou conferir as tarjas antes de
+ * decidir. Link curto; registrado na auditoria.
+ */
+export async function previaDaAnonimizacao(
+  acesso: Acesso | null,
+  versaoId: string,
+  dados: { parecidos?: string[] },
+): Promise<{ url: string } | ErroDeServico> {
+  const a = exigirTenant(acesso);
+  const aprovados = z
+    .array(z.string().max(300))
+    .max(50)
+    .safeParse(dados?.parecidos ?? []);
+  if (!aprovados.success) return { erro: "documentos.erros.dadosInvalidos" };
+  const x = await versaoEmRevisao(a, versaoId);
+  if (!x || !x.v.tipoDeConteudo) return { erro: "documentos.erros.naoEncontrado" };
+  const ocr = await ocrDaRevisao(a.tenant.id, versaoId);
+  if (aindaLendo(ocr)) return { erro: "documentos.erros.anonimizacao.lendoImagens" };
+  const conteudo = await lerArquivo(x.v.chave);
+  if (!conteudo) return { erro: "documentos.erros.naoEncontrado" };
+  const m = await montarAnonimizado(
+    a,
+    x.dealId,
+    conteudo,
+    x.v.tipoDeConteudo,
+    ocr?.proposta ?? null,
+    aprovados.data,
+  );
+  if ("erro" in m) return m;
+  const chave = chaveDaPrevia(a.tenant.id, x.dealId, versaoId);
+  await gravarArquivo(chave, m.conteudo, "application/octet-stream");
+  await auditar(a, "documento.previa_da_anonimizacao", "deal", x.dealId, {
+    documentoId: x.v.documentoId,
+    versao: x.v.numero,
+  });
+  return { url: await gerarLinkDeDownload(chave, `previa-${x.v.nomeArquivo}`) };
+}
+
+/**
+ * Decide a anonimização de uma versão: troca os nomes pelos códigos e pinta
+ * as tarjas nas imagens (guarda o original com acesso restrito) ou mantém o
+ * arquivo como foi enviado. Libera a versão nos dois casos e registra na
+ * auditoria (sem os nomes). Com imagens, só depois que o OCR terminar.
  */
 export async function decidirAnonimizacao(
   acesso: Acesso | null,
@@ -1401,54 +1563,61 @@ export async function decidirAnonimizacao(
   if (!d.success) return { erro: "documentos.erros.dadosInvalidos" };
   const x = await versaoEmRevisao(a, versaoId);
   if (!x || !x.v.tipoDeConteudo) return { erro: "documentos.erros.naoEncontrado" };
+  const ocr = await ocrDaRevisao(a.tenant.id, versaoId);
+  if (aindaLendo(ocr)) return { erro: "documentos.erros.anonimizacao.lendoImagens" };
   const tipo = x.v.tipoDeConteudo;
   const conteudo = await lerArquivo(x.v.chave);
   if (!conteudo) return { erro: "documentos.erros.naoEncontrado" };
-  const liberar = async (final: Uint8Array, campos: Partial<typeof documentoVersao.$inferInsert>) => {
-    await comTenant(a.tenant.id, (tx) =>
-      tx
+  const liberar = async (
+    final: Uint8Array,
+    campos: Partial<typeof documentoVersao.$inferInsert>,
+    substituiu: boolean,
+  ) => {
+    await comTenant(a.tenant.id, async (tx) => {
+      await tx
         .update(documentoVersao)
         .set({ situacao: "disponivel", ...campos })
-        .where(eq(documentoVersao.id, versaoId)),
-    );
-    await guardarTextoDaVersao(a.tenant.id, versaoId, final, tipo);
+        .where(eq(documentoVersao.id, versaoId));
+      // A leitura feita para a revisão é refeita no arquivo final: texto para a
+      // busca e, se houve troca, conferência (avisa se algum nome sobrou).
+      if (ocr) await tx.delete(documentoOcr).where(eq(documentoOcr.versaoId, versaoId));
+    });
+    await apagarArquivo(chaveDaPrevia(a.tenant.id, x.dealId, versaoId)).catch(() => null);
+    await guardarTextoDaVersao(a.tenant.id, versaoId, final, tipo, { avisarClientes: substituiu });
     await avisarQuemPassouAVer(a, versaoId, true);
   };
-  if (!d.data.substituir) {
-    await liberar(conteudo, {});
+  const manter = async () => {
+    await liberar(conteudo, {}, false);
     await auditar(a, "documento.anonimizacao_recusada", "deal", x.dealId, {
       documentoId: x.v.documentoId,
       versao: x.v.numero,
     });
-    return { ok: true, substituicoes: 0 };
-  }
-  const termos = await termosDoNegocio(a.tenant.id, x.dealId);
-  const analise = await analisarArquivo(conteudo, tipo, termos);
-  const aceitos = new Set(d.data.parecidos);
-  const extras = analise.parecidos.filter((p) => aceitos.has(p.trecho));
-  const r = await anonimizarArquivo(conteudo, tipo, [
-    ...termos,
-    ...extras.map((p) => ({ termo: p.trecho, codigo: p.codigo, clienteId: p.clienteId })),
-  ]);
-  if ("erro" in r) return { erro: `documentos.erros.anonimizacao.${r.erro}` };
+    return { ok: true as const, substituicoes: 0 };
+  };
+  if (!d.data.substituir) return manter();
+  const m = await montarAnonimizado(a, x.dealId, conteudo, tipo, ocr?.proposta ?? null, d.data.parecidos);
+  if ("erro" in m) return m;
+  // Nada para trocar (ex.: imagem sem nomes): libera como foi enviado.
+  if (!m.mudou) return manter();
   // Original guardado à parte (acesso restrito); o anonimizado é o que circula.
   const chaveOriginal = chaveDoArquivo(a.tenant.id, "documentos", x.dealId, versaoId, "original");
   await gravarArquivo(chaveOriginal, conteudo, "application/octet-stream");
-  await gravarArquivo(x.v.chave, r.conteudo, "application/octet-stream");
-  await liberar(r.conteudo, { chaveOriginal, anonimizada: true, tamanho: r.conteudo.length });
-  if (d.data.guardarVariacoes && extras.length) {
+  await gravarArquivo(x.v.chave, m.conteudo, "application/octet-stream");
+  await liberar(m.conteudo, { chaveOriginal, anonimizada: true, tamanho: m.conteudo.length }, true);
+  if (d.data.guardarVariacoes && m.extras.length) {
     const porCliente = new Map<string, string[]>();
-    for (const p of extras)
+    for (const p of m.extras)
       if (p.clienteId) porCliente.set(p.clienteId, [...(porCliente.get(p.clienteId) ?? []), p.trecho]);
     await acrescentarVariacoes(a, porCliente);
   }
-  const substituicoes = [...r.porCodigo.values()].reduce((soma, n) => soma + n, 0);
+  const substituicoes = [...m.porCodigo.values()].reduce((soma, n) => soma + n, 0);
   await auditar(a, "documento.anonimizado", "deal", x.dealId, {
     documentoId: x.v.documentoId,
     versao: x.v.numero,
     substituicoes,
-    clientes: r.porCodigo.size,
-    parecidos: extras.length,
+    clientes: m.porCodigo.size,
+    parecidos: m.extras.length,
+    ...(ocr ? { tarjas: m.tarjas } : {}),
   });
   return { ok: true, substituicoes };
 }

@@ -172,10 +172,17 @@ comprador) consegue **não revelar quem são os clientes**.
   * O original fica guardado à parte e só quem enviou, os administradores e
     quem vê a tabela podem baixá-lo ("Baixar original", auditado). A versão
     anonimizada ganha o selo "Anonimizado".
-  * Formatos antigos do Office (DOC, XLS, PPT) e imagens não são lidos: a
-    pergunta não aparece para eles (imagens e PDFs escaneados são lidos por OCR em
-    segundo plano e, depois da leitura, só geram um aviso a quem enviou
-    quando citam clientes; a imagem anonimizada está no backlog; ADR-0029).
+  * Formatos antigos do Office (DOC, XLS, PPT) não são lidos: a pergunta não
+    aparece para eles.
+  * **Imagens (2026-12-08, ADR-0029, adendo):** em negócio com anonimização,
+    a versão com imagem (foto, PDF escaneado, PDF com tabela colada como
+    imagem, Word ou PowerPoint com imagem) fica sempre retida até quem
+    enviou decidir. O OCR lê as imagens em segundo plano e propõe uma tarja
+    branca com o código sobre cada nome (parecidos só se a pessoa marcar);
+    quando a leitura termina, quem enviou recebe o aviso, confere pela
+    "Ver prévia" e escolhe trocar ou manter o original. A tarja é pintada
+    na própria imagem; se algum nome ficou visível, a pessoa não libera,
+    exclui a versão e envia um arquivo editado.
 
 ### Pessoa e usuário
 

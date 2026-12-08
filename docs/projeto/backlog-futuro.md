@@ -105,15 +105,6 @@ Esforço estimado na escala do `escopo-v1.md`: **P** (pequeno), **M**
       escritório exige); passaria a valer para todos os usuários, de modo
       que uma senha vazada sozinha não basta para entrar. A lista de IPs
       opcional por escritório já foi decidida e feita (ADR-0033).
-- [ ] [OCR, ADR-0029] **Anonimização de imagens e PDFs escaneados:** hoje o
-      sistema só detecta nomes de clientes depois do OCR e avisa quem
-      enviou; falta gerar a imagem anonimizada (tapar os nomes dentro da
-      imagem com tarja + código, como já é feito no texto do PDF) e
-      segurar a versão até a decisão (hoje a imagem fica disponível
-      enquanto o OCR roda). Caso real de 2026-12-07: PDF com uma tabela de
-      texto (anonimizada) e outra tabela colada como imagem (nomes como
-      "ATLAN" e "KS" ficaram visíveis). Prioridade alta: é o risco de
-      vazamento para o lado comprador que mais preocupa o responsável.
 - [ ] [Assinatura] **Atualização automática das assinaturas:** em
       Configurações → Prazos, campo com a frequência (ex.: a cada 1, 4 ou 24
       horas) e o horário permitido para o sistema consultar sozinho a

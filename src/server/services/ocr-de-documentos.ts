@@ -4,6 +4,7 @@ import { eventoAuditoria, tenant } from "@/server/db/esquema";
 import { lerArquivo } from "@/server/arquivos/armazenamento";
 import { lerComOcr } from "@/server/arquivos/ocr";
 import { acharParecidos, criarBuscador } from "@/server/anonimizacao";
+import { proporTarjas, type PropostaDeImagens } from "@/server/anonimizacao/imagem";
 import { termosDoNegocio } from "./anonimizacoes";
 import { notificar } from "./notificacoes";
 import { gravarTextoDaVersao } from "./texto-de-documento";
@@ -22,9 +23,13 @@ export type SituacaoDoOcr = "pulado" | "concluido" | "sem_texto" | "falhou";
 
 /**
  * Lê uma versão por OCR. Idempotente: só trabalha se a versão estiver
- * pendente (ou travada); depois de concluída não repete. Se o texto lido
- * citar clientes de uma anonimização do negócio, só avisa (a imagem
- * anonimizada fica para a versão futura).
+ * pendente (ou travada); depois de concluída não repete.
+ *
+ * Versão esperando a revisão da anonimização (ADR-0029, adendo de
+ * 2026-12-08): lê com a posição das palavras, guarda a proposta de tarjas e
+ * avisa quem enviou que a revisão está pronta; o texto só vai para a busca
+ * depois da decisão. Versão disponível: guarda o texto e, se ele citar
+ * clientes da anonimização do negócio, avisa quem enviou.
  */
 export async function executarOcrDaVersao(tenantId: string, versaoId: string): Promise<SituacaoDoOcr> {
   const tomada = await comTenant(tenantId, (tx) =>
@@ -39,12 +44,13 @@ export async function executarOcrDaVersao(tenantId: string, versaoId: string): P
 
   const encerrar = (
     situacao: "concluido" | "sem_texto" | "falhou",
-    extra: { motivo?: string; lidas?: number; total?: number } = {},
+    extra: { motivo?: string; lidas?: number; total?: number; proposta?: PropostaDeImagens } = {},
   ) =>
     comTenant(tenantId, (tx) =>
       tx.execute(sql`
         update documento_ocr set situacao = ${situacao}, motivo = ${extra.motivo ?? null},
-          paginas_lidas = ${extra.lidas ?? null}, paginas_total = ${extra.total ?? null}, atualizado_em = now()
+          paginas_lidas = ${extra.lidas ?? null}, paginas_total = ${extra.total ?? null},
+          proposta = ${extra.proposta ? JSON.stringify(extra.proposta) : null}::jsonb, atualizado_em = now()
         where versao_id = ${versaoId}`),
     );
 
@@ -57,14 +63,17 @@ export async function executarOcrDaVersao(tenantId: string, versaoId: string): P
         deal_id: string;
         enviado_por: string | null;
         numero: number;
+        avisar: boolean;
       }>(sql`
-        select v.chave, v.tipo_de_conteudo as tipo, v.situacao, d.deal_id, v.enviado_por, v.numero
+        select v.chave, v.tipo_de_conteudo as tipo, v.situacao, d.deal_id, v.enviado_por, v.numero,
+          coalesce(o.avisar_clientes, true) as avisar
         from documento_versao v join documento d on d.id = v.documento_id
+        left join documento_ocr o on o.versao_id = v.id
         where v.id = ${versaoId}`),
     )
   ).rows;
   // Versão sumiu, ainda não foi liberada ou foi bloqueada: não lê.
-  if (!v || !v.tipo || v.situacao !== "disponivel") {
+  if (!v || !v.tipo || (v.situacao !== "disponivel" && v.situacao !== "anonimizacao")) {
     await encerrar("falhou", { motivo: "indisponivel" });
     return "falhou";
   }
@@ -73,6 +82,8 @@ export async function executarOcrDaVersao(tenantId: string, versaoId: string): P
     await encerrar("falhou", { motivo: "indisponivel" });
     return "falhou";
   }
+
+  if (v.situacao === "anonimizacao") return lerParaRevisao(tenantId, versaoId, v, conteudo, encerrar);
 
   const r = await lerComOcr(conteudo, v.tipo);
   if ("erro" in r) {
@@ -95,8 +106,52 @@ export async function executarOcrDaVersao(tenantId: string, versaoId: string): P
     anterior?.texto ? `${anterior.texto}\n\n${r.texto}` : r.texto,
   );
   await encerrar("concluido", { lidas: r.paginasLidas, total: r.paginasTotal });
-  await avisarSeCitaClientes(tenantId, v.deal_id, versaoId, v.numero, v.enviado_por, r.texto);
+  if (v.avisar) await avisarSeCitaClientes(tenantId, v.deal_id, versaoId, v.numero, v.enviado_por, r.texto);
   return "concluido";
+}
+
+/**
+ * Leitura da versão que espera a revisão da anonimização: guarda a proposta de
+ * tarjas (sem gravar o texto para a busca) e avisa quem enviou, com ou sem
+ * nomes achados (opção C: a pessoa sempre confere, pois o OCR erra letras).
+ */
+async function lerParaRevisao(
+  tenantId: string,
+  versaoId: string,
+  v: { tipo: string | null; deal_id: string; enviado_por: string | null },
+  conteudo: Uint8Array,
+  encerrar: (
+    s: "concluido" | "sem_texto" | "falhou",
+    extra?: { motivo?: string; lidas?: number; total?: number; proposta?: PropostaDeImagens },
+  ) => Promise<unknown>,
+): Promise<SituacaoDoOcr> {
+  const r = await lerComOcr(conteudo, v.tipo!, undefined, { posicoes: true });
+  let situacao: SituacaoDoOcr;
+  if ("erro" in r) {
+    situacao = r.erro === "nada_para_ler" ? "sem_texto" : "falhou";
+    await encerrar(situacao, { motivo: r.erro });
+  } else {
+    const proposta = proporTarjas(r.imagens ?? [], await termosDoNegocio(tenantId, v.deal_id));
+    situacao = r.texto.trim() ? "concluido" : "sem_texto";
+    await encerrar(situacao, {
+      motivo: situacao === "sem_texto" ? "nada_para_ler" : undefined,
+      lidas: r.paginasLidas,
+      total: r.paginasTotal,
+      proposta,
+    });
+  }
+  if (v.enviado_por)
+    await comTenant(tenantId, (tx) =>
+      notificar(
+        tx,
+        tenantId,
+        v.enviado_por!,
+        "documento_imagem_revisar",
+        {},
+        `/negocios/${v.deal_id}?aba=documentos`,
+      ),
+    );
+  return situacao;
 }
 
 /**

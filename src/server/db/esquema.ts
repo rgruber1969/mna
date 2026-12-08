@@ -1757,6 +1757,14 @@ export const documentoOcr = pgTable(
     motivo: text("motivo"),
     paginasLidas: integer("paginas_lidas"),
     paginasTotal: integer("paginas_total"),
+    /**
+     * Anonimização de imagens (ADR-0029, adendo de 2026-12-08): na leitura da
+     * versão que espera a revisão, as tarjas propostas (posições, códigos e
+     * os trechos parecidos). Mesma proteção do texto lido (RLS); nunca em log.
+     */
+    proposta: jsonb("proposta").$type<import("@/server/anonimizacao/imagem").PropostaDeImagens>(),
+    /** Avisar quem enviou se o texto lido citar clientes (falso quando a pessoa decidiu manter o original). */
+    avisarClientes: boolean("avisar_clientes").notNull().default(true),
     criadoEm: criadoEm(),
     atualizadoEm: timestamp("atualizado_em", { withTimezone: true }).notNull().defaultNow(),
   },

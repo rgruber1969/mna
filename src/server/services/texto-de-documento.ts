@@ -98,13 +98,30 @@ export function precisaDeOcr(tipo: string): boolean {
 }
 
 /**
+ * O arquivo tem imagem que o OCR lê: imagem solta, PDF com imagem de bom tamanho
+ * (escaneado ou com tabela colada) ou Word/PowerPoint com imagem. Usado para
+ * segurar a versão até a revisão da anonimização (ADR-0029, adendo de 2026-12-08).
+ */
+export async function temImagensParaOcr(conteudo: Uint8Array, tipo: string): Promise<boolean> {
+  if (ehImagem(tipo)) return true;
+  if (tipo === "application/pdf") return pdfTemImagens(conteudo);
+  if (ehOfficeComImagens(tipo)) return officeTemImagens(conteudo);
+  return false;
+}
+
+/**
  * Registra a versão como pendente de OCR (uma vez só) e dispara a tarefa em
  * segundo plano (ADR-0029). Só identificadores no evento (ADR-0015).
  */
-export async function solicitarOcrDaVersao(tenantId: string, versaoId: string): Promise<void> {
+export async function solicitarOcrDaVersao(
+  tenantId: string,
+  versaoId: string,
+  opcoes: { avisarClientes?: boolean } = {},
+): Promise<void> {
   const criada = await comTenant(tenantId, (tx) =>
     tx.execute(sql`
-      insert into documento_ocr (tenant_id, versao_id) values (${tenantId}, ${versaoId})
+      insert into documento_ocr (tenant_id, versao_id, avisar_clientes)
+      values (${tenantId}, ${versaoId}, ${opcoes.avisarClientes ?? true})
       on conflict (tenant_id, versao_id) do nothing returning id`),
   );
   if (criada.rows.length) await agendarOcrDaVersao({ tenantId, versaoId });
@@ -120,11 +137,12 @@ export async function guardarTextoDaVersao(
   versaoId: string,
   conteudo: Uint8Array,
   tipo: string,
+  opcoes: { avisarClientes?: boolean } = {},
 ): Promise<boolean> {
   try {
     const texto = await textoDoDocumento(conteudo, tipo);
     if (!texto) {
-      if (precisaDeOcr(tipo)) await solicitarOcrDaVersao(tenantId, versaoId);
+      if (precisaDeOcr(tipo)) await solicitarOcrDaVersao(tenantId, versaoId, opcoes);
       return false;
     }
     await gravarTextoDaVersao(tenantId, versaoId, texto);
@@ -134,7 +152,7 @@ export async function guardarTextoDaVersao(
       (tipo === "application/pdf" && (await pdfTemImagens(conteudo))) ||
       (ehOfficeComImagens(tipo) && officeTemImagens(conteudo))
     )
-      await solicitarOcrDaVersao(tenantId, versaoId);
+      await solicitarOcrDaVersao(tenantId, versaoId, opcoes);
     return true;
   } catch {
     // Sem log do conteúdo (ADR-0022, regra 4).

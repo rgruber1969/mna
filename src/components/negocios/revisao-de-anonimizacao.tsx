@@ -2,9 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { decidirAnonimizacaoAcao, revisaoDaAnonimizacaoAcao } from "@/app/acoes/documentos";
+import {
+  decidirAnonimizacaoAcao,
+  previaDaAnonimizacaoAcao,
+  revisaoDaAnonimizacaoAcao,
+} from "@/app/acoes/documentos";
 import { Janela } from "@/components/ui/janela";
-import { Aviso, Carregando, estiloTabela } from "@/components/ui/basicos";
+import { Ajuda, Aviso, Carregando, estiloTabela } from "@/components/ui/basicos";
 
 type Revisao = NonNullable<Awaited<ReturnType<typeof revisaoDaAnonimizacaoAcao>>>;
 
@@ -12,7 +16,8 @@ type Revisao = NonNullable<Awaited<ReturnType<typeof revisaoDaAnonimizacaoAcao>>
  * Anonimização de clientes no envio (item 33 e V2): mostra quantos nomes de
  * clientes o documento cita (com os nomes só para quem vê a tabela de
  * correspondência), os trechos parecidos para revisar e pergunta se troca
- * pelos códigos.
+ * pelos códigos. Imagens (foto, escaneado, tabela colada): espera o OCR,
+ * mostra as tarjas propostas e a prévia (ADR-0029, adendo de 2026-12-08).
  */
 export function RevisaoDeAnonimizacao({
   versaoId,
@@ -40,6 +45,15 @@ export function RevisaoDeAnonimizacao({
     };
   }, [versaoId]);
 
+  async function previa() {
+    setTrabalhando(true);
+    setErro(null);
+    const r = await previaDaAnonimizacaoAcao(versaoId, [...marcados]);
+    setTrabalhando(false);
+    if (r.erro) return setErro(r.erro);
+    if (r.url) window.location.assign(r.url);
+  }
+
   async function decidir(substituir: boolean) {
     setTrabalhando(true);
     setErro(null);
@@ -54,6 +68,9 @@ export function RevisaoDeAnonimizacao({
   }
 
   const total = revisao?.clientes.reduce((s, c) => s + c.ocorrencias, 0) ?? 0;
+  const imagens = revisao?.imagens ?? null;
+  const lendo = imagens?.situacao === "lendo";
+  const nadaAchado = !!revisao && revisao.clientes.length === 0 && revisao.parecidos.length === 0;
   return (
     <Janela titulo={t("titulo")} rotuloFechar={tc("fechar")} fechar={fechar} largura="max-w-2xl">
       {revisao === undefined ? (
@@ -64,9 +81,36 @@ export function RevisaoDeAnonimizacao({
         <Aviso>{te("naoEncontrado")}</Aviso>
       ) : (
         <div className="space-y-4 text-sm">
-          <p className="text-text">{t("explicacao", { titulo: revisao.titulo })}</p>
+          <p className="text-text">
+            {t(imagens ? "explicacaoImagens" : "explicacao", { titulo: revisao.titulo })}{" "}
+            {imagens && <Ajuda texto={t("imagens.ajuda")} />}
+          </p>
           <p className="text-muted text-xs">{t("avisoDaDecisao")}</p>
           {erro && <Aviso>{erro}</Aviso>}
+          {imagens && (
+            <div>
+              {lendo ? (
+                <p className="text-muted flex items-center gap-2">
+                  <Carregando /> {t("imagens.lendo")}
+                </p>
+              ) : imagens.situacao === "pronta" ? (
+                <p className="text-text">
+                  {imagens.tarjas > 0 ? t("imagens.tarjas", { n: imagens.tarjas }) : t("imagens.semNomes")}
+                  {imagens.paginasTotal != null &&
+                    imagens.paginasLidas != null &&
+                    imagens.paginasTotal > imagens.paginasLidas && (
+                      <span className="text-muted text-xs">
+                        {" "}
+                        {t("imagens.parcial", { lidas: imagens.paginasLidas, total: imagens.paginasTotal })}
+                      </span>
+                    )}
+                </p>
+              ) : (
+                <Aviso>{t("imagens.naoLidas")}</Aviso>
+              )}
+              {!lendo && <p className="text-muted mt-1 text-xs">{t("imagens.confira")}</p>}
+            </div>
+          )}
           {revisao.clientes.length > 0 && (
             <div>
               <p className="text-text mb-2 font-semibold">
@@ -141,27 +185,41 @@ export function RevisaoDeAnonimizacao({
               )}
             </div>
           )}
-          {/\.pdf$/i.test(revisao.nomeArquivo) && <p className="text-muted text-xs">{t("pdf")}</p>}
+          {/\.pdf$/i.test(revisao.nomeArquivo) && !nadaAchado && (
+            <p className="text-muted text-xs">{t("pdf")}</p>
+          )}
           <div className="flex flex-wrap justify-end gap-2 pt-2">
             <button type="button" onClick={fechar} className="text-muted px-3 py-1.5 text-sm">
               {t("depois")}
             </button>
+            {imagens && !lendo && !nadaAchado && (
+              <button
+                type="button"
+                disabled={trabalhando}
+                onClick={previa}
+                className="border-border text-text rounded-md border px-3 py-1.5 text-sm font-medium disabled:opacity-60"
+              >
+                {t("imagens.previa")}
+              </button>
+            )}
             <button
               type="button"
-              disabled={trabalhando}
+              disabled={trabalhando || lendo}
               onClick={() => decidir(false)}
-              className="border-border text-text rounded-md border px-3 py-1.5 text-sm font-medium"
+              className="border-border text-text rounded-md border px-3 py-1.5 text-sm font-medium disabled:opacity-60"
             >
-              {t("manter")}
+              {nadaAchado ? t("liberarComoEsta") : t("manter")}
             </button>
-            <button
-              type="button"
-              disabled={trabalhando}
-              onClick={() => decidir(true)}
-              className="bg-primary text-primary-foreground rounded-md px-3 py-1.5 text-sm font-semibold disabled:opacity-60"
-            >
-              {trabalhando ? t("trocando") : t("substituir")}
-            </button>
+            {!nadaAchado && (
+              <button
+                type="button"
+                disabled={trabalhando || lendo}
+                onClick={() => decidir(true)}
+                className="bg-primary text-primary-foreground rounded-md px-3 py-1.5 text-sm font-semibold disabled:opacity-60"
+              >
+                {trabalhando ? t("trocando") : t("substituir")}
+              </button>
+            )}
           </div>
         </div>
       )}

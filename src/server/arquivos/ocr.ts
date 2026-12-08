@@ -33,9 +33,35 @@ const LADO_MAXIMO = 3000;
 /** Tempo máximo de uma leitura inteira. */
 const TEMPO_MAXIMO_MS = 4 * 60 * 1000;
 
+/** De onde veio cada imagem lida (para pôr a tarja de volta no mesmo lugar). */
+export type OrigemDaImagem =
+  | { tipo: "imagem" }
+  /** Imagem `ordem` (na lista do leitor de PDF) da página `pagina`, com o tamanho original. */
+  | { tipo: "pdf"; pagina: number; ordem: number; largura: number; altura: number }
+  /** Arquivo dentro do DOCX/PPTX (ex.: word/media/image1.png). */
+  | { tipo: "office"; nome: string };
+
+/** Caixa de uma palavra lida, em pixels da imagem preparada (x0, y0, x1, y1). */
+export type Caixa = [number, number, number, number];
+export type PalavraLida = { texto: string; caixa: Caixa };
+/** Imagem lida com a posição de cada palavra, linha a linha (anonimização de imagens). */
+export type ImagemLida = {
+  origem: OrigemDaImagem;
+  /** Tamanho da imagem preparada (as caixas estão nessa escala). */
+  largura: number;
+  altura: number;
+  linhas: PalavraLida[][];
+};
+
 export type ResultadoDoOcr =
-  | { texto: string; paginasLidas: number; paginasTotal: number }
+  | { texto: string; paginasLidas: number; paginasTotal: number; imagens?: ImagemLida[] }
   | { erro: "grande" | "nada_para_ler" | "falhou" };
+
+type ImagemParaLer = { png: Buffer; largura: number; altura: number; origem: OrigemDaImagem };
+/** Imagens lidas por página de PDF (as maiores; páginas com tabela colada podem ter mais de uma). */
+const IMAGENS_POR_PAGINA = 4;
+/** Imagens menores que isso (largura × altura) são ícones ou logos: não são lidas. */
+export const PIXELS_MINIMOS = 200 * 200;
 
 const PASTA_DO_IDIOMA = () =>
   path.join(process.cwd(), "node_modules", "@tesseract.js-data", "por", "4.0.0_best_int");
@@ -44,7 +70,7 @@ const PASTA_DO_IDIOMA = () =>
 async function prepararImagem(
   origem: Buffer | Uint8Array,
   bruta?: { w: number; h: number; c: 1 | 2 | 3 | 4 },
-) {
+): Promise<{ png: Buffer; largura: number; altura: number }> {
   const base = bruta
     ? sharp(origem, { raw: { width: bruta.w, height: bruta.h, channels: bruta.c } })
     : sharp(origem, { limitInputPixels: PIXELS_MAXIMOS });
@@ -55,32 +81,62 @@ async function prepararImagem(
     .resize({ width: LADO_MAXIMO, height: LADO_MAXIMO, fit: "inside", withoutEnlargement: true })
     .withMetadata({ density: 300 })
     .png()
-    .toBuffer();
+    .toBuffer({ resolveWithObject: true })
+    .then(({ data, info }) => ({ png: data, largura: info.width, altura: info.height }));
 }
 
-/** A maior imagem de cada página (páginas escaneadas são uma imagem cobrindo a folha). */
+/** Imagens de uma página de PDF que valem a leitura, com a posição na lista do leitor. */
+export async function imagensDaPagina(
+  pdf: Awaited<ReturnType<typeof import("unpdf").getDocumentProxy>>,
+  pagina: number,
+) {
+  const { extractImages } = await import("unpdf");
+  const imagens = await extractImages(pdf, pagina).catch(() => []);
+  return imagens
+    .map((i, ordem) => ({ ...i, ordem }))
+    .filter((i) => i.width * i.height <= PIXELS_MAXIMOS && i.width * i.height >= PIXELS_MINIMOS)
+    .sort((x, y) => y.width * y.height - x.width * x.height)
+    .slice(0, IMAGENS_POR_PAGINA);
+}
+
+/** Canais por pixel de uma imagem extraída do PDF (1 a 4), ou null. */
+export const canaisDe = (i: { data: Uint8ClampedArray | Uint8Array; width: number; height: number }) => {
+  const c = Math.round(i.data.length / (i.width * i.height));
+  return c >= 1 && c <= 4 ? (c as 1 | 2 | 3 | 4) : null;
+};
+
+/**
+ * As maiores imagens de cada página (páginas escaneadas são uma imagem cobrindo a
+ * folha; páginas com tabela colada como imagem podem ter mais de uma).
+ */
 async function imagensDoPdf(conteudo: Uint8Array, limite: number) {
-  const { extractImages, getDocumentProxy } = await import("unpdf");
+  const { getDocumentProxy } = await import("unpdf");
   const pdf = await getDocumentProxy(new Uint8Array(conteudo));
   const total = pdf.numPages;
-  const paginas: Buffer[] = [];
+  const imagens: ImagemParaLer[] = [];
+  let paginasLidas = 0;
   for (let p = 1; p <= Math.min(total, limite); p++) {
-    const imagens = await extractImages(pdf, p).catch(() => []);
-    const maior = imagens
-      .filter((i) => i.width * i.height <= PIXELS_MAXIMOS && i.width * i.height >= 200 * 200)
-      .sort((x, y) => y.width * y.height - x.width * x.height)[0];
-    if (!maior) continue;
-    const c = Math.round(maior.data.length / (maior.width * maior.height));
-    if (c < 1 || c > 4) continue;
-    paginas.push(
-      await prepararImagem(Buffer.from(maior.data.buffer, maior.data.byteOffset, maior.data.byteLength), {
-        w: maior.width,
-        h: maior.height,
-        c: c as 1 | 2 | 3 | 4,
-      }),
-    );
+    let leu = false;
+    for (const i of await imagensDaPagina(pdf, p)) {
+      const c = canaisDe(i);
+      if (!c) continue;
+      const preparada = await prepararImagem(
+        Buffer.from(i.data.buffer, i.data.byteOffset, i.data.byteLength),
+        {
+          w: i.width,
+          h: i.height,
+          c,
+        },
+      );
+      imagens.push({
+        ...preparada,
+        origem: { tipo: "pdf", pagina: p, ordem: i.ordem, largura: i.width, altura: i.height },
+      });
+      leu = true;
+    }
+    if (leu) paginasLidas++;
   }
-  return { paginas, total };
+  return { imagens, total, paginasLidas };
 }
 
 /** Imagens que o OCR consegue ler dentro do DOCX/PPTX (EMF/WMF, desenhos vetoriais, ficam de fora). */
@@ -121,51 +177,81 @@ async function imagensDoOffice(conteudo: Uint8Array, limite: number) {
     filter: (f) => IMAGEM_DO_OFFICE.test(f.name),
   });
   const nomes = Object.keys(zip).sort((x, y) => x.localeCompare(y, undefined, { numeric: true }));
-  const imagens: Buffer[] = [];
+  const imagens: ImagemParaLer[] = [];
   for (const nome of nomes) {
     if (imagens.length >= limite) break;
     const meta = await sharp(zip[nome], { limitInputPixels: PIXELS_MAXIMOS })
       .metadata()
       .catch(() => null);
-    if (!meta?.width || !meta.height || meta.width * meta.height < 200 * 200) continue;
-    imagens.push(await prepararImagem(zip[nome]));
+    if (!meta?.width || !meta.height || meta.width * meta.height < PIXELS_MINIMOS) continue;
+    imagens.push({ ...(await prepararImagem(zip[nome])), origem: { tipo: "office", nome } });
   }
-  return { paginas: imagens, total: nomes.length };
+  return { imagens, total: nomes.length, paginasLidas: imagens.length };
 }
 
 /**
  * Lê o texto de uma imagem (PNG, JPEG, WebP), de um PDF escaneado ou das
  * imagens dentro de um DOCX/PPTX. Para PDF
  * lê no máximo `maxPaginas` páginas (as primeiras); `paginasTotal` diz quantas
- * o arquivo tem, para a tela avisar quando ficou parcial.
+ * o arquivo tem, para a tela avisar quando ficou parcial. Com `posicoes`,
+ * devolve também a caixa de cada palavra (para a anonimização de imagens).
  */
 export async function lerComOcr(
   conteudo: Uint8Array,
   tipo: string,
   maxPaginas = LIMITE_DE_PAGINAS_OCR,
+  opcoes: { posicoes?: boolean } = {},
 ): Promise<ResultadoDoOcr> {
   if (conteudo.length > TAMANHO_MAXIMO_OCR) return { erro: "grande" };
   let worker: Awaited<ReturnType<typeof import("tesseract.js").createWorker>> | null = null;
   let relogio: NodeJS.Timeout | undefined;
   try {
-    let imagens: Buffer[];
+    let imagens: ImagemParaLer[];
     let total: number;
+    let paginasLidas: number;
     if (ehImagem(tipo)) {
-      imagens = [await prepararImagem(conteudo)];
+      imagens = [{ ...(await prepararImagem(conteudo)), origem: { tipo: "imagem" } }];
       total = 1;
+      paginasLidas = 1;
     } else if (tipo === "application/pdf") {
-      ({ paginas: imagens, total } = await imagensDoPdf(conteudo, maxPaginas));
+      ({ imagens, total, paginasLidas } = await imagensDoPdf(conteudo, maxPaginas));
     } else if (ehOfficeComImagens(tipo)) {
-      ({ paginas: imagens, total } = await imagensDoOffice(conteudo, maxPaginas));
+      ({ imagens, total, paginasLidas } = await imagensDoOffice(conteudo, maxPaginas));
     } else return { erro: "nada_para_ler" };
     if (imagens.length === 0) return { erro: "nada_para_ler" };
 
     const { createWorker } = await import("tesseract.js");
     worker = await createWorker("por", 1, { langPath: PASTA_DO_IDIOMA(), gzip: true, cacheMethod: "none" });
     const w = worker;
+    const lidas: ImagemLida[] = [];
     const lerTudo = (async () => {
       const textos: string[] = [];
-      for (const img of imagens) textos.push((await w.recognize(img)).data.text);
+      for (const img of imagens) {
+        const { data } = await w.recognize(
+          img.png,
+          {},
+          opcoes.posicoes ? { text: true, blocks: true } : { text: true },
+        );
+        textos.push(data.text);
+        if (opcoes.posicoes)
+          lidas.push({
+            origem: img.origem,
+            largura: img.largura,
+            altura: img.altura,
+            linhas: (data.blocks ?? []).flatMap((b) =>
+              b.paragraphs.flatMap((p) =>
+                p.lines.map((l) =>
+                  l.words
+                    .filter((x) => x.text.trim())
+                    .map((x) => ({
+                      texto: x.text,
+                      caixa: [x.bbox.x0, x.bbox.y0, x.bbox.x1, x.bbox.y1] as Caixa,
+                    })),
+                ),
+              ),
+            ),
+          });
+      }
       return textos;
     })();
     const expirou = new Promise<never>((_, rejeitar) => {
@@ -181,7 +267,7 @@ export async function lerComOcr(
       )
       .filter(Boolean)
       .join("\n\n");
-    return { texto, paginasLidas: imagens.length, paginasTotal: total };
+    return { texto, paginasLidas, paginasTotal: total, ...(opcoes.posicoes ? { imagens: lidas } : {}) };
   } catch {
     // Sem detalhes: a mensagem de erro de bibliotecas pode citar trechos do arquivo.
     return { erro: "falhou" };

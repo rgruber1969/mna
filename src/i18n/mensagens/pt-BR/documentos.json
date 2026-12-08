@@ -68,7 +68,19 @@
       "feito": "Documento anonimizado: {n, plural, one {# nome trocado} other {# nomes trocados}}.",
       "mantido": "Documento liberado sem trocar os nomes.",
       "pdf": "Em PDF, o texto do nome é removido e uma tarja branca com o código fica no lugar; o layout pode mudar levemente.",
-      "avisoDaDecisao": "Ao decidir, só as pessoas do seu lado que veem o documento recebem o aviso de documento novo. O lado comprador só passa a ver, e é avisado, depois da aprovação da liberação ao lado comprador."
+      "avisoDaDecisao": "Ao decidir, só as pessoas do seu lado que veem o documento recebem o aviso de documento novo. O lado comprador só passa a ver, e é avisado, depois da aprovação da liberação ao lado comprador.",
+      "explicacaoImagens": "\"{titulo}\" tem imagens (foto, página escaneada ou tabela colada como imagem) e este negócio tem anonimização de clientes. O sistema lê as imagens e propõe tarjas com o código sobre os nomes. Confira e decida; até lá, ninguém mais vê esta versão.",
+      "liberarComoEsta": "Liberar como está",
+      "imagens": {
+        "lendo": "Lendo as imagens (OCR)… pode levar alguns minutos. Você recebe um aviso quando terminar; feche esta janela e volte depois.",
+        "tarjas": "Nas imagens: {n, plural, one {# tarja proposta} other {# tarjas propostas}} sobre nomes de clientes.",
+        "semNomes": "Nenhum nome de cliente encontrado nas imagens.",
+        "parcial": "(lidas {lidas} de {total} páginas; as demais não foram lidas)",
+        "naoLidas": "Não foi possível ler texto nas imagens. Abra o arquivo e confira: se alguma imagem mostra nome de cliente, não libere; exclua esta versão e envie um arquivo editado.",
+        "confira": "A leitura de imagens erra letras: use \"Ver prévia\" e confira se algum nome ficou visível. Se ficou, não libere; exclua esta versão e envie um arquivo editado.",
+        "previa": "Ver prévia",
+        "ajuda": "Anonimização em imagens:\n\n• Vale para fotos (PNG, JPEG, WebP), PDF escaneado, PDF com tabela colada como imagem e imagens dentro de Word e PowerPoint, em negócios com anonimização de clientes.\n\n• A versão fica retida até você decidir, mesmo que nenhum nome seja encontrado: a leitura de imagens (OCR) erra letras, por isso a conferência é sua.\n\n• Cada nome encontrado recebe uma tarja branca com o código do cliente, pintada na própria imagem; o original fica guardado com acesso restrito, como nos demais arquivos.\n\n• Nomes parecidos (possíveis erros de leitura) só recebem a tarja se você marcar.\n\n• \"Ver prévia\" baixa o arquivo como vai ficar. Se algum nome ficou visível, não libere: exclua a versão e envie um arquivo editado.\n\n• No PDF são lidas até 30 páginas e até 4 imagens por página (as maiores); ícones e logos pequenos ficam de fora.\n\n• Depois de liberado, o arquivo final é lido de novo; se algum nome de cliente aparecer, você recebe um aviso."
+      }
     },
     "mensagens": {
       "versaoExcluida": "Versão excluída.",
@@ -111,10 +123,12 @@
       "zipGrandeDemais": "Os documentos escolhidos passam de 300 MB; baixe em partes.",
       "nadaParaBaixar": "Nenhum dos documentos escolhidos pode ser baixado por você.",
       "anonimizacao": {
-        "formato": "Este formato não pode ser anonimizado (só PDF com texto, Word, Excel, PowerPoint, CSV e TXT).",
+        "formato": "Este formato não pode ser anonimizado (só PDF, Word, Excel, PowerPoint, CSV, TXT e imagens PNG, JPEG e WebP).",
         "arquivo_invalido": "Não foi possível ler o arquivo para trocar os nomes.",
         "pdf_protegido": "O PDF está protegido por senha; não é possível trocar os nomes.",
-        "sobrou_nome": "Não foi possível trocar todos os nomes com segurança (o arquivo usa um recurso que o sistema não sabe alterar). O documento não foi liberado: mantenha o original ou envie outra versão."
+        "sobrou_nome": "Não foi possível trocar todos os nomes com segurança (o arquivo usa um recurso que o sistema não sabe alterar). O documento não foi liberado: mantenha o original ou envie outra versão.",
+        "lendoImagens": "As imagens ainda estão sendo lidas. Aguarde o aviso de que a revisão está pronta.",
+        "imagem_nao_localizada": "Não foi possível colocar a tarja com segurança em uma das imagens. O documento não foi liberado: mantenha o original ou exclua a versão e envie um arquivo editado."
       },
       "jaConvertidaEmPdf": "Esta versão em Word já foi convertida: a versão mais recente é o PDF dela."
     },
