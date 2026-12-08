@@ -2,7 +2,8 @@
  * Conferências de partida (Next.js chama `register` uma vez, ao iniciar o
  * servidor): a aplicação recusa iniciar em produção com a entrada de
  * desenvolvimento ligada, com alguma funcionalidade simulada ou com o Inngest
- * sem assinatura.
+ * sem assinatura; e, na produção com dados reais (AMBIENTE=producao), sem
+ * e-mail autenticado com TLS, sem cofre de chaves e sem antivírus real.
  */
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
@@ -12,4 +13,6 @@ export async function register() {
   conferirFuncionalidadesSimuladas();
   conferirInngest();
   conferirEntradaDeDesenvolvimento();
+  const { conferirSmtp } = await import("@/server/email/transporte");
+  conferirSmtp();
 }

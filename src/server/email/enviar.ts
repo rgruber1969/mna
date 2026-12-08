@@ -1,4 +1,5 @@
 import nodemailer, { type Transporter } from "nodemailer";
+import { opcoesDoSmtp } from "./transporte";
 
 /**
  * Módulo de e-mail (ADR-0014). Desenvolvimento: SMTP do Mailpit (nada sai da
@@ -19,11 +20,7 @@ export type Email = {
 let transporte: Transporter | undefined;
 
 function obterTransporte(): Transporter {
-  transporte ??= nodemailer.createTransport({
-    host: process.env.SMTP_HOST ?? "localhost",
-    port: Number(process.env.SMTP_PORT ?? 1025),
-    secure: false,
-  });
+  transporte ??= nodemailer.createTransport(opcoesDoSmtp());
   return transporte;
 }
 
