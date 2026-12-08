@@ -558,6 +558,13 @@ export const vinculoTenant = pgTable(
      * próprios pedidos sozinha. Null: não aprova.
      */
     alcadaLiberacao: text("alcada_liberacao").$type<"dupla" | "simples">(),
+    /**
+     * Tour guiado do primeiro acesso (2026-12-08): concluído ou pulado, por
+     * vínculo (a pessoa pode estar em mais de um tenant). Null: ainda não viu,
+     * e o tour abre sozinho no painel.
+     */
+    tour: text("tour").$type<"concluido" | "pulado">(),
+    tourEm: timestamp("tour_em", { withTimezone: true }),
     /** Recebe o resumo de mensagens novas por e-mail (cada pessoa pode desligar; M2). */
     resumoMensagens: boolean("resumo_mensagens").notNull().default(true),
     /** Quando saiu o último resumo (as mensagens depois disso entram no próximo). */

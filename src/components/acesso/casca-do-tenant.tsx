@@ -25,6 +25,8 @@ import { FormSair } from "./formularios";
 import { OUTRAS_APLICACOES } from "@/config/aplicacoes";
 import { parecePergunta } from "@/config/perguntas";
 import { aplicarMenuInvertido, aplicarTema, resolverTema, type PreferenciaDeTema } from "./tema";
+import { TourGuiado } from "@/components/painel/tour-guiado";
+import type { DadosDoTour } from "@/server/services/tour-guiado";
 
 type Item = { id: string; href: string; icone: string; tambem?: string[] };
 type Grupo = { chave: string; itens: Item[] };
@@ -149,6 +151,12 @@ const ICONES: Record<string, ReactNode> = {
       <path d="M4 21a8 8 0 0 1 16 0" />
     </>
   ),
+  ajuda: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01" />
+    </>
+  ),
   info: (
     <>
       <circle cx="12" cy="12" r="9" />
@@ -228,6 +236,7 @@ function BuscaNoMenu({ itens }: { itens: { item: Item; rotulo: string }[] }) {
   const [termo, setTermo] = useState("");
   const [aberto, setAberto] = useState(false);
   const [selecionado, setSelecionado] = useState(0);
+  const [mac, setMac] = useState(false);
   const caixa = useRef<HTMLDivElement>(null);
   const campo = useRef<HTMLInputElement>(null);
   useFecharFora(caixa, aberto, () => setAberto(false));
@@ -241,7 +250,12 @@ function BuscaNoMenu({ itens }: { itens: { item: Item; rotulo: string }[] }) {
       }
     };
     document.addEventListener("keydown", atalho);
-    return () => document.removeEventListener("keydown", atalho);
+    // Mostra o atalho do sistema da pessoa (⌘ K no Mac, Ctrl K nos demais).
+    const quadro = requestAnimationFrame(() => setMac(/Mac|iPhone|iPad/.test(navigator.userAgent)));
+    return () => {
+      document.removeEventListener("keydown", atalho);
+      cancelAnimationFrame(quadro);
+    };
   }, []);
   const q = normalizar(termo.trim());
   // Registros (negócios, empresas, pessoas) vêm do servidor, 250 ms depois da última tecla.
@@ -318,6 +332,7 @@ function BuscaNoMenu({ itens }: { itens: { item: Item; rotulo: string }[] }) {
   return (
     <div ref={caixa} className="relative hidden sm:block">
       <label
+        data-tour="busca"
         className={`${aberto ? "w-[28rem]" : "w-80"} group bg-background border-border focus-within:border-primary flex items-center gap-2 rounded-full border px-4 py-2 transition-[width] duration-150`}
       >
         <Icone nome="lupa" className="text-primary h-4 w-4" />
@@ -348,7 +363,7 @@ function BuscaNoMenu({ itens }: { itens: { item: Item; rotulo: string }[] }) {
           className="text-text placeholder:text-muted w-full bg-transparent text-sm outline-none"
         />
         <kbd className="border-border text-muted hidden shrink-0 rounded border px-2 text-[10px] font-medium whitespace-nowrap opacity-0 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100 md:inline">
-          {t("atalho")}
+          {mac ? t("atalhoMac") : t("atalho")}
         </kbd>
       </label>
       {aberto && (
@@ -493,7 +508,12 @@ function IconeDeMensagens() {
     };
   }, []);
   return (
-    <Link href="/mensagens" aria-label={t("icone", { n: naoLidas })} className={`${botaoRedondo} relative`}>
+    <Link
+      href="/mensagens"
+      data-tour="mensagens"
+      aria-label={t("icone", { n: naoLidas })}
+      className={`${botaoRedondo} relative`}
+    >
       <Icone nome="mensagem" />
       {naoLidas > 0 && (
         <span className="bg-danger text-primary-foreground ring-background absolute -top-0.5 -right-0.5 min-w-4 rounded-full px-1 text-center text-[10px] leading-4 font-semibold ring-2">
@@ -673,6 +693,7 @@ function MenuDoUsuario({
           onClick={() => setAberto(!aberto)}
           aria-label={t("menuDoUsuario")}
           aria-expanded={aberto}
+          data-tour="conta"
           title={usuario.nome}
           className="hover:ring-primary/30 block rounded-full transition-shadow hover:ring-4"
         >
@@ -805,6 +826,7 @@ export function CascaDoTenant({
   menuInvertido,
   notificacoes,
   rodape,
+  tour,
   children,
 }: {
   grupos: Grupo[];
@@ -816,9 +838,12 @@ export function CascaDoTenant({
   menuInvertido: boolean;
   notificacoes: { itens: Notificacao[]; naoLidas: number };
   rodape: ReactNode;
+  /** Só na tela inicial: o tour guiado abre sozinho no primeiro acesso (ou por "Ver o tour de novo"). */
+  tour?: DadosDoTour;
   children: ReactNode;
 }) {
   const t = useTranslations("menu");
+  const tt = useTranslations("tour");
   const caminho = usePathname();
   const [recolhido, setRecolhido] = useState(recolhidoInicial);
   const [favoritos, setFavoritos] = useState(favoritosIniciais);
@@ -837,6 +862,13 @@ export function CascaDoTenant({
     return () => window.removeEventListener("keydown", proteger, true);
   }, []);
   const [, iniciar] = useTransition();
+
+  // Tour guiado no celular: a gaveta do menu abre nos passos do menu.
+  useEffect(() => {
+    const pedido = (e: Event) => setAberto(Boolean((e as CustomEvent<boolean>).detail));
+    window.addEventListener("mna:tour-menu", pedido);
+    return () => window.removeEventListener("mna:tour-menu", pedido);
+  }, []);
 
   // Barra superior sem fundo no topo da página; ao rolar, ganha fundo translúcido e uma linha fina.
   useEffect(() => {
@@ -943,6 +975,7 @@ export function CascaDoTenant({
       >
         <Link
           href={item.href}
+          data-tour={`item-${item.id}`}
           onClick={() => setAberto(false)}
           title={compacto ? nome : undefined}
           aria-current={itemAtivo(item) ? "page" : undefined}
@@ -1031,6 +1064,7 @@ export function CascaDoTenant({
       )}
       <aside
         data-menu-lateral
+        data-tour="menu"
         className={`${aberto ? "translate-x-0" : "-translate-x-full"} ${compacto ? "md:w-[72px]" : "md:w-60"} ${aberto ? "shadow-cartao" : ""} bg-background text-text border-border fixed inset-y-0 left-0 z-40 flex w-60 flex-col transition-[transform,width] duration-200 md:translate-x-0 md:border-r md:shadow-none`}
       >
         {/* Recolher/expandir: botão redondo na borda do próprio menu, à altura do logo (padrão das skills). */}
@@ -1110,6 +1144,10 @@ export function CascaDoTenant({
                 .filter((item, i) => todos.findIndex((x) => x.id === item.id) === i)
                 .map((item) => ({ item, rotulo: rotulo(item) }))}
             />
+            {/* Ajuda: rever o tour guiado (resposta 9 do protótipo, 2026-12-07). */}
+            <Link href="/?tour=1" aria-label={tt("ajuda")} title={tt("ajuda")} className={botaoRedondo}>
+              <Icone nome="ajuda" />
+            </Link>
             <IconeDeMensagens />
             <Sino inicial={notificacoes} />
             {/* Foto no topo, ao lado das notificações (pedido de 2026-11-26); o mesmo menu também fica no rodapé do menu lateral. */}
@@ -1117,6 +1155,7 @@ export function CascaDoTenant({
           </div>
         </header>
         <div className="flex flex-1 flex-col">{children}</div>
+        <TourGuiado inicial={tour} />
         <footer className="text-muted mx-4 mt-4 mb-4 flex flex-wrap items-center justify-end gap-x-4 gap-y-1 text-xs sm:mx-6">
           {rodape}
         </footer>

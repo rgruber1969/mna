@@ -14,6 +14,9 @@ import { EstruturaDoConsole, EstruturaDoTenant } from "./cabecalho";
 import { FormFoto } from "@/components/conta/formulario-foto";
 import { TabelaDeConexoes } from "@/components/conta/conexoes-mcp";
 import { minhasConexoes } from "@/server/services/oauth-mcp";
+import { dadosDoTour } from "@/server/services/tour-guiado";
+import { idsDosPassosDoTour } from "@/config/tour-guiado";
+import Link from "next/link";
 import { botoesDeLoginSocial, type BotaoSocial } from "@/server/services/login-social";
 import { AvisoDaEntrada, AvisoDoConvite } from "./aviso-da-entrada";
 import { FormAutenticador, FormSair } from "./formularios";
@@ -267,6 +270,28 @@ export function ExigeSegundoFator() {
   );
 }
 
+/** Tour guiado (protótipo de 2026-12-07): situação do último tour e "Ver o tour de novo". */
+async function CartaoDoTour({ acesso }: { acesso: Acesso }) {
+  const t = await getTranslations("tour.minhaConta");
+  const ta = await getTranslations("acesso");
+  const d = await dadosDoTour(acesso);
+  const data = d.em ? d.em.split("-").reverse().join("/") : "";
+  return (
+    <Cartao>
+      <Titulo sobre={ta("seguranca.minhaConta")}>{t("titulo")}</Titulo>
+      <p className="text-muted mb-4 text-sm">
+        {t("texto", { n: idsDosPassosDoTour(d).length })} {d.situacao ? t(d.situacao, { data }) : t("nunca")}
+      </p>
+      <Link
+        href="/?tour=1"
+        className="border-primary text-primary inline-flex h-9 items-center rounded-lg border-[1.5px] px-4 text-sm font-bold"
+      >
+        {t("rever")}
+      </Link>
+    </Cartao>
+  );
+}
+
 async function ConteudoSeguranca() {
   await connection();
   const t = await getTranslations("acesso");
@@ -293,6 +318,7 @@ async function ConteudoSeguranca() {
           <FormAutenticador />
         )}
       </Cartao>
+      {acesso.area === "tenant" && !pendenciaDeDoisFatores(acesso) && <CartaoDoTour acesso={acesso} />}
       {acesso.area === "tenant" && !pendenciaDeDoisFatores(acesso) && (
         <Cartao largura="max-w-3xl">
           <TabelaDeConexoes conexoes={await minhasConexoes(acesso)} />

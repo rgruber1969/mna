@@ -10,6 +10,7 @@ import type { AcessoTenant } from "@/server/services/acesso";
 import { marcaPorSlug } from "@/server/services/marca";
 import { menuDoUsuario } from "@/server/services/menu";
 import { minhasNotificacoes } from "@/server/services/notificacoes";
+import type { DadosDoTour } from "@/server/services/tour-guiado";
 
 /** Usuário (com foto), "Minha conta" e sair, na barra do console. */
 async function Usuario({ usuario }: { usuario: { nome: string; foto?: string | null } }) {
@@ -86,7 +87,16 @@ export async function EstruturaDoConsole({
  * ver (grupos, favoritos, recolher), cabeçalho (busca, notificações, usuário
  * com tema) e rodapé.
  */
-export async function EstruturaDoTenant({ acesso, children }: { acesso: AcessoTenant; children: ReactNode }) {
+export async function EstruturaDoTenant({
+  acesso,
+  tour,
+  children,
+}: {
+  acesso: AcessoTenant;
+  /** Só na tela inicial (tour guiado do primeiro acesso). */
+  tour?: DadosDoTour;
+  children: ReactNode;
+}) {
   const [menu, notificacoes, marca, t] = await Promise.all([
     menuDoUsuario(acesso),
     minhasNotificacoes(acesso),
@@ -112,6 +122,7 @@ export async function EstruturaDoTenant({ acesso, children }: { acesso: AcessoTe
       tema={acesso.usuario.tema ?? "claro"}
       menuInvertido={acesso.usuario.menuInvertido ?? false}
       notificacoes={notificacoes}
+      tour={tour}
       rodape={
         <>
           <span>{t("direitos", { ano: new Date().getFullYear(), produto: produto.nome })}</span>
