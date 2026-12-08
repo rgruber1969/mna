@@ -28,7 +28,7 @@ async function Lista({ id }: { id: Promise<string> }) {
 
   return (
     <EstruturaDoConsole usuario={acesso.usuario}>
-      <main className="bg-surface flex flex-1 items-start justify-center px-4 py-10">
+      <main className="bg-surface flex flex-1 items-start justify-start px-4 py-10">
         <Cartao largura="max-w-5xl">
           <Link href={`/tenants/${dados.tenant.id}`} className="text-primary text-sm">
             {t("voltar")}

@@ -28,7 +28,7 @@ async function Painel() {
 
   return (
     <EstruturaDoConsole usuario={acesso.usuario}>
-      <main className="bg-surface flex flex-1 flex-wrap items-start justify-center gap-6 px-4 py-10">
+      <main className="bg-surface flex flex-1 flex-wrap items-start justify-start gap-6 px-4 py-10">
         <div className="flex w-full max-w-2xl flex-col gap-6">
           <Cartao largura="max-w-2xl">
             <Titulo sobre={t("sobre")}>{t("titulo")}</Titulo>

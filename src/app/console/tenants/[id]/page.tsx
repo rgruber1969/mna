@@ -31,7 +31,7 @@ async function Detalhe({ id }: { id: Promise<string> }) {
 
   return (
     <EstruturaDoConsole usuario={acesso.usuario}>
-      <main className="bg-surface flex flex-1 flex-wrap items-start justify-center gap-6 px-4 py-10">
+      <main className="bg-surface flex flex-1 flex-wrap items-start justify-start gap-6 px-4 py-10">
         <Cartao largura="max-w-xl">
           <Link href="/" className="text-primary text-sm">
             {t("voltar")}

@@ -33,7 +33,7 @@ async function Painel({ aba }: { aba: Promise<string | undefined> }) {
   const [t, tRodape] = await Promise.all([getTranslations("sobre"), getTranslations("rodape")]);
   return (
     <EstruturaDoConsole usuario={acesso.usuario}>
-      <main className="bg-surface flex flex-1 items-start justify-center px-4 py-10">
+      <main className="bg-surface flex flex-1 items-start justify-start px-4 py-10">
         <Cartao largura="max-w-[1100px]">
           <Titulo sobre={t("subtituloConsole", { produto: produto.nome })}>{t("titulo")}</Titulo>
           <Abas
