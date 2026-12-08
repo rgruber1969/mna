@@ -15,7 +15,6 @@
       "pdfAssinadoNoDataRoom": "Guardar o PDF assinado como nova versão no data room",
       "ocr": "Anonimizar também imagens e PDFs escaneados (hoje o sistema só avisa quem enviou que o arquivo cita clientes)",
       "cartaPelaApi": "Importar a carta de intenções pela API e pelo MCP",
-      "emailDominioProprio": "E-mails enviados pelo domínio do próprio escritório",
       "dominioProprio": "Endereço próprio do escritório (ex.: mna.escritorio.com.br)",
       "doisFatoresEntreEscritorios": "Redefinição de 2FA aprovada pelos administradores dos outros escritórios",
       "modelosDePerfis": "Modelos de perfis mantidos pela RGRUBER, para importar ou atualizar",
