@@ -17,4 +17,6 @@ export async function register() {
   conferirSmtp();
   const { conferirCofre } = await import("@/server/services/cripto/cofre-kms");
   conferirCofre();
+  const { conferirAntivirus } = await import("@/server/services/antivirus");
+  conferirAntivirus();
 }
