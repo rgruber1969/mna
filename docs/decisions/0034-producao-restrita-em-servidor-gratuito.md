@@ -87,7 +87,7 @@ Regras:
    tratamento de dados da Anthropic e a Anthropic listada no termo da v0.
    **Login com Google e Microsoft fica para depois** (decisões do
    responsável em 2026-12-08).
-10. **Atualizações de segurança** (proposta a confirmar pelo responsável):
+10. **Atualizações de segurança** (aprovada pelo responsável em 2026-12-08):
     atualização automática diária só dos pacotes de segurança do sistema,
     com reinício programado de madrugada quando necessário e resumo por
     e-mail; Dependabot no repositório (gratuito) abrindo pedidos de
