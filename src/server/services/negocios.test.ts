@@ -2972,7 +2972,11 @@ describe("e-book e OnePager (item 19, simulado: fluxo real)", () => {
     expect(await eb.liberarVersaoDoEbook(acesso("repv"), v1.id)).toMatchObject({
       erro: "ebook.erros.semPermissao",
     });
-    // Teaser liberado: as duas compradoras são avisadas.
+    // Teaser liberado por quem tem alçada simples (2026-12-08): as duas compradoras são avisadas.
+    await dono.query(
+      `update vinculo_tenant set alcada_liberacao = 'simples' where tenant_id = $1 and usuario_id = $2`,
+      [tenantId, contas.gestor],
+    );
     expect(await eb.liberarVersaoDoEbook(g, v1.id)).toEqual({ ok: true, avisados: 2 });
     const vistoA = await eb.ebookDoNegocio(acesso("externo"), dealId);
     expect(vistoA!.materiais.map((m) => [m.material, m.versoes.map((v) => v.numero)])).toEqual([
@@ -3041,6 +3045,8 @@ describe("e-book e OnePager (item 19, simulado: fluxo real)", () => {
       "ebook.baixado",
       "ebook.comentado",
       "ebook.excluido",
+      "ebook.liberacao_aprovada",
+      "ebook.liberacao_pedida",
       "ebook.liberado",
       "ebook.versao_criada",
     ]);

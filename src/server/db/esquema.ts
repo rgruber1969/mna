@@ -2371,6 +2371,18 @@ export const ebookVersao = pgTable(
     liberadoPor: uuid("liberado_por").references(() => usuario.id, { onDelete: "set null" }),
     liberadoEm: timestamp("liberado_em", { withTimezone: true }),
     /**
+     * Liberação com alçada (2026-12-08, igual à dos documentos): quem libera sem alçada simples
+     * abre um pedido; um aprovador decide. "pendente" guarda as compradoras pedidas.
+     */
+    liberacaoSituacao: text("liberacao_situacao").$type<"pendente" | "recusada">(),
+    liberacaoPedida: uuid("liberacao_pedida").array(),
+    liberacaoPedidaPor: uuid("liberacao_pedida_por").references(() => usuario.id, { onDelete: "set null" }),
+    liberacaoPedidaEm: timestamp("liberacao_pedida_em", { withTimezone: true }),
+    liberacaoDecididaPor: uuid("liberacao_decidida_por").references(() => usuario.id, {
+      onDelete: "set null",
+    }),
+    liberacaoDecididaEm: timestamp("liberacao_decidida_em", { withTimezone: true }),
+    /**
      * Compradoras a quem a versão foi liberada (2026-12-01): o lado comprador só vê a versão se a
      * sua compradora está aqui; compradora que entra depois não vê até ser liberada.
      */

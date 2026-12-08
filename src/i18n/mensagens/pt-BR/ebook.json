@@ -122,7 +122,8 @@
       "arquivoEmVerificacao": "O PDF ainda está na verificação do antivírus. Tente de novo em instantes.",
       "arquivoBloqueado": "O PDF foi bloqueado pelo antivírus e não pode ser aberto nem liberado.",
       "iaSoNoTeaser": "A IA só propõe o OnePager teaser; o material completo não é enviado à IA.",
-      "iaSemConfirmacao": "Confirme o envio do texto do e-book teaser à IA antes de gerar."
+      "iaSemConfirmacao": "Confirme o envio do texto do e-book teaser à IA antes de gerar.",
+      "liberacaoPendente": "Já há um pedido de liberação desta versão aguardando um aprovador. Espere a decisão para pedir de novo."
     },
     "arquivo": "Arquivo (PDF)",
     "arquivoAjuda": "A versão fica no data room, na categoria do material. Sem arquivo (demonstração), entra um PDF de exemplo.",
@@ -227,6 +228,16 @@
       "recolher": "Recolher",
       "editarWordNoNavegador": "Editar o Word no navegador (gera o PDF de novo)"
     },
-    "origemTemplateExplica": "Usa um template do tipo deste material (Configurações → Documentos → Templates): gera o Word com os dados do negócio, converte em PDF pelo servidor de edição e grava como nova versão, em revisão."
+    "origemTemplateExplica": "Usa um template do tipo deste material (Configurações → Documentos → Templates): gera o Word com os dados do negócio, converte em PDF pelo servidor de edição e grava como nova versão, em revisão.",
+    "liberacao": {
+      "pendente": "Aguardando aprovação para o lado comprador ({compradoras}), pedida por {nome}",
+      "recusada": "Liberação recusada (pedida por {nome}); para pedir de novo, use \"Liberar ao comprador\"",
+      "pedida": "Pedido de liberação enviado: as pessoas com alçada que veem este material foram avisadas no sino. O lado comprador só vê depois da aprovação.",
+      "aprovar": "Aprovar",
+      "recusar": "Recusar",
+      "confirmarRecusa": "Recusar a liberação deste material ao lado comprador? Quem pediu é avisado.",
+      "ajuda": "Liberação do e-book e do OnePager ao lado comprador (as mesmas alçadas dos documentos):\n\n• \"Liberar ao comprador\" abre um pedido com as compradoras escolhidas. A versão mostra \"Aguardando aprovação para o lado comprador\" e as pessoas com alçada que veem o material recebem o aviso no sino.\n\n• Alçada dupla: aprova ou recusa os pedidos de outras pessoas. O próprio pedido precisa de outro aprovador.\n\n• Alçada simples: além disso, libera sozinha o que ela mesma pede (aprovação automática, registrada na auditoria). Se o arquivo ainda está na leitura (OCR), espera terminar e a pessoa clica em \"Aprovar\" depois.\n\n• Basta um aprovador. Aprovado, as compradoras escolhidas passam a ver a versão e quem trabalha para elas é avisado; quem pediu recebe \"aprovada\".\n\n• Os materiais completos continuam indo só a compradoras que já assinaram o NDA.\n\n• Pedido, aprovação e recusa vão para a auditoria e para o histórico do negócio (visível ao lado vendedor). A alçada é marcada por pessoa pelos administradores, em Usuários e acesso.",
+      "ajudaRecusar": "Recusar a liberação do material:\n\n• O botão só aparece para quem tem alçada (dupla ou simples) e não fez o pedido (ou tem alçada simples).\n\n• As compradoras pedidas continuam sem ver esta versão; quem já tinha recebido continua vendo.\n\n• Quem pediu recebe o aviso \"recusada\". Para pedir de novo, use \"Liberar ao comprador\".\n\n• A recusa vai para a auditoria e para o histórico do negócio."
+    }
   }
 }

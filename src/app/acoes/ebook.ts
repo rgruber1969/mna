@@ -13,6 +13,7 @@ import {
   criarVersaoDoEbook,
   excluirVersaoDoEbook,
   liberarVersaoDoEbook,
+  decidirLiberacaoDoEbook,
   pdfDaVersaoDoEbook,
   type DadosVersaoDoEbook,
 } from "@/server/services/ebook";
@@ -66,9 +67,20 @@ export async function aprovarVersaoDoEbookAcao(versaoId: string): Promise<Respos
 export async function liberarVersaoDoEbookAcao(
   versaoId: string,
   compradoras?: string[],
-): Promise<Resposta & { avisados?: number }> {
+): Promise<Resposta & { avisados?: number; pendente?: boolean }> {
   const r = await liberarVersaoDoEbook(await acesso(), versaoId, compradoras);
-  return "erro" in r ? { erro: await traduzirErro(r) } : { avisados: r.avisados };
+  if ("erro" in r) return { erro: await traduzirErro(r) };
+  return r.pendente ? { pendente: true } : { avisados: r.avisados };
+}
+
+/** Aprova ou recusa o pedido de liberação de um material (alçada, 2026-12-08). */
+export async function decidirLiberacaoDoEbookAcao(
+  versaoId: string,
+  aprovar: boolean,
+): Promise<Resposta & { avisados?: number }> {
+  const r = await decidirLiberacaoDoEbook(await acesso(), versaoId, aprovar);
+  if ("erro" in r) return { erro: await traduzirErro(r) };
+  return aprovar ? { avisados: r.avisados } : {};
 }
 
 export async function excluirVersaoDoEbookAcao(versaoId: string): Promise<Resposta> {

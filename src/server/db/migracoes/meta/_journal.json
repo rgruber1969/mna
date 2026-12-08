@@ -680,6 +680,13 @@
       "when": 1796722438462,
       "tag": "0096_envio_de_pedido",
       "breakpoints": true
+    },
+    {
+      "idx": 97,
+      "version": "7",
+      "when": 1796728558662,
+      "tag": "0097_ebook_liberacao_com_alcada",
+      "breakpoints": true
     }
   ]
 }

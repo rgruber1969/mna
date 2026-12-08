@@ -46,3 +46,4 @@ Os links abaixo partem desta pasta.
 | Siglas curtas na anonimização | Nomes de cliente com 2 letras (ex.: "KS", "FS") passam a ser aceitos e trocados, mas só quando aparecem exatamente assim, em maiúsculas e como palavra inteira; termos de 1 letra continuam ignorados | 2026-12-07 |
 | Senha errada | Limite por IP + conta baixa de 10 para 5 falhas em 15 minutos (pela conta e por IP continuam 30/h e 100/15 min) | 2026-12-07 |
 | Pedido no envio para fora | A planilha respondida do pedido é gerada ao montar o envio e guardada (não no download): o coordenador aprova exatamente o arquivo que sai; para mandar o pedido atualizado, monta-se outro envio | 2026-12-08 |
+| E-book e OnePager com alçada | A liberação ao lado comprador do e-book e do OnePager segue as mesmas alçadas dos documentos (dupla: aprova pedidos de outros; simples: libera sozinha os próprios); antes, "E-book × liberar" contava como aprovação | 2026-12-08 |

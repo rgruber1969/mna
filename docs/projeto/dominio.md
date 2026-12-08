@@ -596,6 +596,8 @@ opcional).
   acesso daquela versão (e-book tratado como documento; ver
   `perfis-e-permissoes.md`); o sistema envia e-mail aos usuários do
   comprador com link para a tela no sistema, onde visualizam ou baixam o PDF.
+  **Com alçada (2026-12-08):** a liberação segue as alçadas dupla e
+  simples dos documentos (ver "Liberação ao lado comprador com alçada").
   **Por compradora (2026-12-01):** ao liberar, escolhem-se as compradoras
   (atalho "Todas as compradoras"; o completo só para quem já passou do NDA);
   cada compradora vê só as versões liberadas para ela e quem entra depois só
@@ -861,8 +863,17 @@ Etapas padrão:
     alçada (`usuario.alcada_liberacao.alterada`, com a confirmação
     "Confirme que é você"). Pedido, aprovação e recusa também aparecem no
     histórico do negócio, só para o lado vendedor e administradores.
-  * A liberação do **e-book/OnePager** já é a escolha das compradoras por
-    quem tem "E-book × liberar" e conta como aprovada. A aprovação do envio
+  * **E-book e OnePager (desde 2026-12-08):** as mesmas alçadas. "Liberar
+    ao comprador" (com "E-book × liberar") abre um pedido com as
+    compradoras escolhidas; quem tem alçada simples libera na hora; os
+    demais esperam um aprovador (alçada, lado vendedor ou administrador,
+    que vê o material), avisado no sino. A versão mostra "Aguardando
+    aprovação para o lado comprador (compradoras)" com o "?" e, para quem
+    tem alçada, Aprovar e Recusar (com o "?" da recusa). Enquanto há
+    pedido pendente, não se abre outro. Aprovado, a versão fica disponível
+    às compradoras e a versão do data room já conta como aprovada para
+    elas. Auditoria: `ebook.liberacao_pedida`, `_aprovada`, `_recusada`
+    (com `alcada`), também no histórico do negócio. A aprovação do envio
     sem NDA em Pedidos inclui a compradora na lista e passa pela dupla
     checagem.
   * Versões que já existiam em 2026-12-07 ficaram com a lista atual como

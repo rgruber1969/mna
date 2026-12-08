@@ -32,7 +32,7 @@ import { criarPedido, obterPedido, pedidosDoNegocio } from "./pedidos";
 import { pdfComTexto } from "@/testes/pdf-de-teste";
 import { etapasDoNegocio } from "./etapas";
 import { andamentoDoNegocio } from "./negocios-andamento";
-import { ebookDoNegocio, liberarVersaoDoEbook } from "./ebook";
+import { decidirLiberacaoDoEbook, ebookDoNegocio, liberarVersaoDoEbook } from "./ebook";
 
 vi.mock("@/server/email/enviar", () => ({ enviarEmail: async () => undefined }));
 vi.mock("@/server/tarefas/eventos", () => ({
@@ -654,7 +654,13 @@ describe("e-book liberado por compradora", () => {
       .find((x) => x.id === v.id)!;
     expect(deV.compradoras.map((c) => c.id).sort()).toEqual([compradoraA, compradoraB].sort());
     expect(await liberarVersaoDoEbook(g, v.id, [])).toMatchObject({ erro: "ebook.erros.semCompradoras" });
-    expect(await liberarVersaoDoEbook(g, v.id, [compradoraA])).toMatchObject({ ok: true });
+    // Sem alçada simples, liberar abre o pedido; o administrador (alçada dupla) aprova.
+    expect(await liberarVersaoDoEbook(g, v.id, [compradoraA])).toEqual({
+      ok: true,
+      avisados: 0,
+      pendente: true,
+    });
+    expect(await decidirLiberacaoDoEbook(acesso("admin", true), v.id, true)).toMatchObject({ ok: true });
     const ve = async (nome: string) =>
       Boolean(
         (await ebookDoNegocio(acesso(nome), negocioId))?.materiais.some((m) =>
@@ -670,8 +676,98 @@ describe("e-book liberado por compradora", () => {
     expect(vistaA.criadoPor).toBe("Lado vendedor");
     expect(vistaA.compradoras).toEqual([]);
     // Depois, o vendedor libera também para a Compradora B.
-    expect(await liberarVersaoDoEbook(g, v.id, [compradoraB])).toMatchObject({ ok: true });
+    expect(await liberarVersaoDoEbook(g, v.id, [compradoraB])).toMatchObject({ ok: true, pendente: true });
+    expect(await ve("b1")).toBe(false);
+    expect(await decidirLiberacaoDoEbook(acesso("admin", true), v.id, true)).toMatchObject({ ok: true });
     expect(await ve("b1")).toBe(true);
+  });
+
+  it("alçadas na liberação do e-book: pedido, aprovação, recusa e alçada simples (2026-12-08)", async () => {
+    const g = acesso("gestor");
+    const adm = acesso("admin", true);
+    const [v] = (
+      await dono.query<{ id: string }>(
+        `insert into ebook_versao (tenant_id, deal_id, material, numero, situacao, criado_por)
+         values ($1, $2, 'onepager_teaser', 7, 'aprovada', $3) returning id`,
+        [tenantId, negocioId, contas.gestor],
+      )
+    ).rows;
+    const ve = async (nome: string) =>
+      Boolean(
+        (await ebookDoNegocio(acesso(nome), negocioId))?.materiais.some((m) =>
+          m.versoes.some((x) => x.id === v.id),
+        ),
+      );
+    const naTela = async (quem: AcessoTenant) =>
+      (await ebookDoNegocio(quem, negocioId))!.materiais
+        .flatMap((m) => m.versoes)
+        .find((x) => x.id === v.id)!;
+
+    // Pedido sem alçada: ninguém do lado comprador vê; os aprovadores são avisados no sino.
+    expect(await liberarVersaoDoEbook(g, v.id, [compradoraA])).toMatchObject({ pendente: true });
+    expect(await ve("a1")).toBe(false);
+    expect(await liberarVersaoDoEbook(g, v.id, [compradoraB])).toEqual({
+      erro: "ebook.erros.liberacaoPendente",
+    });
+    const pelaTela = await naTela(adm);
+    expect(pelaTela.liberacao).toMatchObject({ situacao: "pendente", compradoras: ["Compradora Alfa S.A."] });
+    expect(pelaTela.podeDecidirLiberacao).toBe(true);
+    expect(pelaTela.podeLiberar).toBe(false);
+    expect((await naTela(g)).podeDecidirLiberacao).toBe(false);
+    const avisos = await dono.query(
+      `select usuario_id from notificacao where tenant_id = $1 and tipo = 'ebook_liberacao_pendente'`,
+      [tenantId],
+    );
+    expect(avisos.rows.map((r) => r.usuario_id)).toContain(contas.admin);
+    expect(avisos.rows.map((r) => r.usuario_id)).not.toContain(contas.gestor);
+    // Quem pediu sem alçada não decide; o lado comprador nem encontra a versão.
+    expect(await decidirLiberacaoDoEbook(g, v.id, true)).toEqual({
+      erro: "documentos.erros.liberacao.semPermissao",
+    });
+    expect(await decidirLiberacaoDoEbook(acesso("a1"), v.id, true)).toEqual({
+      erro: "ebook.erros.naoEncontrado",
+    });
+
+    // Recusa: continua sem ver; quem pediu é avisado e pode pedir de novo.
+    expect(await decidirLiberacaoDoEbook(adm, v.id, false)).toEqual({ ok: true, avisados: 0 });
+    expect(await ve("a1")).toBe(false);
+    expect((await naTela(g)).liberacao).toMatchObject({ situacao: "recusada" });
+    const recusa = await dono.query(
+      `select 1 from notificacao where tenant_id = $1 and usuario_id = $2 and tipo = 'ebook_liberacao_recusada'`,
+      [tenantId, contas.gestor],
+    );
+    expect(recusa.rowCount).toBe(1);
+
+    // Alçada dupla: o próprio pedido precisa de outro aprovador.
+    await dono.query(`update vinculo_tenant set alcada_liberacao = 'dupla' where usuario_id = $1`, [
+      contas.gestor,
+    ]);
+    expect(await liberarVersaoDoEbook(g, v.id, [compradoraA])).toMatchObject({ pendente: true });
+    expect(await decidirLiberacaoDoEbook(g, v.id, true)).toEqual({
+      erro: "documentos.erros.liberacao.quemPediuNaoAprova",
+    });
+    expect(await decidirLiberacaoDoEbook(adm, v.id, true)).toMatchObject({ ok: true });
+    expect(await ve("a1")).toBe(true);
+    expect(await ve("b1")).toBe(false);
+
+    // Alçada simples: libera sozinha, na hora; a auditoria mostra pedido e aprovação.
+    await dono.query(`update vinculo_tenant set alcada_liberacao = 'simples' where usuario_id = $1`, [
+      contas.gestor,
+    ]);
+    const r = await liberarVersaoDoEbook(g, v.id, [compradoraB]);
+    expect(r).toMatchObject({ ok: true });
+    expect(r).not.toHaveProperty("pendente");
+    expect(await ve("b1")).toBe(true);
+    const eventos = await dono.query(
+      `select tipo, detalhes->>'alcada' as alcada from evento_auditoria
+        where tenant_id = $1 and tipo like 'ebook.liberacao_%' order by ocorrido_em, tipo`,
+      [tenantId],
+    );
+    expect(eventos.rows.at(-1)).toEqual({ tipo: "ebook.liberacao_aprovada", alcada: "simples" });
+    expect(eventos.rows.filter((e) => e.tipo === "ebook.liberacao_recusada")).toHaveLength(1);
+    await dono.query(`update vinculo_tenant set alcada_liberacao = null where usuario_id = $1`, [
+      contas.gestor,
+    ]);
   });
 });
 
