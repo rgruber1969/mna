@@ -121,6 +121,18 @@ Esforço estimado na escala do `escopo-v1.md`: **P** (pequeno), **M**
       (editável por deal), obrigatório/opcional e pendência na etapa,
       API/MCP e escolha de campos livres ao gerar da etapa (hoje usa o
       exemplo do modelo).
+- [ ] [Primeiro acesso] **Roteiro do administrador do escritório e vídeos
+      de chamada** (pedido de 2026-12-08):
+      - roteiro para o administrador do tenant com tudo o que ele precisa
+        configurar antes de o usuário comum começar a usar (identidade
+        visual, usuários e perfis, etapas, categorias, templates, prazos,
+        e-mails, segurança etc.), com link para o roteiro dentro da
+        aplicação, em Configurações do tenant;
+      - vídeo curto para o administrador, com a identidade visual da
+        Haklay, chamando para a configuração e mostrando onde encontrar o
+        roteiro;
+      - vídeo curto para o usuário comum, baseado no tour guiado, porém
+        mais completo, acessível junto ao tour por um atalho.
 
 ## 2. Versão futura
 
