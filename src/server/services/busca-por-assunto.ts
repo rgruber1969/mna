@@ -19,10 +19,14 @@ import { visibilidadePorNegocio } from "./visibilidade-de-documentos";
 const CANDIDATOS = 200;
 /** Máximo de documentos devolvidos. */
 const MAXIMO_DE_RESULTADOS = 20;
-/** Abaixo disso o trecho não tem relação com a pergunta (calibrado com o multilingual-e5-small quantizado: notas entre 0,76 e 0,88; trocar o modelo exige recalibrar). */
-export const SIMILARIDADE_MINIMA = 0.83;
-/** Só entra o que está perto do melhor resultado. */
-export const FOLGA_DO_MELHOR = 0.04;
+/**
+ * Abaixo disso o trecho não tem relação com a pergunta. Calibrado em 2026-12-08 com o
+ * multilingual-e5-base quantizado: notas entre 0,76 e 0,83, os acertos de 0,806 a 0,830 e a
+ * pergunta sem relação até 0,786. Trocar o modelo exige recalibrar; rever com casos reais.
+ */
+export const SIMILARIDADE_MINIMA = 0.8;
+/** Só entra o que está perto do melhor resultado (as notas do e5-base ficam próximas). */
+export const FOLGA_DO_MELHOR = 0.01;
 
 type Linha = {
   versao_id: string;

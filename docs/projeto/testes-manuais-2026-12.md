@@ -86,6 +86,7 @@ Dois compradores fictícios de compradoras diferentes (A e B) no mesmo negócio 
   - [ ] **PDF com texto:** o OCR só roda se alguma imagem ocupar pelo menos 5% de uma página; um PDF só de texto (sem imagem grande) fica disponível e pode ser liberado sem esperar o OCR;
   - [ ] imagens TIFF e GIF dentro do Word e do PowerPoint também são lidas (EMF/WMF, desenhos vetoriais, não: estão na Versão futura).
 - [ ] **Escaneado que cita cliente** de negócio anonimizado: quem enviou recebe o aviso no sino.
+- [ ] **Busca por assunto com o modelo novo (e5-base, 08/12):** depois de `pnpm documentos:indexar` (recalcula os vetores; a tarefa periódica também faz, aos poucos), a busca "Por assunto" com uma pergunta sem as palavras exatas (ex.: "cláusula de não concorrência", "como será o pagamento") traz o documento certo; uma pergunta sem relação (ex.: "receita de bolo") não traz nada.
 - [ ] **Sigla de 2 letras:** em **Anonimização**, adicionar um cliente "KS" (ou com nome fantasia "KS"); num documento com "KS Fomento" e "ks" minúsculo, só o "KS" em maiúsculas vira o código.
 - [ ] **Erro ao adicionar** (ex.: razão social com 1 letra): a mensagem aparece logo acima da linha de inclusão.
 - [ ] **Envio para fora** (Negócio → Documentos → caixas das versões → "Enviar para fora"; ou Envios externos → "Novo envio"):

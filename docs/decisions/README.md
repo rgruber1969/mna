@@ -39,7 +39,7 @@ projeto e em `docs/projeto/`.
 | [0028](0028-oauth-no-mcp-com-better-auth.md) | OAuth no MCP | Servidor OAuth do próprio Better Auth (PKCE, registro dinâmico), token por tenant agindo como o usuário, só leitura; chave de API continua |
 | [0029](0029-ocr-local-tesseract-em-segundo-plano.md) | OCR | Tesseract local (WASM, português) em segundo plano pelo Inngest, uma vez por versão; alimenta busca, cadastro por documento e detecção de clientes na anonimização (só avisa) |
 | [0030](0030-leitura-por-ia-no-cadastro-com-identificadores-mascarados.md) | Leitura por IA no cadastro | IA lê o texto com CPF, RG e outros identificadores mascarados; proposta sempre conferida; ligada por tenant só após a administração marcar o contrato com o provedor |
-| [0031](0031-busca-por-assunto-com-embeddings-locais.md) | Busca por assunto | Embeddings calculados no servidor (modelo pequeno, Inngest) e pgvector; nada sai; só versões visíveis |
+| [0031](0031-busca-por-assunto-com-embeddings-locais.md) | Busca por assunto | Embeddings calculados no servidor (e5-base desde o adendo, Inngest) e pgvector; nada sai; só versões visíveis |
 | [0032](0032-textos-de-email-por-tenant-e-remetente-com-dominio-proprio.md) | Textos e remetente dos e-mails | Introdução e assinatura editáveis por tenant (texto puro); remetente com domínio do tenant pelo provedor da plataforma (DKIM no DNS do tenant); sem SMTP do tenant |
 
 ## Premissas de arquitetura

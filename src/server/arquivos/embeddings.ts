@@ -2,7 +2,8 @@ import path from "node:path";
 
 /**
  * Embeddings locais para a busca por assunto (ADR-0031). Um modelo
- * multilíngue pequeno (multilingual-e5-small, 384 dimensões, quantizado)
+ * multilíngue (multilingual-e5-base, 768 dimensões, quantizado; trocado do
+ * e5-small em 2026-12-08, que acertava menos)
  * roda no próprio servidor via Transformers.js (ONNX, CPU): nenhum texto
  * sai da aplicação. O modelo é baixado uma vez para a pasta de cache
  * (`MODELOS_CACHE`, padrão `.cache/modelos`, fora do git), com revisão fixada,
@@ -10,10 +11,10 @@ import path from "node:path";
  * Nunca registra o texto em log.
  */
 
-export const MODELO_DE_EMBEDDINGS = "Xenova/multilingual-e5-small";
+export const MODELO_DE_EMBEDDINGS = "Xenova/multilingual-e5-base";
 /** Commit do modelo no Hugging Face (versão fixada). */
-export const REVISAO_DO_MODELO = "761b726dd34fb83930e26aab4e9ac3899aa1fa78";
-export const DIMENSOES = 384;
+export const REVISAO_DO_MODELO = "1ec9243030a27d1a115d5c340572074c125b58b2";
+export const DIMENSOES = 768;
 /** Trechos calculados por vez (limita a memória). */
 const LOTE = 8;
 
