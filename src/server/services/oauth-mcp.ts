@@ -24,6 +24,7 @@ import {
 import { dominio, protocolo, resolverArea } from "@/server/enderecos";
 import {
   AcessoNegado,
+  aceitouTermos,
   exigirAdministrador,
   exigirTenant,
   obterAcesso,
@@ -286,6 +287,8 @@ export async function acessoPorTokenOAuth(headers: Headers): Promise<AcessoOAuth
   if (exigeDoisFatores && !doisFatoresAtivo) return null;
   // Lista de IPs do escritório (ADR-0033): fora da rede, o token não vale.
   if (await foraDaRede(t.id, usuarioId, ipDoPedido(headers))) return null;
+  // Termos de uso: sem o aceite da versão atual (feito na tela), o token não vale.
+  if (!(await comTenant(t.id, (tx) => aceitouTermos(tx, usuarioId)))) return null;
   return {
     cliente: tk.cliente ?? "",
     acesso: {

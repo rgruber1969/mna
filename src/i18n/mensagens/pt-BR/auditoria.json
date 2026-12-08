@@ -201,7 +201,8 @@
       "tenant_rede_do_escritorio_alterada": "Lista de IPs do escritório alterada",
       "tenant_rede_do_escritorio_limpa_pela_plataforma": "Lista de IPs do escritório limpa pela administração da plataforma",
       "perfil_rede_do_escritorio": "Perfil: \"Só entra pela rede do escritório\" alterado",
-      "documento_previa_da_anonimizacao": "Prévia da anonimização baixada (conferência antes de decidir)"
+      "documento_previa_da_anonimizacao": "Prévia da anonimização baixada (conferência antes de decidir)",
+      "termos_aceitos": "Termos de uso aceitos"
     },
     "limpeza": {
       "titulo": "Limpeza da auditoria",

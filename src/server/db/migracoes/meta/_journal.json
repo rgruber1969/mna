@@ -708,6 +708,13 @@
       "when": 1796739992369,
       "tag": "0100_anonimizacao_de_imagens",
       "breakpoints": true
+    },
+    {
+      "idx": 101,
+      "version": "7",
+      "when": 1796752809406,
+      "tag": "0101_aceite_de_termos",
+      "breakpoints": true
     }
   ]
 }
