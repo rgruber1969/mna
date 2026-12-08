@@ -52,6 +52,12 @@ registrado.
       desenvolvimento e na demonstração) ou adotar IA, decidindo provedor e
       confidencialidade.
 
+- [ ] **Remetente próprio na produção (ADR-0032):** ligar o provedor
+      `EMAIL_DOMINIOS=ses` pela API do Amazon SES (cadastrar a identidade do
+      domínio, ler os tokens DKIM e a situação da verificação; remover ao
+      trocar ou apagar). Hoje só o provedor simulado; na produção, a tela
+      recusa configurar com mensagem clara.
+
 - [ ] **Foto da conta na anonimização (item 23 da V1):** ao excluir ou
       anonimizar uma conta, apagar também a foto do armazenamento.
 

@@ -121,6 +121,7 @@ export function montarAvisoDoNegocio(
   { nome, url, ...p }: ParametrosDoAviso,
 ): ConteudoMontado {
   return {
+    tipo: `negocio${tipo[0].toUpperCase()}${tipo.slice(1)}`,
     assunto: t(`emails.negocio.${tipo}.assunto`, p),
     saudacao: t("emails.saudacao", { nome }),
     paragrafos: [t(`emails.negocio.${tipo}.paragrafo`, p)],
@@ -290,8 +291,18 @@ const codigoDoEnvio = definir({
   exemplo: () => ({ nome: NOME, escritorio: "Escritório Exemplo", codigo: "123456", minutos: 10 }),
 });
 
+/** Põe o tipo em cada conteúdo montado (introdução e assinatura do tenant, ADR-0032). */
+function comTipo<T extends Record<string, { montar: (t: Tradutor, p: never) => ConteudoMontado }>>(c: T): T {
+  return Object.fromEntries(
+    Object.entries(c).map(([tipo, d]) => [
+      tipo,
+      { ...d, montar: (t: Tradutor, p: never) => ({ ...d.montar(t, p), tipo }) },
+    ]),
+  ) as T;
+}
+
 /** Todos os e-mails, na ordem em que aparecem na aba Configurações → E-mails. */
-export const CATALOGO_DE_EMAILS = {
+export const CATALOGO_DE_EMAILS = comTipo({
   convite,
   linkDeAcesso,
   redefinirSenha,
@@ -312,7 +323,7 @@ export const CATALOGO_DE_EMAILS = {
   apuracao,
   envioParaFora,
   codigoDoEnvio,
-};
+});
 
 export type TipoDeEmail = keyof typeof CATALOGO_DE_EMAILS;
 export const TIPOS_DE_EMAIL = Object.keys(CATALOGO_DE_EMAILS) as TipoDeEmail[];

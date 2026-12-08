@@ -741,3 +741,22 @@ quem não distingue cores.
   parecidas rapidamente.
 * **Transformers.js:** biblioteca que roda modelos de IA pequenos dentro do
   próprio servidor Node, sem mandar nada para fora.
+
+## Textos e remetente dos e-mails (ADR-0032)
+
+* **DNS:** a "lista telefônica" de um domínio. Diz, por exemplo, qual
+  servidor recebe os e-mails do escritório (registro MX) ou para onde um
+  nome aponta (CNAME). Quem administra o domínio edita essa lista no painel
+  do registro (Registro.br, Cloudflare etc.).
+* **DKIM:** uma assinatura digital colada em cada e-mail. O serviço de envio
+  assina com uma chave; o DNS do domínio publica como conferir a assinatura.
+  Quem recebe confere e sabe que o e-mail veio mesmo de quem diz. É como o
+  selo de um cartório no envelope.
+* **SPF:** lista, no DNS, dos servidores autorizados a enviar e-mail pelo
+  domínio. Aqui não é preciso mexer no SPF do escritório: a assinatura DKIM
+  basta.
+* **DMARC:** regra, no DNS, do que fazer com e-mail que diz vir do domínio
+  mas não passa na conferência (`p=none` só observa; `p=reject` recusa).
+* **Por que não o servidor de e-mail do escritório (SMTP):** seria preciso
+  guardar a senha do e-mail dele, e a entrega e o registro do que saiu
+  ficariam fora do nosso controle.

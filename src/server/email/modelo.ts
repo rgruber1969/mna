@@ -9,9 +9,19 @@ import type { Email } from "./enviar";
  * no próprio e-mail (anexo "inline", sem link externo). Sem marca: padrão.
  * Sempre com versão em texto puro, para programas que não mostram HTML.
  */
-export type MarcaDoEmail = { nome: string; corPrimaria: string; logo: Uint8Array | null };
+export type MarcaDoEmail = {
+  nome: string;
+  corPrimaria: string;
+  logo: Uint8Array | null;
+  /** Introdução e assinatura do tenant por tipo de e-mail (ADR-0032). */
+  textos?: Partial<Record<string, { introducao: string | null; assinatura: string | null }>>;
+  /** Remetente com o domínio do tenant, já verificado ("Nome <x@dominio>"). */
+  remetente?: string | null;
+};
 
 export type ConteudoDoEmail = {
+  /** Tipo do catálogo (para os textos do tenant); posto pelo próprio catálogo. */
+  tipo?: string;
   para: string;
   assunto: string;
   saudacao: string;
@@ -34,18 +44,24 @@ export function montarEmail(c: ConteudoDoEmail): Email {
   const cor = c.marca?.corPrimaria ?? TOKENS_PADRAO.primaria;
   const nome = c.marca?.nome ?? produto.nome;
   const logo = c.marca?.logo ?? null;
+  // Textos do tenant: só texto puro, escapado; o principal, o botão e o link continuam fixos.
+  const proprios = c.tipo ? c.marca?.textos?.[c.tipo] : undefined;
+  const introducao = proprios?.introducao ?? null;
+  const assinatura = proprios?.assinatura ?? null;
 
   const texto = [
     c.saudacao,
     "",
+    ...(introducao ? [introducao, ""] : []),
     ...c.paragrafos,
     ...(c.link ? [c.link.url] : []),
     ...(c.rodape ? ["", c.rodape] : []),
+    ...(assinatura ? ["", assinatura] : []),
     "",
     `${nome} · ${produto.nome}`,
   ].join("\n");
 
-  const p = (t: string) => `<p style="margin:0 0 16px">${escapar(t)}</p>`;
+  const p = (t: string) => `<p style="margin:0 0 16px">${escapar(t).replace(/\n/g, "<br>")}</p>`;
   const cabecalho = logo
     ? `<img src="cid:${ID_DO_LOGO}" alt="${escapar(nome)}" style="max-height:56px;max-width:240px">`
     : `<strong style="font-size:18px;color:${cor}">${escapar(nome)}</strong>`;
@@ -58,14 +74,17 @@ export function montarEmail(c: ConteudoDoEmail): Email {
 <div style="max-width:560px;margin:0 auto">
 <div style="padding-bottom:16px;margin-bottom:24px;border-bottom:3px solid ${cor}">${cabecalho}</div>
 ${p(c.saudacao)}
+${introducao ? p(introducao) : ""}
 ${c.paragrafos.map(p).join("\n")}
 ${botao}
 ${c.rodape ? p(c.rodape) : ""}
+${assinatura ? p(assinatura) : ""}
 <p style="margin:32px 0 0;font-size:12px;opacity:.7">${escapar(nome)} · ${escapar(produto.nome)}</p>
 </div></body></html>`;
 
   return {
     para: c.para,
+    de: c.marca?.remetente ?? undefined,
     assunto: c.assunto,
     texto,
     html,
