@@ -14,7 +14,7 @@ import {
   segundoFatorAcao,
   type Estado,
 } from "@/app/acoes/acesso";
-import { Aviso, Botao, Campo } from "@/components/ui/basicos";
+import { Ajuda, Aviso, Botao, Campo } from "@/components/ui/basicos";
 
 /**
  * useActionState que, se a ação devolver um destino, navega no navegador
@@ -42,10 +42,18 @@ export function FormSair() {
 
 export function FormEntrar() {
   const t = useTranslations("acesso.geral");
+  const te = useTranslations("acesso.erros");
   const [estado, acao, enviando] = useAcao(entrarAcao);
+  const bloqueado = estado?.erro === te("muitasTentativas");
   return (
     <form action={acao}>
       {estado?.erro && <Aviso>{estado.erro}</Aviso>}
+      {bloqueado && (
+        <div className="text-muted -mt-2 mb-4 flex items-center gap-2 text-xs">
+          {t("bloqueioComoLiberar")}
+          <Ajuda texto={t("bloqueioAjuda")} />
+        </div>
+      )}
       <Campo rotulo={t("email")} name="email" type="email" autoComplete="username" required />
       <Campo rotulo={t("senha")} name="senha" type="password" autoComplete="current-password" required />
       <Botao disabled={enviando}>{enviando ? t("entrando") : t("entrar")}</Botao>

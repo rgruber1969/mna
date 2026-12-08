@@ -9,7 +9,7 @@ import { enviarEmail } from "@/server/email/enviar";
 import { montarEmail } from "@/server/email/modelo";
 import { protocolo, resolverArea } from "@/server/enderecos";
 import { marcaParaEmailPorSlug } from "./marca";
-import { registrarEventoDeAcesso, tentativaDeAcesso } from "./acesso";
+import { registrarEventoDeAcesso, tentativaDeAcesso, zerarFalhasDeSenha } from "./acesso";
 import type { ErroDeServico } from "@/i18n/servidor";
 
 /**
@@ -99,6 +99,8 @@ export async function redefinirSenha(
     .select({ nome: usuario.name, email: usuario.email })
     .from(usuario)
     .where(eq(usuario.id, v.value));
+  // O bloqueio por senhas erradas acaba na hora (a pessoa provou que recebe os e-mails da conta).
+  if (u) await zerarFalhasDeSenha(headers, u.email);
   if (u) {
     const area = resolverArea(headers.get("host"));
     const t = await tradutor();

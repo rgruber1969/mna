@@ -189,6 +189,13 @@ As chaves são hashes; nenhum e-mail ou IP em claro.
   a senha" respondem como sempre, sem enviar nada.
 * Auditoria `acesso.bloqueado` (uma por janela), só com o motivo e, se a
   conta existe, o id dela.
+* **Como libera** (2026-12-07): sozinho, em no máximo cerca de 15 minutos
+  (1 hora no limite pela conta), sem administrador. Trocar a senha por
+  "Esqueci minha senha" apaga as falhas da conta e do endereço em que a
+  troca foi feita: a entrada com a senha nova é liberada na hora (a regra
+  só por IP continua). Passkey, Google/Microsoft e o link de acesso por
+  e-mail não passam por esse limite. A tela de entrada mostra essas
+  informações junto do aviso de bloqueio, com o "?".
 * **Bloqueio malicioso:** quem souber o e-mail pode esgotar o limite pela
   conta (30 falhas/h) e impedir a entrada **por senha** por até 1 hora.
   Passkey e Google/Microsoft não passam por esse limite e continuam
