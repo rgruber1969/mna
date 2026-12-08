@@ -83,7 +83,8 @@
     "loginSocial": "Login Google e Microsoft",
     "ia": "Inteligência artificial",
     "tenants": "Tenants",
-    "menuDoConsole": "Menu do console"
+    "menuDoConsole": "Menu do console",
+    "atalhoMac": "⌘ K"
   },
   "notificacoes": {
     "titulo": "Notificações",
@@ -122,5 +123,81 @@
   },
   "rodape": {
     "direitos": "© {ano} {produto}"
+  },
+  "tour": {
+    "rotulo": "Tour guiado",
+    "passo": "Passo {n} de {total}",
+    "voltar": "Voltar",
+    "proximo": "Próximo",
+    "pular": "Pular tour",
+    "concluir": "Concluir tour",
+    "dicaTeclado": "Enter ou → avança, ← volta, Esc pula.",
+    "ajuda": "Ver o tour guiado",
+    "passos": {
+      "vendedor": {
+        "painel": {
+          "titulo": "Este é o seu painel",
+          "texto": "Aqui você vê, de relance, os negócios ativos, as tarefas que vencem e o que espera revisão."
+        },
+        "menu": {
+          "titulo": "O menu leva a cada área",
+          "texto": "Negócios, contratos, cadastros e administração. Clique na estrela de um item para fixá-lo em Favoritos."
+        },
+        "negocios": {
+          "titulo": "Seus negócios ficam aqui",
+          "texto": "Cada negócio tem etapas, tarefas e documentos. Comece por aqui para acompanhar uma venda do início ao fim."
+        },
+        "documentos": {
+          "titulo": "Documentos e versões",
+          "texto": "O data room guarda cada versão dos documentos. Você escolhe quem pode ver e baixar cada um."
+        },
+        "mensagens": {
+          "titulo": "Mensagens e atividade",
+          "texto": "Fale com a equipe e as compradoras sem sair do sistema. O número vermelho mostra o que ainda não foi lido."
+        },
+        "busca": {
+          "titulo": "Procure ou pergunte",
+          "texto": "Aperte {atalho} para achar negócios, pessoas e documentos, ou escreva uma pergunta ao sistema."
+        },
+        "conta": {
+          "titulo": "Sua conta e preferências",
+          "texto": "Troque tema, idioma e segurança em Minha conta. O tour pode ser visto de novo lá, quando quiser."
+        }
+      },
+      "comprador": {
+        "painel": {
+          "titulo": "Este é o seu painel",
+          "texto": "Aqui você vê os negócios que foram liberados para você, os documentos novos e o próximo passo."
+        },
+        "negocios": {
+          "titulo": "Meus negócios",
+          "texto": "Cada negócio mostra só o que o escritório liberou para você. Você vê aqui quando algo novo aparece."
+        },
+        "documentos": {
+          "titulo": "Documentos liberados",
+          "texto": "Leia e baixe os documentos do data room. Cada ação fica registrada, para a segurança de todos."
+        },
+        "mensagens": {
+          "titulo": "Mensagens",
+          "texto": "Tire dúvidas com o escritório aqui. As respostas chegam também por e-mail."
+        },
+        "busca": {
+          "titulo": "Procure ou pergunte",
+          "texto": "Aperte {atalho} para achar um documento ou escreva uma pergunta ao sistema."
+        },
+        "conta": {
+          "titulo": "Sua conta e preferências",
+          "texto": "Troque tema, idioma e segurança em Minha conta. O tour pode ser visto de novo lá."
+        }
+      }
+    },
+    "minhaConta": {
+      "titulo": "Tour guiado",
+      "texto": "Reveja as áreas principais do sistema em {n} passos rápidos.",
+      "concluido": "Último tour: concluído em {data}.",
+      "pulado": "Último tour: pulado em {data}.",
+      "nunca": "Você ainda não viu o tour.",
+      "rever": "Ver o tour de novo"
+    }
   }
 }

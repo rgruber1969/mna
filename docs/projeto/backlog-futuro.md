@@ -134,9 +134,6 @@ tudo o que não for só o lado vendedor.
       enquanto compradores, assessores e convidados continuam entrando de
       qualquer lugar (com o segundo fator). Sem lista cadastrada, nada muda.
       Exige ADR antes de começar.
-- [ ] [Primeiro acesso] **Tour guiado no primeiro acesso** (aprovado para a
-      V1 em 2026-12-07, com as respostas às 14 perguntas do protótipo
-      `docs/design/tour-guiado-v1.html`).
 - [ ] [Materiais] **Envio para fora, o que sobrou:** o envio por link com
       prazo já cobre versões do data room, e-book e OnePager, e o aprovador
       já é avisado também por e-mail (2026-12-07). Falta o **pedido de
@@ -178,6 +175,10 @@ tudo o que não for só o lado vendedor.
       jurídica (ver "Dúvidas pendentes": é o mesmo assunto).
 
 ## 3. Versão futura
+
+- [ ] [Primeiro acesso] **Novidades no tour guiado:** quando surgir um
+      recurso novo, mostrar só os passos novos a quem já viu o tour (hoje,
+      só "Ver o tour de novo"); resposta 10 do protótipo, 2026-12-07.
 
 - [ ] [Funcionalidades simuladas] Tornar reais as que ainda aparecem como
       "Simulada (demonstração)" em Sobre → Funcionalidades (itens da V1

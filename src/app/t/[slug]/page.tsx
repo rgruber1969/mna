@@ -14,6 +14,7 @@ import { PrecisaDeVoce } from "@/components/painel/precisa-de-voce";
 import { PergunteAoSistema } from "@/components/painel/assistente";
 import { estaLigada } from "@/config/funcionalidades";
 import { iaAtivaPara } from "@/server/services/assistente-ia";
+import { dadosDoTour } from "@/server/services/tour-guiado";
 import { EsqueletoDoPainel, EsqueletoDoPainelConteudo } from "@/components/ui/esqueletos";
 import { CORES_DO_NIVEL, diasAte, type NivelDoPrazo } from "@/config/prazos";
 
@@ -112,7 +113,7 @@ async function Inicio() {
   const portao = portaoDeDoisFatores(acesso);
   if (portao) return portao;
   return (
-    <EstruturaDoTenant acesso={acesso}>
+    <EstruturaDoTenant acesso={acesso} tour={await dadosDoTour(acesso)}>
       <Suspense fallback={<EsqueletoDoPainelConteudo />}>
         <Conteudo acesso={acesso} />
       </Suspense>
@@ -179,7 +180,7 @@ async function Conteudo({ acesso }: { acesso: AcessoTenant }) {
             })}
         </p>
       )}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div data-tour="painel" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Numero
           rotulo={tp("kpi.vencidos")}
           valor={q.vencidos}
