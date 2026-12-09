@@ -2,7 +2,7 @@
   "documentacao": {
     "sobre": "Consulta",
     "titulo": "Documentação",
-    "ajuda": "Consulta, só leitura, dos documentos do projeto: decisões de arquitetura, desenho por ambiente, versões, histórico de funcionalidades, backlog, roteiro de testes, pendências, procedimentos e contas da produção. Tudo é lido dos arquivos de docs/ do repositório: mudou o arquivo e a aplicação foi publicada, esta tela muda junto. Só a equipe da plataforma vê; os escritórios nunca veem. A situação das rotinas é lida na hora em que a aba Procedimentos abre.",
+    "ajuda": "Consulta, só leitura, dos documentos do projeto: decisões de arquitetura, desenho por ambiente, versões, histórico de funcionalidades, backlog, roteiro de testes, pendências, procedimentos e contas da produção v0. Tudo é lido dos arquivos de docs/ do repositório: mudou o arquivo e a aplicação foi publicada, esta tela muda junto. Só a equipe da plataforma vê; os escritórios nunca veem. A situação das rotinas é lida na hora em que a aba Procedimentos abre.",
     "buscar": "Buscar em toda a documentação",
     "atalho": "Ctrl K",
     "resultados": "{quantidade, plural, =0 {Nada encontrado} one {# resultado} other {# resultados}}",
@@ -16,7 +16,7 @@
       "roteiro": "Roteiro de testes",
       "pendencias": "Pendências",
       "procedimentos": "Procedimentos",
-      "contas": "Contas da produção"
+      "contas": "Contas da produção v0"
     },
     "todos": "Todos",
     "todas": "Todas",

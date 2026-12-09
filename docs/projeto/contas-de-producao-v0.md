@@ -1,4 +1,4 @@
-# Contas da produção (v0): escolhas e passo a passo
+# Contas da produção v0: escolhas e passo a passo
 
 Registro das contas abertas para a publicação da v0 (tenant DRW), por
 plataforma: o que foi escolhido, o passo a passo seguido e os cuidados
