@@ -135,6 +135,8 @@ Feito em 2026-12-09 (detalhes em [contas-de-producao-v0.md](contas-de-producao-v
 
 ### Passo 4. Banco no Neon (região São Paulo)
 
+Feito em 2026-12-09 (detalhes em contas-de-producao-v0.md).
+
 1. Criar o projeto no Neon, região AWS São Paulo (feito em 2026-12-08:
    projeto `mna`, banco `mnadb`, PostgreSQL 17, igual ao ambiente local e ao
    `pg_dump` da cópia; papel com `BYPASSRLS` testado). Não ligar o
@@ -181,7 +183,7 @@ Preencher o `.env.producao` (modelo: `.env.example`):
 | Grupo | Valores |
 |---|---|
 | Ambiente | `AMBIENTE=producao`, `PRODUCT_NAME`, `APP_DOMINIO=mna.rgruber.com.br`, `DEV_ENTRAR_SO_COM_EMAIL=nao`, `TERMOS_DE_USO=` (vazio) |
-| Banco | `DATABASE_URL` = `mna_app_login` no Neon; `BACKUP_DATABASE_URL` = `mna_copia` no Neon |
+| Banco | `DATABASE_URL` = `mna_app_login` no Neon; `BACKUP_DATABASE_URL` = `mna_copia` no Neon; nos dois, `?sslmode=verify-full` (sem `channel_binding`; evita o aviso do `pg` sobre `require`) |
 | Sessão | `BETTER_AUTH_SECRET` novo (gerar; nunca o do local) |
 | Arquivos | `S3_ENDPOINT` vazio, `S3_REGION=sa-east-1`, `S3_BUCKET=rgruber-mna-v0-arquivos`, `S3_ACCESS_KEY`/`S3_SECRET_KEY` do usuário IAM, `S3_FORCE_PATH_STYLE=false` |
 | Chaves | `CRIPTO_COFRE=kms`, `KMS_CHAVE_ID=alias/mna-producao`, `KMS_REGIAO=sa-east-1`, `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` do usuário IAM, `CRIPTO_CHAVE_MESTRA=` (vazia), `CRIPTO_CHAVE_INDICE` nova (`pnpm cripto:gerar-chaves` no computador, copiar só esse valor) |
