@@ -46,6 +46,12 @@ Feito em 2026-12-08.
 3. Sugerido: gerar os **códigos de desvio** ("bypass codes") em My profile →
    Security e guardá-los; eles fazem o papel de códigos de recuperação.
 
+4. **Pay As You Go (2026-12-09):** a criação da máquina deu "Out of
+   capacity" (também com 1 OCPU e 6 GB). A conta passou para pagamento por
+   uso (adendo ao ADR-0034), com orçamento e aviso por e-mail. Os recursos
+   Always Free continuam gratuitos; conferir o selo "Always
+   Free-eligible" antes de criar qualquer coisa.
+
 Limites do plano gratuito (Always Free) relevantes para a v0: máquina Ampere
 A1 com até 2 OCPU e 12 GB de memória; 200 GB de disco no total; 10 TB de
 saída por mês. A Oracle pode recolher máquinas ociosas (CPU, rede e memória
