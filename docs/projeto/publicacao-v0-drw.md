@@ -92,6 +92,8 @@ códigos de recuperação, cadastrar dois métodos em aparelhos diferentes
 
 ### Passo 2. AWS em São Paulo (`sa-east-1`)
 
+Feito em 2026-12-09 (detalhes em [contas-de-producao-v0.md](contas-de-producao-v0.md)); falta só a resposta da AWS ao pedido de saída do modo de teste do SES.
+
 1. **S3:** dois buckets privados (bloqueio de acesso público ligado):
    * arquivos (ex.: `rgruber-mna-v0-arquivos`), com **versões** ligadas e regra
      CORS (o navegador envia direto ao S3 por link temporário; mesma regra
