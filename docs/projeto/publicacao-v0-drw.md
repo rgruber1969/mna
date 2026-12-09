@@ -93,14 +93,14 @@ códigos de recuperação, cadastrar dois métodos em aparelhos diferentes
 ### Passo 2. AWS em São Paulo (`sa-east-1`)
 
 1. **S3:** dois buckets privados (bloqueio de acesso público ligado):
-   * arquivos (ex.: `mna-v0-arquivos`), com **versões** ligadas e regra
+   * arquivos (ex.: `rgruber-mna-v0-arquivos`), com **versões** ligadas e regra
      CORS (o navegador envia direto ao S3 por link temporário; mesma regra
      de `scripts/arquivos-preparar-local.mjs`):
      ```json
      [{ "AllowedOrigins": ["https://mna.rgruber.com.br", "https://*.mna.rgruber.com.br"],
         "AllowedMethods": ["PUT", "GET"], "AllowedHeaders": ["*"], "MaxAgeSeconds": 3600 }]
      ```
-   * cópias do banco (ex.: `mna-v0-copias`), com regra de ciclo de vida
+   * cópias do banco (ex.: `rgruber-mna-v0-copias`), com regra de ciclo de vida
      apagando objetos com mais de 35 dias.
 2. **KMS:** uma chave simétrica, alias `alias/mna-producao`.
 3. **IAM:** um usuário da aplicação, só com chave de acesso (sem console),
@@ -181,11 +181,11 @@ Preencher o `.env.producao` (modelo: `.env.example`):
 | Ambiente | `AMBIENTE=producao`, `PRODUCT_NAME`, `APP_DOMINIO=mna.rgruber.com.br`, `DEV_ENTRAR_SO_COM_EMAIL=nao`, `TERMOS_DE_USO=` (vazio) |
 | Banco | `DATABASE_URL` = `mna_app_login` no Neon; `BACKUP_DATABASE_URL` = `mna_copia` no Neon |
 | Sessão | `BETTER_AUTH_SECRET` novo (gerar; nunca o do local) |
-| Arquivos | `S3_ENDPOINT` vazio, `S3_REGION=sa-east-1`, `S3_BUCKET=mna-v0-arquivos`, `S3_ACCESS_KEY`/`S3_SECRET_KEY` do usuário IAM, `S3_FORCE_PATH_STYLE=false` |
+| Arquivos | `S3_ENDPOINT` vazio, `S3_REGION=sa-east-1`, `S3_BUCKET=rgruber-mna-v0-arquivos`, `S3_ACCESS_KEY`/`S3_SECRET_KEY` do usuário IAM, `S3_FORCE_PATH_STYLE=false` |
 | Chaves | `CRIPTO_COFRE=kms`, `KMS_CHAVE_ID=alias/mna-producao`, `KMS_REGIAO=sa-east-1`, `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` do usuário IAM, `CRIPTO_CHAVE_MESTRA=` (vazia), `CRIPTO_CHAVE_INDICE` nova (`pnpm cripto:gerar-chaves` no computador, copiar só esse valor) |
 | E-mail | SMTP do SES (seção 2), `EMAIL_REMETENTE=nao-responda@mna.rgruber.com.br` |
 | Tarefas | `INNGEST_DEV=` (vazio), `INNGEST_EVENT_KEY`, `INNGEST_SIGNING_KEY` |
-| Cópia | `BACKUP_BUCKET=mna-v0-copias`, `BACKUP_REGIAO=sa-east-1` |
+| Cópia | `BACKUP_BUCKET=rgruber-mna-v0-copias`, `BACKUP_REGIAO=sa-east-1` |
 | HTTPS | `SITE_ENDERECOS=mna.rgruber.com.br, admin.mna.rgruber.com.br, drw.mna.rgruber.com.br`, `EDITOR_ENDERECO=editor.mna.rgruber.com.br`, `ACME_EMAIL` = e-mail de avisos |
 | Editor | `EDITOR_DOCX_URL=https://editor.mna.rgruber.com.br`, `EDITOR_DOCX_SEGREDO` novo |
 | IA | `ANTHROPIC_API_KEY`, `IA_LIMITE_DIARIO` (teto de gasto) |
