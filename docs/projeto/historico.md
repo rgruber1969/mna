@@ -4,7 +4,7 @@ Esta lista mostra as funcionalidades entregues no sistema, da mais nova para a m
 
 ## 2026-12-09
 
-- [Console] A página de documentação do console ganhou a aba "Contas da produção", com as escolhas e o passo a passo de cada conta aberta para publicar o sistema.
+- [Console] A página de documentação do console ganhou a aba "Contas da produção v0", com as escolhas e o passo a passo de cada conta aberta para publicar o sistema.
 
 ## 2026-12-08
 

@@ -205,7 +205,7 @@ export async function montarDocumentacao(): Promise<Documentacao> {
       arquivoDoRoteiro ? ler(`projeto/${arquivoDoRoteiro}`) : Promise.resolve(""),
       ler("projeto/pendencias.md"),
       ler("projeto/procedimentos.md"),
-      ler("projeto/contas-de-producao.md"),
+      ler("projeto/contas-de-producao-v0.md"),
     ]);
   return {
     adrs: lerAdrs(resumo),
