@@ -51,6 +51,11 @@ Esforço estimado na escala do `escopo-v1.md`: **P** (pequeno), **M**
 - [ ] [E-mail, ADR-0032] Remetente com o domínio do escritório na
       produção: integração com a API do Amazon SES (pendência em
       `pendencias.md`).
+- [ ] [IA] Lista de IPs permitidos na Anthropic (Console → Configurações →
+      Segurança): produção numa organização ou espaço de trabalho só dela,
+      com o IP fixo do servidor de produção; o desenvolvimento usa outra
+      organização (a lista vale para a organização inteira, inclusive o
+      Console). Na v0: espaço de trabalho próprio com limite de gasto mensal.
 
 ### Esforço P
 
