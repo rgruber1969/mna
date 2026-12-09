@@ -171,5 +171,48 @@ account**. Feito em 2026-12-09 (projeto "Closed", conta gerencial
 encerrada). Pode ser reaberta pelo Suporte por 90 dias; o perfil Builder
 ID é gratuito e pode ficar.
 
-**Próximo:** passo 2 do roteiro (S3, KMS, usuário do sistema e SES), já
-como `aws_adm_rgruber` e em São Paulo.
+**Passo 2 do roteiro (feito em 2026-12-09, como `aws_adm_rgruber`, em São
+Paulo):**
+
+1. **Bucket de arquivos `rgruber-mna-v0-arquivos`:** propósito geral,
+   **namespace global** (o regional da conta acrescenta sufixo ao nome e não
+   foi testado com o sistema), ACLs desabilitadas, acesso público
+   bloqueado, **versionamento ativado**, SSE-S3, Standard, sem bloqueio de
+   objeto. CORS na aba Permissões (PUT e GET só dos endereços do sistema).
+2. **Bucket de cópias `rgruber-mna-v0-copias`:** igual, mas **sem
+   versionamento**; regra de ciclo de vida `apagar-apos-35-dias` (todos os
+   objetos, expirar versões atuais em 35 dias).
+3. **Chave KMS `alias/mna-producao`:** simétrica, criptografar e
+   descriptografar, origem KMS, região única; administrador
+   `aws_adm_rgruber`; usuários da chave vazio; política gerada sem edição
+   (o bloco "Enable IAM User Permissions" deixa o IAM dar o uso).
+4. **Usuário do sistema `mna-v0-sistema`:** **sem console**; política
+   própria `mna-v0-sistema` (Get, Put e Delete de objetos e ListBucket nos
+   dois buckets; Encrypt, Decrypt e GenerateDataKey na chave); chave de
+   acesso "Aplicação executada fora da AWS", descrição
+   `servidor-oracle-v0`, anotada em lugar seguro. O aviso do IAM Roles
+   Anywhere foi aceito na v0 (backlog: credenciais temporárias ou rotação
+   na versão cliente). Cuidado: o assistente de criar usuário vem com o
+   acesso ao console marcado; desmarcar.
+5. **SES:**
+   - menu lateral pelo ícone no canto superior esquerdo (a página inicial
+     do SES esconde "Identidades");
+   - identidade de **domínio** `mna.rgruber.com.br`, Easy DKIM RSA 2048;
+   - DNS do `rgruber.com.br` fica no **Registro.br** (o Zoho só recebe os
+     e-mails): 3 CNAME de DKIM e o TXT `_dmarc.mna` com
+     `v=DMARC1; p=none;`, nomes sem o final `.rgruber.com.br`; domínio
+     **Verificado** no mesmo dia;
+   - plano de preços **Essentials** (sem mensalidade, US$ 0,16 por mil
+     e-mails); não escolher Pro nem Enterprise;
+   - pedido de saída do modo de teste enviado (transacional, site
+     `https://www.rgruber.com.br`, porque o endereço do sistema ainda não
+     existia); o formulário não tem mais campo de descrição; resposta em
+     até 96 horas no `aws@`;
+   - credenciais SMTP pelo card **"Credenciais SMTP do IAM"** →
+     **"Criar credenciais do IAM"**, usuário `mna-v0-smtp` (só
+     `ses:SendRawEmail`). **Não usar** o card "Gerenciador de e-mail SMTP"
+     nem o assistente do Mail Manager (taxas próprias, serve para receber
+     e-mails). Endpoint `email-smtp.sa-east-1.amazonaws.com`, porta 587,
+     STARTTLS.
+
+**Próximo:** passo 3 do roteiro (máquina da Oracle).
