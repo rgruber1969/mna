@@ -42,7 +42,7 @@ projeto e em `docs/projeto/`.
 | [0031](0031-busca-por-assunto-com-embeddings-locais.md) | Busca por assunto | Embeddings calculados no servidor (e5-base desde o adendo, Inngest) e pgvector; nada sai; só versões visíveis |
 | [0032](0032-textos-de-email-por-tenant-e-remetente-com-dominio-proprio.md) | Textos e remetente dos e-mails | Introdução e assinatura editáveis por tenant (texto puro); remetente com domínio do tenant pelo provedor da plataforma (DKIM no DNS do tenant); sem SMTP do tenant |
 | [0033](0033-lista-de-ips-por-tenant-com-marcacao-por-perfil.md) | Lista de IPs | Opcional por tenant; perfil marcado "só entra pela rede do escritório"; sem lista nada muda; não deixa trancar quem salva; console limpa |
-| [0034](0034-producao-restrita-em-servidor-gratuito.md) | Produção restrita (v0) | Máquina gratuita da Oracle em São Paulo (contêineres, HTTPS automático); Neon gratuito; S3, KMS e SES em São Paulo; ClamAV; ~US$ 1–3/mês |
+| [0034](0034-producao-restrita-em-servidor-gratuito.md) | Produção restrita (v0) | Máquina gratuita da Oracle em São Paulo (contêineres, HTTPS automático); Neon gratuito; S3, KMS e SES em São Paulo; ClamAV; ~US$ 1–3/mês; conta da AWS pelo cadastro padrão, nunca "AWS (new)" (adendo) |
 
 ## Premissas de arquitetura
 

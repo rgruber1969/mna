@@ -173,3 +173,15 @@ Regras:
   teste de restauração da cópia do banco passaram para
   `docs/projeto/publicacao-v0-drw.md`; `producao.md` ficou só como
   referência da produção futura e do piloto BT.
+* Adendo (2026-12-08): a conta da AWS precisa ser criada pelo cadastro
+  padrão. Na modalidade simplificada "AWS (new)" a região é fixada pelo país
+  do endereço (Brasil → Ohio, `us-east-2`) e São Paulo não fica disponível;
+  liberar exige "ativar recursos avançados", que é irreversível, obriga o
+  plano pago, remove o limite de gasto e transforma a conta numa
+  organização com várias contas. Alternativas apresentadas: (A) ativar os
+  recursos avançados; (B) nova conta pelo cadastro padrão, fechando a
+  primeira (nada tinha sido criado nela); (C) ficar em Ohio, descumprindo a
+  regra de dados no Brasil. Escolhida pelo responsável: **(B)**. A conta pode
+  começar no plano gratuito; o plano pago (sem mensalidade) vem antes do fim
+  dos 6 meses ou se o gratuito bloquear algo; o plano de suporte fica no
+  Básico.
