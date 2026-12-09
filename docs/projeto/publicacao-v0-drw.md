@@ -115,6 +115,14 @@ Feito em 2026-12-09 (detalhes em [contas-de-producao-v0.md](contas-de-producao-v
 
 ### Passo 3. Máquina da Oracle (Ampere A1, Ubuntu LTS, São Paulo)
 
+Andamento (2026-12-09): chave SSH `mna-v0` criada em `%USERPROFILE%.ssh`
+(a pasta precisa existir antes do `ssh-keygen`); rede `vcn-mna` criada pelo
+assistente "Create VCN with Internet Connectivity" (subnet pública
+`10.0.0.0/24`) e portas 80 e 443 abertas na "Default Security List for
+vcn-mna". A máquina deu "Out of capacity" (conta em "Pay As You Go", adendo
+ao ADR-0034): criar de novo escolhendo a rede existente e a subnet pública,
+o que libera o IP público (criando a rede junto, o botão fica travado).
+
 1. Criar a máquina com chave SSH (sem senha).
 2. Na lista de segurança da rede ("Security List") da Oracle, liberar as
    portas 80 e 443.
