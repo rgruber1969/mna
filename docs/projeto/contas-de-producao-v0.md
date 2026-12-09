@@ -72,8 +72,17 @@ Feito em 2026-12-08.
    gratuito deixa criar papel com `BYPASSRLS` (necessário para a cópia
    diária).
 5. 2FA e passkey ligados. O Neon não oferece códigos de recuperação.
-6. Pendente: criar os papéis do passo 4.2 do roteiro (`mna_app`,
-   `mna_app_login`, `mna_copia`) e rodar as migrações (4.3).
+6. Passo 4 do roteiro (feito em 2026-12-09): papéis `mna_app` (sem login),
+   `mna_app_login` (login, respeita o RLS) e `mna_copia` (login,
+   `BYPASSRLS`, leitura de tudo) criados no editor SQL e conferidos em
+   `pg_roles`; migrações aplicadas do computador com o endereço do dono.
+   Senhas geradas no PowerShell (só letras e números, para não quebrar o
+   endereço de conexão) e guardadas fora do repositório.
+7. Cuidados aprendidos: o editor SQL guarda no "History" o texto rodado,
+   com senhas (apagar o item depois); no `Read-Host`, colar o endereço só
+   quando ele perguntar, nunca dentro das aspas (a senha do dono vazou numa
+   imagem assim e foi trocada em "Roles → Reset password"); tirar
+   `&channel_binding=require` do endereço copiado do Neon.
 
 ## Inngest (tarefas em segundo plano)
 
