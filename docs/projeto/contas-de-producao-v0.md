@@ -71,12 +71,13 @@ Feito em 2026-12-08.
 
 ## Inngest (tarefas em segundo plano)
 
-Em andamento em 2026-12-09.
+Feito em 2026-12-09.
 
 - O plano gratuito (Hobby) **não tem 2FA**. Risco aceito: o Inngest só
   recebe identificadores, nunca dados (ADR-0015).
-- Proteção: senha longa e única, trocada no perfil (ou por "esqueci minha
-  senha").
+- A senha não fica no menu da organização (Settings, Members): foi trocada
+  por **"Forgot password?"** na tela de login (`app.inngest.com/sign-in`),
+  numa janela anônima, por uma senha longa e única.
 
 ## Anthropic (IA)
 
