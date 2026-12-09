@@ -51,6 +51,7 @@ export type Documentacao = {
   pendencias: { titulo: string; abertas: ItemSimples[] }[];
   resolvidas: ItemSimples[];
   procedimentos: { titulo: string; blocos: Bloco[] }[];
+  contas: { titulo: string; blocos: Bloco[] }[];
 };
 
 const corpo = (s: Secao[], titulo: RegExp) => s.find((x) => titulo.test(x.titulo));
@@ -195,15 +196,17 @@ async function roteiroMaisRecente(): Promise<string | null> {
 /** Monta tudo o que a página mostra (menos o texto completo de cada ADR). */
 export async function montarDocumentacao(): Promise<Documentacao> {
   const arquivoDoRoteiro = await roteiroMaisRecente();
-  const [resumo, ambientes, historico, backlog, roteiro, pendencias, procedimentos] = await Promise.all([
-    ler("decisions/README.md"),
-    ler("projeto/ambientes-e-dominios.md"),
-    ler("projeto/historico.md"),
-    ler("projeto/backlog-futuro.md"),
-    arquivoDoRoteiro ? ler(`projeto/${arquivoDoRoteiro}`) : Promise.resolve(""),
-    ler("projeto/pendencias.md"),
-    ler("projeto/procedimentos.md"),
-  ]);
+  const [resumo, ambientes, historico, backlog, roteiro, pendencias, procedimentos, contas] =
+    await Promise.all([
+      ler("decisions/README.md"),
+      ler("projeto/ambientes-e-dominios.md"),
+      ler("projeto/historico.md"),
+      ler("projeto/backlog-futuro.md"),
+      arquivoDoRoteiro ? ler(`projeto/${arquivoDoRoteiro}`) : Promise.resolve(""),
+      ler("projeto/pendencias.md"),
+      ler("projeto/procedimentos.md"),
+      ler("projeto/contas-de-producao.md"),
+    ]);
   return {
     adrs: lerAdrs(resumo),
     ambientes: lerAmbientes(ambientes),
@@ -212,6 +215,8 @@ export async function montarDocumentacao(): Promise<Documentacao> {
     roteiro: arquivoDoRoteiro && roteiro ? lerRoteiro(roteiro, arquivoDoRoteiro) : null,
     ...lerPendencias(pendencias),
     procedimentos: lerProcedimentos(procedimentos),
+    // Mesmo formato dos procedimentos: um cartão por título de nível 2.
+    contas: lerProcedimentos(contas),
   };
 }
 
