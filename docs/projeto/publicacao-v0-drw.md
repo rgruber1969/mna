@@ -58,8 +58,34 @@ ou com a entrada de desenvolvimento ligada (`src/instrumentation.ts`).
 ### Passo 1. Contas com 2FA
 
 Oracle Cloud, AWS, Neon, Inngest e Anthropic (chave da IA). Guardar as
-credenciais no gerenciador de senhas. Na AWS, não usar o usuário raiz no dia
-a dia.
+credenciais e os códigos de recuperação num lugar seguro. Onde não houver
+códigos de recuperação, cadastrar dois métodos em aparelhos diferentes
+(autenticador no celular e passkey no computador).
+
+* **Oracle:** região de origem **Brazil East (Sao Paulo)** no cadastro (não
+  muda depois; os recursos gratuitos só existem nela). Códigos de desvio
+  ("bypass codes") em My profile → Security. Feito em 2026-12-08.
+* **AWS:** cadastro **padrão**, nunca a modalidade simplificada "AWS (new)"
+  (nela a região é fixada pelo país: o Brasil cai em Ohio, sem São Paulo;
+  conta criada assim em 2026-12-08 descartada, adendo ao ADR-0034).
+  Conferir **antes de criar qualquer recurso**: há usuário raiz (e-mail e
+  senha), o console tem seletor de região no topo e nele aparece "América
+  do Sul (São Paulo) sa-east-1"; o endereço passa a mostrar
+  `region=sa-east-1`. Sem seletor de região ou com "projetos" e "Builder ID"
+  = modalidade errada: parar. Plano da conta: começar no gratuito; passar
+  ao plano pago (sem mensalidade, paga pelo uso; créditos restantes
+  continuam) antes de acabarem os 6 meses ou se o gratuito bloquear algo
+  (ex.: saída do modo de teste do SES). Plano de **suporte**: ficar no
+  Básico (gratuito); os planos de US$ 29+ são de atendimento, não da conta.
+  2FA no usuário raiz (dois métodos), usuário de uso diário com 2FA e
+  orçamento de gasto zero com aviso por e-mail.
+* **Neon:** 2FA e passkey (sem códigos de recuperação). Feito em 2026-12-08.
+* **Inngest:** o plano gratuito não tem 2FA; senha longa e única (só recebe
+  identificadores, ADR-0015).
+* **Anthropic:** espaço de trabalho `producao-v0` com chave própria
+  (`mna-producao-api-key`, criada em 2026-12-08) e limite de gasto mensal;
+  a chave vai só no `.env.producao`. O acesso ao Console é protegido pelo
+  e-mail de login.
 
 ### Passo 2. AWS em São Paulo (`sa-east-1`)
 

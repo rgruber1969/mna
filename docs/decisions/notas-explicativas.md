@@ -803,3 +803,16 @@ quem não distingue cores.
 * **Monitor de disponibilidade:** serviço gratuito que acessa o site a
   cada poucos minutos e manda e-mail se ele sair do ar.
 
+### Conta da AWS: cadastro padrão × "AWS (new)"; plano da conta × plano de suporte (adendo de 2026-12-08)
+
+* **"AWS (new)"** é uma modalidade simplificada de conta: a AWS escolhe a
+  região pelo país do endereço (Brasil → Ohio, nos EUA) e não deixa trocar.
+  O **cadastro padrão** dá a conta completa, com seletor de região e São
+  Paulo. É como alugar um apartamento mobiliado num bairro escolhido pela
+  imobiliária × escolher o bairro.
+* **Plano da conta** (gratuito ou pago) diz como o uso é cobrado: o gratuito
+  usa créditos por até 6 meses; o pago não tem mensalidade, cobra só o que
+  for usado.
+* **Plano de suporte** (Básico, Developer, Business...) é atendimento
+  técnico por chamado. O Básico é gratuito e basta; os outros (a partir de
+  US$ 29/mês) não são necessários.
