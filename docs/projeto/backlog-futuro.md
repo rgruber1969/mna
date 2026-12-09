@@ -56,6 +56,10 @@ Esforço estimado na escala do `escopo-v1.md`: **P** (pequeno), **M**
       com o IP fixo do servidor de produção; o desenvolvimento usa outra
       organização (a lista vale para a organização inteira, inclusive o
       Console). Na v0: espaço de trabalho próprio com limite de gasto mensal.
+- [ ] [Segurança] Credencial da AWS do servidor: na v0 é uma chave de acesso
+      fixa do usuário `mna-v0-sistema` (permissão mínima). Na versão
+      cliente, trocar por credenciais temporárias (IAM Roles Anywhere, com
+      certificado) ou, no mínimo, rotacionar a chave a cada 90 dias.
 
 ### Esforço P
 
