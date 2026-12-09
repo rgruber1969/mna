@@ -160,6 +160,9 @@ Feito em 2026-12-09 (detalhes em contas-de-producao-v0.md).
 
 ### Passo 5. Inngest
 
+Feito em 2026-12-09: chaves do ambiente Production (event key `mna-v0` e
+signing key) guardadas fora do repositório.
+
 Criar o app no Inngest (plano gratuito) e anotar `INNGEST_EVENT_KEY` e
 `INNGEST_SIGNING_KEY`. O registro do endereço vem no passo 9.
 
