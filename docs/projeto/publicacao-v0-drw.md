@@ -72,13 +72,16 @@ códigos de recuperação, cadastrar dois métodos em aparelhos diferentes
   senha), o console tem seletor de região no topo e nele aparece "América
   do Sul (São Paulo) sa-east-1"; o endereço passa a mostrar
   `region=sa-east-1`. Sem seletor de região ou com "projetos" e "Builder ID"
-  = modalidade errada: parar. Plano da conta: começar no gratuito; passar
-  ao plano pago (sem mensalidade, paga pelo uso; créditos restantes
-  continuam) antes de acabarem os 6 meses ou se o gratuito bloquear algo
-  (ex.: saída do modo de teste do SES). Plano de **suporte**: ficar no
+  = modalidade errada: parar. Plano da conta: **pago** (sem mensalidade,
+  paga pelo uso); o gratuito dá os mesmos créditos, mas não libera todos
+  os serviços e fecha a conta sozinho após 6 meses sem upgrade. Créditos
+  de cliente novo valem uma vez por pessoa: a conta criada em 2026-12-09
+  (e-mail próprio da RGRUBER) ficou sem créditos por causa da conta
+  descartada; custo previsto US$ 1–3/mês. Plano de **suporte**: ficar no
   Básico (gratuito); os planos de US$ 29+ são de atendimento, não da conta.
   2FA no usuário raiz (dois métodos), usuário de uso diário com 2FA e
-  orçamento de gasto zero com aviso por e-mail.
+  orçamento mensal de US$ 5 com aviso por e-mail. Fechar a conta "AWS (new)"
+  depois que a nova estiver com 2FA e São Paulo conferido.
 * **Neon:** 2FA e passkey (sem códigos de recuperação). Feito em 2026-12-08.
 * **Inngest:** o plano gratuito não tem 2FA; senha longa e única (só recebe
   identificadores, ADR-0015).
