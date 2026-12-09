@@ -185,3 +185,16 @@ Regras:
   começar no plano gratuito; o plano pago (sem mensalidade) vem antes do fim
   dos 6 meses ou se o gratuito bloquear algo; o plano de suporte fica no
   Básico.
+* Adendo (2026-12-09): ao criar a máquina, a Oracle respondeu "Out of
+  capacity" para a Ampere A1 em São Paulo (região com um único
+  "availability domain"), também com 1 OCPU e 6 GB. Alternativas
+  apresentadas: (A) tentar de novo em outros horários, sem previsão;
+  (B) máquina menor e aumentar depois (testada, sem capacidade; 6 GB
+  ficaria apertado para aplicação, antivírus e editor); (C) passar a conta
+  para "Pay As You Go". Escolhida pelo responsável: **(C)**. Os recursos
+  Always Free continuam gratuitos; contas pagas têm prioridade de
+  capacidade e deixam de ter máquinas recolhidas por ociosidade (risco
+  aceito antes). Riscos aceitos: cobrança no cartão se algo fora do
+  gratuito for criado por engano, e não há volta ao modo só gratuito.
+  Controle: orçamento mensal com aviso por e-mail na Oracle e conferência
+  do selo "Always Free-eligible" em tudo o que for criado.
