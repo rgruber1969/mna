@@ -18,6 +18,7 @@ const ABAS = [
   "roteiro",
   "pendencias",
   "procedimentos",
+  "contas",
 ] as const;
 type Aba = (typeof ABAS)[number];
 
@@ -140,6 +141,16 @@ export function PaginaDaDocumentacao({ dados }: { dados: Documentacao }) {
           )
           .join(" "),
       });
+    for (const p of dados.contas)
+      r.push({
+        aba: "contas",
+        titulo: p.titulo,
+        texto: p.blocos
+          .map((b) =>
+            "texto" in b ? b.texto : b.tipo === "lista" ? b.itens.map((i) => i.texto).join(" ") : "",
+          )
+          .join(" "),
+      });
     return r;
   }, [dados]);
 
@@ -232,6 +243,7 @@ export function PaginaDaDocumentacao({ dados }: { dados: Documentacao }) {
           {aba === "roteiro" && <Roteiro dados={dados} />}
           {aba === "pendencias" && <Pendencias dados={dados} />}
           {aba === "procedimentos" && <Procedimentos dados={dados} />}
+          {aba === "contas" && <Contas dados={dados} />}
         </>
       )}
     </div>
@@ -835,6 +847,24 @@ function Procedimentos({ dados }: { dados: Documentacao }) {
       <Rotinas />
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {dados.procedimentos.map((p) => (
+          <Painel key={p.titulo}>
+            <h2 className="text-text mb-1 text-base font-bold">{p.titulo}</h2>
+            <Markdown blocos={p.blocos} />
+          </Painel>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Contas({ dados }: { dados: Documentacao }) {
+  const t = useTranslations("documentacao.contas");
+  if (dados.contas.length === 0) return <p className="text-text-muted text-sm">{t("vazio")}</p>;
+  return (
+    <div className="space-y-4">
+      <p className="text-text-muted max-w-3xl text-sm">{t("intro")}</p>
+      <div className="grid gap-4 xl:grid-cols-2">
+        {dados.contas.map((p) => (
           <Painel key={p.titulo}>
             <h2 className="text-text mb-1 text-base font-bold">{p.titulo}</h2>
             <Markdown blocos={p.blocos} />

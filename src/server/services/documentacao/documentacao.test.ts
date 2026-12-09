@@ -137,6 +137,7 @@ describe("fontes da documentação", () => {
     expect(d.backlog.v1.length).toBeGreaterThan(0);
     expect(d.roteiro?.blocos.length).toBeGreaterThan(0);
     expect(d.procedimentos.length).toBeGreaterThan(0);
+    expect(d.contas.map((c) => c.titulo)).toContain("AWS (arquivos, chaves e e-mail)");
   });
 });
 

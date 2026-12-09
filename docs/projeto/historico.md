@@ -2,6 +2,10 @@
 
 Esta lista mostra as funcionalidades entregues no sistema, da mais nova para a mais antiga. Ela é atualizada a cada entrega.
 
+## 2026-12-09
+
+- [Console] A página de documentação do console ganhou a aba "Contas da produção", com as escolhas e o passo a passo de cada conta aberta para publicar o sistema.
+
 ## 2026-12-08
 
 - [Console] A administração da plataforma consulta no console, numa página só, as decisões, versões, novidades, pendências e procedimentos do sistema, com a situação das rotinas de cópia e segurança.
