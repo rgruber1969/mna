@@ -7,17 +7,47 @@ máquina da v0, por SSH.
 
 ## Backup diário (local)
 
-1. Abrir o terminal na pasta do projeto: `cd C:\dev\mna`.
-2. Gerar o backup criptografado (banco, arquivos e `.env`):
+O que cada comando guarda (duas "caixas"):
+
+- **`git push`**: o que está no git (código e documentos de `docs/`). Vai
+  para o GitHub, que serve só de backup.
+- **`pnpm.cmd backup:gerar`**: o que fica fora do git (banco local, arquivos
+  enviados no ambiente local e o `.env`). Tranca tudo com a `BACKUP_SENHA`
+  em `backup/mna-backup.enc`, dentro do projeto; esse arquivo entra num
+  commit e só chega ao GitHub com o `git push`. Por isso: backup antes do
+  push.
+
+Passo a passo:
+
+1. Abrir o terminal na pasta do projeto:
+   ```powershell
+   cd C:\dev\mna
+   ```
+2. Gerar o backup criptografado:
    ```powershell
    pnpm.cmd backup:gerar
    ```
-3. Fazer o commit de `backup/mna-backup.enc` e enviar:
+3. Fazer o commit do arquivo:
+   ```powershell
+   git add backup/mna-backup.enc
+   ```
+   ```powershell
+   git commit -m "chore(backup): dados locais criptografados de AAAA-MM-DD"
+   ```
+4. Enviar tudo:
    ```powershell
    git push
    ```
 
-Uma vez por dia, não a cada entrega.
+Cuidados:
+
+- Uma vez por dia, não a cada entrega.
+- Dia só de documentos (sem usar o sistema local): o `git push` sozinho já
+  guarda tudo o que mudou; o backup pode ficar para o dia seguinte.
+- Use `pnpm.cmd` no PowerShell: o atalho `pnpm` (arquivo `pnpm.ps1`) é
+  bloqueado pela política de scripts do Windows ("a execução de scripts foi
+  desabilitada").
+- Sem a `BACKUP_SENHA` o backup não abre: guarde-a fora do computador.
 
 ## Restaurar o backup local
 
