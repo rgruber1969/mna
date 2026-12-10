@@ -202,7 +202,7 @@ Preencher o `.env.producao` (modelo: `.env.example`):
 | Tarefas | `INNGEST_DEV=` (vazio), `INNGEST_EVENT_KEY`, `INNGEST_SIGNING_KEY` |
 | Cópia | `BACKUP_BUCKET=rgruber-mna-v0-copias`, `BACKUP_REGIAO=sa-east-1` |
 | HTTPS | `SITE_ENDERECOS=mna.rgruber.com.br, admin.mna.rgruber.com.br, drw.mna.rgruber.com.br`, `EDITOR_ENDERECO=editor.mna.rgruber.com.br`, `ACME_EMAIL` = e-mail de avisos |
-| Editor | `EDITOR_DOCX_URL=https://editor.mna.rgruber.com.br`, `EDITOR_DOCX_SEGREDO` novo |
+| Editor | `EDITOR_DOCX_URL=https://editor.mna.rgruber.com.br`, `EDITOR_DOCX_SEGREDO` novo (`EDITOR_DOCX_APLICACAO` e `EDITOR_DOCX_URL_INTERNA` já vêm do compose; não precisam estar aqui) |
 | IA | `ANTHROPIC_API_KEY`, `IA_LIMITE_DIARIO` (teto de gasto) |
 
 ### Passo 8. Subir

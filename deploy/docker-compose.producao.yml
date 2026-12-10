@@ -39,6 +39,9 @@ services:
       CLAMAV_HOST: antivirus
       CLAMAV_PORTA: "3310"
       EDITOR_DOCX_URL_INTERNA: http://editor-docx
+      # Endereço da aplicação visto pelo editor (baixar o arquivo e avisar que salvou),
+      # pela rede interna; o padrão do código (host.docker.internal) não existe no Linux.
+      EDITOR_DOCX_APLICACAO: http://aplicacao:3000
     volumes:
       # Modelo da busca por assunto (~280 MB): baixado uma vez e guardado.
       - modelos:/app/.cache/modelos
@@ -71,6 +74,10 @@ services:
       JWT_ENABLED: "true"
       JWT_SECRET: ${EDITOR_DOCX_SEGREDO}
       JWT_HEADER: Authorization
+      # A aplicação (http://aplicacao:3000) tem endereço privado da rede interna; sem
+      # isto o editor recusa baixar o arquivo e avisar que salvou. Os pedidos ao editor
+      # são sempre assinados (JWT), então ele só busca os links que a aplicação gerou.
+      ALLOW_PRIVATE_IP_ADDRESS: "true"
     volumes:
       - editor-docx-dados:/var/www/onlyoffice/Data
 
