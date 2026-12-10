@@ -41,6 +41,15 @@ const nextConfig: NextConfig = {
       "./node_modules/.pnpm/tesseract.js-core@*/node_modules/tesseract.js-core/**",
     ],
   },
+  // O caminho montado em tempo de execução (fontes.ts) faz o Next levar docs/ inteira; na
+  // imagem só ficam decisions/ e projeto/ (relatórios de segurança, marca etc. não vão).
+  outputFileTracingExcludes: {
+    "/**": [
+      "./docs/{claude,design,integracao,marca,seguranca}/**",
+      "./docs/projeto/juridico/**",
+      "./docs/*.md",
+    ],
+  },
   // Envios por server action: foto da conta (até 2 MB) e anexos do cadastro (até 10 MB).
   experimental: {
     serverActions: { bodySizeLimit: "11mb" },
