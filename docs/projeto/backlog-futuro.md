@@ -8,7 +8,7 @@ versão 1" é anotado aqui. A ordem é a de trabalho:
 2. **Versão futura:** depois dos primeiros clientes.
 
 O que já foi construído e falta conferir na tela está no roteiro de testes
-(`testes-manuais-2026-12.md`). No fim ficam as dúvidas. O que já foi feito
+(`testes-manuais-2026-12-v2.md`). No fim ficam as dúvidas. O que já foi feito
 fica em `dominio.md` e no histórico do git (inclusive as versões anteriores
 deste arquivo, com a lista do que foi concluído depois da V1).
 
