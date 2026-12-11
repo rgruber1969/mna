@@ -197,7 +197,7 @@ Preencher o `.env.producao` (modelo: `.env.example`):
 | Banco | `DATABASE_URL` = `mna_app_login` no Neon; `BACKUP_DATABASE_URL` = `mna_copia` no Neon; nos dois, `?sslmode=verify-full` (sem `channel_binding`; evita o aviso do `pg` sobre `require`) |
 | Sessão | `BETTER_AUTH_SECRET` novo (gerar; nunca o do local) |
 | Arquivos | `S3_ENDPOINT` vazio, `S3_REGION=sa-east-1`, `S3_BUCKET=rgruber-mna-v0-arquivos`, `S3_ACCESS_KEY`/`S3_SECRET_KEY` do usuário IAM, `S3_FORCE_PATH_STYLE=false` |
-| Chaves | `CRIPTO_COFRE=kms`, `KMS_CHAVE_ID=alias/mna-producao`, `KMS_REGIAO=sa-east-1`, `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` do usuário IAM, `CRIPTO_CHAVE_MESTRA=` (vazia), `CRIPTO_CHAVE_INDICE` nova (`pnpm cripto:gerar-chaves` no computador, copiar só esse valor) |
+| Chaves | `CRIPTO_COFRE=kms`, `KMS_CHAVE_ID=alias/mna-producao`, `KMS_REGIAO=sa-east-1`, `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` do usuário IAM, `CRIPTO_CHAVE_MESTRA=` (vazia), `CRIPTO_CHAVE_INDICE` nova (comando do PowerShell da conferência final; o `pnpm cripto:gerar-chaves` grava no `.env` local) |
 | E-mail | SMTP do SES (seção 2), `EMAIL_REMETENTE=nao-responda@mna.rgruber.com.br` |
 | Tarefas | `INNGEST_DEV=` (vazio), `INNGEST_EVENT_KEY`, `INNGEST_SIGNING_KEY` |
 | Cópia | `BACKUP_BUCKET=rgruber-mna-v0-copias`, `BACKUP_REGIAO=sa-east-1` |
