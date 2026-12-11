@@ -290,7 +290,7 @@ licença.
 
 ### V6.2 Password Security
 
-**Como atendemos:** ADR-0005/0006: Better Auth + NIST (senha longa, senhas vazadas bloqueadas)
+**Como atendemos:** ADR-0005/0006: Better Auth + NIST (senha longa, sem regras de composição, medidor de força; conferência com senhas comuns e vazadas ainda pendente: V6.2.4 e V6.2.12)
 
 | ID | Nível | Situação | Verificado | Requisito (texto oficial) |
 |---|---|---|---|---|

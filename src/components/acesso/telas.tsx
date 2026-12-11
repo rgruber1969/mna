@@ -380,6 +380,20 @@ async function ConteudoSeguranca() {
           <FormAutenticador />
         )}
       </Cartao>
+      {acesso.area === "console" && (
+        <Cartao largura="max-w-xl">
+          <Titulo sobre={t("geral.seguranca")}>{t("politicaDeSenhas.titulo")}</Titulo>
+          <div className="text-text space-y-3 text-sm">
+            {t("politicaDeSenhas.texto")
+              .split("\n\n")
+              .map((p) => (
+                <p key={p} className="whitespace-pre-line">
+                  {p}
+                </p>
+              ))}
+          </div>
+        </Cartao>
+      )}
       {acesso.area === "tenant" && !pendenciaDeDoisFatores(acesso) && <CartaoDoTour acesso={acesso} />}
       {acesso.area === "tenant" && !pendenciaDeDoisFatores(acesso) && (
         <Cartao largura="max-w-3xl">

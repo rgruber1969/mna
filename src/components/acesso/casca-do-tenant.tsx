@@ -28,7 +28,7 @@ import { aplicarMenuInvertido, aplicarTema, resolverTema, type PreferenciaDeTema
 import { TourGuiado } from "@/components/painel/tour-guiado";
 import type { DadosDoTour } from "@/server/services/tour-guiado";
 
-type Item = { id: string; href: string; icone: string; tambem?: string[] };
+type Item = { id: string; href: string; icone: string; tambem?: string[]; rotulo?: string };
 type Grupo = { chave: string; itens: Item[] };
 type Notificacao = {
   id: string;
@@ -895,7 +895,7 @@ export function CascaDoTenant({
   }, []);
   void resolverTema;
 
-  const rotulo = (i: Item) => t(`itens.${i.id}`);
+  const rotulo = (i: Item) => t(`itens.${i.rotulo ?? i.id}`);
   const todos = grupos.flatMap((g) => g.itens);
   const favoritosVisiveis = favoritos
     .map((id) => todos.find((i) => i.id === id))

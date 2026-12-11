@@ -167,7 +167,18 @@ Ao criar um tenant novo, acrescente os endereços dele nos dois provedores.
 ## Senha
 
 * Mínimo de **12 caracteres**, máximo de 128, sem regras de composição
-  (NIST 800-63B); limite de tentativas próprio (ver abaixo).
+  (NIST 800-63B); limite de tentativas próprio (ver abaixo). Mantido em
+  2026-12-11, quando se pediu exigir maiúscula, minúscula, número e
+  símbolo: o ASVS (V6.2.5, nível 1) proíbe; a explicação fica no cartão
+  "Política de senhas" da tela de segurança do console.
+* Medidor de força ao criar senha (aceite de convite e "Esqueci minha
+  senha"): barrinhas (muito curta, fraca, razoável, boa, forte) e dicas.
+  Só orienta, não recusa senha que cumpra a regra
+  (`src/config/forca-da-senha.ts`).
+* "Esqueci minha senha" recusa a senha nova igual à atual (só a atual; não
+  se guarda histórico de senhas).
+* Ainda não há conferência com listas de senhas comuns ou vazadas (ASVS
+  V6.2.4 e V6.2.12, abertos no checklist).
 * Mensagem de erro única no login, sem revelar se o e-mail tem conta.
 
 ### Esqueci minha senha (2026-11-26)

@@ -93,9 +93,6 @@ async function Painel({ consulta }: { consulta: Promise<Record<string, string | 
                     <th className={estiloTabela.th}>{t("colunaPerfil")}</th>
                     <th className={estiloTabela.th}>{t("colunaDoisFatores")}</th>
                     <th className={estiloTabela.th}>{tt("coluna")}</th>
-                    <th className={`${estiloTabela.th} text-right`}>
-                      <span className="sr-only">{t("colunaAcoes")}</span>
-                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -136,15 +133,6 @@ async function Painel({ consulta }: { consulta: Promise<Record<string, string | 
                       </td>
                       <td className={estiloTabela.td}>
                         <SituacaoDosTermos aceite={termos.aceites.get(u.id)} exigido={termos.exigido} />
-                      </td>
-                      <td className={`${estiloTabela.td} text-right`}>
-                        <Link
-                          href={`/usuarios/${u.id}`}
-                          aria-label={t("abrir", { nome: u.nome })}
-                          className="bg-surface text-text hover:text-primary inline-flex h-8 w-8 items-center justify-center rounded-md font-bold"
-                        >
-                          ···
-                        </Link>
                       </td>
                     </tr>
                   ))}

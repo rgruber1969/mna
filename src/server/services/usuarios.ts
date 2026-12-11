@@ -162,6 +162,9 @@ export type DetalheDoUsuario = UsuarioDoTenant & {
   ehVoce: boolean;
   /** Pode aprovar a liberação de documentos ao lado comprador (marcação individual). */
   alcadaLiberacao: "dupla" | "simples" | null;
+  /** Tour guiado: concluído, pulado ou ainda não visto (null: abre sozinho no próximo acesso). */
+  tour: string | null;
+  tourEm: Date | null;
 };
 
 /** Vínculo ativo da pessoa neste tenant (o RLS garante que é só deste tenant). */
@@ -176,6 +179,8 @@ async function vinculoAtivo(a: AcessoTenant, usuarioId: string) {
         administrador: vinculoTenant.administrador,
         exigeIndividual: vinculoTenant.exigeDoisFatores,
         alcadaLiberacao: vinculoTenant.alcadaLiberacao,
+        tour: vinculoTenant.tour,
+        tourEm: vinculoTenant.tourEm,
       })
       .from(vinculoTenant)
       .innerJoin(usuario, eq(usuario.id, vinculoTenant.usuarioId))
@@ -364,6 +369,24 @@ export async function definirAlcadaDeLiberacao(
       .where(eq(vinculoTenant.usuarioId, v.id)),
   );
   await auditar(a, "usuario.alcada_liberacao.alterada", "usuario", v.id, { alcada: alcada ?? "nenhuma" });
+  return { ok: true };
+}
+
+/**
+ * O administrador faz o tour guiado abrir sozinho de novo no próximo acesso da
+ * pessoa ao painel (apaga "concluído" ou "pulado"); vai para a auditoria.
+ */
+export async function reabrirTourDoUsuario(acesso: Acesso | null, usuarioId: string): Promise<Resultado> {
+  const a = exigirAdministrador(acesso);
+  const v = await vinculoAtivo(a, usuarioId);
+  if (!v) return { erro: "administracao.erros.usuarioNaoEncontrado" };
+  await comTenant(a.tenant.id, (tx) =>
+    tx
+      .update(vinculoTenant)
+      .set({ tour: null, tourEm: null, atualizadoEm: new Date() })
+      .where(and(eq(vinculoTenant.tenantId, a.tenant.id), eq(vinculoTenant.usuarioId, v.id))),
+  );
+  await auditar(a, "tour.reaberto", "usuario", v.id);
   return { ok: true };
 }
 

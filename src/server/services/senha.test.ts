@@ -81,6 +81,10 @@ describe("esqueci minha senha", () => {
       "acesso.erros.senhaCurta",
     );
     expect(await redefinirSenha(token, dados, host(slugB))).toHaveProperty("erro");
+    // A mesma senha atual é recusada (e o link continua valendo).
+    expect(
+      await redefinirSenha(token, { senha: senhaAntiga, confirmacao: senhaAntiga }, host(slugA)),
+    ).toHaveProperty("erro", "acesso.erros.senhaIgualAtual");
     expect(await redefinirSenha(token, dados, host(slugA))).toEqual({ ok: true });
     expect(await redefinirSenha(token, dados, host(slugA))).toHaveProperty("erro");
 

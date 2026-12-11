@@ -20,6 +20,7 @@ import {
   definirExigenciaDeTodos,
   definirExigenciaIndividual,
   definirAlcadaDeLiberacao,
+  reabrirTourDoUsuario,
   redefinirDoisFatoresDoUsuario,
   reenviarConvite,
   removerAutenticadorDoUsuario,
@@ -91,6 +92,10 @@ export async function alcadaLiberacaoAcao(_: Estado, f: FormData): Promise<Estad
     await definirAlcadaDeLiberacao(await acesso(), texto(f, "id"), texto(f, "valor")),
     "acoes.configuracaoSalva",
   );
+}
+
+export async function reabrirTourAcao(_: Estado, f: FormData): Promise<Estado> {
+  return estado(await reabrirTourDoUsuario(await acesso(), texto(f, "id")), "acoes.tourReaberto");
 }
 
 export async function definirAdministradorAcao(_: Estado, f: FormData): Promise<Estado> {
