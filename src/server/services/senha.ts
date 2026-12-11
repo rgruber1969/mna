@@ -4,7 +4,7 @@ import { and, eq, gt, like } from "drizzle-orm";
 import { tradutor } from "@/i18n/servidor";
 import { areaPermitida, auth, SENHA_TAMANHO_MINIMO } from "@/server/auth/auth";
 import { banco } from "@/server/db/cliente";
-import { usuario, verificacao } from "@/server/db/esquema";
+import { conta, usuario, verificacao } from "@/server/db/esquema";
 import { enviarEmail } from "@/server/email/enviar";
 import { montarEmail } from "@/server/email/modelo";
 import { protocolo, resolverArea } from "@/server/enderecos";
@@ -75,6 +75,16 @@ export async function pedirRedefinicaoDeSenha(email: string, headers: Headers): 
   return { ok: true };
 }
 
+/** A senha nova é igual à atual? (Só a atual: o histórico de senhas não é guardado.) */
+async function igualASenhaAtual(usuarioId: string, senha: string): Promise<boolean> {
+  const [c] = await banco()
+    .select({ hash: conta.password })
+    .from(conta)
+    .where(and(eq(conta.userId, usuarioId), eq(conta.providerId, "credential")));
+  if (!c?.hash) return false;
+  return (await contexto()).password.verify({ hash: c.hash, password: senha });
+}
+
 /** Grava a senha nova. O link vale só no endereço em que foi pedido. */
 export async function redefinirSenha(
   token: string,
@@ -89,6 +99,7 @@ export async function redefinirSenha(
   const v = await ctx.internalAdapter.findVerificationValue(`${PREFIXO}${token}`);
   if (!v || v.expiresAt < new Date()) return invalido;
   if (!(await areaPermitida(headers.get("host"), v.value))) return invalido;
+  if (await igualASenhaAtual(v.value, dados.senha)) return { erro: "acesso.erros.senhaIgualAtual" };
   try {
     await auth.api.resetPassword({ body: { newPassword: dados.senha, token }, headers });
   } catch {

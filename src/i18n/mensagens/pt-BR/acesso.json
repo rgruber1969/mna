@@ -161,6 +161,7 @@
       "passkeyNaoReconhecida": "Passkey não reconhecida ou sem acesso a este endereço.",
       "conviteInvalido": "Convite inválido, expirado ou já utilizado. Peça um novo ao administrador.",
       "senhaCurta": "A senha precisa ter pelo menos {minimo} caracteres.",
+      "senhaIgualAtual": "A senha nova precisa ser diferente da atual.",
       "senhasNaoConferem": "As senhas não conferem.",
       "informeNome": "Informe o nome.",
       "emailInvalido": "E-mail inválido.",
@@ -182,6 +183,23 @@
         "google": "Aceitar com Google",
         "microsoft": "Aceitar com Microsoft"
       }
+    },
+    "politicaDeSenhas": {
+      "titulo": "Política de senhas",
+      "texto": "Vale para todos os escritórios e para este console.\n\nO que é exigido:\n• Pelo menos 12 caracteres (no máximo 128), de qualquer tipo, inclusive espaço.\n• Nenhuma regra de composição: não se exige maiúscula, minúscula, número nem símbolo.\n• No \"Esqueci minha senha\", a senha nova precisa ser diferente da atual.\n• Sem troca periódica obrigatória: a senha só precisa mudar se houver suspeita de vazamento.\n\nPor que não exigir maiúscula, número e símbolo: as normas seguidas pelo sistema (NIST 800-63B e o checklist de segurança ASVS, item V6.2.5, nível 1) proíbem essas regras. Com elas, as pessoas criam senhas previsíveis, como \"Senha@2026\", que cumprem as quatro exigências e estão entre as primeiras que um atacante tenta. O que protege de verdade é o tamanho: uma frase de 4 ou mais palavras é muito mais difícil de adivinhar e mais fácil de lembrar.\n\nO que ajuda quem cria a senha: ao digitar, um medidor com barrinhas mostra a força (muito curta, fraca, razoável, boa, forte), com dicas. O medidor só orienta; não recusa senha que cumpra a regra.\n\nProteções além da senha:\n• Limite de tentativas: 5 senhas erradas em 15 minutos bloqueiam a entrada daquela conta a partir daquele endereço; libera sozinho, ou na hora com \"Esqueci minha senha\".\n• Dois fatores (passkey ou aplicativo autenticador): sempre para administradores e para este console; para os demais, conforme a regra de cada escritório.\n• Trocar a senha encerra as sessões abertas e envia um aviso por e-mail."
+    },
+    "forcaDaSenha": {
+      "vazia": "Força da senha: digite para ver.",
+      "niveis": {
+        "curta": "Muito curta: faltam caracteres para chegar a {minimo}.",
+        "fraca": "Força: fraca. Fácil de adivinhar; acrescente palavras.",
+        "razoavel": "Força: razoável.",
+        "boa": "Força: boa.",
+        "forte": "Força: forte."
+      },
+      "dicaTamanho": "Pelo menos {minimo} caracteres; vale qualquer caractere, inclusive espaço.",
+      "dicaFrase": "Uma frase de 4 ou mais palavras é forte e fácil de lembrar.",
+      "dicaEvitar": "Evite nomes, datas, sequências (123456, abcdef) e senhas que você usa em outros sites."
     },
     "senha": {
       "esqueci": "Esqueci minha senha",

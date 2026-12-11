@@ -15,6 +15,7 @@ import {
   type Estado,
 } from "@/app/acoes/acesso";
 import { Aviso, Botao, Campo } from "@/components/ui/basicos";
+import { CampoDeSenhaNova } from "./campo-de-senha-nova";
 
 /** Navega no navegador para o destino devolvido pela ação (passa pelo proxy). */
 function seguirDestino(r: Estado) {
@@ -163,14 +164,7 @@ export function FormRedefinirSenha({ token }: { token: string }) {
     <form action={acao}>
       {estado?.erro && <Aviso>{estado.erro}</Aviso>}
       <input type="hidden" name="token" value={token} />
-      <Campo
-        rotulo={t("nova")}
-        name="senha"
-        type="password"
-        autoComplete="new-password"
-        minLength={12}
-        required
-      />
+      <CampoDeSenhaNova rotulo={t("nova")} name="senha" required />
       <Campo
         rotulo={t("repita")}
         name="confirmacao"

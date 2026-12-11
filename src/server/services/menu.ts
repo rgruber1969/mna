@@ -20,6 +20,8 @@ export type ItemDoMenu = {
   icone: string;
   /** Outros endereços que marcam o item como atual (ex.: as abas de "Usuários e acesso"). */
   tambem?: string[];
+  /** Texto próprio (`menu.itens.<rotulo>`) quando difere do id (ex.: "Auditoria" para quem só audita). */
+  rotulo?: string;
 };
 export type GrupoDoMenu = { chave: string; itens: ItemDoMenu[] };
 export type Menu = { grupos: GrupoDoMenu[]; favoritos: string[]; recolhido: boolean };
@@ -30,6 +32,9 @@ type Definicao = ItemDoMenu & {
   ouAdministrador?: boolean;
   /** Endereço para quem não é administrador (só vê parte das abas). */
   hrefSemAdministrador?: string;
+  /** Texto e ícone para quem não é administrador (o id, e com ele os favoritos, não muda). */
+  rotuloSemAdministrador?: string;
+  iconeSemAdministrador?: string;
   /** Funcionalidade simulada ou ainda não real: o item some quando ela está desligada. */
   funcionalidade?: Funcionalidade;
 };
@@ -70,6 +75,8 @@ const GRUPOS: { chave: string; itens: Definicao[] }[] = [
         recurso: "auditoria",
         ouAdministrador: true,
         hrefSemAdministrador: "/auditoria",
+        rotuloSemAdministrador: "auditoria",
+        iconeSemAdministrador: "historico",
       },
       {
         id: "configuracoes",
@@ -108,12 +115,26 @@ export async function menuDoUsuario(acesso: Acesso | null): Promise<Menu> {
     const vis = await Promise.all(g.itens.map((i) => visivel(a, i)));
     const itens = g.itens
       .filter((_, n) => vis[n])
-      .map(({ id, href, icone, tambem, hrefSemAdministrador }) => ({
-        id,
-        href: !a.administrador && hrefSemAdministrador ? hrefSemAdministrador : href,
-        icone,
-        ...(tambem ? { tambem } : {}),
-      }));
+      .map(
+        ({
+          id,
+          href,
+          icone,
+          tambem,
+          hrefSemAdministrador,
+          rotuloSemAdministrador,
+          iconeSemAdministrador,
+        }) => {
+          const so = !a.administrador; // quem não administra só vê a aba Auditoria
+          return {
+            id,
+            href: so && hrefSemAdministrador ? hrefSemAdministrador : href,
+            icone: so && iconeSemAdministrador ? iconeSemAdministrador : icone,
+            ...(so && rotuloSemAdministrador ? { rotulo: rotuloSemAdministrador } : {}),
+            ...(tambem ? { tambem } : {}),
+          };
+        },
+      );
     if (itens.length) grupos.push({ chave: g.chave, itens });
   }
   const p = await preferencias(a);

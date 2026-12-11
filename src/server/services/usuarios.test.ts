@@ -15,6 +15,8 @@ import {
   convidarUsuario,
   definirExigenciaDeTodos,
   listarUsuarios,
+  obterUsuario,
+  reabrirTourDoUsuario,
   REDEFINICAO_PELA_PLATAFORMA,
   redefinirDoisFatoresDoUsuario,
   removerAutenticadorDoUsuario,
@@ -188,6 +190,29 @@ describe("exigência de 2FA (regras somadas)", () => {
     expect(await exige()).toMatchObject({ [comum]: true });
     await definirExigenciaDeTodos(acessoAdmin(admin), false);
     expect(await exige()).toMatchObject({ [marcado]: true, [comum]: false });
+  });
+});
+
+describe("tour guiado reaberto pelo administrador", () => {
+  it("apaga concluído ou pulado, registra na auditoria e recusa quem não administra", async () => {
+    const bia = await criarConta("tour-bia");
+    await vincular(bia, "A");
+    await dono.query(`update vinculo_tenant set tour = 'pulado', tour_em = now() where usuario_id = $1`, [
+      bia,
+    ]);
+    expect((await obterUsuario(acessoAdmin(admin), bia))?.tour).toBe("pulado");
+    await expect(
+      reabrirTourDoUsuario({ ...acessoAdmin(bia), administrador: false }, admin),
+    ).rejects.toThrow();
+    expect(await reabrirTourDoUsuario(acessoAdmin(admin), bia)).toEqual({ ok: true });
+    const depois = await obterUsuario(acessoAdmin(admin), bia);
+    expect(depois?.tour).toBeNull();
+    expect(depois?.tourEm).toBeNull();
+    expect(
+      await contar(`select count(*) n from evento_auditoria where tipo = 'tour.reaberto' and alvo_id = $1`, [
+        bia,
+      ]),
+    ).toBe(1);
   });
 });
 

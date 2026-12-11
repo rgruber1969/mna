@@ -7,6 +7,7 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import {
   alcadaLiberacaoAcao,
+  reabrirTourAcao,
   definirAdministradorAcao,
   exigirDoUsuarioAcao,
   redefinirDoisFatoresAcao,
@@ -99,6 +100,21 @@ async function Detalhe({ id }: { id: Promise<string> }) {
               />
             )}
           </div>
+
+          <h2 className="text-text mb-2 text-sm font-semibold">{d("tour.titulo")}</h2>
+          <p className="text-muted mb-2 text-sm">
+            {u.tour && u.tourEm
+              ? d(u.tour === "pulado" ? "tour.pulado" : "tour.concluido", {
+                  data: formatar.dateTime(u.tourEm, { dateStyle: "short" }),
+                })
+              : d("tour.pendente")}
+          </p>
+          {u.tour && (
+            <div className="mb-6">
+              <BotaoDeAcao acao={reabrirTourAcao} campos={campos} rotulo={d("tour.reabrir")} />
+            </div>
+          )}
+          {!u.tour && <div className="mb-6" />}
 
           <h2 className="text-text mb-2 text-sm font-semibold">{d("doisFatores")}</h2>
           <p className="text-muted mb-2 text-sm">{d("situacao", { situacao })}</p>

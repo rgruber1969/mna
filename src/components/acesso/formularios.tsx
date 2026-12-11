@@ -15,6 +15,7 @@ import {
   type Estado,
 } from "@/app/acoes/acesso";
 import { Ajuda, Aviso, Botao, Campo } from "@/components/ui/basicos";
+import { CampoDeSenhaNova } from "./campo-de-senha-nova";
 
 /**
  * useActionState que, se a ação devolver um destino, navega no navegador
@@ -132,14 +133,7 @@ export function FormConvite({
       ) : (
         <>
           <Campo rotulo={t("nome")} name="nome" defaultValue={nome} autoComplete="name" required />
-          <Campo
-            rotulo={t("criarSenha")}
-            name="senha"
-            type="password"
-            autoComplete="new-password"
-            minLength={12}
-            required
-          />
+          <CampoDeSenhaNova rotulo={t("criarSenha")} name="senha" required />
           <Campo
             rotulo={t("repitaSenha")}
             name="confirmacao"

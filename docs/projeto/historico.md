@@ -2,6 +2,13 @@
 
 Esta lista mostra as funcionalidades entregues no sistema, da mais nova para a mais antiga. Ela é atualizada a cada entrega.
 
+## 2026-12-11
+
+- [Acesso] Ao criar senha, um medidor com barrinhas mostra a força e dá dicas; no "Esqueci minha senha", a senha nova precisa ser diferente da atual.
+- [Acesso] O administrador pode fazer o tour guiado abrir de novo no próximo acesso de uma pessoa (tela do usuário).
+- [Acesso] Quem só acompanha a auditoria vê o item "Auditoria" no menu, no lugar de "Usuários e acesso".
+- [Console] A tela de segurança do console explica a política de senhas.
+
 ## 2026-12-09
 
 - [Console] A página de documentação do console ganhou a aba "Contas da produção v0", com as escolhas e o passo a passo de cada conta aberta para publicar o sistema.

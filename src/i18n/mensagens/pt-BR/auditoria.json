@@ -172,6 +172,7 @@
       "tour_concluido": "Tour guiado concluído",
       "tour_pulado": "Tour guiado pulado",
       "tour_reiniciado": "Tour guiado visto de novo",
+      "tour_reaberto": "Tour guiado reaberto pelo administrador",
       "documento_ocr_cita_clientes": "Imagem ou PDF escaneado cita clientes da anonimização (detectado pela leitura de texto; nada foi trocado)",
       "documento_anonimizacao_recusada": "Documento liberado sem trocar os nomes de clientes",
       "documento_original_baixado": "Original de documento anonimizado baixado",
