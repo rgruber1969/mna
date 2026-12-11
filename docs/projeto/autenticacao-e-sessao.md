@@ -85,7 +85,9 @@ O endereço de retorno é sempre
 tenant (os provedores não aceitam curinga). Exemplos:
 
 * Local: `http://exemplo.localhost:3000/api/auth/callback/google` (e
-  `.../callback/microsoft`).
+  `.../callback/microsoft`). O Google **recusa** esse endereço (exige
+  domínio público, e `http` só vale para `localhost` puro): testar o login
+  com Google num ambiente publicado com HTTPS.
 * Demonstração: `https://bt.mna.rgruber.com.br/api/auth/callback/google`.
 
 Ao criar um tenant novo, acrescente os endereços dele nos dois provedores.
