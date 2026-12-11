@@ -77,6 +77,8 @@ export function TourGuiado({ inicial }: { inicial?: DadosDoTour }) {
   const [estado, setEstado] = useState<Estado | null>(null);
   const [caixa, setCaixa] = useState<DOMRect | null>(null);
   const [altura, setAltura] = useState(200);
+  // Largura real: "w-80" segue o tamanho de fonte do navegador (fonte maior, balão mais largo).
+  const [largura, setLargura] = useState(LARGURA);
   /** Área visível da tela (no celular, a página pode ser mais larga que ela). */
   const [tela, setTela] = useState({ x: 0, y: 0, w: 1024, h: 768 });
   const [, iniciar] = useTransition();
@@ -214,7 +216,10 @@ export function TourGuiado({ inicial }: { inicial?: DadosDoTour }) {
 
   const localizado = caixa !== null;
   useLayoutEffect(() => {
-    if (balao.current) setAltura(balao.current.offsetHeight);
+    if (balao.current) {
+      setAltura(balao.current.offsetHeight);
+      setLargura(balao.current.offsetWidth);
+    }
   }, [passo, localizado, celular]);
 
   useEffect(() => {
@@ -281,7 +286,7 @@ export function TourGuiado({ inicial }: { inicial?: DadosDoTour }) {
     } else {
       const abaixo = caixaComFolga.top + caixaComFolga.height + 16;
       const top = abaixo + altura > vh - 8 ? Math.max(8, caixaComFolga.top - 16 - altura) : abaixo;
-      posicao = { left: Math.min(Math.max(8, caixaComFolga.left + 16), vw - LARGURA - 8), top };
+      posicao = { left: Math.min(Math.max(8, caixaComFolga.left + 16), vw - largura - 8), top };
     }
   }
 
