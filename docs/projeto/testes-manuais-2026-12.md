@@ -17,6 +17,7 @@ Saíram desta versão, já aprovados: telas e textos, prévia de e-mail, a maior
 - [ ] **Google e Microsoft** (adiado para o ambiente publicado com HTTPS, v0 ou demonstração, decidido em 2026-12-11: o Google recusa `http://exemplo.localhost`; o endereço de retorno passa a ser o `https://<slug>.<domínio>/api/auth/callback/<provedor>` do ambiente): entrar com as credenciais reais. Antes, uma vez só (gratuito; passo a passo completo em `autenticacao-e-sessao.md`, "Passo a passo: criar os aplicativos"):
   - [ ] **Google** (console.cloud.google.com): projeto; tela de consentimento tipo **Externo**, escopos básicos, publicada ("Em produção"); credencial "ID do cliente OAuth" tipo **Aplicativo da Web** com o endereço de retorno `http://exemplo.localhost:3000/api/auth/callback/google` (e o de cada escritório); copiar para `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET`;
   - [ ] **Microsoft** (entra.microsoft.com): "Registros de aplicativo → Novo registro", contas de qualquer diretório e pessoais, plataforma **Web** com `http://exemplo.localhost:3000/api/auth/callback/microsoft`; copiar o ID do aplicativo para `MICROSOFT_CLIENT_ID`, criar um segredo e copiar o **Valor** para `MICROSOFT_CLIENT_SECRET` (anotar o vencimento); `MICROSOFT_TENANT_ID` vazio;
+  - [ ] "Confirme que é você" com quem entra só com Google ou Microsoft, sem senha nem 2FA: recebe a orientação de cadastrar passkey ou autenticador;
   - [ ] pôr as variáveis no `.env` (local) ou na Vercel (demonstração) e reiniciar (`pnpm dev:reiniciar`).
 - [x] **Senha errada** (testado em 2026-12-11 no tenant exemplo; a parte "de outro endereço" foi para a seção 9, testes no celular): na 6ª tentativa errada em 15 minutos aparece "Muitas tentativas seguidas. Aguarde alguns minutos", mesmo com a senha certa; de outro endereço (ex.: celular no 4G) a conta entra. Junto do aviso aparece "Libera sozinho em até cerca de 15 minutos, sem administrador" com o "?"; "Esqueci minha senha" no mesmo computador ou celular, com a senha nova, entra na hora, sem esperar (antes não pulava a espera). Passkey, Google, Microsoft e o link por e-mail nunca passam por esse bloqueio: com a senha bloqueada, entram normalmente.
 - [x] **Tour guiado** (testado em 2026-12-11; balão cortado com fonte maior corrigido; o administrador reabre o tour na ficha do usuário): com um usuário que nunca entrou (ou do outro lado), o tour abre sozinho no painel: 7 passos no lado vendedor (painel, menu, Negócios, Documentos de um negócio, mensagens, busca, conta) e 6 no comprador; Voltar, Próximo e Pular tour; teclado (Enter ou →, ←, Esc); clicar fora não fecha. Concluído ou pulado, não volta a abrir; "Ver o tour de novo" em Minha conta (com a data do último) e o "?" da barra superior recomeçam do passo 1. (No celular: seção 9.) A auditoria mostra concluído, pulado e visto de novo.
@@ -36,11 +37,10 @@ Saíram desta versão, já aprovados: telas e textos, prévia de e-mail, a maior
   - [x] **Usuários e acesso → Usuários**: coluna "Termos" com "Aceito em (data e hora)" (passando o mouse: IP e navegador) ou "Pendente"; sem a variável, "Não exigido";
   - [x] **console** → escritório → "Usuários e aceite dos termos": lista com data e hora, IP e navegador; o "?" explica as regras;
   - [x] **auditoria**: "Termos de uso aceitos" (com versão e código do texto, sem IP).
-- [ ] **"Confirme que é você":**
-  - [ ] aparece ao excluir, baixar ZIP, ver dados sensíveis, salvar permissões, excluir perfil e atender titular;
-  - [ ] aceita passkey, código do autenticador ou senha;
-  - [ ] não pede de novo pelo prazo de **Configurações → Prazos** (1 a 15 minutos; padrão 5), que aparece no diálogo;
-  - [ ] quem entra só com Google ou Microsoft, sem senha nem 2FA, recebe a orientação de cadastrar passkey ou autenticador.
+- [x] **"Confirme que é você"** (testado em 2026-12-11; o caso de quem entra só com Google ou Microsoft foi para o item "Google e Microsoft"):
+  - [x] aparece ao excluir, baixar ZIP, ver dados sensíveis, salvar permissões, excluir perfil e atender titular;
+  - [x] aceita passkey, código do autenticador ou senha;
+  - [x] não pede de novo pelo prazo de **Configurações → Prazos** (1 a 15 minutos; padrão 5), que aparece no diálogo;
 
 ## 2. Templates
 
