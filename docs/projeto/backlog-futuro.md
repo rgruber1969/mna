@@ -63,6 +63,12 @@ Esforço estimado na escala do `escopo-v1.md`: **P** (pequeno), **M**
 
 ### Esforço P
 
+- [ ] [Segurança] **Recusar senhas comuns e vazadas** (ASVS V6.2.4, nível
+      1, e V6.2.12, nível 2; deixado para a versão cliente em 2026-12-11).
+      Decisão de arquitetura antes: lista local de senhas comuns ou consulta
+      a um serviço externo de senhas vazadas (só o começo do resumo da
+      senha sai, nunca a senha), com prós e contras. Vale no aceite de
+      convite e no "Esqueci minha senha"; o medidor de força já existe.
 - [ ] [Qualidade] Teste que confere se as chaves de erro devolvidas pelos
       serviços (`erro: "..."`) existem no arquivo de mensagens (em
       07/12 achamos `negocios.erros.fechado`, que não existia).
@@ -151,6 +157,14 @@ Esforço estimado na escala do `escopo-v1.md`: **P** (pequeno), **M**
 
 ## 2. Versão futura
 
+- [ ] [Acesso] **Tour guiado para tenant do lado comprador** (buy side;
+      pedido de 2026-12-11). Hoje o lado do tour é deduzido das
+      participações nos negócios, e quem não participa de nenhum (inclusive
+      o administrador) vê o tour do lado vendedor. O lado só escolhe os
+      textos do tour, sem dar acesso algum. Quando houver tenant comprador
+      (valuation e busca de empresas para adquirir), o tenant passa a ter
+      um lado padrão e o tour usa esse lado para quem ainda não participa
+      de negócio.
 - [ ] [IA, ADR-0031] **IA externa, etapa 2 (IA completa), inclusive as
       perguntas sobre o conteúdo dos documentos** (Esforço G). Exemplo:
       "Quais contratos deste negócio têm cláusula de não concorrência e por
