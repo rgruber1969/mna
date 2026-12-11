@@ -22,13 +22,13 @@ Saíram desta versão, já aprovados: telas e textos, prévia de e-mail, a maior
 - [x] **Tour guiado** (testado em 2026-12-11; balão cortado com fonte maior corrigido; o administrador reabre o tour na ficha do usuário): com um usuário que nunca entrou (ou do outro lado), o tour abre sozinho no painel: 7 passos no lado vendedor (painel, menu, Negócios, Documentos de um negócio, mensagens, busca, conta) e 6 no comprador; Voltar, Próximo e Pular tour; teclado (Enter ou →, ←, Esc); clicar fora não fecha. Concluído ou pulado, não volta a abrir; "Ver o tour de novo" em Minha conta (com a data do último) e o "?" da barra superior recomeçam do passo 1. (No celular: seção 9.) A auditoria mostra concluído, pulado e visto de novo.
 - [x] **Senha nova** (testado em 2026-12-11): ao criar senha, medidor com barrinhas e dicas; no "Esqueci minha senha", a mesma senha atual é recusada ("A senha nova precisa ser diferente da atual").
 - [x] **Rede do escritório (lista de IPs, ADR-0033)** (testado em 2026-12-11): administrador em **Configurações → Rede do escritório**:
-  - [ ] a tela mostra "Seu endereço agora" (no computador local, `::1` ou `127.0.0.1`), os perfis marcados e o "?" com as regras; "Incluir meu endereço atual" preenche a linha; endereço inválido (ex.: "escritorio" ou `0.0.0.0/0`) é recusado com a mensagem;
-  - [ ] em **Usuários e acesso → Perfis → (perfil de um usuário fictício)**, cartão "Rede do escritório" → "Só entra pela rede do escritório" (pede "Confirme que é você");
-  - [ ] com a lista só com um endereço que não é o seu (ex.: `203.0.113.10`), o usuário fictício desse perfil vê "Acesso só pela rede do escritório" com o endereço dele e o botão "Sair"; a chave de API dele também deixa de funcionar; com o endereço dele na lista, entra normalmente;
-  - [ ] usuário de outro perfil (não marcado) entra normalmente;
-  - [ ] marcar um perfil que você mesmo tem, ou salvar uma lista sem o seu endereço tendo perfil marcado, é recusado ("Assim você ficaria de fora");
-  - [ ] **console** → escritório → "Lista de IPs do escritório" mostra a quantidade e "Limpar a lista de IPs" libera todos;
-  - [ ] na auditoria: lista alterada (só a quantidade), perfil marcado, bloqueio fora da rede (uma vez por hora, sem o endereço) e lista limpa pela plataforma.
+  - [x] a tela mostra "Seu endereço agora" (no computador local, `::1` ou `127.0.0.1`), os perfis marcados e o "?" com as regras; "Incluir meu endereço atual" preenche a linha; endereço inválido (ex.: "escritorio" ou `0.0.0.0/0`) é recusado com a mensagem;
+  - [x] em **Usuários e acesso → Perfis → (perfil de um usuário fictício)**, cartão "Rede do escritório" → "Só entra pela rede do escritório" (pede "Confirme que é você");
+  - [x] com a lista só com um endereço que não é o seu (ex.: `203.0.113.10`), o usuário fictício desse perfil vê "Acesso só pela rede do escritório" com o endereço dele e o botão "Sair"; a chave de API dele também deixa de funcionar; com o endereço dele na lista, entra normalmente;
+  - [x] usuário de outro perfil (não marcado) entra normalmente;
+  - [x] marcar um perfil que você mesmo tem, ou salvar uma lista sem o seu endereço tendo perfil marcado, é recusado ("Assim você ficaria de fora");
+  - [x] **console** → escritório → "Lista de IPs do escritório" mostra a quantidade e "Limpar a lista de IPs" libera todos;
+  - [x] na auditoria: lista alterada (só a quantidade), perfil marcado, bloqueio fora da rede (uma vez por hora, sem o endereço) e lista limpa pela plataforma.
 - [ ] **Aceite dos termos de uso** (desligado na v0; para testar, `TERMOS_DE_USO=exigir` no `.env` e `pnpm dev:reiniciar`):
   - [ ] usuário que ainda não aceitou: depois de entrar (e do 2FA, se exigido) vê "Termos de uso" com o texto inteiro, a versão e o nome do escritório; "Aceitar e continuar" só libera com "Li e aceito" marcado; "Sair" funciona;
   - [ ] antes de aceitar, nenhuma tela do escritório abre (qualquer endereço mostra os termos) e o MCP do usuário não responde;
