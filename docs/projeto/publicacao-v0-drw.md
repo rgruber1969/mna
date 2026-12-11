@@ -205,6 +205,33 @@ Preencher o `.env.producao` (modelo: `.env.example`):
 | Editor | `EDITOR_DOCX_URL=https://editor.mna.rgruber.com.br`, `EDITOR_DOCX_SEGREDO` novo (`EDITOR_DOCX_APLICACAO` e `EDITOR_DOCX_URL_INTERNA` já vêm do compose; não precisam estar aqui) |
 | IA | `ANTHROPIC_API_KEY`, `IA_LIMITE_DIARIO` (teto de gasto) |
 
+#### Conferência final do `.env.producao` (antes da primeira subida)
+
+Lista que cresce durante os testes: cada variável que for mudada no `.env`
+local para testar, ou que tiver um cuidado próprio, entra aqui. Conferir
+linha a linha antes do passo 8.
+
+- [ ] `TERMOS_DE_USO=` **vazio** (aceite dos termos desligado na v0). No
+      computador local ficou `TERMOS_DE_USO=exigir` em 2026-12-11 para os
+      testes; não copiar o `.env` local.
+- [ ] `DEV_ENTRAR_SO_COM_EMAIL=nao` e `DEV_EMAIL_PADRAO=` vazio (a entrada
+      só com e-mail nunca na produção).
+- [ ] `API_DOCS_ENABLED=false`.
+- [ ] `APP_PROTOCOLO=https` e `APP_DOMINIO=mna.rgruber.com.br`.
+- [ ] Endereços do banco com `?sslmode=verify-full`, sem
+      `&channel_binding=require`; usuário `mna_app_login` (nunca o dono
+      `mnadb_owner`).
+- [ ] Segredos **novos**, nunca os do computador local: `BETTER_AUTH_SECRET`,
+      `EDITOR_DOCX_SEGREDO` e `CRIPTO_CHAVE_INDICE` (32 bytes em base64url,
+      gerados pelo comando do PowerShell; o `pnpm cripto:gerar-chaves`
+      grava no `.env` local). A `CRIPTO_CHAVE_INDICE` nunca muda depois
+      que houver dados.
+- [ ] `CRIPTO_COFRE=kms` e `CRIPTO_CHAVE_MESTRA=` vazia.
+- [ ] `INNGEST_DEV=`, `INNGEST_BASE_URL=` e `INNGEST_SERVE_ORIGIN=` vazios.
+- [ ] `S3_ENDPOINT=` vazio e `S3_FORCE_PATH_STYLE=false`.
+- [ ] `FUNCIONALIDADES=` conferida (o que fica ligado na v0).
+- [ ] Nenhuma linha de teste esquecida (comparar com o `.env.example`).
+
 ### Passo 8. Subir
 
 ```bash
