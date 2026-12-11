@@ -100,6 +100,11 @@ Ao criar um tenant novo, acrescente os endereços dele nos dois provedores.
    Escopos: só os básicos (`openid`, `email`, `profile`), que não
    exigem verificação do Google. Publique o aplicativo ("Em produção"); em
    "Teste", só os e-mails cadastrados como testadores conseguem entrar.
+   Para publicar, o Google exige os endereços públicos da **página
+   inicial** e da **política de privacidade** (Branding › Domínio do app);
+   enquanto o sistema não tiver essas páginas, use o modo "Teste" e
+   cadastre em "Público-alvo › Usuários de teste" as contas Google que vão
+   testar (até 100).
 3. Em "Credenciais › Criar credenciais › ID do cliente OAuth": tipo
    **Aplicativo da Web**. Em "URIs de redirecionamento autorizados",
    acrescente o endereço de retorno de cada tenant (e o local, para
