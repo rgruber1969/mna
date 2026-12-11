@@ -119,6 +119,12 @@ Ao criar um tenant novo, acrescente os endereços dele nos dois provedores.
 
 1. Entre com uma conta Microsoft (uma conta gratuita do Azure serve) e abra
    "Microsoft Entra ID › Registros de aplicativo › Novo registro".
+   Conta Microsoft **pessoal** (mesmo com e-mail da empresa) não basta:
+   o portal tenta o diretório interno "Microsoft Services" e recusa
+   (AADSTS16000), também em `entra.microsoft.com/<id do diretório>`.
+   É preciso um diretório próprio: conta gratuita do Azure (pede cartão) ou
+   conta corporativa (Microsoft 365). Tentado em 2026-12-11; decidido
+   deixar para quando o login social for ligado.
 2. Nome (o nome do produto). Em "Tipos de conta com suporte", escolha
    **Contas em qualquer diretório organizacional e contas pessoais da
    Microsoft** (vale para qualquer escritório) ou, para restringir a uma
