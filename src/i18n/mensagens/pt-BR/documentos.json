@@ -14,6 +14,8 @@
     "versaoResumo": "v{n} · {data} · {autor}",
     "versaoN": "Versão {n}",
     "origemTemplate": "Gerado do template {nome}",
+    "seloRestrito": "Restrito a quem gerou",
+    "seloRestritoExplica": "Contém CPF: só quem gerou vê este arquivo, nem administradores, e a lista de quem vê não pode ser alterada.",
     "baixar": "Baixar",
     "novaVersao": "Nova versão",
     "excluir": "Excluir",

@@ -1,7 +1,7 @@
 {
   "ofertas": {
     "titulo": "Ofertas",
-    "ajuda": "Ofertas recebidas das compradoras, da conversa informal ao Term Sheet, LOI ou MOU.\n\n• Contraproposta: registre uma nova oferta escolhendo a anterior (vira a rodada seguinte).\n• Registrar uma oferta leva a compradora a \"Proposta recebida\" no funil, se ela ainda estava antes disso.\n• Quem vê é definido por quem registra (já com o próprio lado); a equipe de uma compradora nunca vê a oferta de outra.\n• Rateio: o preço é dividido entre as vendedoras pelos percentuais do negócio; uma oferta pode ter rateio próprio.\n• Comparação: só aparece para quem vê todas as ofertas do negócio. O valor presente traz as parcelas pela taxa informada; o earnout entra pelo valor estimado.",
+    "ajuda": "Ofertas recebidas das compradoras, da conversa informal ao Term Sheet, LOI ou MOU.\n\n• Contraproposta: registre uma nova oferta escolhendo a anterior (vira a rodada seguinte).\n• Registrar uma oferta leva a compradora a \"Proposta recebida\" no funil, se ela ainda estava antes disso.\n• Quem vê é definido por quem registra (já com o próprio lado); a equipe de uma compradora nunca vê a oferta de outra.\n• Rateio: o preço é dividido entre as vendedoras pelos percentuais do negócio; uma oferta pode ter rateio próprio.\n• Comparação: só aparece para quem vê todas as ofertas do negócio. O valor presente traz as parcelas pela taxa informada; o earnout entra pelo valor estimado.\n• Documento de oferta com CPF fica só no data room, restrito a quem gerou, e não aparece nos arquivos da oferta, que são abertos a todos que veem a oferta.",
     "nova": "Registrar oferta",
     "nenhuma": "Nenhuma oferta registrada.",
     "compradora": "Compradora",

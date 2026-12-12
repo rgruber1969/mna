@@ -458,6 +458,8 @@ export type VersaoNaTela = {
   podeRevisarAnonimizacao: boolean;
   /** Nome do template de origem, quando o arquivo foi gerado de um template (ADR-0027). */
   templateOrigem: string | null;
+  /** Gerada de template com CPF: só quem gerou vê (ADR-0007, adendo de 2026-12-12). */
+  acessoRestrito: boolean;
   /**
    * Liberação ao lado comprador (dupla checagem): só o lado vendedor e administradores veem;
    * null para o lado comprador e quando não há nada a aprovar.
@@ -650,6 +652,7 @@ async function dataRoomDoNegocioSemCache(acesso: Acesso | null, dealId: string):
         podeBaixar: v.situacao === "disponivel" && ctx.podeDoc(d.etapaId, "baixar"),
         anonimizada: v.anonimizada,
         templateOrigem: v.templateOrigemNome,
+        acessoRestrito: v.acessoRestrito,
         podeBaixarOriginal:
           v.anonimizada &&
           Boolean(v.chaveOriginal) &&

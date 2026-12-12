@@ -61,6 +61,7 @@ type Versao = {
   podeVerEmRevisao?: boolean;
   podeRevisarAnonimizacao: boolean;
   templateOrigem?: string | null;
+  acessoRestrito?: boolean;
   liberacao?: "pendente" | "aprovada" | "recusada" | null;
   podeDecidirLiberacao?: boolean;
 };
@@ -1082,6 +1083,14 @@ export function DataRoomDoNegocio({
                               {t("origemTemplate", { nome: ultima.templateOrigem })}
                             </span>
                           )}
+                          {ultima.acessoRestrito && (
+                            <span
+                              className="bg-warning-soft text-warning ml-2 rounded px-2 py-0.5 text-xs font-medium"
+                              title={t("seloRestritoExplica")}
+                            >
+                              {t("seloRestrito")}
+                            </span>
+                          )}
                         </span>
                       </td>
                       <td className={`${estiloTabela.td} text-muted text-xs`}>{d.categoria ?? "—"}</td>
@@ -1186,6 +1195,14 @@ export function DataRoomDoNegocio({
                                     {v.templateOrigem && (
                                       <span className="bg-primary-soft text-primary ml-2 rounded px-2 py-0.5 text-xs font-medium">
                                         {t("origemTemplate", { nome: v.templateOrigem })}
+                                      </span>
+                                    )}
+                                    {v.acessoRestrito && (
+                                      <span
+                                        className="bg-warning-soft text-warning ml-2 rounded px-2 py-0.5 text-xs font-medium"
+                                        title={t("seloRestritoExplica")}
+                                      >
+                                        {t("seloRestrito")}
                                       </span>
                                     )}
                                   </span>

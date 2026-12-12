@@ -36,6 +36,7 @@ type Arquivo = {
   comentario: string | null;
   enviadoPor: string | null;
   templateOrigem?: string | null;
+  restrito?: boolean;
   criadoEm: string;
 };
 
@@ -157,6 +158,14 @@ export function ArquivosDoContrato({
                   {x.templateOrigem && (
                     <span className="bg-primary-soft text-primary ml-2 rounded px-2 py-0.5 text-xs font-medium">
                       {td("origemTemplate", { nome: x.templateOrigem })}
+                    </span>
+                  )}
+                  {x.restrito && (
+                    <span
+                      className="bg-warning-soft text-warning ml-2 rounded px-2 py-0.5 text-xs font-medium"
+                      title={td("seloRestritoExplica")}
+                    >
+                      {td("seloRestrito")}
                     </span>
                   )}
                 </span>
