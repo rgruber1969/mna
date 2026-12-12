@@ -15,6 +15,7 @@ import {
   gerarLinkDeEnvio,
   lerEnvio,
   efetivarEnvio,
+  apagarArquivo,
   descartarEnvio,
 } from "@/server/arquivos/armazenamento";
 import { comTenant } from "@/server/db/cliente";
@@ -966,6 +967,34 @@ export async function concluirArquivoDoContrato(
       .where(eq(contratoArquivo.id, arquivoId)),
   );
   await auditar(a, "contrato.arquivo_enviado", "contrato", x.contratoId, { arquivoId, numero: x.numero });
+  return { ok: true };
+}
+
+/**
+ * Exclui uma versão do arquivo do contrato: quem pode excluir o contrato (permissão "excluir" do
+ * negócio ou, sem negócio, quem o criou e administradores) e vê o arquivo (o restrito, com CPF, só
+ * quem o gerou). Pede "Confirme que é você"; apaga o arquivo do armazenamento e fica na auditoria.
+ */
+export async function excluirArquivoDoContrato(acesso: Acesso | null, arquivoId: string): Promise<Resultado> {
+  const a = exigirTenant(acesso);
+  if (!uuidValido(arquivoId)) return { erro: "contratos.erros.naoEncontrado" };
+  const [x] = await comTenant(a.tenant.id, (tx) =>
+    tx.select().from(contratoArquivo).where(eq(contratoArquivo.id, arquivoId)),
+  );
+  if (!x || x.situacao === "enviando" || !arquivoLiberadoPara(a, x))
+    return { erro: "contratos.erros.naoEncontrado" };
+  const v = await linhaVisivel(a, x.contratoId);
+  if (!v) return { erro: "contratos.erros.naoEncontrado" };
+  if (!v.pode.excluir) return { erro: "erros.acessoNegado" };
+  const confirmacao = await exigirConfirmacaoRecente(a);
+  if (confirmacao) return confirmacao;
+  await apagarArquivo(x.chave).catch(() => null);
+  await comTenant(a.tenant.id, (tx) => tx.delete(contratoArquivo).where(eq(contratoArquivo.id, arquivoId)));
+  await auditar(a, "contrato.arquivo_excluido", "contrato", x.contratoId, {
+    arquivoId,
+    numero: x.numero,
+    ...(v.c.dealId ? { dealId: v.c.dealId } : {}),
+  });
   return { ok: true };
 }
 

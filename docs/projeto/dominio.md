@@ -728,7 +728,9 @@ Regras construídas (item 17, respostas C1–C3, 2026-11-22):
   compradora), como no data room. Negócio concluído ou encerrado: só
   consulta.
 * **Arquivos:** versões numeradas, com tipo real e antivírus conferidos;
-  download auditado.
+  download auditado. Excluir uma versão (desde 2026-12-12): quem pode
+  excluir o contrato e vê o arquivo (o restrito, com CPF, só quem o gerou),
+  com "Confirme que é você"; o arquivo é apagado e a exclusão é auditada.
 * **Financeiro (C3):** "Enviar ao financeiro" manda ao e-mail do financeiro
   de cada contratada (novo campo no cadastro da empresa) os dados para nota
   fiscal e cobrança: contratantes (razão social, CNPJ, endereço), condições

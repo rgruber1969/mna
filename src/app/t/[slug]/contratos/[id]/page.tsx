@@ -247,6 +247,7 @@ async function Painel({
                       podeEnviar={c.podeEditar}
                       templates={estaLigada("templatesDocx")}
                       podeBaixar={c.podeBaixar}
+                      podeExcluir={c.podeExcluir}
                     />
                   </PainelDeAba>
                 </Abas>

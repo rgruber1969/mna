@@ -10,6 +10,7 @@ import {
   contasDasEmpresas,
   criarContrato,
   editarContrato,
+  excluirArquivoDoContrato,
   excluirContrato,
   iniciarArquivoDoContrato,
   linkDoArquivoDoContrato,
@@ -53,6 +54,11 @@ export async function iniciarArquivoDoContratoAcao(
 
 export async function concluirArquivoDoContratoAcao(arquivoId: string): Promise<{ erro?: string }> {
   const r = await concluirArquivoDoContrato(await acesso(), arquivoId);
+  return "erro" in r ? { erro: await traduzirErro(r) } : {};
+}
+
+export async function excluirArquivoDoContratoAcao(arquivoId: string): Promise<{ erro?: string }> {
+  const r = await excluirArquivoDoContrato(await acesso(), arquivoId);
   return "erro" in r ? { erro: await traduzirErro(r) } : {};
 }
 

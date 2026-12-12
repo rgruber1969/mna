@@ -2888,6 +2888,29 @@ describe("templates de documentos (ADR-0027)", () => {
     } finally {
       await tirarEditar(true);
     }
+
+    // Excluir a versão: o restrito só quem gerou (os outros nem o acham), com "Confirme que é você".
+    const { excluirArquivoDoContrato } = await import("./contratos");
+    expect(await excluirArquivoDoContrato(adm, gerado.arquivoId)).toEqual({
+      erro: "contratos.erros.naoEncontrado",
+    });
+    vi.stubEnv("CONFIRMACAO_RECENTE_DESLIGADA", "nao");
+    try {
+      expect(await excluirArquivoDoContrato(g, gerado.arquivoId)).toEqual({
+        erro: "confirmacao.erros.necessaria",
+      });
+    } finally {
+      vi.stubEnv("CONFIRMACAO_RECENTE_DESLIGADA", "sim");
+    }
+    expect(await excluirArquivoDoContrato(g, gerado.arquivoId)).toEqual({ ok: true });
+    expect(await idsDe("gestor")).not.toContain(gerado.arquivoId);
+    const [{ n: excluidos }] = (
+      await dono.query(
+        `select count(*)::int as n from evento_auditoria where tenant_id = $1 and tipo = 'contrato.arquivo_excluido' and detalhes->>'arquivoId' = $2`,
+        [tenantId, gerado.arquivoId],
+      )
+    ).rows as { n: number }[];
+    expect(excluidos).toBe(1);
     await tp.excluirTemplate(g, criado.id);
   });
 

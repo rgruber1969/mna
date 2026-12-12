@@ -16,6 +16,7 @@ import {
   concluirArquivoDoContratoAcao,
   excluirContratoAcao,
   iniciarArquivoDoContratoAcao,
+  excluirArquivoDoContratoAcao,
   linkDoArquivoDoContratoAcao,
 } from "@/app/acoes/contratos";
 import { successFeeEstimado } from "@/config/success-fee";
@@ -56,12 +57,15 @@ export function ArquivosDoContrato({
   arquivos,
   podeEnviar,
   podeBaixar,
+  podeExcluir = false,
   templates = false,
 }: {
   contratoId: string;
   arquivos: Arquivo[];
   podeEnviar: boolean;
   podeBaixar: boolean;
+  /** Excluir uma versão (mesma permissão de excluir o contrato). */
+  podeExcluir?: boolean;
   /** Mostra "Gerar de template" (ADR-0027; funcionalidade ligada). */
   templates?: boolean;
 }) {
@@ -213,6 +217,21 @@ export function ArquivosDoContrato({
                       const r = await linkDoArquivoDoContratoAcao(x.id);
                       if (r.erro || !r.url) return setErro(r.erro ?? td("erros.download"));
                       window.location.assign(r.url);
+                    }}
+                  />
+                )}
+                {podeExcluir && x.situacao !== "enviando" && (
+                  <BotaoDeIcone
+                    tipo="excluir"
+                    rotulo={t("excluirArquivo")}
+                    onClick={async () => {
+                      if (!confirm(t("confirmarExcluirArquivo", { n: x.numero, nome: x.nomeArquivo })))
+                        return;
+                      setErro(null);
+                      const r = await comConfirmacao(() => excluirArquivoDoContratoAcao(x.id));
+                      if (r.erro) return setErro(r.erro);
+                      setOk(t("arquivoExcluido"));
+                      router.refresh();
                     }}
                   />
                 )}

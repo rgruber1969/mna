@@ -336,7 +336,7 @@ de serviços (`services/confirmacao-recente.ts`), então vale para todas as
 telas; o diálogo "Confirme que é você" só pergunta e repete a ação.
 
 * **Operações:** excluir negócio, versão de documento, valuation, empresa,
-  pessoa ou contrato; baixar em lote (ZIP do data room e exportação do
+  pessoa, contrato ou versão de arquivo do contrato; baixar em lote (ZIP do data room e exportação do
   negócio; o download de um documento só **não** pede); revelar dados
   sensíveis (CPF, RG, cônjuge, salário e conta bancária), inclusive gerar
   documento de template que preencha algum CPF (sem CPF preenchido, não pede;
