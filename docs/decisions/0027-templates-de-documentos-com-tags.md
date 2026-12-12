@@ -214,3 +214,12 @@ exceção, decidida no adendo de 2026-12-02 ao ADR-0007: o destino Contrato
 tem listas de representantes das partes com o campo `cpf`, preenchido só
 para quem pode ver dado sensível, auditado e com o documento gerado de
 acesso restrito. Em qualquer outro destino o CPF continua proibido.
+
+### Adendo de 2026-12-12: CPF trocado pela tag; nenhum CPF real em template
+
+Decidido no adendo de 2026-12-12 ao ADR-0007: a tag de CPF passa a valer nos
+destinos Contrato, Negócio e Oferta (não nos materiais para as compradoras);
+na revisão, todo CPF achado vem marcado para troca pela tag (ou para ser
+apagado), e salvar fica bloqueado enquanto houver CPF ou RG no texto. A
+geração segue as regras de antes: preenche só para quem vê dado sensível,
+com auditoria e arquivo de acesso restrito a quem gerou.

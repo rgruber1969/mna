@@ -181,3 +181,42 @@ gerado.
 legível; protegê-lo depois de baixado passa a ser responsabilidade de quem
 baixou. Ampliar o acesso do documento restrito a outras pessoas não existe
 na versão atual.
+
+### Adendo de 2026-12-12: CPF como tag nos destinos Contrato, Negócio e Oferta; nenhum CPF real guardado em template
+
+**Contexto.** No teste do cadastro de template (2026-12-12), o CPF achado no
+arquivo original era sempre "ignorado" pela revisão (regra 1 do adendo de
+2026-12-02): ninguém conseguia trocá-lo pela tag, e **os CPFs reais do
+documento de origem ficavam gravados dentro do template**, visíveis a todos
+que veem os templates.
+
+**Alternativas apresentadas ao responsável:**
+
+* (A) **Trocar o CPF pela tag na revisão (escolhida, ampliada pelo
+  responsável):** o CPF achado vira tag de CPF; o preenchimento continua com
+  as regras 2 a 5 do adendo de 2026-12-02.
+  * Prós: nenhum CPF real fica no modelo; o controle continua na geração.
+  * Contras: mais destinos com documento gerado contendo dado sensível.
+* (B) **Manter a regra e impedir salvar com CPF no texto:** descartada; nada
+  fica guardado, mas obriga a editar o Word fora do sistema.
+* (C) **Deixar como estava:** descartada; o CPF real fica no modelo.
+
+Detalhes escolhidos: (1) a tag de CPF vale nos destinos **Contrato, Negócio
+e Oferta**; os **materiais para as compradoras** (teaser, OnePager e e-book)
+continuam sem tag de CPF; (2) CPF esquecido: **sugere e bloqueia**.
+
+**Regras (substituem a regra 1 do adendo de 2026-12-02; as regras 2 a 5
+continuam e passam a valer nos três destinos):**
+
+1. Os catálogos de Contrato, Negócio e Oferta têm o campo `cpf` nas listas
+   de pessoas (representantes, sócios, signatários). Os destinos de
+   materiais recusam template com tag de CPF, como antes.
+2. Todo CPF achado no arquivo entra na revisão **marcado para troca**. Se a
+   revisão reconhece a pessoa (registro de base), propõe a tag dela; se não,
+   a pessoa escolhe a tag de CPF certa ou "apagar o CPF". Nos materiais só
+   existe "apagar o CPF".
+3. **Salvar fica bloqueado** enquanto houver CPF no texto do template: nenhum
+   CPF real é guardado em modelo, em nenhum destino. O mesmo vale para o RG
+   (só "apagar", porque RG nunca vira tag).
+4. O reconhecimento compara CPFs sem mostrar nem registrar o valor; só quem
+   pode ver dado sensível vê o CPF do cadastro.
