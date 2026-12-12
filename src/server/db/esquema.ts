@@ -103,6 +103,11 @@ export const tenant = pgTable("tenant", {
   iaContratoAssinado: boolean("ia_contrato_assinado").notNull().default(false),
   /** Leitura por IA no cadastro por documento (ADR-0030): o administrador liga, só com o contrato assinado. */
   iaLeituraCadastro: boolean("ia_leitura_cadastro").notNull().default(false),
+  /**
+   * Leitura da imagem do documento de identidade por IA (adendo de 2026-12-12 ao ADR-0030): chave
+   * própria, desligada por padrão; o administrador liga, só com o contrato assinado.
+   */
+  iaLeituraImagem: boolean("ia_leitura_imagem").notNull().default(false),
   /** Data room: horas depois do envio em que quem enviou ainda pode excluir a versão (padrão 24). */
   horasExclusaoVersao: integer("horas_exclusao_versao").notNull().default(24),
   /** Assinatura eletrônica (ADR-0024): plataforma, ambiente e token (criptografado com a chave do tenant). */
@@ -2631,7 +2636,9 @@ export const usoDaIa = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     tenantId: doTenant(),
     usuarioId: uuid("usuario_id").references(() => usuario.id, { onDelete: "set null" }),
-    funcionalidade: text("funcionalidade").$type<"assistente" | "onepager" | "leitura_cadastro">().notNull(),
+    funcionalidade: text("funcionalidade")
+      .$type<"assistente" | "onepager" | "leitura_cadastro" | "leitura_imagem">()
+      .notNull(),
     modelo: text("modelo").notNull(),
     chamadas: integer("chamadas").notNull().default(1),
     tokensEntrada: integer("tokens_entrada").notNull().default(0),

@@ -482,6 +482,8 @@ export type ConfiguracaoDaIa = {
   contratoAssinado: boolean;
   /** Leitura por IA no cadastro por documento ligada pelo administrador (ADR-0030). */
   leituraNoCadastro: boolean;
+  /** Leitura da imagem do documento de identidade por IA, chave própria (adendo de 2026-12-12 ao ADR-0030). */
+  leituraDeImagem: boolean;
 };
 
 export async function configuracaoDaIa(acesso: Acesso | null): Promise<ConfiguracaoDaIa> {
@@ -495,6 +497,7 @@ export async function configuracaoDaIa(acesso: Acesso | null): Promise<Configura
     limiteDiario: efetiva.limiteDiario,
     contratoAssinado: efetiva.contratoAssinado,
     leituraNoCadastro: efetiva.leituraNoCadastro,
+    leituraDeImagem: efetiva.leituraDeImagem,
     usadasHoje: await usosDeHoje(a),
   };
 }
@@ -525,6 +528,25 @@ export async function salvarLeituraPorIa(
   }
   await banco().update(tenant).set({ iaLeituraCadastro: ligada }).where(eq(tenant.id, a.tenant.id));
   await auditar(a, "tenant.ia_leitura_cadastro", "tenant", a.tenant.id, { ligada });
+  return { ok: true };
+}
+
+/**
+ * Liga ou desliga a leitura da imagem do documento de identidade por IA (adendo de 2026-12-12 ao
+ * ADR-0030, regra 2): chave própria, separada da leitura de texto. Só o administrador, e só com o
+ * contrato marcado como assinado no console. Auditado.
+ */
+export async function salvarLeituraDeImagemPorIa(
+  acesso: Acesso | null,
+  ligada: boolean,
+): Promise<{ ok: true } | ErroDeServico> {
+  const a = exigirAdministrador(acesso);
+  if (ligada) {
+    const efetiva = await configuracaoEfetivaDaIa(a.tenant.id);
+    if (!efetiva.contratoAssinado) return { erro: "leituraPorIa.erros.semContrato" };
+  }
+  await banco().update(tenant).set({ iaLeituraImagem: ligada }).where(eq(tenant.id, a.tenant.id));
+  await auditar(a, "tenant.ia_leitura_imagem", "tenant", a.tenant.id, { ligada });
   return { ok: true };
 }
 

@@ -33,6 +33,8 @@ export type ConfiguracaoEfetiva = {
   origemDoLimite: "tenant" | "console" | "ambiente";
   contratoAssinado: boolean;
   leituraNoCadastro: boolean;
+  /** Leitura da imagem do documento de identidade por IA (adendo de 2026-12-12 ao ADR-0030). */
+  leituraDeImagem: boolean;
 };
 
 /**
@@ -48,6 +50,7 @@ export async function configuracaoEfetivaDaIa(tenantId: string): Promise<Configu
         limite: tenant.iaLimiteDiario,
         contrato: tenant.iaContratoAssinado,
         leitura: tenant.iaLeituraCadastro,
+        imagem: tenant.iaLeituraImagem,
       })
       .from(tenant)
       .where(eq(tenant.id, tenantId)),
@@ -65,6 +68,7 @@ export async function configuracaoEfetivaDaIa(tenantId: string): Promise<Configu
     origemDoLimite: t?.limite ? "tenant" : p?.limite ? "console" : "ambiente",
     contratoAssinado: Boolean(t?.contrato),
     leituraNoCadastro: Boolean(t?.leitura),
+    leituraDeImagem: Boolean(t?.imagem),
   };
 }
 
@@ -75,7 +79,7 @@ export const limiteDiarioDaIa = async (tenantId: string) =>
 /** A chave do provedor está configurada no servidor (nunca é mostrada). */
 export const chaveDaIaConfigurada = () => Boolean(process.env.ANTHROPIC_API_KEY?.trim());
 
-export type FuncionalidadeDaIa = "assistente" | "onepager" | "leitura_cadastro";
+export type FuncionalidadeDaIa = "assistente" | "onepager" | "leitura_cadastro" | "leitura_imagem";
 
 /** Campos de `usage` devolvidos pela API (os de cache podem vir nulos). */
 export type UsoDaApi = {
@@ -237,7 +241,7 @@ export type ConsumoDoUsuario = {
   hoje: number;
   mes: number;
   /** Usos no mês por funcionalidade. */
-  porFuncionalidade: Record<"assistente" | "onepager" | "leitura_cadastro", number>;
+  porFuncionalidade: Record<FuncionalidadeDaIa, number>;
   tokensMes: number;
   /** Dólares; null se algum modelo usado não estiver na tabela de preços. */
   custoMes: number | null;
@@ -279,7 +283,7 @@ export async function consumoDaIaPorUsuario(acesso: Acesso | null): Promise<Cons
         nome: l.nome ?? "",
         hoje: 0,
         mes: 0,
-        porFuncionalidade: { assistente: 0, onepager: 0, leitura_cadastro: 0 },
+        porFuncionalidade: { assistente: 0, onepager: 0, leitura_cadastro: 0, leitura_imagem: 0 },
         tokensMes: 0,
         custoMes: 0,
       } satisfies ConsumoDoUsuario);

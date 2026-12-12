@@ -729,6 +729,13 @@
       "when": 1797106983877,
       "tag": "0103_documento_de_identidade_tipo",
       "breakpoints": true
+    },
+    {
+      "idx": 104,
+      "version": "7",
+      "when": 1797110158978,
+      "tag": "0104_ia_leitura_de_imagem",
+      "breakpoints": true
     }
   ]
 }

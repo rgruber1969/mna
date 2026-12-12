@@ -78,8 +78,13 @@ cada envio; nada da imagem nem da resposta em log; auditoria sem conteúdo.
   conferência humana de sempre.
 * **Registro:** cada leitura conta em `uso_da_ia` (funcionalidade
   `leitura_cadastro`) e gera o evento `documento.lido_por_ia` sem o texto
-  (formato, tipo de documento, páginas, tokens). As mudanças do console
-  (modelo, limite, contrato) geram `evento_plataforma`.
+  (formato, tipo de documento, páginas, tokens). A leitura da imagem conta em
+  `uso_da_ia` (funcionalidade `leitura_imagem`) e gera
+  `documento.imagem_lida_por_ia` sem conteúdo (tipo de arquivo, páginas,
+  tokens, resultado; quem e quando vêm do evento); ligar e desligar a chave
+  gera `tenant.ia_leitura_imagem`. As mudanças do console (modelo, limite,
+  contrato; desmarcar o contrato desliga as duas leituras) geram
+  `evento_plataforma`.
 
 ## Retenção e exclusão
 

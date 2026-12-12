@@ -12,6 +12,13 @@ import { indiceCego } from "./cripto/cripto";
 import { auditar, completarEmpresa, criarEmpresa, empresaParecidaSemCnpj } from "./empresas";
 import { lerTexto, normalizarNome, textoDoPdf } from "./leitor-de-documentos";
 import { combinarComLeituraDaIa, lerCadastroComIa } from "./leitura-por-ia";
+import {
+  lerImagemComIa,
+  PAGINAS_MAXIMAS_PARA_IA,
+  TIPOS_DE_IMAGEM_PARA_IA,
+  type LeituraDeImagem,
+  type TipoDeImagemParaIa,
+} from "./leitura-de-imagem-por-ia";
 import type { ChamadaDaIa } from "./assistente-ia";
 import { textoDoDocumento } from "./texto-de-documento";
 import {
@@ -110,6 +117,11 @@ export type Proposta = {
   pessoas: PessoaProposta[];
   /** Leitura por IA (ADR-0030): null = não pedida; "usada" = aplicada; senão ficou a leitura local. */
   leituraPorIa: null | "usada" | "falhou" | "limite";
+  /**
+   * Leitura da imagem do documento de identidade por IA (adendo de 2026-12-12 ao ADR-0030): null =
+   * não pedida; "usada" = proposta veio da IA; senão ficou a leitura local (OCR).
+   */
+  leituraDeImagemPorIa: null | "usada" | "falhou" | "limite";
 };
 
 const uuidOuNulo = z.uuid().nullable();
@@ -145,7 +157,7 @@ async function pessoasPorNome(a: AcessoTenant) {
 export async function proporCadastro(
   acesso: Acesso | null,
   arquivo: { nome: string; conteudo: Uint8Array },
-  opcoes: { comIa?: boolean; chamarIa?: ChamadaDaIa } = {},
+  opcoes: { comIa?: boolean; comImagemIa?: boolean; chamarIa?: ChamadaDaIa } = {},
 ): Promise<Proposta | ErroDeServico> {
   const a = await exigirPermissao(acesso, "empresas", "criar");
   if (arquivo.conteudo.length === 0) return { erro: "cadastros.porDocumento.erros.escolhaArquivo" };
@@ -156,6 +168,27 @@ export async function proporCadastro(
   if (!ehPdf && !ehDocx && !ehImagem(tipo)) return { erro: "cadastros.porDocumento.erros.formatoNaoLido" };
   if ((await verificarArquivo(arquivo.conteudo)) === "bloqueado")
     return { erro: "cadastros.anexos.erros.bloqueado" };
+
+  // "Ler a imagem com IA" (adendo de 2026-12-12 ao ADR-0030): só imagem ou PDF de até 2 páginas; a
+  // confirmação do aviso é feita na tela. Se a IA falhar ou o limite acabar, segue a leitura local.
+  let leituraDeImagemPorIa: Proposta["leituraDeImagemPorIa"] = null;
+  if (opcoes.comImagemIa) {
+    const ehImagemParaIa = (TIPOS_DE_IMAGEM_PARA_IA as readonly string[]).includes(tipo ?? "");
+    if (!ehPdf && !ehImagemParaIa) return { erro: "cadastros.porDocumento.erros.imagemIaFormato" };
+    const paginas = ehPdf ? await paginasDoPdf(arquivo.conteudo) : 1;
+    if (paginas < 1 || paginas > PAGINAS_MAXIMAS_PARA_IA)
+      return { erro: "cadastros.porDocumento.erros.imagemIaPaginas" };
+    const ia = await lerImagemComIa(
+      a,
+      { conteudo: arquivo.conteudo, tipo: tipo as TipoDeImagemParaIa | "application/pdf", paginas },
+      { chamar: opcoes.chamarIa },
+    );
+    if ("semIa" in ia) {
+      if (ia.semIa === "semContrato" || ia.semIa === "desligada")
+        return { erro: "leituraPorIa.erros.imagemDesligada" };
+      leituraDeImagemPorIa = ia.semIa === "limite" ? "limite" : "falhou";
+    } else return propostaDaImagem(a, ia);
+  }
 
   // DOCX: texto do XML de dentro do arquivo (leitor seguro de ZIP); arquivo corrompido = sem texto.
   let texto = ehPdf
@@ -385,6 +418,48 @@ export async function proporCadastro(
     empresas,
     pessoas,
     leituraPorIa,
+    leituraDeImagemPorIa,
+  };
+}
+
+/** Número de páginas do PDF (0 se inválido). */
+async function paginasDoPdf(conteudo: Uint8Array): Promise<number> {
+  try {
+    const { getDocumentProxy } = await import("unpdf");
+    return (await getDocumentProxy(new Uint8Array(conteudo))).numPages;
+  } catch {
+    return 0;
+  }
+}
+
+/** Proposta montada só com as pessoas lidas da imagem pela IA (mesma conferência de sempre). */
+async function propostaDaImagem(a: AcessoTenant, ia: LeituraDeImagem): Promise<Proposta> {
+  const [porCpf, porNome] = await Promise.all([
+    pessoasExistentes(
+      a,
+      ia.pessoas.flatMap((p) => (p.cpf ? [p.cpf] : [])),
+    ),
+    pessoasPorNome(a),
+  ]);
+  const pessoas: PessoaProposta[] = ia.pessoas.map((p) => {
+    const { cpf, nome, ...dados } = p;
+    return {
+      cpf: cpf ?? "",
+      nome: nomeProprio(nome),
+      existenteId: (cpf && porCpf.get(cpf)) || porNome.get(normalizarNome(nome)) || null,
+      ...dados,
+    };
+  });
+  await auditar(a, "documento.lido", "tenant", a.tenant.id, { empresas: 0, pessoas: pessoas.length });
+  return {
+    temTexto: true,
+    viaOcr: false,
+    ocrParcial: false,
+    categoriaSugerida: ia.tipoDocumento === "rg" || ia.tipoDocumento === "cnh" ? ia.tipoDocumento : "outro",
+    empresas: [],
+    pessoas,
+    leituraPorIa: null,
+    leituraDeImagemPorIa: "usada",
   };
 }
 

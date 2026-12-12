@@ -118,6 +118,8 @@
       "assinatura_cancelada": "Envio para assinatura cancelado",
       "assinatura_baixada": "PDF assinado baixado",
       "tenant_ia_externa": "IA externa ligada ou desligada",
+      "tenant_ia_leitura_imagem": "Leitura de imagem por IA ligada ou desligada",
+      "documento_imagem_lida_por_ia": "Imagem de documento de identidade lida pela IA (sem conteúdo)",
       "ebook_link_criado": "Link privado do material criado",
       "ebook_link_revogado": "Link privado do material revogado",
       "ebook_link_aberto": "Material aberto pelo link privado",

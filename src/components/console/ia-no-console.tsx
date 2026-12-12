@@ -115,6 +115,9 @@ export function LinhaDeTenantNaIa({ tenant, dados }: { tenant: TenantNaIa; dados
         <p className="text-muted text-xs">
           {tenant.leituraLigada ? t("tenant.leituraLigada") : t("tenant.leituraDesligada")}
         </p>
+        <p className="text-muted text-xs">
+          {tenant.leituraDeImagemLigada ? t("tenant.imagemLigada") : t("tenant.imagemDesligada")}
+        </p>
         <Botao disabled={enviando}>{enviando ? t("salvando") : t("salvar")}</Botao>
       </form>
     </li>

@@ -98,6 +98,19 @@ Regras do cadastro (questionário `perguntas-empresas-pessoas.md`, 2026-11-18):
   marcado no console), "Ler com IA" complementa nomes, cargos e
   participações, com CPF, RG e demais identificadores mascarados no envio;
   o resultado entra na mesma conferência, campo a campo.
+  **Leitura da imagem por IA** (adendo de 2026-12-12 ao ADR-0030; opcional):
+  com a chave própria "Leitura de imagem por IA" ligada pelo administrador
+  (desligada por padrão; só com o contrato marcado no console, e desmarcar o
+  contrato desliga as duas leituras), "Ler a imagem com IA" envia a imagem
+  (PNG, JPG, WebP) ou o PDF de até 2 páginas **inteiro, sem máscara**, ao
+  provedor, só depois de quem cadastra confirmar o aviso (CPF, RG, foto e
+  demais dados visíveis saem do Brasil). Voltam só dados de pessoas (nome,
+  CPF válido, RG ou CNH com órgão e UF, nascimento, nacionalidade e
+  passaporte; filiação não), como proposta na mesma conferência. Conta no
+  limite diário e no consumo da IA (funcionalidade "imagem de documento");
+  a auditoria registra quem, quando, tipo de arquivo, páginas e resultado,
+  sem conteúdo. A leitura local continua sendo a primeira e a padrão; se a
+  IA falhar ou o limite acabar, fica a leitura local.
 * **Sem duplicidade:** CNPJ único por tenant (o sistema avisa e leva ao
   cadastro existente). Cada tenant tem o seu cadastro.
 * **Empresa do contratante:** criada automaticamente com o tenant, com uma

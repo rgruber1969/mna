@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { obterAcesso } from "@/server/services/acesso";
 import { leituraPorIaDisponivel } from "@/server/services/leitura-por-ia";
+import { leituraDeImagemPorIaDisponivel } from "@/server/services/leitura-de-imagem-por-ia";
 import { pode } from "@/server/services/permissoes/verificador";
 import { EstruturaDoTenant } from "@/components/acesso/cabecalho";
 import { portaoDeDoisFatores } from "@/components/acesso/telas";
@@ -22,7 +23,10 @@ async function Painel({ de }: { de: Promise<string | undefined> }) {
   if (portao) return portao;
   if (!(await pode(acesso, "empresas", "criar"))) notFound();
   const t = await getTranslations("cadastros.porDocumento");
-  const comIa = await leituraPorIaDisponivel(acesso);
+  const [comIa, comImagemIa] = await Promise.all([
+    leituraPorIaDisponivel(acesso),
+    leituraDeImagemPorIaDisponivel(acesso),
+  ]);
   const voltar = (await de) === "pessoas" ? "/pessoas" : "/empresas";
   return (
     <EstruturaDoTenant acesso={acesso}>
@@ -32,7 +36,7 @@ async function Painel({ de }: { de: Promise<string | undefined> }) {
             {voltar === "/pessoas" ? t("voltarPessoas") : t("voltarEmpresas")}
           </Link>
           <Titulo sobre={t("sobre")}>{t("titulo")}</Titulo>
-          <CadastroPorDocumento iaDisponivel={comIa} />
+          <CadastroPorDocumento iaDisponivel={comIa} imagemIaDisponivel={comImagemIa} />
         </Cartao>
       </main>
     </EstruturaDoTenant>

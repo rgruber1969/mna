@@ -387,6 +387,8 @@
         "escolhaArquivo": "Escolha um documento em PDF, DOCX ou imagem.",
         "semTextoParaIa": "O documento não tem texto legível para a IA ler. Use a leitura local ou outro arquivo.",
         "nadaMarcado": "Nada está marcado. Marque a empresa ou a pessoa (inclusive uma já cadastrada, para guardar o documento nela).",
+        "imagemIaFormato": "A leitura da imagem com IA aceita só imagem (PNG, JPG, WebP) ou PDF de até 2 páginas.",
+        "imagemIaPaginas": "A leitura da imagem com IA aceita PDF de no máximo 2 páginas (ou o PDF não pôde ser aberto). Envie só as páginas do documento de identidade.",
         "formatoNaoLido": "Só PDF, DOCX e imagens (PNG, JPG, WebP) podem ser lidos. Outros formatos podem ser guardados como anexo no cadastro.",
         "selecaoInvalida": "A seleção enviada não é válida. Leia o documento de novo."
       },
@@ -598,7 +600,7 @@
       "provedor": "Provedor",
       "provedorNome": "Anthropic (Claude), modelo {modelo}",
       "limite": "Limite diário",
-      "limiteValor": "{usadas} de {limite} usos hoje (perguntas, OnePager e leitura de cadastro com IA)",
+      "limiteValor": "{usadas} de {limite} usos hoje (perguntas, OnePager, leitura de cadastro e de imagem de documento com IA)",
       "detalhar": {
         "botao": "Detalhar",
         "titulo": "Uso da IA por pessoa",
@@ -607,7 +609,7 @@
         "hoje": "Hoje",
         "mes": "No mês",
         "porFuncionalidade": "No mês, por uso",
-        "funcionalidades": "{perguntas} perguntas · {onepager} OnePager · {cadastro} cadastro",
+        "funcionalidades": "{perguntas} perguntas · {onepager} OnePager · {cadastro} cadastro · {imagem} imagem de documento",
         "tokens": "Tokens no mês",
         "custo": "Custo no mês",
         "removido": "(usuário removido)",

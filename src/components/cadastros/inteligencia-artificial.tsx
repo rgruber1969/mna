@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import {
   consumoDaIaPorUsuarioAcao,
   salvarIaExternaAcao,
+  salvarLeituraDeImagemPorIaAcao,
   salvarLeituraPorIaAcao,
 } from "@/app/acoes/assistente";
 import { Ajuda, Aviso } from "@/components/ui/basicos";
@@ -85,6 +86,7 @@ export function PainelDeIa({ config }: { config: ConfiguracaoDaIa }) {
       </dl>
       <p className="text-muted text-xs">{t("contrato")}</p>
       <LeituraPorIa config={config} />
+      <LeituraDeImagemPorIa config={config} />
     </div>
   );
 }
@@ -119,6 +121,58 @@ function LeituraPorIa({ config }: { config: ConfiguracaoDaIa }) {
       {erro && <Aviso>{erro}</Aviso>}
       {bloqueada && <Aviso>{t("bloqueadaPeloConsole")}</Aviso>}
       {!config.chaveConfigurada && <Aviso>{t("semChave")}</Aviso>}
+      <label className="flex items-center gap-3">
+        <button
+          type="button"
+          role="switch"
+          aria-checked={ligada}
+          aria-label={t("titulo")}
+          disabled={salvando || bloqueada}
+          onClick={trocar}
+          className={`${ligada ? "bg-primary" : "bg-border"} relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-150 disabled:opacity-60`}
+        >
+          <span
+            className={`${ligada ? "translate-x-6" : "translate-x-1"} bg-background inline-block h-4 w-4 rounded-full transition-transform duration-150`}
+          />
+        </button>
+        <span className="text-text text-sm">{ligada ? t("ligada") : t("desligada")}</span>
+      </label>
+    </div>
+  );
+}
+
+/**
+ * Leitura da imagem do documento de identidade por IA (adendo de 2026-12-12 ao ADR-0030): chave
+ * própria, separada da leitura de texto. A imagem vai inteira, sem máscara; só liga depois que o
+ * console marcar o contrato com o provedor como assinado, com confirmação explícita.
+ */
+function LeituraDeImagemPorIa({ config }: { config: ConfiguracaoDaIa }) {
+  const t = useTranslations("leituraPorIa.imagem");
+  const tLeitura = useTranslations("leituraPorIa");
+  const router = useRouter();
+  const [ligada, setLigada] = useState(config.leituraDeImagem && config.contratoAssinado);
+  const [erro, setErro] = useState<string | null>(null);
+  const [salvando, iniciar] = useTransition();
+  const bloqueada = !config.contratoAssinado;
+  const trocar = () =>
+    iniciar(async () => {
+      if (!ligada && !window.confirm(t("confirmarLigar"))) return;
+      const r = await salvarLeituraDeImagemPorIaAcao(!ligada);
+      if (r.erro) return setErro(r.erro);
+      setErro(null);
+      setLigada(!ligada);
+      router.refresh();
+    });
+  return (
+    <div className="border-border space-y-3 border-t pt-4">
+      <p className="text-text flex items-center gap-2 text-sm font-medium">
+        {t("titulo")}
+        <Ajuda texto={t("ajuda")} />
+      </p>
+      <p className="text-muted text-xs">{t("explicacao")}</p>
+      {erro && <Aviso>{erro}</Aviso>}
+      {bloqueada && <Aviso>{t("bloqueadaPeloConsole")}</Aviso>}
+      {!config.chaveConfigurada && <Aviso>{tLeitura("semChave")}</Aviso>}
       <label className="flex items-center gap-3">
         <button
           type="button"
@@ -193,6 +247,7 @@ function DetalharConsumo() {
                           perguntas: l.porFuncionalidade.assistente,
                           onepager: l.porFuncionalidade.onepager,
                           cadastro: l.porFuncionalidade.leitura_cadastro,
+                          imagem: l.porFuncionalidade.leitura_imagem,
                         })}
                       </td>
                       <td className="py-2 pr-3 text-right tabular-nums">

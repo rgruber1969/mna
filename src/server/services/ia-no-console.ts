@@ -36,6 +36,8 @@ export type TenantNaIa = {
   contratoAssinado: boolean;
   /** O administrador do tenant ligou a leitura por IA no cadastro (informativo). */
   leituraLigada: boolean;
+  /** O administrador do tenant ligou a leitura da imagem do documento de identidade por IA (informativo). */
+  leituraDeImagemLigada: boolean;
   /** Consumo contado pelo sistema (estimado; o valor cobrado está no painel do provedor). */
   consumo: { hoje: TotalDoPeriodo; mes: TotalDoPeriodo };
 };
@@ -65,6 +67,7 @@ export async function obterIaNoConsole(acesso: Acesso | null): Promise<IaNoConso
         limiteDiario: tenant.iaLimiteDiario,
         contratoAssinado: tenant.iaContratoAssinado,
         leituraLigada: tenant.iaLeituraCadastro,
+        leituraDeImagemLigada: tenant.iaLeituraImagem,
       })
       .from(tenant)
       .orderBy(asc(tenant.nome)),
@@ -146,7 +149,8 @@ export async function salvarPadraoDaIa(
 /**
  * Console: exceção de modelo e de limite de um tenant (vazio = usa o padrão) e
  * a chave do contrato de tratamento de dados com o provedor (ADR-0030).
- * Desligar o contrato desliga também a leitura por IA no cadastro do tenant.
+ * Desligar o contrato desliga também as duas leituras por IA do tenant (texto e imagem; adendo de
+ * 2026-12-12 ao ADR-0030, regra 2).
  */
 export async function salvarIaDoTenant(
   acesso: Acesso | null,
@@ -157,11 +161,16 @@ export async function salvarIaDoTenant(
   if (!r.success) return { erro: r.error.issues[0]?.message ?? "consoleIa.erros.dados" };
   const d = r.data;
   const [antes] = await banco()
-    .select({ contrato: tenant.iaContratoAssinado, leitura: tenant.iaLeituraCadastro })
+    .select({
+      contrato: tenant.iaContratoAssinado,
+      leitura: tenant.iaLeituraCadastro,
+      imagem: tenant.iaLeituraImagem,
+    })
     .from(tenant)
     .where(eq(tenant.id, d.tenantId));
   if (!antes) return { erro: "consoleIa.erros.tenant" };
   const derrubaLeitura = !d.contratoAssinado && antes.leitura;
+  const derrubaImagem = !d.contratoAssinado && antes.imagem;
   await banco()
     .update(tenant)
     .set({
@@ -169,6 +178,7 @@ export async function salvarIaDoTenant(
       iaLimiteDiario: d.limiteDiario,
       iaContratoAssinado: d.contratoAssinado,
       ...(derrubaLeitura ? { iaLeituraCadastro: false } : {}),
+      ...(derrubaImagem ? { iaLeituraImagem: false } : {}),
     })
     .where(eq(tenant.id, d.tenantId));
   await auditarIa(a.usuario.id, "ia.tenant_alterado", "tenant", d.tenantId, {
@@ -177,6 +187,7 @@ export async function salvarIaDoTenant(
     contratoAssinado: d.contratoAssinado,
     contratoAntes: antes.contrato,
     leituraDesligada: derrubaLeitura,
+    leituraDeImagemDesligada: derrubaImagem,
   });
   return { ok: true };
 }

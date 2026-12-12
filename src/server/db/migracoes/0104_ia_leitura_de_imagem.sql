@@ -1,0 +1,1 @@
+ALTER TABLE "tenant" ADD COLUMN "ia_leitura_imagem" boolean DEFAULT false NOT NULL;

@@ -52,3 +52,10 @@ export async function salvarLeituraPorIaAcao(ligada: boolean): Promise<{ erro?: 
   const r = await salvarLeituraPorIa(await obterAcesso(new Headers(await headers())), ligada);
   return "erro" in r ? { erro: await traduzirErro(r) } : {};
 }
+
+/** Configurações → APIs e IA: liga ou desliga a leitura da imagem do documento de identidade por IA (adendo ao ADR-0030). */
+export async function salvarLeituraDeImagemPorIaAcao(ligada: boolean): Promise<{ erro?: string }> {
+  const { salvarLeituraDeImagemPorIa } = await import("@/server/services/assistente-ia");
+  const r = await salvarLeituraDeImagemPorIa(await obterAcesso(new Headers(await headers())), ligada);
+  return "erro" in r ? { erro: await traduzirErro(r) } : {};
+}

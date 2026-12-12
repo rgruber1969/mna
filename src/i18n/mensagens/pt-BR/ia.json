@@ -22,7 +22,9 @@
       "contrato": "Contrato de tratamento de dados com o provedor assinado",
       "contratoAjuda": "Contrato de tratamento de dados: é o contrato com a Anthropic que garante que os dados enviados à IA não são usados para treinar o modelo nem guardados além do necessário.\n\nO contrato com a Anthropic é um só, da RGRUBER. Mesmo assim, por segurança, a marcação é feita escritório por escritório: cada escritório responde pelos dados dos seus clientes (é o controlador, na LGPD) e precisa ter concordado, no contrato dele com a RGRUBER, que o texto dos documentos passe pelo provedor. Marque só quando as duas coisas estiverem assinadas e revisadas pelo jurídico.\n\nAssim, todo escritório novo começa desligado, e desmarcar aqui corta a leitura por IA só deste escritório, sem afetar os outros. Mesmo marcado, quem liga a leitura é o administrador do escritório.",
       "leituraLigada": "A leitura por IA no cadastro está ligada pelo administrador do escritório.",
-      "leituraDesligada": "A leitura por IA no cadastro está desligada no escritório. Desligar o contrato desliga a leitura."
+      "leituraDesligada": "A leitura por IA no cadastro está desligada no escritório. Desligar o contrato desliga a leitura.",
+      "imagemLigada": "A leitura da imagem do documento de identidade por IA está ligada pelo administrador do escritório.",
+      "imagemDesligada": "A leitura da imagem do documento de identidade por IA está desligada no escritório. Desligar o contrato desliga também esta leitura."
     },
     "consumo": {
       "titulo": "Consumo",
@@ -60,7 +62,17 @@
     "ajuda": "O que é enviado: o texto do documento (extraído no servidor ou lido por OCR, nunca o arquivo nem a imagem), com CPF, RG, CNH, passaporte, título de eleitor, e-mail, telefone, endereço com número e dados bancários trocados por marcadores como [CPF_1]. Nomes de pessoas, cargos e participações vão, porque a IA precisa deles para entender o documento. O CNPJ das empresas não é tapado (dado público).\n\nPor que só liga depois do contrato: nomes ainda saem para o provedor, e isso só é liberado para clientes depois do contrato de tratamento de dados e da revisão jurídica. Enquanto a chave do contrato estiver desligada no console, nada sai.\n\nAlternativa: esperar o contrato e continuar com a leitura local, que não envia nada para fora.\n\nA resposta é só uma proposta: você confere campo a campo antes de gravar. Cada leitura conta no limite diário de IA do escritório.",
     "erros": {
       "desligada": "A leitura por IA não está ligada neste escritório.",
-      "semContrato": "A leitura por IA só pode ser ligada depois que a RGRUBER marcar, no console, o contrato de tratamento de dados com o provedor como assinado."
+      "semContrato": "A leitura por IA só pode ser ligada depois que a RGRUBER marcar, no console, o contrato de tratamento de dados com o provedor como assinado.",
+      "imagemDesligada": "A leitura da imagem por IA não está ligada neste escritório."
+    },
+    "imagem": {
+      "titulo": "Leitura de imagem por IA (documentos de identidade)",
+      "explicacao": "Com esta leitura ligada, o cadastro por documento ganha a opção \"Ler a imagem com IA\" para fotos e scans de RG, CNH, passaporte e visto, que a leitura local lê mal. A imagem vai inteira, sem nada tapado. A leitura local continua sendo a primeira e a padrão.",
+      "ligada": "Leitura de imagem por IA ligada neste escritório",
+      "desligada": "Leitura de imagem por IA desligada neste escritório",
+      "confirmarLigar": "Ligar a leitura de imagem por IA? Ao usar \"Ler a imagem com IA\", a imagem do documento vai INTEIRA, sem nada tapado, ao provedor de IA, fora do Brasil: com CPF, RG, foto e todos os demais dados visíveis. Cada envio pede uma nova confirmação de quem cadastra.",
+      "bloqueadaPeloConsole": "Bloqueada: o contrato de tratamento de dados com o provedor ainda não foi marcado como assinado pela RGRUBER. Enquanto isso, nenhuma imagem sai para a IA.",
+      "ajuda": "O que é enviado: a imagem inteira do documento (PNG, JPG, WebP ou PDF de até 2 páginas), sem máscara, com CPF, RG, foto e demais dados visíveis. Diferente da leitura por IA de texto, numa imagem não há como tapar nada antes do envio.\n\nQuando: só quando alguém clica em \"Ler a imagem com IA\" no cadastro por documento e confirma o aviso. Nada é enviado sozinho.\n\nO que volta: só nome, CPF, documento (RG ou CNH), nascimento, nacionalidade e passaporte (filiação não). É uma proposta: você confere campo a campo antes de gravar.\n\nRegistro: nada da imagem nem da resposta vai para log; a auditoria registra quem leu, quando, o tipo de arquivo e as páginas. Cada leitura conta no limite diário de IA do escritório.\n\nAlternativa: deixar desligada e usar só a leitura local, que não envia nada para fora."
     }
   },
   "cadastroPorIa": {
@@ -71,6 +83,17 @@
     "falhou": "Não foi possível ler com IA agora; a leitura local foi mantida. Confira os campos normalmente.",
     "limite": "O limite diário de usos da IA do escritório foi atingido; a leitura local foi mantida.",
     "participacao": "Participação {percentual}%",
-    "semTexto": "O documento não tem texto legível para a IA."
+    "semTexto": "O documento não tem texto legível para a IA.",
+    "imagem": {
+      "ler": "Ler a imagem com IA",
+      "lendo": "Lendo a imagem com IA…",
+      "confirmarTitulo": "Enviar a imagem ao provedor de IA?",
+      "aviso": "A imagem vai INTEIRA ao provedor de IA, fora do Brasil, sem nada tapado: com CPF, RG, foto e todos os demais dados visíveis no documento.\n\nSó dados de pessoas voltam (nome, CPF, documento, nascimento, nacionalidade, passaporte), como proposta. Nada é gravado sem a sua conferência.",
+      "enviar": "Enviar e ler",
+      "cancelar": "Cancelar",
+      "usada": "Leitura da imagem por IA aplicada: confira cada campo, a IA pode errar letras, números e datas.",
+      "falhou": "Não foi possível ler a imagem com IA agora; foi feita a leitura local. Confira os campos normalmente.",
+      "limite": "O limite diário de usos da IA do escritório foi atingido; foi feita a leitura local."
+    }
   }
 }

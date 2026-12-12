@@ -11,6 +11,7 @@ import {
 import type { Proposta } from "@/server/services/cadastro-por-documento";
 import { formatarCnpj, mascararCpf, mascararDocumento } from "@/config/documentos";
 import { Ajuda, Aviso, Botao } from "@/components/ui/basicos";
+import { Janela } from "@/components/ui/janela";
 
 type EmpresaSel = Omit<Proposta["empresas"][number], "socios"> & {
   incluir: boolean;
@@ -37,7 +38,14 @@ const entrada =
  * (empresas, sócios e outras pessoas encontradas) e grava só o que marcar.
  * O mesmo formulário guarda o arquivo, para virar anexo na confirmação.
  */
-export function CadastroPorDocumento({ iaDisponivel = false }: { iaDisponivel?: boolean }) {
+export function CadastroPorDocumento({
+  iaDisponivel = false,
+  imagemIaDisponivel = false,
+}: {
+  iaDisponivel?: boolean;
+  /** "Ler a imagem com IA" (adendo de 2026-12-12 ao ADR-0030): chave própria do tenant. */
+  imagemIaDisponivel?: boolean;
+}) {
   const t = useTranslations("cadastros.porDocumento");
   const tIa = useTranslations("cadastroPorIa");
   const tAjuda = useTranslations("leituraPorIa");
@@ -50,8 +58,10 @@ export function CadastroPorDocumento({ iaDisponivel = false }: { iaDisponivel?: 
     viaOcr: boolean;
     ocrParcial: boolean;
     leituraPorIa: Proposta["leituraPorIa"];
+    leituraDeImagemPorIa: Proposta["leituraDeImagemPorIa"];
   } | null>(null);
-  const [lendo, setLendo] = useState<"local" | "ia" | null>(null);
+  const [lendo, setLendo] = useState<"local" | "ia" | "imagem" | null>(null);
+  const [confirmarImagem, setConfirmarImagem] = useState(false);
   const [empresas, setEmpresas] = useState<EmpresaSel[]>([]);
   const [pessoas, setPessoas] = useState<PessoaSel[]>([]);
   const [guardar, setGuardar] = useState(true);
@@ -59,13 +69,14 @@ export function CadastroPorDocumento({ iaDisponivel = false }: { iaDisponivel?: 
   const [resultado, setResultado] = useState<NonNullable<EstadoDoCadastro>["resultado"] | null>(null);
 
   // Fora da transição: dentro dela o "Lendo…" só apareceria quando a leitura já tivesse acabado.
-  const ler = (comIa = false) => {
-    setLendo(comIa ? "ia" : "local");
+  const ler = (modo: "local" | "ia" | "imagem" = "local") => {
+    setLendo(modo);
     iniciar(async () => {
       setErro(null);
       setResultado(null);
       const dados = new FormData(form.current!);
-      if (comIa) dados.set("ia", "1");
+      if (modo === "ia") dados.set("ia", "1");
+      if (modo === "imagem") dados.set("ia", "imagem");
       const r = await proporCadastroAcao(dados);
       if (r?.erro || !r?.proposta) {
         setErro(r?.erro ?? null);
@@ -78,6 +89,7 @@ export function CadastroPorDocumento({ iaDisponivel = false }: { iaDisponivel?: 
         viaOcr: p.viaOcr,
         ocrParcial: p.ocrParcial,
         leituraPorIa: p.leituraPorIa,
+        leituraDeImagemPorIa: p.leituraDeImagemPorIa,
       });
       setCategoria(p.categoriaSugerida);
       setEmpresas(
@@ -171,21 +183,65 @@ export function CadastroPorDocumento({ iaDisponivel = false }: { iaDisponivel?: 
         className="text-muted file:border-border file:bg-background file:text-primary mb-4 block text-xs file:mr-4 file:rounded-md file:border file:px-3 file:py-1.5 file:text-sm file:font-medium"
       />
       <div className="flex flex-wrap items-center gap-3">
-        <Botao type="button" onClick={() => ler(false)} disabled={pendente}>
+        <Botao type="button" onClick={() => ler("local")} disabled={pendente}>
           {pendente && lendo === "local" ? t("lendo") : t("ler")}
         </Botao>
         {iaDisponivel && (
           <button
             type="button"
-            onClick={() => ler(true)}
+            onClick={() => ler("ia")}
             disabled={pendente}
             className="border-primary text-primary rounded-md border px-4 py-2 text-sm font-medium disabled:opacity-60"
           >
             {pendente && lendo === "ia" ? tIa("lendo") : tIa("ler")}
           </button>
         )}
+        {imagemIaDisponivel && (
+          <button
+            type="button"
+            onClick={() => {
+              if (!form.current?.reportValidity()) return;
+              setConfirmarImagem(true);
+            }}
+            disabled={pendente}
+            className="border-primary text-primary rounded-md border px-4 py-2 text-sm font-medium disabled:opacity-60"
+          >
+            {pendente && lendo === "imagem" ? tIa("imagem.lendo") : tIa("imagem.ler")}
+          </button>
+        )}
         <Ajuda texto={tAjuda("ajuda")} />
       </div>
+      {confirmarImagem && (
+        <Janela
+          titulo={tIa("imagem.confirmarTitulo")}
+          rotuloFechar={tIa("imagem.cancelar")}
+          fechar={() => setConfirmarImagem(false)}
+          largura="max-w-lg"
+        >
+          <div className="space-y-3 text-sm">
+            <p className="text-text whitespace-pre-line">{tIa("imagem.aviso")}</p>
+            <div className="flex flex-wrap justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setConfirmarImagem(false)}
+                className="border-border text-text rounded-md border px-4 py-2 text-sm font-medium"
+              >
+                {tIa("imagem.cancelar")}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setConfirmarImagem(false);
+                  ler("imagem");
+                }}
+                className="bg-primary text-primary-foreground rounded-md px-4 py-2 text-sm font-medium"
+              >
+                {tIa("imagem.enviar")}
+              </button>
+            </div>
+          </div>
+        </Janela>
+      )}
 
       {lida && (
         <section aria-label={t("proposta")} className="border-border mt-6 border-t pt-4">
@@ -197,6 +253,11 @@ export function CadastroPorDocumento({ iaDisponivel = false }: { iaDisponivel?: 
           )}
           {lida.leituraPorIa && (
             <Aviso tipo={lida.leituraPorIa === "usada" ? "ok" : "erro"}>{tIa(lida.leituraPorIa)}</Aviso>
+          )}
+          {lida.leituraDeImagemPorIa && (
+            <Aviso tipo={lida.leituraDeImagemPorIa === "usada" ? "ok" : "erro"}>
+              {tIa(`imagem.${lida.leituraDeImagemPorIa}`)}
+            </Aviso>
           )}
           {lida.temTexto && nada && <p className="text-muted text-sm">{t("nadaEncontrado")}</p>}
 
