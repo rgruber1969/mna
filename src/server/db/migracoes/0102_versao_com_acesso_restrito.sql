@@ -1,0 +1,1 @@
+ALTER TABLE "documento_versao" ADD COLUMN "acesso_restrito" boolean DEFAULT false NOT NULL;

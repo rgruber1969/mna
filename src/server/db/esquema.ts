@@ -1408,6 +1408,14 @@ export const documentoVersao = pgTable(
       onDelete: "set null",
     }),
     templateOrigemNome: text("template_origem_nome"),
+    /**
+     * Acesso restrito a quem enviou (ADR-0007, adendos de 2026-12-02 e
+     * 2026-12-12): documento de negócio ou oferta gerado de template com CPF.
+     * Nem a lista de acesso nem administradores abrem; as versões feitas a
+     * partir dela (edição no navegador, conversão em PDF) herdam a restrição.
+     * Gravado só pelo servidor ao gerar.
+     */
+    acessoRestrito: boolean("acesso_restrito").notNull().default(false),
     /** Alguém além de quem enviou já baixou (depois disso a versão não pode ser excluída). */
     baixadaPorOutros: boolean("baixada_por_outros").notNull().default(false),
     /**

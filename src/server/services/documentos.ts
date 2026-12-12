@@ -63,6 +63,8 @@ import { exigirConfirmacaoRecente } from "./confirmacao-recente";
  * - Lista de acesso por versão, definida por quem envia (perfis e/ou
  *   usuários; pré-preenchida com o próprio lado, ou com a da versão anterior).
  *   Quem enviou e os administradores sempre veem. A lista só restringe.
+ * - Versão de acesso restrito (gerada de template com CPF, ADR-0007): só quem
+ *   enviou vê, nem administradores; a lista não pode ser alterada.
  * - O arquivo vai do navegador direto ao armazenamento (link temporário) e
  *   só fica disponível depois da verificação de tipo e antivírus (ADR-0016).
  * - Até 200 MB por arquivo (D5). Excluir: quem enviou ou o Coordenador, em
@@ -386,11 +388,18 @@ export const liberacaoCobre = (l: { todos: boolean; usuarios: string[] } | null,
 
 function versaoVisivel(
   a: AcessoTenant,
-  v: { enviadoPor: string | null; todos: boolean; liberacao: { todos: boolean; usuarios: string[] } | null },
+  v: {
+    enviadoPor: string | null;
+    todos: boolean;
+    acessoRestrito: boolean;
+    liberacao: { todos: boolean; usuarios: string[] } | null;
+  },
   acessos: { perfilId: string | null; usuarioId: string | null }[],
   perfis: Set<string>,
   g: RegrasDeGrupo,
 ) {
+  // Gerada de template com CPF (ADR-0007, adendos de 2026-12-02 e 2026-12-12): só quem gerou.
+  if (v.acessoRestrito) return v.enviadoPor === a.usuario.id;
   if (a.administrador || v.enviadoPor === a.usuario.id) return true;
   if (!versaoVisivelPelaLista(a, v, acessos, perfis, g)) return false;
   // Dupla checagem (2026-12-07): versão do lado vendedor só chega ao lado comprador depois que
@@ -635,7 +644,8 @@ async function dataRoomDoNegocioSemCache(acesso: Acesso | null, dealId: string):
                 usuarios: (acessosPor.get(v.id) ?? []).flatMap((x) => (x.usuarioId ? [x.usuarioId] : [])),
               }
             : { todos: v.todos, perfis: [], usuarios: [] },
-        podeAlterarAcesso: !fechado && (v.enviadoPor === a.usuario.id || a.administrador),
+        podeAlterarAcesso:
+          !fechado && !v.acessoRestrito && (v.enviadoPor === a.usuario.id || a.administrador),
         podeEditarComentario: !fechado && (v.enviadoPor === a.usuario.id || a.administrador),
         podeBaixar: v.situacao === "disponivel" && ctx.podeDoc(d.etapaId, "baixar"),
         anonimizada: v.anonimizada,
@@ -748,6 +758,8 @@ export async function iniciarEnvio(
   acesso: Acesso | null,
   dealId: string,
   dados: z.input<typeof DadosEnvio>,
+  /** Só do servidor (nunca do navegador): versão de acesso restrito a quem envia (CPF). */
+  interno: { restrito?: boolean } = {},
 ): Promise<{ versaoId: string; url: string } | ErroDeServico> {
   const a = exigirTenant(acesso);
   if (!uuidValido(dealId)) return { erro: "documentos.erros.naoEncontrado" };
@@ -789,10 +801,12 @@ export async function iniciarEnvio(
       .innerJoin(pessoa, eq(pessoa.id, participacaoDeal.pessoaId))
       .where(eq(participacaoDeal.dealId, dealId)),
   );
-  const perfis = [...new Set(d.perfis)].filter((p) => validos.some((v) => v.perfilId === p));
-  const usuarios = [...new Set(d.usuarios)].filter(
-    (u) => validos.some((v) => v.usuarioId === u) && ctx.podeIncluir(u),
-  );
+  const restrito = interno.restrito === true;
+  // Restrita: sem lista (só quem envia vê).
+  const perfis = restrito ? [] : [...new Set(d.perfis)].filter((p) => validos.some((v) => v.perfilId === p));
+  const usuarios = restrito
+    ? []
+    : [...new Set(d.usuarios)].filter((u) => validos.some((v) => v.usuarioId === u) && ctx.podeIncluir(u));
   const versaoId = randomUUID();
   const chave = chaveDoArquivo(a.tenant.id, "documentos", dealId, versaoId);
   await comTenant(a.tenant.id, async (tx) => {
@@ -832,7 +846,8 @@ export async function iniciarEnvio(
       tamanho: d.tamanho,
       chave,
       comentario: d.comentario || null,
-      todos: d.todos,
+      todos: restrito ? false : d.todos,
+      acessoRestrito: restrito,
       enviadoPor: a.usuario.id,
     });
     const linhas = [
@@ -1187,6 +1202,8 @@ export async function alterarAcessoDaVersao(
   const fechado = await negocioFechado(a, x.dealId);
   if (fechado) return fechado;
   if (x.v.enviadoPor !== a.usuario.id && !a.administrador) await negar(a, "editar", x.dealId);
+  // Versão com CPF fica só com quem a gerou (ADR-0007): a lista não abre para mais ninguém.
+  if (x.v.acessoRestrito) return { erro: "documentos.erros.acessoRestrito" };
   const validos = await comTenant(a.tenant.id, (tx) =>
     tx
       .select({ perfilId: participacaoDeal.perfilId, usuarioId: pessoa.usuarioId })

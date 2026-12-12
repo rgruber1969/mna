@@ -6,9 +6,11 @@
  * mensagens (`templates.catalogo.<chave>`, com "_" no lugar de "."). Usado
  * no servidor (preenchimento e conferência) e na tela (ajuda e revisão).
  *
- * Dados pessoais: nome, cargo e e-mail de pessoas entram; RG nunca. CPF só no
- * destino Contrato (ADR-0007, adendo de 2026-12-02): listas de representantes
- * das partes, preenchidas só para quem vê dado sensível.
+ * Dados pessoais: nome, cargo e e-mail de pessoas entram; RG nunca. CPF nos
+ * destinos Contrato, Negócio e Oferta (ADR-0007, adendos de 2026-12-02 e
+ * 2026-12-12): listas de pessoas (representantes, sócios, signatários),
+ * preenchidas só para quem vê dado sensível; os materiais para as compradoras
+ * nunca têm tag de CPF.
  */
 
 /**
@@ -32,11 +34,22 @@ export const ehTeaser = (alvo: string) => alvo.endsWith("_teaser");
 /** Natureza do valor (orienta a revisão no modo genérico: CNPJ, data, valor em R$). */
 export type TipoDaTag = "texto" | "numero" | "data" | "valor" | "cnpj" | "cpf";
 
-/** Único destino que aceita tag de CPF (ADR-0007, adendo de 2026-12-02). */
-export const ALVO_COM_CPF = "contrato" as const;
-export const aceitaCpf = (alvo: string) => alvo === ALVO_COM_CPF;
+/**
+ * Destinos que aceitam tag de CPF (ADR-0007, adendo de 2026-12-12): Contrato,
+ * Negócio e Oferta. Os materiais para as compradoras (teaser, OnePager e
+ * e-book) não aceitam.
+ */
+export const ALVOS_COM_CPF = ["contrato", "negocio", "oferta"] as const;
+export const aceitaCpf = (alvo: string) => (ALVOS_COM_CPF as readonly string[]).includes(alvo);
 /** Campo de CPF numa tag (`cpf`, `pessoa.cpf` ou item de lista `lista.0.cpf`). */
 export const ehCampoDeCpf = (campo: string) => campo === "cpf" || campo.endsWith(".cpf");
+/** Código de tag que é de CPF (`{{lista.0.cpf}}` ou `{{#lista}}{{cpf}}{{/lista}}`). */
+export const ehCodigoDeCpf = (codigo: string) => /(?:\{\{|\.)cpf\}\}/.test(codigo);
+/**
+ * Escolha "Apagar o trecho" na revisão (CPF ou RG achado no arquivo): o
+ * servidor troca o trecho pelo texto neutro das mensagens. Não é tag.
+ */
+export const APAGAR_TRECHO = "__apagar__";
 /** O modelo tem alguma tag de CPF (simples, de item de lista ou campo dentro de repetição)? */
 export const temTagDeCpf = (tags: { simples: string[]; listas: Record<string, string[]> }) =>
   tags.simples.some(ehCampoDeCpf) || Object.values(tags.listas).some((fs) => fs.some(ehCampoDeCpf));
@@ -103,7 +116,7 @@ const PESSOA: [string, TipoDaTag][] = [
   // Endereço da pessoa (dado pessoal comum; dados-pessoais.md), só com "Empresas × ver".
   ...ENDERECO,
 ];
-/** Pessoa com CPF: só no destino Contrato (ADR-0007, adendo de 2026-12-02). */
+/** Pessoa com CPF: destinos Contrato, Negócio e Oferta (ADR-0007, adendo de 2026-12-12). */
 const PESSOA_COM_CPF: [string, TipoDaTag][] = [...PESSOA, ["cpf", "cpf"]];
 /** Valor em reais e por extenso. */
 const reais = (campo: string): [string, TipoDaTag][] => [
@@ -243,7 +256,8 @@ export const CATALOGO: Record<AlvoDoTemplate, { tags: TagDoCatalogo[]; listas: L
     listas: [
       lista("compradoras", "compradora", EMPRESA_NA_LISTA),
       lista("vendedoras", "vendedoras", EMPRESA_NA_LISTA),
-      lista("socios", "vendedoras", PESSOA),
+      // Pessoas com CPF, preenchido só para quem vê dado sensível (ADR-0007, adendo de 2026-12-12).
+      lista("socios", "vendedoras", PESSOA_COM_CPF),
       lista("parcelas", "preco", [
         ["numero", "numero"],
         ...reais("valor"),
@@ -252,8 +266,8 @@ export const CATALOGO: Record<AlvoDoTemplate, { tags: TagDoCatalogo[]; listas: L
         ["meses", "numero"],
         ["data", "data"],
       ]),
-      lista("signatariosVendedor", "partes", [...PESSOA, ["perfil", "texto"]]),
-      lista("signatariosComprador", "partes", [...PESSOA, ["perfil", "texto"]]),
+      lista("signatariosVendedor", "partes", [...PESSOA_COM_CPF, ["perfil", "texto"]]),
+      lista("signatariosComprador", "partes", [...PESSOA_COM_CPF, ["perfil", "texto"]]),
       lista("assessores", "partes", [
         ["nome", "texto"],
         ["papel", "texto"],
@@ -326,7 +340,7 @@ export const CATALOGO: Record<AlvoDoTemplate, { tags: TagDoCatalogo[]; listas: L
     listas: [
       lista("contratantes", "partes", EMPRESA_NA_LISTA),
       lista("contratadas", "partes", EMPRESA_NA_LISTA),
-      // Sócios e representantes de cada parte, com CPF (só aqui; preenchido só com a permissão).
+      // Sócios e representantes de cada parte, com CPF (preenchido só com a permissão).
       lista("representantesContratantes", "partes", PESSOA_COM_CPF),
       lista("representantesContratadas", "partes", PESSOA_COM_CPF),
     ],
@@ -446,7 +460,8 @@ const revelaVendedora = (tag: string) =>
   tag.startsWith("vendedora.") || TAGS_QUE_REVELAM_A_VENDEDORA.has(tag);
 
 // Materiais de apresentação (e-book e OnePager, teaser e completo): as tags do negócio que o lado
-// vendedor vê e as do material; o teaser sem as que revelam a vendedora.
+// vendedor vê e as do material; o teaser sem as que revelam a vendedora; nenhum com CPF (vão às
+// compradoras; ADR-0007, adendo de 2026-12-12).
 for (const material of MATERIAIS_DE_TEMPLATE) {
   const teaser = ehTeaser(material);
   CATALOGO[material] = {
@@ -460,6 +475,26 @@ for (const material of MATERIAIS_DE_TEMPLATE) {
       ]),
       ...CATALOGO.negocio.tags.filter((t) => !teaser || !revelaVendedora(t.tag)),
     ],
-    listas: CATALOGO.negocio.listas.filter((l) => !teaser || !LISTAS_QUE_REVELAM_A_VENDEDORA.has(l.lista)),
+    listas: CATALOGO.negocio.listas
+      .filter((l) => !teaser || !LISTAS_QUE_REVELAM_A_VENDEDORA.has(l.lista))
+      .map((l) => ({ ...l, campos: l.campos.filter((f) => f.tipo !== "cpf") })),
   };
+}
+
+/** Quantas posições de cada lista a revisão oferece para trocar um CPF (`{{socios.0.cpf}}`...). */
+export const POSICOES_DE_CPF_NA_REVISAO = 5;
+
+/**
+ * Tags de CPF do destino para a revisão de um CPF achado: cada lista com CPF
+ * por posição (`{{socios.0.cpf}}`) e na forma de repetição. Vazio nos
+ * destinos que não aceitam CPF (lá só existe "apagar").
+ */
+export function opcoesDeCpf(alvo: AlvoDoTemplate, posicoes = POSICOES_DE_CPF_NA_REVISAO): string[] {
+  if (!aceitaCpf(alvo)) return [];
+  return CATALOGO[alvo].listas
+    .filter((l) => l.campos.some((f) => f.tipo === "cpf"))
+    .flatMap((l) => [
+      ...Array.from({ length: Math.min(posicoes, MAXIMO_DE_ITENS) }, (_, i) => `{{${l.lista}.${i}.cpf}}`),
+      codigoDoCampo(l.lista, "cpf"),
+    ]);
 }

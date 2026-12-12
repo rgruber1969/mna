@@ -30,19 +30,39 @@ describe("catálogo por destino (2026-11-30)", () => {
   });
 });
 
-describe("CPF nas tags (ADR-0007, adendo de 2026-12-02)", () => {
-  it("só o destino Contrato tem tag de CPF", async () => {
-    const { ALVOS_DE_TEMPLATE, aceitaCpf, codigoValido, opcoesDeTag, temTagDeCpf } =
-      await import("./templates");
+describe("CPF nas tags (ADR-0007, adendos de 2026-12-02 e 2026-12-12)", () => {
+  it("Contrato, Negócio e Oferta têm tag de CPF; os materiais para as compradoras não", async () => {
+    const {
+      ALVOS_DE_TEMPLATE,
+      aceitaCpf,
+      codigoValido,
+      opcoesDeTag,
+      opcoesDeCpf,
+      temTagDeCpf,
+      ehCodigoDeCpf,
+    } = await import("./templates");
     for (const alvo of ALVOS_DE_TEMPLATE) {
       const comCpf = opcoesDeTag(alvo).some((o) => o.tipo === "cpf");
       expect(comCpf, alvo).toBe(aceitaCpf(alvo));
+      expect(opcoesDeCpf(alvo).length > 0, alvo).toBe(aceitaCpf(alvo));
+      for (const o of opcoesDeCpf(alvo)) expect(codigoValido(alvo, o), o).toBe(true);
     }
+    expect(["contrato", "negocio", "oferta"].every(aceitaCpf)).toBe(true);
+    expect(["ebook_teaser", "onepager_teaser", "ebook_completo", "onepager_completo"].some(aceitaCpf)).toBe(
+      false,
+    );
     expect(
       codigoValido("contrato", "{{#representantesContratantes}}{{cpf}}{{/representantesContratantes}}"),
     ).toBe(true);
     expect(codigoValido("contrato", "{{representantesContratadas.0.cpf}}")).toBe(true);
-    expect(codigoValido("negocio", "{{#socios}}{{cpf}}{{/socios}}")).toBe(false);
+    expect(codigoValido("negocio", "{{#socios}}{{cpf}}{{/socios}}")).toBe(true);
+    expect(codigoValido("negocio", "{{signatariosComprador.2.cpf}}")).toBe(true);
+    expect(codigoValido("oferta", "{{signatariosVendedor.0.cpf}}")).toBe(true);
+    expect(codigoValido("ebook_completo", "{{#socios}}{{cpf}}{{/socios}}")).toBe(false);
+    expect(codigoValido("onepager_teaser", "{{signatariosComprador.0.cpf}}")).toBe(false);
+    expect(ehCodigoDeCpf("{{socios.0.cpf}}")).toBe(true);
+    expect(ehCodigoDeCpf("{{#socios}}{{cpf}}{{/socios}}")).toBe(true);
+    expect(ehCodigoDeCpf("{{socios.0.nome}}")).toBe(false);
     expect(temTagDeCpf({ simples: ["pessoa.cpf"], listas: {} })).toBe(true);
     expect(temTagDeCpf({ simples: ["lista.0.cpf"], listas: {} })).toBe(true);
     expect(temTagDeCpf({ simples: [], listas: { socios: ["nome", "cpf"] } })).toBe(true);

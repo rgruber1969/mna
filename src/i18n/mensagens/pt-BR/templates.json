@@ -61,7 +61,7 @@
       "analisar": "Analisar o arquivo",
       "analisando": "Analisando…",
       "revisao": "Revisão das tags",
-      "revisaoExplica": "Confira cada trecho: a tag sugerida pode ser trocada por outra do catálogo, por um campo livre (preenchido ao gerar) ou ignorada. Só os trechos marcados em \"Aplicar\" são trocados. Nada é gravado antes de \"Salvar template\".",
+      "revisaoExplica": "Confira cada trecho: a tag sugerida pode ser trocada por outra do catálogo, por um campo livre (preenchido ao gerar) ou ignorada. Só os trechos marcados em \"Aplicar\" são trocados. CPF e RG achados não podem ficar no modelo: cada um vem marcado para virar a tag de CPF (em Negócio, Oferta e Contrato) ou para ser apagado. Nada é gravado antes de \"Salvar template\".",
       "nenhumaOcorrencia": "Nenhum valor encontrado para trocar. O arquivo pode ser salvo como está (por exemplo, se já tiver as tags).",
       "colTag": "Tag",
       "colAplicar": "Aplicar",
@@ -79,14 +79,22 @@
         "generico": "pelo contexto"
       },
       "ignorados": {
-        "cpf": "CPF não é trocado por tag aqui (em contrato, escreva a tag de CPF no Word)",
+        "cpf": "CPF: escolha a tag de CPF da pessoa ou apague (não pode ficar no modelo)",
+        "cpfSoApagar": "CPF: este destino vai às compradoras e não tem tag de CPF; o CPF será apagado",
+        "rg": "RG: nunca vira tag; será apagado",
         "plataforma": "registro da plataforma de assinatura"
       },
       "grupos": {
         "livres": "Campos livres (preenchidos ao gerar)",
         "outros": "Sem tag sugerida",
-        "ignorados": "Ignorados automaticamente"
+        "ignorados": "Ignorados automaticamente",
+        "sensiveis": "CPF e RG (não podem ficar no modelo)"
       },
+      "apagar": "Apagar o trecho",
+      "trechoApagado": "______________",
+      "escolhaCpf": "Escolha a tag de CPF…",
+      "cpfReconhecido": "pessoa reconhecida no registro de base",
+      "bloqueioSensivel": "Para salvar, resolva os CPF e RG que ainda ficariam no modelo: {trechos}. Escolha a tag de CPF ou \"Apagar o trecho\" e marque \"Aplicar\".",
       "novoLivre": "Novo campo livre…",
       "nomeDoCampo": "Nome do campo",
       "tipoDoCampo": "Tipo",
@@ -109,6 +117,7 @@
         "email": "E-mail",
         "cep": "CEP",
         "cpf": "CPF",
+        "rg": "RG",
         "nome": "Nome",
         "endereco": "Endereço"
       },
@@ -628,6 +637,10 @@
         "descricao": "Empresa de cada sócio ou representante da vendedora (destinatários)",
         "exemplo": "Agro Exemplo Ltda"
       },
+      "socios_cpf": {
+        "descricao": "CPF de cada sócio ou representante da vendedora. Só para quem pode ver dados sensíveis (sem a permissão fica em branco); o documento gerado fica com acesso restrito a quem o gerou",
+        "exemplo": "000.000.000-00"
+      },
       "signatariosVendedor_nome": {
         "descricao": "Nome de cada participante do lado vendedor",
         "exemplo": "Maria Exemplo"
@@ -648,6 +661,10 @@
         "descricao": "Perfil no negócio de cada participante do lado vendedor",
         "exemplo": "Representante"
       },
+      "signatariosVendedor_cpf": {
+        "descricao": "CPF de cada participante do lado vendedor. Só para quem pode ver dados sensíveis (sem a permissão fica em branco); o documento gerado fica com acesso restrito a quem o gerou",
+        "exemplo": "000.000.000-00"
+      },
       "signatariosComprador_nome": {
         "descricao": "Nome de cada participante do lado comprador",
         "exemplo": "Maria Exemplo"
@@ -667,6 +684,10 @@
       "signatariosComprador_perfil": {
         "descricao": "Perfil no negócio de cada participante do lado comprador",
         "exemplo": "Representante"
+      },
+      "signatariosComprador_cpf": {
+        "descricao": "CPF de cada participante do lado comprador. Só para quem pode ver dados sensíveis (sem a permissão fica em branco); o documento gerado fica com acesso restrito a quem o gerou",
+        "exemplo": "000.000.000-00"
       },
       "parcelas_numero": {
         "descricao": "Número da parcela",
@@ -965,7 +986,7 @@
         "exemplo": "Agro Exemplo Ltda"
       },
       "representantesContratantes_cpf": {
-        "descricao": "CPF de cada sócio ou representante da parte contratante. Só em template de contrato e só para quem pode ver dados sensíveis; sem a permissão fica em branco",
+        "descricao": "CPF de cada sócio ou representante da parte contratante. Só para quem pode ver dados sensíveis (sem a permissão fica em branco); o documento gerado fica com acesso restrito a quem o gerou",
         "exemplo": "000.000.000-00"
       },
       "representantesContratadas_nome": {
@@ -985,7 +1006,7 @@
         "exemplo": "Agro Exemplo Ltda"
       },
       "representantesContratadas_cpf": {
-        "descricao": "CPF de cada sócio ou representante da parte contratada. Só em template de contrato e só para quem pode ver dados sensíveis; sem a permissão fica em branco",
+        "descricao": "CPF de cada sócio ou representante da parte contratada. Só para quem pode ver dados sensíveis (sem a permissão fica em branco); o documento gerado fica com acesso restrito a quem o gerou",
         "exemplo": "000.000.000-00"
       },
       "compradora_estado": {
@@ -1464,7 +1485,7 @@
       "convertido": "PDF criado como nova versão a partir do Word atual.",
       "cpfEmBranco": "Este template tem campos de CPF e você não tem permissão para ver dados sensíveis (Empresas e pessoas, editar): o CPF sairá em branco no documento.",
       "cpfEmBrancoGerado": "O CPF saiu em branco, porque você não tem permissão para ver dados sensíveis.",
-      "restrito": "O documento contém CPF: o acesso a ele ficou restrito a você, e cada pessoa cujo CPF foi preenchido foi registrada na auditoria (sem o número)."
+      "restrito": "O documento contém CPF: o acesso a ele ficou restrito a você (nem a lista de acesso nem a oferta o abrem para outros), e cada pessoa cujo CPF foi preenchido foi registrada na auditoria (sem o número)."
     },
     "editor": {
       "salvarExplica": "Salvar substitui o arquivo do template. Os documentos já gerados não mudam.",
@@ -1490,8 +1511,9 @@
       "arquivoIndisponivel": "O arquivo do template não está disponível.",
       "semPermissaoNoNegocio": "Você não pode criar documentos no data room deste negócio.",
       "nomeDoCampoLivre": "Nome de campo livre inválido ou repetido (use letras, números e sublinhado).",
-      "cpf": "CPF não pode virar tag.",
-      "cpfForaDeContrato": "A tag de CPF só pode ser usada em template de contrato. Remova-a do modelo ou escolha o destino Contrato.",
+      "cpf": "Um CPF só pode ser trocado pela tag de CPF ou apagado.",
+      "cpfForaDeContrato": "A tag de CPF só pode ser usada nos destinos Negócio, Oferta e Contrato (os materiais para as compradoras não têm CPF). Remova-a do modelo ou escolha outro destino.",
+      "cpfNoTexto": "O modelo ainda tem CPF ou RG escrito no texto ({n, plural, one {# trecho} other {# trechos}}). Nenhum CPF ou RG real pode ficar em template: troque o CPF pela tag de CPF ou apague o trecho e salve de novo.",
       "ofertaObrigatorio": "Escolha uma oferta que você possa ver.",
       "pdfSemEditorParaGerar": "A conversão em PDF precisa do servidor de edição, que não está configurado.",
       "conversaoEmPdf": "Não foi possível converter o Word em PDF. Tente de novo.",
@@ -1524,7 +1546,7 @@
       "sim": "Sim",
       "nao": "Não"
     },
-    "ajudaDaAnalise": "• Tipos (destinos): Negócio, Oferta, Contrato, E-book teaser, OnePager teaser, E-book completo e OnePager completo. Cada tipo tem suas tags; o teaser não tem as que revelam a vendedora.\n\n• Onde cada tipo aparece: \"Gerar de template\" na página do negócio (Negócio), \"Gerar documento\" no detalhe da oferta (Oferta) e nos arquivos do contrato (Contrato), e \"A partir de template\" na nova versão do e-book ou OnePager (materiais). Cada tela lista só os templates do seu tipo.\n\n• Criar a partir das telas: \"Gravar também como template\" no envio do documento e o ícone \"Transformar em template\" num documento já enviado abrem esta mesma criação, com o arquivo e o tipo preenchidos.\n\n• Gerar em PDF ou em Word: PDF grava só o PDF (sem edição); Word grava o Word para conferir e editar no navegador, e \"Converter em PDF\" cria depois uma nova versão em PDF. Nos materiais a versão é sempre PDF; com Word, o Word fica ligado à versão e editar gera o PDF de novo. PDF e materiais precisam do servidor de edição.\n\n• Editar no navegador: o modelo (nesta tela), as versões Word do data room (salvar = nova versão), os arquivos Word do contrato (salvar = nova versão do arquivo) e o Word dos materiais.\n\n• Análise ao enviar o modelo — modo genérico: propõe tags pelo contexto para valores em R$ (com ou sem espaço, como \"R$1.500.000,00\") e o extenso entre parênteses, percentuais, datas, prazos (\"90 (noventa) dias\"), CNPJ, CEP, e-mails, razões sociais, endereços, apelidos entre aspas, destinatários e blocos de assinatura. O que não existe no cadastro vira campo livre.\n\n• Modo registro de base: primeiro acha os dados que já existem no negócio ou contrato escolhido; depois completa com a análise genérica.\n\n• O mesmo valor não é necessariamente a mesma tag: R$ 500 mil pode ser a última parcela num lugar e o earn-out em outro. A troca é feita na posição de cada trecho; use \"aplicar a todas as ocorrências\" só quando o sentido for o mesmo.\n\n• CPF: nunca vira tag por troca automática. Só o template de contrato aceita a tag de CPF (ex.: '{{'representantesContratantes.0.cpf'}}'), escrita no próprio Word; o CPF só é preenchido para quem pode ver dados sensíveis (sem a permissão, sai em branco e a tela avisa antes), cada geração vai para a auditoria e o documento gerado fica com acesso restrito a quem o gerou. Campos livres são pedidos na hora de gerar, já preenchidos com o exemplo achado no modelo.",
+    "ajudaDaAnalise": "• Tipos (destinos): Negócio, Oferta, Contrato, E-book teaser, OnePager teaser, E-book completo e OnePager completo. Cada tipo tem suas tags; o teaser não tem as que revelam a vendedora.\n\n• Onde cada tipo aparece: \"Gerar de template\" na página do negócio (Negócio), \"Gerar documento\" no detalhe da oferta (Oferta) e nos arquivos do contrato (Contrato), e \"A partir de template\" na nova versão do e-book ou OnePager (materiais). Cada tela lista só os templates do seu tipo.\n\n• Criar a partir das telas: \"Gravar também como template\" no envio do documento e o ícone \"Transformar em template\" num documento já enviado abrem esta mesma criação, com o arquivo e o tipo preenchidos.\n\n• Gerar em PDF ou em Word: PDF grava só o PDF (sem edição); Word grava o Word para conferir e editar no navegador, e \"Converter em PDF\" cria depois uma nova versão em PDF. Nos materiais a versão é sempre PDF; com Word, o Word fica ligado à versão e editar gera o PDF de novo. PDF e materiais precisam do servidor de edição.\n\n• Editar no navegador: o modelo (nesta tela), as versões Word do data room (salvar = nova versão), os arquivos Word do contrato (salvar = nova versão do arquivo) e o Word dos materiais.\n\n• Análise ao enviar o modelo — modo genérico: propõe tags pelo contexto para valores em R$ (com ou sem espaço, como \"R$1.500.000,00\") e o extenso entre parênteses, percentuais, datas, prazos (\"90 (noventa) dias\"), CNPJ, CEP, e-mails, razões sociais, endereços, apelidos entre aspas, destinatários e blocos de assinatura. O que não existe no cadastro vira campo livre.\n\n• Modo registro de base: primeiro acha os dados que já existem no negócio ou contrato escolhido; depois completa com a análise genérica.\n\n• O mesmo valor não é necessariamente a mesma tag: R$ 500 mil pode ser a última parcela num lugar e o earn-out em outro. A troca é feita na posição de cada trecho; use \"aplicar a todas as ocorrências\" só quando o sentido for o mesmo.\n\n• CPF e RG: nenhum CPF ou RG real fica guardado em template, e \"Salvar template\" fica bloqueado enquanto houver algum no texto. Na revisão, cada CPF achado vem marcado para troca: nos destinos Negócio, Oferta e Contrato, pela tag de CPF da pessoa (ex.: '{{'socios.0.cpf'}}' ou '{{'representantesContratantes.0.cpf'}}'; no modo registro de base, a pessoa é reconhecida quando você pode ver dados sensíveis) ou apagado; nos materiais para as compradoras (teaser, OnePager e e-book) só pode ser apagado. RG só pode ser apagado. O CPF só é preenchido para quem pode ver dados sensíveis (sem a permissão, sai em branco e a tela avisa antes), cada geração vai para a auditoria e o documento gerado fica com acesso restrito a quem o gerou. Campos livres são pedidos na hora de gerar, já preenchidos com o exemplo achado no modelo.",
     "daTela": {
       "gravarComoTemplate": "Gravar também como template deste tipo",
       "transformar": "Transformar em template",

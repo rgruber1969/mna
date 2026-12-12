@@ -1,7 +1,9 @@
 import { cnpjValido, soDigitos } from "@/config/documentos";
 import {
+  APAGAR_TRECHO,
   CATALOGO,
   codigoValido,
+  opcoesDeCpf,
   opcoesDeTag,
   type AlvoDoTemplate,
   type CampoLivre,
@@ -20,14 +22,22 @@ import type { ValorConhecido } from "./motor";
  * cidade e estado, apelidos definidos entre aspas, destinatários com e-mail,
  * "Prezado(a) Fulano", blocos de assinatura ("Pela X:") e cláusulas de
  * correção e condição. O que não existe no banco vira sugestão de campo
- * livre (`{{livre.nome}}`, preenchido ao gerar). CPF nunca é proposto; o
- * log da plataforma de assinatura é marcado como ignorado.
+ * livre (`{{livre.nome}}`, preenchido ao gerar). O log da plataforma de
+ * assinatura é marcado como ignorado.
+ *
+ * CPF e RG (ADR-0007, adendo de 2026-12-12): nenhum fica no modelo. Todo CPF
+ * achado vem marcado para troca, com as opções do destino: as tags de CPF
+ * (Negócio, Oferta e Contrato; a da pessoa reconhecida no registro de base,
+ * se houver) e "apagar"; nos materiais e no RG, só "apagar".
  *
  * Funções puras: nada aqui lê banco, arquivo ou registra texto em log.
  */
 
-export type TipoDoAchado = TipoDaTag | "percentual" | "prazo" | "email" | "cep" | "cpf" | "nome" | "endereco";
-export type MotivoIgnorado = "cpf" | "plataforma";
+export type TipoDoAchado =
+  TipoDaTag | "percentual" | "prazo" | "email" | "cep" | "cpf" | "rg" | "nome" | "endereco";
+export type MotivoIgnorado = "plataforma";
+/** Dado pessoal que não pode ficar no modelo (CPF ou RG). */
+export type Sensivel = "cpf" | "rg";
 
 export type Achado = {
   id: string;
@@ -46,9 +56,43 @@ export type Achado = {
   livre?: CampoLivre;
   origem: "registro" | "generico";
   ignorado?: MotivoIgnorado;
-  /** Assunto da sugestão (agrupa a revisão): os do catálogo, "livres", "outros" ou "ignorados". */
+  /** Assunto da sugestão (agrupa a revisão): os do catálogo, "livres", "outros", "ignorados" ou "sensiveis". */
   assunto: string;
+  /**
+   * CPF ou RG: não pode ficar no modelo. Vem marcado para troca; a sugestão é
+   * a tag da pessoa reconhecida, "apagar" ou "" (quem envia escolhe).
+   */
+  sensivel?: Sensivel;
+  /** Escolhas permitidas para o trecho sensível (tags de CPF do destino e `APAGAR_TRECHO`). */
+  opcoes?: string[];
+  /** A sugestão de CPF veio da pessoa reconhecida no registro de base. */
+  reconhecido?: boolean;
 };
+
+// --- CPF e RG -----------------------------------------------------------------------------------
+
+/** CPF com pontuação, ou 11 dígitos logo depois de "CPF". */
+const RE_CPF = /(?<!\d)\d{3}\.\d{3}\.\d{3}-\d{2}(?!\d)|(?<=CPF[^\d]{0,15})\d{11}(?!\d)/g;
+/** Número do RG logo depois de "RG" ou "carteira/cédula de identidade" (com "nº", ":" etc.). */
+const RE_RG =
+  /(?<=(?<![\p{L}])(?:RG|R\.G\.|[Cc]arteira de [Ii]dentidade|[Cc][ée]dula de [Ii]dentidade)(?:\s*(?:n[º°o]\.?|n\.|número|sob o n[º°o]\.?))?\s*:?\s*)\d[\d.\-]{3,12}[\dxX](?![\d])/gu;
+
+/** CPF e RG escritos no texto (posições no parágrafo). Também usado ao salvar, para bloquear. */
+export function acharSensiveis(texto: string): { inicio: number; fim: number; tipo: Sensivel }[] {
+  const achados: { inicio: number; fim: number; tipo: Sensivel }[] = [];
+  for (const m of texto.matchAll(RE_CPF))
+    achados.push({ inicio: m.index, fim: m.index + m[0].length, tipo: "cpf" });
+  for (const m of texto.matchAll(RE_RG)) {
+    const inicio = m.index;
+    const fim = inicio + m[0].length;
+    if (!achados.some((x) => x.inicio < fim && inicio < x.fim)) achados.push({ inicio, fim, tipo: "rg" });
+  }
+  return achados.sort((a, b) => a.inicio - b.inicio);
+}
+
+/** Escolhas de um trecho sensível no destino: tags de CPF (se o destino aceita) e "apagar". */
+export const opcoesDoSensivel = (alvo: AlvoDoTemplate, tipo: Sensivel): string[] =>
+  tipo === "cpf" ? [...opcoesDeCpf(alvo), APAGAR_TRECHO] : [APAGAR_TRECHO];
 
 // --- Utilidades ---------------------------------------------------------------------------------
 
@@ -156,6 +200,8 @@ type Candidato = {
   prioridade: number;
   origem: "registro" | "generico";
   ignorado?: MotivoIgnorado;
+  sensivel?: Sensivel;
+  reconhecido?: boolean;
 };
 
 type Papel = { papel: "compradora" | "vendedora"; indice: number };
@@ -194,12 +240,15 @@ const PALAVRAS_SOLTAS = new Set([
 
 /**
  * Análise genérica dos parágrafos. `jaAchados` (do registro de base) entram
- * com prioridade e o genérico só completa o que sobrou.
+ * com prioridade e o genérico só completa o que sobrou. `cpfsConhecidos`
+ * (registro de base, só para quem vê dado sensível): CPF em dígitos → tag de
+ * CPF da pessoa; nunca sai daqui nem vai para log.
  */
 export function reconhecer(
   paragrafos: string[],
   alvo: AlvoDoTemplate,
   jaAchados: Candidato[] = [],
+  cpfsConhecidos: ReadonlyMap<string, string> = new Map(),
 ): Achado[] {
   const candidatos: Candidato[] = [...jaAchados];
   const ruido = new Set(paragrafos.flatMap((p, i) => (RUIDO.test(p) ? [i] : [])));
@@ -238,17 +287,22 @@ export function reconhecer(
     const ehRuido = ruido.has(p);
     const ctx = (inicio: number, fim: number) => frase(texto, inicio, fim);
 
-    // CPF: nunca vira tag.
-    for (const m of texto.matchAll(/(?<!\d)\d{3}\.\d{3}\.\d{3}-\d{2}(?!\d)|(?<=CPF[^\d]{0,15})\d{11}(?!\d)/g))
+    // CPF e RG: nunca ficam no modelo. CPF vira a tag de CPF (a da pessoa reconhecida) ou é
+    // apagado; no log da plataforma de assinatura, nos materiais e no RG, a sugestão é apagar.
+    for (const x of acharSensiveis(texto)) {
+      const podeTag = x.tipo === "cpf" && opcoesDeCpf(alvo).length > 0;
+      const daPessoa = podeTag ? cpfsConhecidos.get(soDigitos(texto.slice(x.inicio, x.fim))) : undefined;
       add({
         paragrafo: p,
-        inicio: m.index,
-        fim: m.index + m[0].length,
-        tipo: "cpf",
-        sugestao: "",
-        prioridade: 99,
-        ignorado: "cpf",
+        inicio: x.inicio,
+        fim: x.fim,
+        tipo: x.tipo,
+        sugestao: daPessoa ?? (podeTag && !ehRuido ? "" : APAGAR_TRECHO),
+        prioridade: 120,
+        sensivel: x.tipo,
+        reconhecido: Boolean(daPessoa),
       });
+    }
 
     // Cabeçalho: "Cidade, 08 de dezembro de 2025".
     const cabecalho = new RegExp(`^\\s*(${NOME_LUGAR}),\\s+${DATA_EXTENSO}\\.?\\s*$`, "u").exec(texto);
@@ -854,6 +908,25 @@ function resolver(
       livre = { nome, rotulo: rotulo(nome), exemplo, tipo: base.livre.tipo };
       sugestao = `{{livre.${nome}${c.extensoDe ? "Extenso" : ""}}}`;
     }
+    if (c.sensivel) {
+      const opcoes = opcoesDoSensivel(alvo, c.sensivel);
+      return {
+        id: `${c.paragrafo}:${c.inicio}`,
+        paragrafo: c.paragrafo,
+        inicio: c.inicio,
+        fim: c.fim,
+        valor,
+        antes: texto.slice(Math.max(0, c.inicio - 60), c.inicio),
+        depois: texto.slice(c.fim, c.fim + 60),
+        tipo: c.tipo,
+        sugestao: opcoes.includes(sugestao) ? sugestao : "",
+        origem: c.reconhecido ? "registro" : c.origem,
+        assunto: "sensiveis",
+        sensivel: c.sensivel,
+        opcoes,
+        reconhecido: c.reconhecido || undefined,
+      };
+    }
     // Sugestão fora do catálogo do destino (ex.: tag de negócio num template de contrato): a pessoa escolhe.
     if (sugestao && !livre && !codigoValido(alvo, sugestao)) sugestao = "";
     const ignorado = c.ignorado ?? (ruido.has(c.paragrafo) ? "plataforma" : undefined);
@@ -887,6 +960,7 @@ export function reconhecerComRegistro(
   paragrafos: string[],
   alvo: AlvoDoTemplate,
   valores: ValorConhecido[],
+  cpfsConhecidos: ReadonlyMap<string, string> = new Map(),
 ): Achado[] {
   const porValor = new Map<string, ValorConhecido>();
   for (const v of valores) if (!porValor.has(v.valor)) porValor.set(v.valor, v);
@@ -907,5 +981,5 @@ export function reconhecerComRegistro(
         });
     }
   });
-  return reconhecer(paragrafos, alvo, doRegistro);
+  return reconhecer(paragrafos, alvo, doRegistro, cpfsConhecidos);
 }

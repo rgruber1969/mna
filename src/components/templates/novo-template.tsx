@@ -9,6 +9,7 @@ import { Ajuda, Aviso, estiloTabela } from "@/components/ui/basicos";
 import { Janela } from "@/components/ui/janela";
 import {
   ALVOS_DE_TEMPLATE,
+  APAGAR_TRECHO,
   ASSUNTOS,
   TIPOS_DE_CAMPO_LIVRE,
   comExtenso,
@@ -48,13 +49,17 @@ const tipoLivreDe = (t: Achado["tipo"]): TipoDeCampoLivre =>
           ? "prazo"
           : "texto";
 const nomeDoLivre = (tag: string) => /^\{\{livre\.(\w+?)(Extenso)?\}\}$/.exec(tag);
-const ORDEM_DOS_GRUPOS = [...ASSUNTOS, "livres", "outros", "ignorados"];
+const ORDEM_DOS_GRUPOS = ["sensiveis", ...ASSUNTOS, "livres", "outros", "ignorados"];
+/** CPF ou RG que ainda ficaria no modelo (sem escolha ou sem "Aplicar"): bloqueia salvar. */
+const pendenteSensivel = (l: Linha) => Boolean(l.a.sensivel) && !(l.aplicar && l.tag);
 
 /**
  * Revisão das tags propostas (ADR-0027): trechos agrupados por assunto, com
  * o achado destacado no contexto, a tag sugerida editável (catálogo, campo
- * livre ou ignorar) e "aplicar a todas" as ocorrências do mesmo valor. CPF e
- * log da plataforma de assinatura chegam ignorados.
+ * livre ou ignorar) e "aplicar a todas" as ocorrências do mesmo valor. O log
+ * da plataforma de assinatura chega ignorado. CPF e RG (ADR-0007, adendo de
+ * 2026-12-12) chegam marcados, só com as escolhas permitidas: a tag de CPF do
+ * destino (a da pessoa reconhecida, se houver) ou "Apagar o trecho".
  */
 function RevisaoDasTags({
   alvo,
@@ -126,10 +131,18 @@ function RevisaoDasTags({
               </thead>
               <tbody>
                 {itens.map((l) => {
-                  const cpf = l.a.ignorado === "cpf";
+                  const sensivel = l.a.sensivel;
                   const livre = nomeDoLivre(l.tag);
-                  const iguais = linhas.filter((x) => x.a.valor === l.a.valor && !x.a.ignorado);
+                  const iguais = linhas.filter(
+                    (x) => x.a.valor === l.a.valor && !x.a.ignorado && x.a.sensivel === sensivel,
+                  );
                   const foraDoCatalogo = l.tag && !livre && !opcoes.some((o) => o.codigo === l.tag);
+                  const motivoSensivel =
+                    sensivel === "rg"
+                      ? "rg"
+                      : (l.a.opcoes ?? []).some((o) => o !== APAGAR_TRECHO)
+                        ? "cpf"
+                        : "cpfSoApagar";
                   return (
                     <tr key={l.a.id} className={`${estiloTabela.linha} align-top`}>
                       <td className={`${estiloTabela.td} max-w-md text-xs`}>
@@ -141,50 +154,67 @@ function RevisaoDasTags({
                         <span className="text-muted mt-1 block">
                           {t(`envio.tiposDeAchado.${l.a.tipo}` as never)} · {t(`envio.origens.${l.a.origem}`)}
                           {l.a.ignorado && ` · ${t(`envio.ignorados.${l.a.ignorado}`)}`}
+                          {sensivel && ` · ${t(`envio.ignorados.${motivoSensivel}`)}`}
+                          {l.a.reconhecido && ` · ${t("envio.cpfReconhecido")}`}
                         </span>
                       </td>
                       <td className={`${estiloTabela.td} min-w-72`}>
-                        <select
-                          aria-label={t("envio.colTag")}
-                          value={l.tag}
-                          disabled={cpf}
-                          onChange={(e) =>
-                            e.target.value === "__novo__"
-                              ? novoLivre(l)
-                              : mudar(l.a.id, { tag: e.target.value, aplicar: Boolean(e.target.value) })
-                          }
-                          className={`${campo} font-mono text-xs`}
-                        >
-                          <option value="">{t("envio.ignorar")}</option>
-                          {foraDoCatalogo && <option value={l.tag}>{l.tag}</option>}
-                          {ASSUNTOS.map((as) => {
-                            const doAssunto = opcoes.filter((o) => o.assunto === as);
-                            return doAssunto.length ? (
-                              <optgroup key={as} label={t(`assuntos.${as}`)}>
-                                {doAssunto.map((x) => (
-                                  <option key={x.codigo} value={x.codigo}>
-                                    {x.codigo} – {t(`catalogo.${x.chave}.descricao` as never)}
-                                  </option>
-                                ))}
-                              </optgroup>
-                            ) : null;
-                          })}
-                          <optgroup label={t("envio.grupos.livres")}>
-                            {Object.values(livres).flatMap((c) => [
-                              <option key={c.nome} value={`{{livre.${c.nome}}}`}>
-                                {`{{livre.${c.nome}}}`}
-                              </option>,
-                              ...(comExtenso(c.tipo)
-                                ? [
-                                    <option key={`${c.nome}Extenso`} value={`{{livre.${c.nome}Extenso}}`}>
-                                      {`{{livre.${c.nome}Extenso}}`}
-                                    </option>,
-                                  ]
-                                : []),
-                            ])}
-                            <option value="__novo__">{t("envio.novoLivre")}</option>
-                          </optgroup>
-                        </select>
+                        {sensivel ? (
+                          <select
+                            aria-label={t("envio.colTag")}
+                            value={l.tag}
+                            onChange={(e) => mudar(l.a.id, { tag: e.target.value, aplicar: true })}
+                            className={`${campo} font-mono text-xs`}
+                          >
+                            {!l.tag && <option value="">{t("envio.escolhaCpf")}</option>}
+                            {(l.a.opcoes ?? []).map((o) => (
+                              <option key={o} value={o}>
+                                {o === APAGAR_TRECHO ? t("envio.apagar") : o}
+                              </option>
+                            ))}
+                          </select>
+                        ) : (
+                          <select
+                            aria-label={t("envio.colTag")}
+                            value={l.tag}
+                            onChange={(e) =>
+                              e.target.value === "__novo__"
+                                ? novoLivre(l)
+                                : mudar(l.a.id, { tag: e.target.value, aplicar: Boolean(e.target.value) })
+                            }
+                            className={`${campo} font-mono text-xs`}
+                          >
+                            <option value="">{t("envio.ignorar")}</option>
+                            {foraDoCatalogo && <option value={l.tag}>{l.tag}</option>}
+                            {ASSUNTOS.map((as) => {
+                              const doAssunto = opcoes.filter((o) => o.assunto === as);
+                              return doAssunto.length ? (
+                                <optgroup key={as} label={t(`assuntos.${as}`)}>
+                                  {doAssunto.map((x) => (
+                                    <option key={x.codigo} value={x.codigo}>
+                                      {x.codigo} – {t(`catalogo.${x.chave}.descricao` as never)}
+                                    </option>
+                                  ))}
+                                </optgroup>
+                              ) : null;
+                            })}
+                            <optgroup label={t("envio.grupos.livres")}>
+                              {Object.values(livres).flatMap((c) => [
+                                <option key={c.nome} value={`{{livre.${c.nome}}}`}>
+                                  {`{{livre.${c.nome}}}`}
+                                </option>,
+                                ...(comExtenso(c.tipo)
+                                  ? [
+                                      <option key={`${c.nome}Extenso`} value={`{{livre.${c.nome}Extenso}}`}>
+                                        {`{{livre.${c.nome}Extenso}}`}
+                                      </option>,
+                                    ]
+                                  : []),
+                              ])}
+                              <option value="__novo__">{t("envio.novoLivre")}</option>
+                            </optgroup>
+                          </select>
+                        )}
                         {livre && !livre[2] && livres[livre[1]] && (
                           <div className="mt-2 flex flex-wrap gap-2">
                             <label className="text-muted text-xs">
@@ -216,13 +246,13 @@ function RevisaoDasTags({
                             </label>
                           </div>
                         )}
-                        {iguais.length > 1 && l.tag && !cpf && (
+                        {iguais.length > 1 && l.tag && (
                           <button
                             type="button"
                             onClick={() =>
                               setLinhas((ls) =>
                                 ls.map((x) =>
-                                  x.a.valor === l.a.valor && !x.a.ignorado
+                                  x.a.valor === l.a.valor && !x.a.ignorado && x.a.sensivel === sensivel
                                     ? { ...x, tag: l.tag, aplicar: true }
                                     : x,
                                 ),
@@ -239,7 +269,7 @@ function RevisaoDasTags({
                           type="checkbox"
                           aria-label={t("envio.colAplicar")}
                           checked={l.aplicar && Boolean(l.tag)}
-                          disabled={!l.tag || cpf}
+                          disabled={!l.tag}
                           onChange={(e) => mudar(l.a.id, { aplicar: e.target.checked })}
                         />
                       </td>
@@ -313,7 +343,12 @@ export function NovoTemplate({
     if (r.erro || !r.previa) return setErro(r.erro ?? "");
     setPrevia(r.previa);
     setLinhas(
-      r.previa.achados.map((a) => ({ a, tag: a.sugestao, aplicar: Boolean(a.sugestao) && !a.ignorado })),
+      // CPF e RG chegam marcados (mesmo sem tag escolhida: quem envia precisa escolher).
+      r.previa.achados.map((a) => ({
+        a,
+        tag: a.sugestao,
+        aplicar: Boolean(a.sensivel) || (Boolean(a.sugestao) && !a.ignorado),
+      })),
     );
     const campos: Record<string, CampoLivre> = {};
     for (const a of r.previa.achados) if (a.livre && !campos[a.livre.nome]) campos[a.livre.nome] = a.livre;
@@ -357,6 +392,8 @@ export function NovoTemplate({
   }
 
   const aplicadas = linhas.filter((l) => l.aplicar && l.tag).length;
+  // Nenhum CPF ou RG real pode ficar no modelo: salvar espera todos resolvidos (o servidor confere de novo).
+  const pendentes = linhas.filter(pendenteSensivel);
   return (
     <Janela
       titulo={t("envio.titulo")}
@@ -509,10 +546,17 @@ export function NovoTemplate({
                 setLivres={setLivres}
               />
             )}
+            {pendentes.length > 0 && (
+              <Aviso>
+                {t("envio.bloqueioSensivel", {
+                  trechos: [...new Set(pendentes.map((l) => l.a.valor))].join(", "),
+                })}
+              </Aviso>
+            )}
             <button
               type="button"
               onClick={salvar}
-              disabled={trabalhando || nome.trim().length < 2}
+              disabled={trabalhando || nome.trim().length < 2 || pendentes.length > 0}
               className={botaoPrimario}
             >
               {trabalhando ? t("envio.salvando") : t("envio.salvar")}

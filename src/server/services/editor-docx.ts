@@ -293,15 +293,21 @@ export async function salvarDoEditor(
       .from(versaoAcesso)
       .where(eq(versaoAcesso.versaoId, x.v.id)),
   );
-  const envio = await iniciarEnvio(a, x.dealId, {
-    documentoId: x.v.documentoId,
-    nomeArquivo: x.v.nomeArquivo,
-    tamanho: conteudo.length,
-    comentario: `Editada no navegador a partir da versão ${x.v.numero}`,
-    perfis: acessos.map((y) => y.perfilId).filter((y): y is string => Boolean(y)),
-    usuarios: acessos.map((y) => y.usuarioId).filter((y): y is string => Boolean(y)),
-    todos: x.v.todos,
-  });
+  const envio = await iniciarEnvio(
+    a,
+    x.dealId,
+    {
+      documentoId: x.v.documentoId,
+      nomeArquivo: x.v.nomeArquivo,
+      tamanho: conteudo.length,
+      comentario: `Editada no navegador a partir da versão ${x.v.numero}`,
+      perfis: acessos.map((y) => y.perfilId).filter((y): y is string => Boolean(y)),
+      usuarios: acessos.map((y) => y.usuarioId).filter((y): y is string => Boolean(y)),
+      todos: x.v.todos,
+    },
+    // Versão com CPF (ADR-0007): a nova versão herda a restrição.
+    { restrito: x.v.acessoRestrito },
+  );
   if ("erro" in envio) return { error: 1 };
   const put = await fetch(envio.url, {
     method: "PUT",
@@ -745,15 +751,21 @@ export async function converterVersaoEmPdf(
       .from(versaoAcesso)
       .where(eq(versaoAcesso.versaoId, x.v.id)),
   );
-  const envio = await iniciarEnvio(a, x.dealId, {
-    documentoId: x.v.documentoId,
-    nomeArquivo: nome,
-    tamanho: pdf.length,
-    comentario: comentarioDaConversao,
-    perfis: acessos.map((y) => y.perfilId).filter((y): y is string => Boolean(y)),
-    usuarios: acessos.map((y) => y.usuarioId).filter((y): y is string => Boolean(y)),
-    todos: x.v.todos,
-  });
+  const envio = await iniciarEnvio(
+    a,
+    x.dealId,
+    {
+      documentoId: x.v.documentoId,
+      nomeArquivo: nome,
+      tamanho: pdf.length,
+      comentario: comentarioDaConversao,
+      perfis: acessos.map((y) => y.perfilId).filter((y): y is string => Boolean(y)),
+      usuarios: acessos.map((y) => y.usuarioId).filter((y): y is string => Boolean(y)),
+      todos: x.v.todos,
+    },
+    // Versão com CPF (ADR-0007): a nova versão herda a restrição.
+    { restrito: x.v.acessoRestrito },
+  );
   if ("erro" in envio) return envio;
   await gravarArquivo(
     chaveDoArquivo(a.tenant.id, "documentos", x.dealId, envio.versaoId),

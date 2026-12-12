@@ -14,7 +14,7 @@ import { linkDeDownloadAcao } from "@/app/acoes/documentos";
 import { linkDoArquivoDoContratoAcao } from "@/app/acoes/contratos";
 import { Aviso } from "@/components/ui/basicos";
 import { Janela } from "@/components/ui/janela";
-import { ehMaterial, type AlvoDoTemplate, type CampoLivre } from "@/config/templates";
+import { aceitaCpf, ehMaterial, type AlvoDoTemplate, type CampoLivre } from "@/config/templates";
 import type { DocumentoGerado } from "@/server/services/templates";
 
 const campo =
@@ -94,7 +94,7 @@ export function GerarDoTemplate({
   const cpfEmBranco = avisoDeCpf?.id === templateId && avisoDeCpf.emBranco;
   useEffect(() => {
     let vivo = true;
-    if (aberta && alvo === "contrato" && templateId)
+    if (aberta && aceitaCpf(alvo) && templateId)
       void avisosDaGeracaoAcao(templateId).then(
         (r) => vivo && setAvisoDeCpf({ id: templateId, emBranco: Boolean(r.cpfEmBranco) }),
       );
@@ -189,8 +189,8 @@ export function GerarDoTemplate({
                     gerado.alvo === "material" ? { n: gerado.numero } : undefined,
                   )}
                 </Aviso>
-                {gerado.alvo === "contrato" && gerado.restrito && <Aviso tipo="ok">{t("restrito")}</Aviso>}
-                {gerado.alvo === "contrato" && gerado.cpfEmBranco && <Aviso>{t("cpfEmBrancoGerado")}</Aviso>}
+                {gerado.alvo !== "material" && gerado.restrito && <Aviso tipo="ok">{t("restrito")}</Aviso>}
+                {gerado.alvo !== "material" && gerado.cpfEmBranco && <Aviso>{t("cpfEmBrancoGerado")}</Aviso>}
                 {convertido && <Aviso tipo="ok">{t("convertido")}</Aviso>}
                 {emAnonimizacao && <Aviso>{t("emAnonimizacao")}</Aviso>}
                 <div className="flex flex-wrap gap-2">

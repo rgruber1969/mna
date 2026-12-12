@@ -908,7 +908,16 @@ Etapas padrão:
   extenso (módulo único `src/config/extenso.ts`). O que quem gera não vê
   fica vazio (vendedora e nome interno só para o lado vendedor; condições
   só da oferta que a pessoa vê; endereços, sócios, cargos e e-mails só com
-  "Empresas × ver"); CPF e RG nunca viram tag. Listas por repetição
+  "Empresas × ver"). RG nunca vira tag. **CPF** (ADR-0007, adendos de
+  2026-12-02 e 2026-12-12): tag `cpf` nas listas de pessoas dos destinos
+  Contrato, Negócio e Oferta (representantes das partes, sócios e
+  signatários, também por posição, ex.: `{{socios.0.cpf}}`), nunca nos
+  materiais para as compradoras; preenchido só para quem vê dado sensível
+  (sem a permissão sai em branco e a tela avisa), cada geração audita
+  "dados sensíveis vistos" de cada pessoa (sem o valor) e o documento
+  gerado fica com acesso restrito a quem o gerou (no data room, nem a lista
+  de acesso nem administradores o abrem, e o da oferta não é ligado a ela;
+  as versões derivadas herdam a restrição). Listas por repetição
   (`{{#parcelas}}{{numero}}ª parcela: {{valor}}{{/parcelas}}`). Catálogo
   completo na ajuda da tela, com uma aba por destino e grupos por assunto.
   * **Envio em duas etapas:** nome, destino e arquivo (DOCX ou PDF até
@@ -927,8 +936,15 @@ Etapas padrão:
     o trecho em volta e a tag sugerida; a troca é feita na posição de cada
     trecho. O que não existe no cadastro vira campo livre
     (`{{livre.nome}}`), pedido ao gerar com o exemplo do modelo; valor e
-    percentual também por extenso. CPF nunca vira tag; o registro da
-    plataforma de assinatura vem ignorado.
+    percentual também por extenso. O registro da plataforma de
+    assinatura vem ignorado. **Nenhum CPF ou RG real fica em template**
+    (adendo de 2026-12-12 ao ADR-0007): todo CPF achado vem marcado para
+    troca, com a tag de CPF do destino (no registro de base, a da pessoa
+    reconhecida pelo CPF, comparado no servidor e só para quem vê dado
+    sensível) ou "Apagar o trecho"; nos materiais e no RG, só apagar.
+    "Salvar template" fica bloqueado (na tela e no servidor) enquanto houver
+    CPF ou RG no texto, inclusive no Word que já chega com tags e na troca
+    de destino.
   * **Destino Oferta e importação da carta** (adendo de 2026-11-30): a
     oferta guarda os termos da carta (prazos de negociação, renovação,
     exclusividade, confidencialidade e validade, data-alvo, prazo até o

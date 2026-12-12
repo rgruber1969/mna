@@ -29,6 +29,8 @@ export async function gravarDocumentoNoDataRoom(
     usuarios?: string[];
     /** Documento gerado de template (ADR-0027): guardado na versão, para o selo "Gerado do template". */
     templateOrigem?: { id: string; nome: string };
+    /** Gerado com CPF (ADR-0007): acesso restrito a quem grava, sem lista de acesso. */
+    restrito?: boolean;
   },
 ): Promise<{ versaoId: string; anonimizacao: boolean } | ErroDeServico> {
   const dr = await dataRoomDoNegocio(a, dealId).catch(() => null);
@@ -38,16 +40,21 @@ export async function gravarDocumentoNoDataRoom(
   const semLista = !dados.perfis?.length && !dados.usuarios?.length;
   let envio;
   try {
-    envio = await iniciarEnvio(a, dealId, {
-      titulo: dados.titulo.slice(0, 200),
-      etapaId: dados.etapaId ?? null,
-      categoriaId,
-      nomeArquivo: dados.nomeArquivo,
-      tamanho: dados.conteudo.length,
-      comentario: dados.comentario,
-      perfis: semLista ? [] : (dados.perfis ?? []),
-      usuarios: semLista ? (dr?.meuLado ?? []) : (dados.usuarios ?? []),
-    });
+    envio = await iniciarEnvio(
+      a,
+      dealId,
+      {
+        titulo: dados.titulo.slice(0, 200),
+        etapaId: dados.etapaId ?? null,
+        categoriaId,
+        nomeArquivo: dados.nomeArquivo,
+        tamanho: dados.conteudo.length,
+        comentario: dados.comentario,
+        perfis: semLista ? [] : (dados.perfis ?? []),
+        usuarios: semLista ? (dr?.meuLado ?? []) : (dados.usuarios ?? []),
+      },
+      { restrito: dados.restrito },
+    );
   } catch (e) {
     if (e instanceof AcessoNegado) return { erro: "templates.erros.semPermissaoNoNegocio" };
     throw e;

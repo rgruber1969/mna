@@ -9,7 +9,8 @@ import {
   tagsDoModelo,
   tagsForaDoCatalogo,
 } from "./motor";
-import { reconhecer, reconhecerComRegistro, type Achado } from "./reconhecer";
+import { APAGAR_TRECHO } from "@/config/templates";
+import { acharSensiveis, reconhecer, reconhecerComRegistro, type Achado } from "./reconhecer";
 
 const docx = docxDeParagrafos(LOI_DE_TESTE.map((texto) => ({ texto })));
 const paragrafos = paragrafosDoModelo(docx);
@@ -119,18 +120,17 @@ describe("análise do modelo (LOI fictícia)", () => {
     expect(sugestao(23, "Pedro Ficticio Rocha")).toBe("{{testemunhas.0.nome}}");
   });
 
-  it("20. CPF nunca é proposto e o log da plataforma de assinatura vem ignorado", () => {
+  it("20. log da plataforma de assinatura vem ignorado; o CPF dele vem marcado para apagar", () => {
     const cpf = achados.find((a) => a.valor === "123.456.789-09");
-    expect(cpf).toMatchObject({ sugestao: "", ignorado: "cpf", assunto: "ignorados" });
-    expect(achados.filter((a) => a.paragrafo >= 24).every((a) => a.ignorado && !a.sugestao)).toBe(true);
-    expect(reconhecer(["Sócio: Fulano, CPF 12345678909."], "negocio")[0]).toMatchObject({
-      ignorado: "cpf",
-      sugestao: "",
-    });
+    expect(cpf).toMatchObject({ sugestao: APAGAR_TRECHO, sensivel: "cpf", assunto: "sensiveis" });
+    expect(cpf?.opcoes).toContain("{{socios.0.cpf}}");
+    expect(
+      achados.filter((a) => a.paragrafo >= 24 && !a.sensivel).every((a) => a.ignorado && !a.sugestao),
+    ).toBe(true);
   });
 
   it("acha muito mais que a análise antiga (12 valores) e agrupa por assunto", () => {
-    const propostos = achados.filter((a) => a.sugestao);
+    const propostos = achados.filter((a) => a.sugestao && !a.sensivel);
     expect(propostos.length).toBeGreaterThanOrEqual(55);
     expect(new Set(propostos.map((a) => a.assunto))).toEqual(
       new Set(["datas", "vendedoras", "compradora", "negocio", "preco", "livres", "partes", "prazos"]),
@@ -151,7 +151,7 @@ describe("análise do modelo (LOI fictícia)", () => {
   });
 
   it("aplica as trocas por posição e gera com campos livres (com extenso automático do valor)", () => {
-    const escolhidos = achados.filter((a) => a.sugestao);
+    const escolhidos = achados.filter((a) => a.sugestao && !a.sensivel);
     const livres = [
       ...new Map(escolhidos.filter((a) => a.livre).map((a) => [a.livre!.nome, a.livre!])).values(),
     ];
@@ -196,5 +196,58 @@ describe("análise do modelo (LOI fictícia)", () => {
       multa: "R$ 750.000,00",
       multaExtenso: "setecentos e cinquenta mil reais",
     });
+  });
+});
+
+describe("CPF e RG na revisão (ADR-0007, adendo de 2026-12-12)", () => {
+  const texto = "Sócio: Fulano de Tal, CPF 529.982.247-25, RG nº 12.345.678-9 SSP/SC.";
+
+  it("acha CPF (com pontuação ou 11 dígitos depois de 'CPF') e RG (depois de 'RG' ou 'identidade')", () => {
+    expect(acharSensiveis(texto).map((x) => [x.tipo, texto.slice(x.inicio, x.fim)])).toEqual([
+      ["cpf", "529.982.247-25"],
+      ["rg", "12.345.678-9"],
+    ]);
+    expect(acharSensiveis("inscrito no CPF sob o nº 52998224725").map((x) => x.tipo)).toEqual(["cpf"]);
+    expect(acharSensiveis("portador da carteira de identidade 4.567.890").map((x) => x.tipo)).toEqual(["rg"]);
+    // Telefone, CNPJ e números soltos não são CPF nem RG.
+    expect(acharSensiveis("Telefone 48999998888, CNPJ 11.222.333/0001-81, ORG 123456")).toEqual([]);
+  });
+
+  it("negócio, oferta e contrato: CPF vem marcado, sem tag escolhida, com as tags de CPF e 'apagar'", () => {
+    for (const alvo of ["negocio", "oferta", "contrato"] as const) {
+      const [cpf, rg] = reconhecer([texto], alvo).filter((a) => a.sensivel);
+      expect(cpf).toMatchObject({ tipo: "cpf", sugestao: "", sensivel: "cpf", assunto: "sensiveis" });
+      expect(cpf.opcoes).toContain(APAGAR_TRECHO);
+      expect(cpf.opcoes!.length).toBeGreaterThan(1);
+      expect(rg).toMatchObject({ tipo: "rg", sugestao: APAGAR_TRECHO, opcoes: [APAGAR_TRECHO] });
+    }
+    const contrato = reconhecer([texto], "contrato").find((a) => a.sensivel === "cpf")!;
+    expect(contrato.opcoes).toContain("{{representantesContratantes.0.cpf}}");
+    expect(contrato.opcoes).toContain("{{#representantesContratadas}}{{cpf}}{{/representantesContratadas}}");
+    const negocio = reconhecer([texto], "negocio").find((a) => a.sensivel === "cpf")!;
+    expect(negocio.opcoes).toEqual(
+      expect.arrayContaining(["{{socios.0.cpf}}", "{{signatariosVendedor.4.cpf}}"]),
+    );
+  });
+
+  it("materiais para as compradoras: CPF só pode ser apagado", () => {
+    for (const alvo of ["ebook_teaser", "onepager_teaser", "ebook_completo", "onepager_completo"] as const) {
+      const cpf = reconhecer([texto], alvo).find((a) => a.sensivel === "cpf")!;
+      expect(cpf).toMatchObject({ sugestao: APAGAR_TRECHO, opcoes: [APAGAR_TRECHO] });
+    }
+  });
+
+  it("registro de base: reconhece a pessoa pelo CPF (só dígitos) e propõe a tag dela", () => {
+    const conhecidos = new Map([["52998224725", "{{socios.1.cpf}}"]]);
+    const [cpf] = reconhecerComRegistro(
+      [texto, "Outro: CPF 111.444.777-35."],
+      "negocio",
+      [],
+      conhecidos,
+    ).filter((a) => a.sensivel === "cpf");
+    expect(cpf).toMatchObject({ sugestao: "{{socios.1.cpf}}", reconhecido: true, origem: "registro" });
+    const outro = reconhecerComRegistro(["Outro: CPF 111.444.777-35."], "negocio", [], conhecidos)[0];
+    expect(outro).toMatchObject({ sugestao: "", sensivel: "cpf" });
+    expect(outro.reconhecido).toBeUndefined();
   });
 });

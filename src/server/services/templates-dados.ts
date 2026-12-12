@@ -47,13 +47,50 @@ import { valuationsDoNegocio } from "./valuations";
  * (`src/config/templates.ts`). O que a pessoa não pode ver fica vazio:
  * vendedoras e nome interno só para quem vê o lado vendedor; condições só
  * de oferta que ela vê (nunca a de outra compradora); endereços, sócios,
- * cargos e e-mails só com "Empresas × ver". RG nunca entra. CPF só no destino
- * Contrato, só com a permissão de ver dado sensível (ADR-0007, adendo de
- * 2026-12-02); sem ela o campo fica em branco.
+ * cargos e e-mails só com "Empresas × ver". RG nunca entra. CPF nos destinos
+ * Contrato, Negócio e Oferta (nunca nos materiais), só com a permissão de ver
+ * dado sensível (ADR-0007, adendos de 2026-12-02 e 2026-12-12); sem ela o
+ * campo fica em branco.
  */
 
 type Linha = Record<string, string>;
 type Registro = { titulo: string; dados: DadosDoTemplate };
+/**
+ * Pessoa cujo CPF foi preenchido (nunca o valor): a lista e a posição dela
+ * nos dados, para a auditoria de quem gera e para reconhecer a pessoa na
+ * revisão de um modelo.
+ */
+export type PessoaComCpf = { pessoaId: string; lista: string; indice: number };
+type ComCpf = { cpfDePessoas: PessoaComCpf[] };
+
+/** CPF decifrado (formatado) de cada pessoa que tem CPF, por id. Só para quem vê dado sensível. */
+async function cpfsDasPessoas(a: AcessoTenant, ids: string[]): Promise<Map<string, string>> {
+  const unicos = [...new Set(ids)];
+  if (!unicos.length) return new Map();
+  const linhas = await comTenant(a.tenant.id, (tx) =>
+    tx
+      .select({ id: pessoa.id, cpfCifrado: pessoa.cpfCifrado })
+      .from(pessoa)
+      .where(inArray(pessoa.id, unicos)),
+  );
+  const saida = new Map<string, string>();
+  for (const l of linhas)
+    if (l.cpfCifrado) saida.set(l.id, formatarCpf(await descriptografar(a.tenant.id, l.cpfCifrado)));
+  return saida;
+}
+
+/** Pessoas com CPF preenchido em cada lista (posição pelo índice do item). */
+function pessoasComCpf(listas: Record<string, { pessoaId: string; cpf: string }[]>): PessoaComCpf[] {
+  return Object.entries(listas).flatMap(([lista, itens]) =>
+    itens.flatMap((x, indice) => (x.cpf ? [{ pessoaId: x.pessoaId, lista, indice }] : [])),
+  );
+}
+/** Tira o id da pessoa do item (não vai para os dados do documento). */
+const semId = <T extends { pessoaId: string }>(x: T): Omit<T, "pessoaId"> => {
+  const resto: Partial<T> = { ...x };
+  delete resto.pessoaId;
+  return resto as Omit<T, "pessoaId">;
+};
 
 const br = (d: string | null | undefined) => (d ? d.split("-").reverse().join("/") : "");
 const cnpj = (v: string | null | undefined) => (v ? formatarCnpj(v) : "");
@@ -156,17 +193,21 @@ const VINCULOS_DE_SOCIOS = new Set(["socio", "administrador", "representante-leg
 /**
  * Dados do negócio para as tags. Com `ofertaId` (destino "oferta", adendo de
  * 2026-11-30), as condições, a compradora e as parcelas são as daquela oferta
- * (que a pessoa precisa ver), e entra o grupo `oferta`.
+ * (que a pessoa precisa ver), e entra o grupo `oferta`. Com `comCpf` (o
+ * template tem tag de CPF; ADR-0007, adendo de 2026-12-12), o CPF dos sócios
+ * e dos signatários é decifrado, só para quem pode ver dado sensível;
+ * `cpfDePessoas` diz (sem valores) de quem ele foi preenchido.
  */
 export async function dadosDoNegocio(
   a: AcessoTenant,
   id: string,
-  opcoes: { ofertaId?: string } = {},
-): Promise<Registro | null> {
+  opcoes: { ofertaId?: string; comCpf?: boolean } = {},
+): Promise<(Registro & ComCpf) | null> {
   const n = await obterNegocio(a, id).catch(() => null);
   if (!n) return null;
   const tr = await tradutor();
   const verEmpresas = a.administrador || (await pode(a, "empresas", "ver"));
+  const verCpf = opcoes.comCpf ? await podeVerDadoSensivel(a) : false;
   const [papeis, etapas, andamento, condicoes, ofertas, valuations, contratos, esc] = await Promise.all([
     n.empresas.length
       ? comTenant(a.tenant.id, (tx) =>
@@ -271,6 +312,7 @@ export async function dadosDoNegocio(
           vendedoraIds.length
             ? tx
                 .select({
+                  pessoaId: pessoa.id,
                   nome: pessoa.nome,
                   email: pessoa.email,
                   logradouro: pessoa.logradouro,
@@ -294,6 +336,10 @@ export async function dadosDoNegocio(
         ]),
       )
     : [[], [], []];
+  // CPF (só com a permissão): sócios da vendedora e participantes (signatários).
+  const cpfs = verCpf
+    ? await cpfsDasPessoas(a, [...socios.map((x) => x.pessoaId), ...pessoaIds])
+    : new Map<string, string>();
   const emailDe = new Map(emails.map((e) => [e.id, e.email ?? ""]));
   const enderecoDe = new Map(emails.map((e) => [e.id, endereco(e, verEmpresas)]));
   const semEndereco = endereco(undefined, false);
@@ -306,6 +352,8 @@ export async function dadosDoNegocio(
     n.participantes
       .filter((p) => p.lado === lado)
       .map((p) => ({
+        pessoaId: p.pessoaId,
+        cpf: cpfs.get(p.pessoaId) ?? "",
         nome: p.nome,
         cargo: cargoDe(p.pessoaId, p.empresa),
         email: emailDe.get(p.pessoaId) ?? "",
@@ -367,6 +415,8 @@ export async function dadosDoNegocio(
   const listaDeSocios = socios
     .filter((x) => x.padrao === null || VINCULOS_DE_SOCIOS.has(x.padrao))
     .map((x) => ({
+      pessoaId: x.pessoaId,
+      cpf: cpfs.get(x.pessoaId) ?? "",
       nome: x.nome,
       email: x.email ?? "",
       cargo: x.cargo || x.tipo,
@@ -380,9 +430,16 @@ export async function dadosDoNegocio(
   // Aquisição total: 100%; operação com percentual: o do negócio; as demais, vazio.
   const percentual = n.tipoComPercentual ? num(n.percentual) : n.tipo && /total/i.test(n.tipo) ? 100 : null;
   const verVendedora = n.podeVerVendedora;
+  const doVendedor = signatarios("vendedor");
+  const doComprador = signatarios("comprador");
 
   return {
     titulo: n.codinome,
+    cpfDePessoas: pessoasComCpf({
+      socios: listaDeSocios,
+      signatariosVendedor: doVendedor,
+      signatariosComprador: doComprador,
+    }),
     dados: {
       negocio: {
         numero: String(n.numero),
@@ -437,10 +494,10 @@ export async function dadosDoNegocio(
       data: datasDeHoje(esc.cidade),
       vendedoras,
       compradoras,
-      socios: listaDeSocios,
+      socios: listaDeSocios.map(semId),
       parcelas,
-      signatariosVendedor: signatarios("vendedor"),
-      signatariosComprador: signatarios("comprador"),
+      signatariosVendedor: doVendedor.map(semId),
+      signatariosComprador: doComprador.map(semId),
       assessores: unicas(n.empresas.filter((e) => !ehVendedora(e) && !ehCompradora(e))).map((e) => ({
         nome: e.nome,
         papel: e.papel,
@@ -534,14 +591,14 @@ export async function podeVerDadoSensivel(a: AcessoTenant): Promise<boolean> {
 /**
  * Dados do contrato. Com `comCpf` (o template tem tag de CPF), o CPF dos
  * representantes das partes é decifrado, mas só para quem pode ver dado
- * sensível; `cpfDePessoas` lista (só ids, nunca valores) as pessoas cujo CPF
- * foi preenchido, para a auditoria de quem gera.
+ * sensível; `cpfDePessoas` lista (nunca os valores) as pessoas cujo CPF foi
+ * preenchido, para a auditoria de quem gera.
  */
 export async function dadosDoContrato(
   a: AcessoTenant,
   id: string,
   opcoes: { comCpf?: boolean } = {},
-): Promise<(Registro & { podeEditar: boolean; cpfDePessoas: string[] }) | null> {
+): Promise<(Registro & ComCpf & { podeEditar: boolean }) | null> {
   const c = await obterContrato(a, id).catch(() => null);
   if (!c) return null;
   const verEmpresas = a.administrador || (await pode(a, "empresas", "ver"));
@@ -577,27 +634,20 @@ export async function dadosDoContrato(
             .orderBy(asc(pessoa.nome)),
         )
       : [];
-  const cpfDePessoas = new Set<string>();
   const representantesDe = (papel: "contratante" | "contratada") => {
     const ids = new Set(c.partes.filter((p) => p.papel === papel).map((p) => p.empresaId));
     return Promise.all(
       representantes
         .filter((r) => ids.has(r.empresaId) && (r.padrao === null || VINCULOS_DE_SOCIOS.has(r.padrao)))
-        .map(async (r) => {
-          let cpf = "";
-          if (verCpf && r.cpfCifrado) {
-            cpf = formatarCpf(await descriptografar(a.tenant.id, r.cpfCifrado));
-            cpfDePessoas.add(r.pessoaId);
-          }
-          return {
-            nome: r.nome,
-            cargo: r.cargo || r.tipo,
-            email: r.email ?? "",
-            empresa: r.empresa,
-            cpf,
-            ...endereco(r, verEmpresas),
-          };
-        }),
+        .map(async (r) => ({
+          pessoaId: r.pessoaId,
+          nome: r.nome,
+          cargo: r.cargo || r.tipo,
+          email: r.email ?? "",
+          empresa: r.empresa,
+          cpf: verCpf && r.cpfCifrado ? formatarCpf(await descriptografar(a.tenant.id, r.cpfCifrado)) : "",
+          ...endereco(r, verEmpresas),
+        })),
     );
   };
   const [doContratante, daContratada] = await Promise.all([
@@ -630,7 +680,10 @@ export async function dadosDoContrato(
   return {
     titulo: c.titulo,
     podeEditar: c.podeEditar,
-    cpfDePessoas: [...cpfDePessoas],
+    cpfDePessoas: pessoasComCpf({
+      representantesContratantes: doContratante,
+      representantesContratadas: daContratada,
+    }),
     dados: {
       contrato: {
         titulo: c.titulo,
@@ -671,8 +724,8 @@ export async function dadosDoContrato(
       data: datasDeHoje(esc.cidade),
       contratantes,
       contratadas: partes("contratada"),
-      representantesContratantes: doContratante,
-      representantesContratadas: daContratada,
+      representantesContratantes: doContratante.map(semId),
+      representantesContratadas: daContratada.map(semId),
     },
   };
 }
@@ -682,7 +735,11 @@ export async function dadosDoContrato(
 /** Números curtos (número do endereço, dias, meses) dariam falsos achados no texto. */
 const curto = (v: string) => /^\d{1,4}$/.test(v.trim());
 
-/** Valores do registro de base procurados no texto, cada um com a tag do catálogo. */
+/**
+ * Valores do registro de base procurados no texto, cada um com a tag do
+ * catálogo. CPF fica de fora: é comparado à parte (`cpfsDoRegistro`), sem
+ * nunca virar valor procurado nem sair do servidor.
+ */
 export function valoresDoRegistro(alvo: AlvoDoTemplate, dados: DadosDoTemplate): ValorConhecido[] {
   const c = CATALOGO[alvo];
   const valores: ValorConhecido[] = [];
@@ -696,10 +753,33 @@ export function valoresDoRegistro(alvo: AlvoDoTemplate, dados: DadosDoTemplate):
   for (const l of c.listas)
     for (const item of (dados[l.lista] as Linha[] | undefined) ?? [])
       for (const f of l.campos)
-        if (item[f.tag] && !curto(item[f.tag]))
+        if (f.tipo !== "cpf" && item[f.tag] && !curto(item[f.tag]))
           for (const v of variantes(item[f.tag], f.tipo))
             valores.push({ valor: v, tag: codigoDoCampo(l.lista, f.tag), tipo: f.tipo });
   return valores;
+}
+
+/**
+ * CPFs das pessoas do registro de base (só dígitos) → tag de CPF da pessoa
+ * por posição (`{{socios.0.cpf}}`), para a revisão reconhecer a pessoa
+ * (ADR-0007, adendo de 2026-12-12). Fica no servidor: nunca vai ao navegador,
+ * a log ou à auditoria. Os dados precisam ter sido montados com `comCpf`.
+ */
+export function cpfsDoRegistro(
+  dados: DadosDoTemplate,
+  pessoas: PessoaComCpf[],
+): { cpfs: Map<string, string>; pessoaDaTag: Map<string, string> } {
+  const cpfs = new Map<string, string>();
+  const pessoaDaTag = new Map<string, string>();
+  for (const p of pessoas) {
+    const cpf = (dados[p.lista] as Linha[] | undefined)?.[p.indice]?.cpf;
+    if (!cpf) continue;
+    const tag = `{{${p.lista}.${p.indice}.cpf}}`;
+    const digitos = cpf.replace(/\D/g, "");
+    if (!cpfs.has(digitos)) cpfs.set(digitos, tag);
+    pessoaDaTag.set(tag, p.pessoaId);
+  }
+  return { cpfs, pessoaDaTag };
 }
 
 // --- Campos livres (adendo de 2026-11-29 ao ADR-0027) ------------------------------------------
@@ -743,7 +823,7 @@ export async function dadosDoMaterial(
   a: AcessoTenant,
   dealId: string,
   o: OpcoesDoMaterial,
-): Promise<Registro | null> {
+): Promise<(Registro & ComCpf) | null> {
   const base = await dadosDoNegocio(a, dealId);
   if (!base) return null;
   const tr = await tradutor();
@@ -767,5 +847,6 @@ export async function dadosDoMaterial(
     codinome: negocio.codinome ?? "",
     incluiValuation: tr(o.incluiValuation ? "templates.dados.sim" : "templates.dados.nao"),
   };
-  return { titulo: base.titulo, dados: dados as DadosDoTemplate };
+  // Materiais vão às compradoras: nunca com CPF.
+  return { titulo: base.titulo, cpfDePessoas: [], dados: dados as DadosDoTemplate };
 }

@@ -2614,7 +2614,7 @@ describe("templates de documentos (ADR-0027)", () => {
         "nda.docx",
       ),
     ).toMatchObject({ erro: "templates.erros.tagInvalida" });
-    // CPF nunca vira tag, mesmo que a tela mande.
+    // Trecho com cara de CPF só vira tag de CPF ou é apagado, mesmo que a tela mande outra tag.
     expect(
       await tp.criarTemplate(
         g,
@@ -2762,7 +2762,7 @@ describe("templates de documentos (ADR-0027)", () => {
     await tp.excluirTemplate(g, criado.id);
   });
 
-  it("CPF em template de contrato (ADR-0007, adendo de 2026-12-02): só em contrato, só com permissão, auditado e restrito", async () => {
+  it("CPF em template de contrato (ADR-0007, adendos de 2026-12-02 e 2026-12-12): só com permissão, auditado e restrito; materiais recusam", async () => {
     const tp = await import("./templates");
     const { docxDeParagrafos } = await import("@/server/arquivos/docx-simples");
     const { paragrafosDoModelo } = await import("@/server/templates/motor");
@@ -2788,18 +2788,22 @@ describe("templates de documentos (ADR-0027)", () => {
       { texto: "Representante: {{nome}}, CPF {{cpf}}" },
       { texto: "{{/representantesContratantes}}" },
     ]);
-    // Fora de contrato a tag de CPF é recusada (prévia e cadastro).
-    expect(await tp.criarTemplate(g, { nome: "CPF fora", alvo: "negocio" }, modelo, "x.docx")).toEqual({
-      erro: "templates.erros.cpfForaDeContrato",
-    });
-    expect(await tp.previaDoTemplate(g, { alvo: "oferta", modo: "generico" }, modelo, "x.docx")).toEqual({
+    // Nos materiais para as compradoras a tag de CPF é recusada (prévia e cadastro).
+    expect(await tp.criarTemplate(g, { nome: "CPF fora", alvo: "ebook_completo" }, modelo, "x.docx")).toEqual(
+      {
+        erro: "templates.erros.cpfForaDeContrato",
+      },
+    );
+    expect(
+      await tp.previaDoTemplate(g, { alvo: "onepager_teaser", modo: "generico" }, modelo, "x.docx"),
+    ).toEqual({
       erro: "templates.erros.cpfForaDeContrato",
     });
     const criado = await tp.criarTemplate(g, { nome: "Procuração", alvo: "contrato" }, modelo, "p.docx");
     if ("erro" in criado) throw new Error(criado.erro);
     expect(criado.foraDoCatalogo).toEqual([]);
-    // Trocar o destino para outro que não é contrato também é recusado.
-    expect(await tp.editarTemplate(g, criado.id, { nome: "Procuração", alvo: "negocio" })).toEqual({
+    // Trocar o destino para um material também é recusado.
+    expect(await tp.editarTemplate(g, criado.id, { nome: "Procuração", alvo: "ebook_teaser" })).toEqual({
       erro: "templates.erros.cpfForaDeContrato",
     });
     const tela = await tp.telaDeTemplates(g);
@@ -2867,6 +2871,240 @@ describe("templates de documentos (ADR-0027)", () => {
       expect(texto).toContain("Representante: Socio Representante, CPF");
       expect(texto).not.toContain("529");
       expect(await auditorias()).toHaveLength(1);
+    } finally {
+      await tirarEditar(true);
+    }
+    await tp.excluirTemplate(g, criado.id);
+  });
+
+  it("CPF achado no modelo (ADR-0007, adendo de 2026-12-12): proposto e marcado, pessoa reconhecida, salvar bloqueado, materiais só apagam", async () => {
+    const tp = await import("./templates");
+    const { docxDeParagrafos } = await import("@/server/arquivos/docx-simples");
+    const { paragrafosDoModelo } = await import("@/server/templates/motor");
+    const { APAGAR_TRECHO } = await import("@/config/templates");
+    const { criarPessoa, pessoaVazia } = await import("./pessoas");
+    const { lerArquivo } = await import("@/server/arquivos/armazenamento");
+    const g = acesso("gestor");
+    const adm = acesso("admin", true);
+    const CPF = "111.444.777-35";
+    const [{ id: tipoId }] = (
+      await dono.query(`select id from tipo_vinculo where tenant_id = $1 and padrao = 'socio'`, [tenantId])
+    ).rows as { id: string }[];
+    const pessoa = await criarPessoa(adm, { ...pessoaVazia, nome: "Socia Signataria", cpf: CPF });
+    if (!("id" in pessoa)) throw new Error(pessoa.erro);
+    await adicionarVinculo(adm, {
+      pessoaId: pessoa.id,
+      empresaId: vendedora,
+      tipoId,
+      cargo: "Sócia",
+      percentual: "",
+    });
+    const docx = docxDeParagrafos([
+      { texto: `Sócia: Socia Signataria, CPF ${CPF}, RG nº 4.567.890 SSP/SC.` },
+      { texto: "Testemunha: CPF 390.533.447-05." },
+    ]);
+    const sensiveis = <T extends { sensivel?: string }>(achados: T[]) => achados.filter((a) => a.sensivel);
+
+    // Genérico (negócio): todo CPF vem marcado, sem tag escolhida; o RG só pode ser apagado.
+    const gen = await tp.previaDoTemplate(g, { alvo: "negocio", modo: "generico" }, docx, "c.docx");
+    if ("erro" in gen) throw new Error(gen.erro);
+    const [cpf1, rg, cpf2] = sensiveis(gen.achados);
+    expect(cpf1).toMatchObject({ valor: CPF, sensivel: "cpf", sugestao: "", assunto: "sensiveis" });
+    expect(cpf1.opcoes).toEqual(expect.arrayContaining(["{{socios.0.cpf}}", APAGAR_TRECHO]));
+    expect(rg).toMatchObject({
+      valor: "4.567.890",
+      sensivel: "rg",
+      sugestao: APAGAR_TRECHO,
+      opcoes: [APAGAR_TRECHO],
+    });
+    expect(cpf2).toMatchObject({ valor: "390.533.447-05", sugestao: "" });
+
+    // Registro de base (quem vê dado sensível): reconhece a pessoa e propõe a tag dela, sem devolver o CPF do cadastro.
+    const reg = await tp.previaDoTemplate(
+      g,
+      { alvo: "negocio", modo: "registro", baseId: negocioId },
+      docx,
+      "c.docx",
+    );
+    if ("erro" in reg) throw new Error(reg.erro);
+    const reconhecido = sensiveis(reg.achados).find((a) => a.valor === CPF)!;
+    expect(reconhecido).toMatchObject({ reconhecido: true, origem: "registro" });
+    expect(reconhecido.sugestao).toMatch(/^\{\{socios\.\d+\.cpf\}\}$/);
+    // CPF que não é de ninguém do registro: sem tag escolhida.
+    expect(sensiveis(reg.achados).find((a) => a.valor === "390.533.447-05")).toMatchObject({ sugestao: "" });
+    const doRegistro = await dono.query(
+      `select detalhes::text as d from evento_auditoria where tenant_id = $1 and tipo = 'pessoa.dados_sensiveis.vistos' and alvo_id = $2 and detalhes ? 'revisaoDeTemplate'`,
+      [tenantId, pessoa.id],
+    );
+    expect(doRegistro.rows).toHaveLength(1);
+    expect(JSON.stringify(doRegistro.rows)).not.toContain("111");
+
+    const pos = (a: { paragrafo: number; inicio: number; fim: number; valor: string }, tag: string) => ({
+      paragrafo: a.paragrafo,
+      inicio: a.inicio,
+      fim: a.fim,
+      valor: a.valor,
+      tag,
+    });
+    // Salvar com CPF ou RG no texto é recusado (inclusive o Word que já vem com tags).
+    expect(
+      await tp.criarTemplate(
+        g,
+        {
+          nome: "Com CPF",
+          alvo: "negocio",
+          trocas: [pos(cpf1, reconhecido.sugestao), pos(rg, APAGAR_TRECHO)],
+        },
+        docx,
+        "c.docx",
+      ),
+    ).toEqual({ erro: "templates.erros.cpfNoTexto", parametros: { n: 1 } });
+    expect(await tp.criarTemplate(g, { nome: "Pronto", alvo: "contrato" }, docx, "c.docx")).toEqual({
+      erro: "templates.erros.cpfNoTexto",
+      parametros: { n: 3 },
+    });
+    // CPF trocado por outra tag que não é de CPF continua recusado.
+    expect(
+      await tp.criarTemplate(
+        g,
+        { nome: "Outra tag", alvo: "negocio", trocas: [pos(cpf2, "{{negocio.codinome}}")] },
+        docx,
+        "c.docx",
+      ),
+    ).toEqual({ erro: "templates.erros.cpf" });
+    // Materiais: a tag de CPF não existe; só apagar.
+    const mat = await tp.previaDoTemplate(g, { alvo: "ebook_completo", modo: "generico" }, docx, "c.docx");
+    if ("erro" in mat) throw new Error(mat.erro);
+    expect(sensiveis(mat.achados).every((a) => a.sugestao === APAGAR_TRECHO && a.opcoes?.length === 1)).toBe(
+      true,
+    );
+    expect(
+      await tp.criarTemplate(
+        g,
+        { nome: "Material", alvo: "ebook_completo", trocas: [pos(cpf1, "{{socios.0.cpf}}")] },
+        docx,
+        "c.docx",
+      ),
+    ).toMatchObject({ erro: "templates.erros.tagInvalida" });
+
+    // Tudo resolvido: CPF da pessoa vira a tag, o outro CPF e o RG são apagados.
+    const criado = await tp.criarTemplate(
+      g,
+      {
+        nome: "Qualificação",
+        alvo: "negocio",
+        trocas: [pos(cpf1, reconhecido.sugestao), pos(rg, APAGAR_TRECHO), pos(cpf2, APAGAR_TRECHO)],
+      },
+      docx,
+      "c.docx",
+    );
+    if ("erro" in criado) throw new Error(criado.erro);
+    const [t] = (await dono.query("select chave from template_documento where id = $1", [criado.id]))
+      .rows as {
+      chave: string;
+    }[];
+    const modelo = paragrafosDoModelo((await lerArquivo(t.chave))!).join("\n");
+    expect(modelo).toContain(`CPF ${reconhecido.sugestao}, RG nº ______________ SSP/SC.`);
+    expect(modelo).not.toMatch(/\d{3}\.\d{3}\.\d{3}-\d{2}|4\.567\.890/);
+
+    // Gerar no negócio: preenche, audita (sem o valor) e restringe a versão a quem gerou.
+    const auditorias = async (templateId: string) =>
+      (
+        await dono.query(
+          `select detalhes::text as d from evento_auditoria where tenant_id = $1 and tipo = 'pessoa.dados_sensiveis.vistos' and alvo_id = $2 and detalhes->>'templateId' = $3`,
+          [tenantId, pessoa.id, templateId],
+        )
+      ).rows as { d: string }[];
+    expect(await tp.avisosDaGeracao(g, criado.id)).toEqual({ cpfEmBranco: false });
+    const gerado = await tp.gerarDoTemplate(g, criado.id, negocioId);
+    if ("erro" in gerado || gerado.alvo !== "negocio") throw new Error("gerar");
+    expect(gerado).toMatchObject({ restrito: true, cpfEmBranco: false });
+    const [versao] = (
+      await dono.query("select chave, acesso_restrito, enviado_por from documento_versao where id = $1", [
+        gerado.versaoId,
+      ])
+    ).rows as { chave: string; acesso_restrito: boolean; enviado_por: string }[];
+    expect(versao).toMatchObject({ acesso_restrito: true, enviado_por: contas.gestor });
+    expect(paragrafosDoModelo((await lerArquivo(versao.chave))!).join("\n")).toContain(`CPF ${CPF}, RG`);
+    const vistos = await auditorias(criado.id);
+    expect(vistos).toHaveLength(1);
+    expect(vistos[0].d).not.toContain("111");
+    // Só quem gerou vê: nem administrador, nem a lista de acesso; a lista não pode ser alterada.
+    const { dataRoomDoNegocio, alterarAcessoDaVersao } = await import("./documentos");
+    const ve = async (a: AcessoTenant, versaoId: string) =>
+      Boolean(
+        (await dataRoomDoNegocio(a, negocioId).catch(() => null))?.documentos.some((d) =>
+          d.versoes.some((v) => v.id === versaoId),
+        ),
+      );
+    expect(await ve(g, gerado.versaoId)).toBe(true);
+    expect(await ve(adm, gerado.versaoId)).toBe(false);
+    expect(await ve(acesso("advv2"), gerado.versaoId)).toBe(false);
+    expect(
+      await alterarAcessoDaVersao(g, gerado.versaoId, { todos: true, perfis: [], usuarios: [] }),
+    ).toEqual({ erro: "documentos.erros.acessoRestrito" });
+
+    // Gerar na oferta: também restrito, sem ligar à oferta (quem vê a oferta baixaria o arquivo).
+    await tp.editarTemplate(g, criado.id, { nome: "Qualificação", alvo: "oferta" });
+    const oferta = await criarOferta(g, negocioId, {
+      compradoraId: compradoraA,
+      data: "2026-12-12",
+      instrumento: "loi" as const,
+      enterpriseValue: "1.000.000,00",
+      perfis: [await perfilDeDeal("advogado")],
+    });
+    if (!("id" in oferta)) throw new Error(oferta.erro);
+    try {
+      const naOferta = await tp.gerarDoTemplate(g, criado.id, oferta.id);
+      if ("erro" in naOferta || naOferta.alvo !== "oferta") throw new Error("gerar na oferta");
+      expect(naOferta).toMatchObject({ restrito: true, cpfEmBranco: false });
+      expect(await ve(g, naOferta.versaoId)).toBe(true);
+      expect(await ve(adm, naOferta.versaoId)).toBe(false);
+      const daOferta = (await ofertasDoNegocio(g, negocioId))!.ofertas.find((x) => x.id === oferta.id)!;
+      expect(daOferta.arquivos.map((x) => x.nomeArquivo)).not.toContain(naOferta.nomeArquivo);
+      expect(await auditorias(criado.id)).toHaveLength(2);
+    } finally {
+      await excluirOferta(g, oferta.id);
+    }
+
+    // Sem a permissão de ver dado sensível: CPF em branco, aviso, nada restrito nem auditado.
+    await tp.editarTemplate(g, criado.id, { nome: "Qualificação", alvo: "negocio" });
+    const tirarEditar = async (editar: boolean) =>
+      dono.query(
+        `update perfil set matriz = jsonb_set(matriz, '{empresas}', $2::jsonb) where tenant_id = $1 and padrao = 'gestor-contratante' and camada = 'tenant'`,
+        [
+          tenantId,
+          JSON.stringify(
+            editar ? ["ver", "criar", "editar", "excluir", "baixar"] : ["ver", "criar", "excluir", "baixar"],
+          ),
+        ],
+      );
+    await tirarEditar(false);
+    const semEditar = acesso("gestor");
+    try {
+      expect(await tp.avisosDaGeracao(semEditar, criado.id)).toEqual({ cpfEmBranco: true });
+      const semPermissao = await tp.gerarDoTemplate(semEditar, criado.id, negocioId);
+      if ("erro" in semPermissao || semPermissao.alvo !== "negocio") throw new Error("gerar sem permissão");
+      expect(semPermissao).toMatchObject({ restrito: false, cpfEmBranco: true });
+      const [v2] = (
+        await dono.query("select chave, acesso_restrito from documento_versao where id = $1", [
+          semPermissao.versaoId,
+        ])
+      ).rows as { chave: string; acesso_restrito: boolean }[];
+      expect(v2.acesso_restrito).toBe(false);
+      expect(paragrafosDoModelo((await lerArquivo(v2.chave))!).join("\n")).not.toContain("111");
+      expect(await auditorias(criado.id)).toHaveLength(2);
+      // Registro de base sem a permissão: o CPF não é comparado (nada reconhecido).
+      const semReconhecer = await tp.previaDoTemplate(
+        semEditar,
+        { alvo: "negocio", modo: "registro", baseId: negocioId },
+        docx,
+        "c.docx",
+      );
+      if ("erro" in semReconhecer) throw new Error(semReconhecer.erro);
+      expect(sensiveis(semReconhecer.achados).some((a) => (a as { reconhecido?: boolean }).reconhecido)).toBe(
+        false,
+      );
     } finally {
       await tirarEditar(true);
     }
