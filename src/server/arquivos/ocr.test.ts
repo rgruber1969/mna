@@ -1,4 +1,5 @@
 import { zipSync, strToU8 } from "fflate";
+import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { ehImagem, lerComOcr, TAMANHO_MAXIMO_OCR } from "./ocr";
 import { imagemComTexto, pdfEscaneado } from "./ocr.fixture";
@@ -20,6 +21,22 @@ describe("OCR local", () => {
       }
     },
     LENTO,
+  );
+
+  it(
+    "foto de lado (texto deitado): lê de novo com a imagem girada",
+    async () => {
+      const img = await imagemComTexto([
+        "Carteira de Identidade do Estado",
+        "Nome Maria Exemplo da Silva Teste",
+        "Filiação José Exemplo e Ana Exemplo",
+      ]);
+      const deitada = await sharp(img).rotate(90).png().toBuffer();
+      const r = await lerComOcr(deitada, "image/png");
+      if ("erro" in r) throw new Error(r.erro);
+      expect(r.texto).toContain("Maria Exemplo");
+    },
+    3 * LENTO,
   );
 
   it(

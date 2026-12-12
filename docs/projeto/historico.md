@@ -7,6 +7,7 @@ Esta lista mostra as funcionalidades entregues no sistema, da mais nova para a m
 - [Templates] Gerar documento que preencha CPF pede "Confirme que é você".
 - [Templates] No modo genérico (e para completar o registro de base), o contrato reconhece contratante e contratada pelos rótulos e o endereço completo pelo contexto: "Km 120", "10º andar", bairro sem a palavra "bairro" e "Cidade/UF"; o endereço de quem é "residente e domiciliado" vai para o representante.
 - [Documentos] Versão do data room e arquivo do contrato com CPF mostram o selo "Restrito a quem gerou".
+- [Cadastro por documento] Foto com o texto de lado (ex.: carteira de identidade) é lida de novo girada quando a leitura sai fraca; os botões "Ler documento" e "Ler com IA" mostram "Lendo…" na hora; a mensagem de nada encontrado orienta sobre o lado e a foto.
 
 ## 2026-12-11
 

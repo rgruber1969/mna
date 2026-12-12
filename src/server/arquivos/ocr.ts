@@ -26,6 +26,16 @@ export const LIMITE_DE_PAGINAS_OCR = 30;
 export const LIMITE_DE_PAGINAS_OCR_NA_TELA = 8;
 /** Acima disso o arquivo não passa por OCR. */
 export const TAMANHO_MAXIMO_OCR = 30 * 1024 * 1024;
+/**
+ * Nota de uma leitura: palavras de 3 letras ou mais × confiança média do Tesseract (0 a 100).
+ * Texto deitado (foto de lado, carteira de identidade) vira "palavras" sem sentido, mas com
+ * confiança baixa; abaixo de `NOTA_PARA_ACEITAR` a imagem é lida de novo girada.
+ */
+export const notaDaLeitura = (texto: string, confianca: number): number =>
+  (texto.match(/\p{L}{3,}/gu) ?? []).length * (confianca / 100);
+const NOTA_PARA_ACEITAR = 8;
+const GIROS = [90, 270, 180] as const;
+
 /** Imagens maiores que isso (largura × altura) são recusadas, para não estourar a memória. */
 const PIXELS_MAXIMOS = 80_000_000;
 /** Lado maior depois de reduzir: o suficiente para texto de página A4 a ~250 dpi. */
@@ -232,7 +242,20 @@ export async function lerComOcr(
           {},
           opcoes.posicoes ? { text: true, blocks: true } : { text: true },
         );
-        textos.push(data.text);
+        // Leitura fraca (pouca palavra ou pouca confiança): tenta a imagem girada e fica com a
+        // de melhor nota. Com posições (tarja), não gira: as caixas são da imagem original.
+        let melhor = data.text;
+        let nota = notaDaLeitura(data.text, data.confidence);
+        if (!opcoes.posicoes && nota < NOTA_PARA_ACEITAR) {
+          for (const graus of GIROS) {
+            const girada = await sharp(img.png).rotate(graus).png().toBuffer();
+            const outra = (await w.recognize(girada)).data;
+            const notaOutra = notaDaLeitura(outra.text, outra.confidence);
+            if (notaOutra > nota) [melhor, nota] = [outra.text, notaOutra];
+            if (nota >= NOTA_PARA_ACEITAR) break;
+          }
+        }
+        textos.push(melhor);
         if (opcoes.posicoes)
           lidas.push({
             origem: img.origem,

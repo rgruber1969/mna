@@ -51,18 +51,19 @@ export function CadastroPorDocumento({ iaDisponivel = false }: { iaDisponivel?: 
     ocrParcial: boolean;
     leituraPorIa: Proposta["leituraPorIa"];
   } | null>(null);
-  const [lendoComIa, setLendoComIa] = useState(false);
+  const [lendo, setLendo] = useState<"local" | "ia" | null>(null);
   const [empresas, setEmpresas] = useState<EmpresaSel[]>([]);
   const [pessoas, setPessoas] = useState<PessoaSel[]>([]);
   const [guardar, setGuardar] = useState(true);
   const [categoria, setCategoria] = useState("outro");
   const [resultado, setResultado] = useState<NonNullable<EstadoDoCadastro>["resultado"] | null>(null);
 
-  const ler = (comIa = false) =>
+  // Fora da transição: dentro dela o "Lendo…" só apareceria quando a leitura já tivesse acabado.
+  const ler = (comIa = false) => {
+    setLendo(comIa ? "ia" : "local");
     iniciar(async () => {
       setErro(null);
       setResultado(null);
-      setLendoComIa(comIa);
       const dados = new FormData(form.current!);
       if (comIa) dados.set("ia", "1");
       const r = await proporCadastroAcao(dados);
@@ -89,8 +90,10 @@ export function CadastroPorDocumento({ iaDisponivel = false }: { iaDisponivel?: 
       );
       setPessoas(p.pessoas.map((x) => ({ ...x, incluir: !x.existenteId && !!x.nome })));
     });
+  };
 
-  const confirmar = () =>
+  const confirmar = () => {
+    setLendo(null);
     iniciar(async () => {
       setErro(null);
       const dados = new FormData(form.current!);
@@ -103,6 +106,7 @@ export function CadastroPorDocumento({ iaDisponivel = false }: { iaDisponivel?: 
         form.current?.reset();
       }
     });
+  };
 
   const mudarEmpresa = (i: number, mudanca: Partial<EmpresaSel>) =>
     setEmpresas((l) => l.map((e, j) => (j === i ? { ...e, ...mudanca } : e)));
@@ -161,7 +165,7 @@ export function CadastroPorDocumento({ iaDisponivel = false }: { iaDisponivel?: 
       />
       <div className="flex flex-wrap items-center gap-3">
         <Botao type="button" onClick={() => ler(false)} disabled={pendente}>
-          {pendente && !lida && !lendoComIa ? t("lendo") : t("ler")}
+          {pendente && lendo === "local" ? t("lendo") : t("ler")}
         </Botao>
         {iaDisponivel && (
           <button
@@ -170,7 +174,7 @@ export function CadastroPorDocumento({ iaDisponivel = false }: { iaDisponivel?: 
             disabled={pendente}
             className="border-primary text-primary rounded-md border px-4 py-2 text-sm font-medium disabled:opacity-60"
           >
-            {pendente && lendoComIa ? tIa("lendo") : tIa("ler")}
+            {pendente && lendo === "ia" ? tIa("lendo") : tIa("ler")}
           </button>
         )}
         <Ajuda texto={tAjuda("ajuda")} />
