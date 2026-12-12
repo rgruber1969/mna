@@ -53,8 +53,13 @@ auditado. Sem marca d'água ou bloqueio de download.
 
 ## Fluxo para o provedor de IA (ADR-0030)
 
-Única saída de dados pessoais de cadastro para o provedor de IA: a **leitura
-por IA no cadastro por documento** ("Ler com IA").
+Saídas de dados pessoais de cadastro para o provedor de IA: a **leitura
+por IA no cadastro por documento** ("Ler com IA", só texto mascarado) e, desde
+2026-12-12, a **leitura da imagem de documento de identidade** ("Ler a imagem
+com IA", adendo ao ADR-0030): a imagem vai **inteira, sem máscara** (CPF, RG,
+foto e demais dados visíveis), só com chave própria do tenant (desligada por
+padrão, depende do contrato com o provedor), aviso explícito e confirmação a
+cada envio; nada da imagem nem da resposta em log; auditoria sem conteúdo.
 
 * **Só com três condições:** chave do provedor no servidor; "contrato de
   tratamento de dados com o provedor assinado" marcado pelo console da

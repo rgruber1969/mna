@@ -108,3 +108,40 @@ gravada nem registrada em log.
   ADR-0029 (OCR), ADR-0007 (dados pessoais).
 * Revisitar quando houver contrato de retenção zero com o provedor ou
   provedor de IA hospedado no Brasil.
+
+### Adendo de 2026-12-12: imagem do documento de identidade lida pela IA (opcional)
+
+**Contexto.** Com a leitura local de documentos de identidade (RG, CNH,
+passaporte e visto), o OCR local (ADR-0029) falha em fotos e scans comuns
+(fundo colorido, reflexo, duas faces lado a lado), e a IA da regra 3 só
+recebe o texto já lido. Numa imagem não há como tapar CPF, RG e foto antes
+do envio.
+
+**Alternativas apresentadas ao responsável:**
+
+* (A) **Só melhorar o OCR local** (contraste, ampliação, faces separadas,
+  segunda tentativa na zona de leitura por máquina do passaporte).
+  * Prós: nada sai do servidor; custo zero. Contras: não chega perto da IA
+    em foto ruim.
+* (B) **Botão "Ler a imagem com IA" para documentos de identidade.**
+  * Prós: leitura muito melhor. Contras: dado sensível e foto saem do país,
+    sem máscara; custo por leitura.
+* (C) **As duas (escolhida):** (A) para todos; (B) como opção do escritório.
+
+**Regras (exceção à regra 3, só para esta opção):**
+
+1. A imagem inteira (ou a página do PDF) vai ao provedor apenas quando a
+   pessoa clica em "Ler a imagem com IA" e confirma um aviso explícito: a
+   imagem vai com CPF, RG, foto e demais dados visíveis, para fora do Brasil.
+2. Chave própria por tenant ("Leitura de imagem por IA"), desligada por
+   padrão, separada da leitura por IA de texto; só o administrador do tenant
+   liga, e só depois do contrato com o provedor marcado no console (regra 5);
+   desmarcar o contrato desliga as duas.
+3. Só no cadastro por documento, só imagem (PNG, JPG, WebP) ou PDF de até 2
+   páginas, e só para extrair dados de pessoas (nome, documento, nascimento,
+   nacionalidade, filiação não); a resposta é proposta e passa pela mesma
+   conferência; nada é gravado sem confirmar.
+4. Nada da imagem nem da resposta vai para log; a auditoria registra a
+   leitura (quem, quando, tipo de arquivo, páginas), sem conteúdo; o uso
+   conta no limite diário e no consumo de IA do tenant.
+5. A leitura local (OCR) continua sendo sempre a primeira e a padrão.
