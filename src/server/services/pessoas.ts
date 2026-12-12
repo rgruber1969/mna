@@ -545,6 +545,19 @@ export async function adicionarVinculo(
     const [e] = await tx.select({ id: empresa.id }).from(empresa).where(eq(empresa.id, v.empresaId));
     const [p] = await tx.select({ id: pessoa.id }).from(pessoa).where(eq(pessoa.id, v.pessoaId));
     if (!t || !e || !p) return "cadastros.erros.vinculoReferenciaNaoEncontrada";
+    // Vários vínculos com a mesma empresa podem existir (ex.: sócia e administradora), mas não o mesmo tipo duas vezes.
+    const [repetido] = await tx
+      .select({ id: vinculoPessoaEmpresa.id })
+      .from(vinculoPessoaEmpresa)
+      .where(
+        and(
+          eq(vinculoPessoaEmpresa.pessoaId, v.pessoaId),
+          eq(vinculoPessoaEmpresa.empresaId, v.empresaId),
+          eq(vinculoPessoaEmpresa.tipoId, v.tipoId),
+        ),
+      )
+      .limit(1);
+    if (repetido) return "cadastros.erros.vinculoRepetido";
     await tx.insert(vinculoPessoaEmpresa).values({
       tenantId: a.tenant.id,
       pessoaId: v.pessoaId,

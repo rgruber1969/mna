@@ -280,6 +280,7 @@
       "vinculoEscolhaEmpresa": "Escolha a empresa.",
       "vinculoEscolhaTipo": "Escolha o tipo de vínculo.",
       "percentualInvalido": "Percentual entre 0 e 100.",
+      "vinculoRepetido": "Esta pessoa já tem esse vínculo com esta empresa. Para mudar cargo ou percentual, remova o vínculo e inclua de novo.",
       "vinculoReferenciaNaoEncontrada": "Pessoa, empresa ou tipo de vínculo não encontrado.",
       "vinculoNaoEncontrado": "Vínculo não encontrado.",
       "tipoSocioInexistente": "O tipo de vínculo \"Sócio\" não existe mais nos cadastros.",

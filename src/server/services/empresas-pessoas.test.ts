@@ -314,6 +314,16 @@ describe("pessoas e dados sensíveis", () => {
         percentual: "120",
       }),
     ).toHaveProperty("erro");
+    // O mesmo tipo de vínculo com a mesma empresa não se repete.
+    expect(
+      await adicionarVinculo(a, {
+        pessoaId: p.id,
+        empresaId: e.id,
+        tipoId: contato.id,
+        cargo: "Outro cargo",
+        percentual: "",
+      }),
+    ).toEqual({ erro: "cadastros.erros.vinculoRepetido" });
     const detalhe = await obterEmpresa(a, e.id);
     expect(detalhe?.vinculos.map((v) => [v.tipo, v.percentual]).sort()).toEqual([
       ["Contato", null],

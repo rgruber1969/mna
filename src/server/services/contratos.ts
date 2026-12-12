@@ -1120,5 +1120,7 @@ export async function negociosParaLigar(acesso: Acesso | null): Promise<{ id: st
     const ctx = await ctxs.negocio(n.id);
     if (ctx && !ctx.fechado && (a.administrador || ctx.pode("criar"))) lista.push({ id: n.id, nome: n.nome });
   }
-  return lista;
+  // Em ordem alfabética do nome, sem o número (N-0001) na frente.
+  const semNumero = (nome: string) => nome.replace(/^N-\d+\s+/, "");
+  return lista.sort((x, y) => semNumero(x.nome).localeCompare(semNumero(y.nome), "pt-BR"));
 }
