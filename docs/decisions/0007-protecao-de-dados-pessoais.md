@@ -220,3 +220,35 @@ continuam e passam a valer nos três destinos):**
    (só "apagar", porque RG nunca vira tag).
 4. O reconhecimento compara CPFs sem mostrar nem registrar o valor; só quem
    pode ver dado sensível vê o CPF do cadastro.
+
+### Adendo de 2026-12-12 (2): tag do documento de identidade (RG ou CNH)
+
+**Contexto.** O cadastro de pessoa passou a ter "documento de identidade" com
+tipo RG ou CNH (decisão menor de 2026-12-12). Contratos podem exigir a
+qualificação "portador do RG nº … SSP/RJ" ou "da CNH nº … Detran/RJ".
+
+**Alternativas apresentadas ao responsável:**
+
+* (A) **Tag do documento de identidade, com as mesmas proteções do CPF
+  (escolhida).**
+  * Prós: atende contratos que exigem o documento; nenhum número real fica
+    no template.
+  * Contras: mais um dado sensível legível no arquivo gerado.
+* (B) **Só o CPF como tag** (como estava): descartada por ora; quem
+  precisasse do documento digitaria na mão no arquivo gerado.
+
+**Regras:** valem as regras do CPF (adendos de 2026-12-02 e 2026-12-12), com
+"documento de identidade" no lugar de "CPF":
+
+1. Destinos Contrato, Negócio e Oferta, nas mesmas listas de pessoas que têm
+   `cpf`; nunca nos materiais para as compradoras.
+2. Campos: tipo (RG ou CNH), número, órgão emissor, UF e uma frase pronta
+   (ex.: "RG nº 12.345.678-9 SSP/RJ").
+3. O número só é preenchido para quem pode ver dado sensível; sem a
+   permissão, número e frase saem em branco. Cada geração que preenche audita
+   "dados sensíveis vistos" de cada pessoa, sem o valor, e o arquivo gerado
+   fica restrito a quem o gerou (o mesmo controle do CPF).
+4. Na revisão do template, o número de RG ou CNH achado pode virar a tag do
+   número (ou ser apagado); salvar continua bloqueado enquanto sobrar número
+   real no texto.
+5. O cônjuge continua só com RG e sem tag.
