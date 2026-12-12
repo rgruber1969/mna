@@ -642,6 +642,10 @@ export async function dadosDoContrato(
         periodicidade: c.periodicidade ? tr(`contratos.periodicidades.${c.periodicidade}`) : "",
         ...pctEExtenso("successFeePercentual", percentual),
         ...reaisEExtenso("successFeeMinimo", minimo),
+        ...reaisEExtenso("valorHora", c.honorarioVariavel ? c.variavelValorHora : null),
+        ...pctEExtenso("variavelPercentual", c.honorarioVariavel ? num(c.variavelPercentual) : null),
+        variavelBase: c.honorarioVariavel ? (c.variavelBase ?? "") : "",
+        ...reaisEExtenso("variavelTeto", c.honorarioVariavel ? c.variavelTeto : null),
         successFee: [
           percentual === null ? "" : formatarPercentual(percentual),
           minimo === null ? "" : tr("templates.minimo", { valor: formatarReais(minimo) }),

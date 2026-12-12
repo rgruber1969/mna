@@ -5,7 +5,8 @@ import { createPortal } from "react-dom";
 
 /**
  * Janela central (painel sobre a tela, com fundo escurecido): fecha com Esc,
- * no fundo ou no botão. Vai para o body, para nenhum ancestral com transform
+ * no fundo ou no botão. Com `protegida` (formulário longo, como o novo
+ * template), só fecha no botão ×: clicar fora ou Esc não perde o que foi feito. Vai para o body, para nenhum ancestral com transform
  * prender o "fixed".
  */
 export function Janela({
@@ -13,25 +14,27 @@ export function Janela({
   rotuloFechar,
   fechar,
   largura = "max-w-3xl",
+  protegida = false,
   children,
 }: {
   titulo: ReactNode;
   rotuloFechar: string;
   fechar: () => void;
   largura?: string;
+  protegida?: boolean;
   children: ReactNode;
 }) {
   const raiz = useRef<HTMLDivElement>(null);
   useEffect(() => {
     // Janela sobre janela (ex.: "+ Nova empresa" dentro da oferta): Esc fecha só a de cima.
     const tecla = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
+      if (e.key !== "Escape" || protegida) return;
       const abertas = document.querySelectorAll('[role="dialog"][aria-modal="true"]');
       if (abertas[abertas.length - 1] === raiz.current) fechar();
     };
     window.addEventListener("keydown", tecla);
     return () => window.removeEventListener("keydown", tecla);
-  }, [fechar]);
+  }, [fechar, protegida]);
   return createPortal(
     <div
       ref={raiz}
@@ -42,7 +45,8 @@ export function Janela({
       <button
         type="button"
         aria-label={rotuloFechar}
-        onClick={fechar}
+        onClick={protegida ? undefined : fechar}
+        tabIndex={protegida ? -1 : undefined}
         className="bg-backdrop/45 absolute inset-0 animate-[aparecer_200ms_ease-out]"
       />
       <section

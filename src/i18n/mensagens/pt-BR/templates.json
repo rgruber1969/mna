@@ -784,6 +784,34 @@
         "descricao": "Valor mínimo do success fee, por extenso",
         "exemplo": "quinhentos mil reais"
       },
+      "contrato_valorHora": {
+        "descricao": "Valor por hora dos honorários variáveis",
+        "exemplo": "R$ 800,00"
+      },
+      "contrato_valorHoraExtenso": {
+        "descricao": "Valor por hora dos honorários variáveis, por extenso",
+        "exemplo": "oitocentos reais"
+      },
+      "contrato_variavelPercentual": {
+        "descricao": "Percentual dos honorários variáveis",
+        "exemplo": "2,00%"
+      },
+      "contrato_variavelPercentualExtenso": {
+        "descricao": "Percentual dos honorários variáveis, por extenso",
+        "exemplo": "dois por cento"
+      },
+      "contrato_variavelBase": {
+        "descricao": "Base do percentual ou critério dos honorários variáveis",
+        "exemplo": "faturamento mensal"
+      },
+      "contrato_variavelTeto": {
+        "descricao": "Limite mensal dos honorários variáveis",
+        "exemplo": "R$ 20.000,00"
+      },
+      "contrato_variavelTetoExtenso": {
+        "descricao": "Limite mensal dos honorários variáveis, por extenso",
+        "exemplo": "vinte mil reais"
+      },
       "contrato_successFee": {
         "descricao": "Success fee (percentual e mínimo)",
         "exemplo": "3,00%, mín. R$ 500.000,00"

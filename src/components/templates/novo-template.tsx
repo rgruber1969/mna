@@ -358,7 +358,13 @@ export function NovoTemplate({
 
   const aplicadas = linhas.filter((l) => l.aplicar && l.tag).length;
   return (
-    <Janela titulo={t("envio.titulo")} rotuloFechar={t("editar.fechar")} fechar={fechar} largura="max-w-6xl">
+    <Janela
+      titulo={t("envio.titulo")}
+      rotuloFechar={t("editar.fechar")}
+      fechar={fechar}
+      largura="max-w-6xl"
+      protegida
+    >
       <div className="space-y-4 text-sm">
         {erro && <Aviso>{erro}</Aviso>}
         <div className="grid gap-4 sm:grid-cols-2">

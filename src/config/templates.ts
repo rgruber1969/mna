@@ -296,6 +296,11 @@ export const CATALOGO: Record<AlvoDoTemplate, { tags: TagDoCatalogo[]; listas: L
         ...percentual("successFeePercentual"),
         ...reais("successFeeMinimo"),
         ["successFee", "texto"],
+        // Honorários variáveis (por horas, percentual ou outro critério), só se o contrato os tiver.
+        ...reais("valorHora"),
+        ...percentual("variavelPercentual"),
+        ["variavelBase", "texto"],
+        ...reais("variavelTeto"),
       ]),
       ...grupo("contrato", "prazos", [
         ["inicio", "data"],
