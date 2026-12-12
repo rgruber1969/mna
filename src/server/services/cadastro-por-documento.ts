@@ -397,6 +397,10 @@ export async function confirmarCadastro(
     destino: null,
   };
 
+  // Nada marcado: avisa em vez de "concluir" sem fazer nada (nem guardar o documento).
+  if (!s.data.empresas.some((e) => e.incluir) && !s.data.pessoas.some((p) => p.incluir))
+    return { erro: "cadastros.porDocumento.erros.nadaMarcado" };
+
   const tipos = await comTenant(a.tenant.id, (tx) =>
     tx
       .select({ id: tipoVinculo.id, padrao: tipoVinculo.padrao })

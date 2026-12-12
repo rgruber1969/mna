@@ -244,6 +244,32 @@ describe("proposta e confirmação", () => {
       null,
     );
     expect(r2).toMatchObject({ empresasCriadas: 0, pessoasCriadas: 0, vinculosCriados: 0 });
+
+    // Nada marcado: recusa com aviso, em vez de "concluir" sem fazer nada.
+    const nada = await confirmarCadastro(
+      a,
+      {
+        empresas: [],
+        pessoas: p2.pessoas.map((x) => ({ ...x, incluir: false })),
+        anexo: { guardar: true, categoria: "outro" },
+      },
+      { nome: "documento.pdf", conteudo: CONTRATO },
+    );
+    expect(nada).toEqual({ erro: "cadastros.porDocumento.erros.nadaMarcado" });
+
+    // Pessoa já cadastrada marcada: nada é criado e o documento é guardado nela.
+    const pessoaId = p2.pessoas[0].existenteId!;
+    const r3 = await confirmarCadastro(
+      a,
+      {
+        empresas: [],
+        pessoas: [{ ...p2.pessoas[0], incluir: true }],
+        anexo: { guardar: true, categoria: "outro" },
+      },
+      { nome: "documento.pdf", conteudo: CONTRATO },
+    );
+    expect(r3).toMatchObject({ pessoasCriadas: 0, anexoGuardado: true });
+    expect(await listarAnexos(a, { tipo: "pessoa", id: pessoaId })).toHaveLength(1);
   });
 
   it("lê DOCX fictício pelo mesmo fluxo de proposta; DOCX corrompido vira sem texto", async () => {

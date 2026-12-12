@@ -88,7 +88,14 @@ export function CadastroPorDocumento({ iaDisponivel = false }: { iaDisponivel?: 
           socios: e.socios.map((s) => ({ ...s, incluir: true })),
         })),
       );
-      setPessoas(p.pessoas.map((x) => ({ ...x, incluir: !x.existenteId && !!x.nome })));
+      // Já cadastrada: marcar não cria nada, só indica onde guardar o documento (vem marcada
+      // quando não há empresa, para o anexo ir para ela).
+      setPessoas(
+        p.pessoas.map((x) => ({
+          ...x,
+          incluir: x.existenteId ? p.empresas.length === 0 : !!x.nome,
+        })),
+      );
     });
   };
 
@@ -298,7 +305,6 @@ export function CadastroPorDocumento({ iaDisponivel = false }: { iaDisponivel?: 
                       type="checkbox"
                       aria-label={t("incluirPessoa", { cpf: p.cpf ? mascararCpf(p.cpf) : p.nome })}
                       checked={p.incluir}
-                      disabled={!!p.existenteId}
                       onChange={(x) => mudarPessoa(i, { incluir: x.target.checked })}
                       className="mt-2"
                     />
@@ -320,7 +326,7 @@ export function CadastroPorDocumento({ iaDisponivel = false }: { iaDisponivel?: 
                         ]
                           .filter(Boolean)
                           .join(" · ")}{" "}
-                        {p.existenteId && `· ${t("jaCadastrada")}`}
+                        {p.existenteId && `· ${t("jaCadastradaUsar")}`}
                       </span>
                     </span>
                   </li>

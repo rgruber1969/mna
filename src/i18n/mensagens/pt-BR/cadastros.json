@@ -358,6 +358,7 @@
       "nadaEncontrado": "Nenhuma empresa ou pessoa foi encontrada no documento. Se for foto, confira se é o lado com o nome e os números (no RG, o verso), com boa luz e sem reflexo.",
       "empresa": "Empresa {cnpj}",
       "jaCadastrada": "já cadastrada",
+      "jaCadastradaUsar": "já cadastrada (marcada, nada é criado: o documento é guardado nela)",
       "semConsulta": "A base pública não respondeu: preencha a razão social.",
       "razaoSocial": "Razão social",
       "socios": "Sócios (quadro público da Receita)",
@@ -377,6 +378,7 @@
       "erros": {
         "escolhaArquivo": "Escolha um documento em PDF, DOCX ou imagem.",
         "semTextoParaIa": "O documento não tem texto legível para a IA ler. Use a leitura local ou outro arquivo.",
+        "nadaMarcado": "Nada está marcado. Marque a empresa ou a pessoa (inclusive uma já cadastrada, para guardar o documento nela).",
         "formatoNaoLido": "Só PDF, DOCX e imagens (PNG, JPG, WebP) podem ser lidos. Outros formatos podem ser guardados como anexo no cadastro.",
         "selecaoInvalida": "A seleção enviada não é válida. Leia o documento de novo."
       },
