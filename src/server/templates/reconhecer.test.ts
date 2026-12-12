@@ -251,3 +251,39 @@ describe("CPF e RG na revisão (ADR-0007, adendo de 2026-12-12)", () => {
     expect(outro.reconhecido).toBeUndefined();
   });
 });
+
+describe("endereço pelo contexto (contrato)", () => {
+  const ps = [
+    "CONTRATANTE: AGRO TESTE LTDA., pessoa jurídica de direito privado, inscrita no CNPJ sob o nº 11.222.333/0001-81, com sede na Rodovia BR-050, Km 120, Zona Rural, Cidade Alfa/MG, CEP 38001-970, neste ato representada por seu sócio-administrador, residente e domiciliado na Rua das Flores, nº 50, Centro, Cidade Alfa/MG, CEP 38000-100.",
+    "CONTRATADA: SOUZA TESTE ADVOGADOS, sociedade de advogados inscrita no CNPJ sob o nº 44.555.666/0001-81, com sede na Avenida Exemplo, nº 1000, 10º andar, Bela Vista, Cidade Beta - SP, CEP 01310-100, neste ato representada por sua sócia.",
+  ];
+  const a = reconhecer(ps, "contrato");
+  const s = (p: number, valor: string) => a.find((x) => x.paragrafo === p && x.valor === valor)?.sugestao;
+
+  it("contratante: razão social, CNPJ e endereço com Km, bairro sem a palavra e Cidade/UF", () => {
+    expect(s(0, "AGRO TESTE LTDA")).toBe("{{contratantes.0.nome}}");
+    expect(s(0, "11.222.333/0001-81")).toBe("{{contratantes.0.cnpj}}");
+    expect(s(0, "Rodovia BR-050")).toBe("{{contratantes.0.logradouro}}");
+    expect(s(0, "Km 120")).toBe("{{contratantes.0.numero}}");
+    expect(s(0, "Zona Rural")).toBe("{{contratantes.0.bairro}}");
+    expect(s(0, "Cidade Alfa/MG")).toBe("{{contratantes.0.cidadeUf}}");
+    expect(s(0, "38001-970")).toBe("{{contratantes.0.cep}}");
+  });
+
+  it("residente e domiciliado: endereço do representante", () => {
+    expect(s(0, "Rua das Flores")).toBe("{{representantesContratantes.0.logradouro}}");
+    expect(s(0, "50")).toBe("{{representantesContratantes.0.numero}}");
+    expect(s(0, "Centro")).toBe("{{representantesContratantes.0.bairro}}");
+    expect(s(0, "38000-100")).toBe("{{representantesContratantes.0.cep}}");
+  });
+
+  it("contratada sem LTDA pelo rótulo: complemento '10º andar' e 'Cidade - UF' separados", () => {
+    expect(s(1, "44.555.666/0001-81")).toBe("{{contratadas.0.cnpj}}");
+    expect(s(1, "1000")).toBe("{{contratadas.0.numero}}");
+    expect(s(1, "10º andar")).toBe("{{contratadas.0.complemento}}");
+    expect(s(1, "Bela Vista")).toBe("{{contratadas.0.bairro}}");
+    expect(s(1, "Cidade Beta")).toBe("{{contratadas.0.cidade}}");
+    expect(s(1, "SP")).toBe("{{contratadas.0.uf}}");
+    expect(s(1, "01310-100")).toBe("{{contratadas.0.cep}}");
+  });
+});

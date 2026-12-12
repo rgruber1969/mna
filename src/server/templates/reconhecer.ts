@@ -204,13 +204,25 @@ type Candidato = {
   reconhecido?: boolean;
 };
 
-type Papel = { papel: "compradora" | "vendedora"; indice: number };
+/** Papel da empresa no documento; contratante e contratada só no destino Contrato. */
+type Papel = { papel: "compradora" | "vendedora" | "contratante" | "contratada"; indice: number };
 
-/** Prefixo das tags da empresa conforme o papel ("compradora.", "vendedora." ou "vendedoras.1."). */
+/**
+ * Prefixo das tags da empresa conforme o papel ("compradora.", "vendedora.", "vendedoras.1.",
+ * "contratantes.0." ou "contratadas.0.").
+ */
 const prefixo = (p: Papel) =>
-  p.papel === "compradora" ? "compradora." : p.indice === 0 ? "vendedora." : `vendedoras.${p.indice}.`;
+  p.papel === "contratante" || p.papel === "contratada"
+    ? `${p.papel}s.${p.indice}.`
+    : p.papel === "compradora"
+      ? "compradora."
+      : p.indice === 0
+        ? "vendedora."
+        : `vendedoras.${p.indice}.`;
 const tagDaEmpresa = (p: Papel, campo: string) => {
-  const nomeNaLista = campo === "razaoSocial" && p.papel === "vendedora" && p.indice > 0 ? "nome" : campo;
+  const naLista =
+    (p.papel === "vendedora" && p.indice > 0) || p.papel === "contratante" || p.papel === "contratada";
+  const nomeNaLista = campo === "razaoSocial" && naLista ? "nome" : campo;
   return `{{${prefixo(p)}${nomeNaLista}}}`;
 };
 
@@ -254,6 +266,11 @@ export function reconhecer(
   const ruido = new Set(paragrafos.flatMap((p, i) => (RUIDO.test(p) ? [i] : [])));
   const empresas = new Map<string, Papel>();
   let vendedoras = 0;
+  const noContrato = alvo === "contrato";
+  const contagem = { contratante: 0, contratada: 0 };
+  /** Papel quando nada no texto indica: no contrato, a (primeira) contratante. */
+  const papelPadrao = (): Papel =>
+    noContrato ? { papel: "contratante", indice: 0 } : { papel: "compradora", indice: 0 };
   let parcelaValor = 0;
   let testemunhas = 0;
   const add = (c: Omit<Candidato, "origem"> & { origem?: Candidato["origem"] }) => {
@@ -269,6 +286,19 @@ export function reconhecer(
     if (conhecido) return conhecido;
     const a = sem(antes).slice(-70);
     const d = sem(depois).slice(0, 45);
+    if (noContrato) {
+      // Contrato: "CONTRATANTE: X" / "CONTRATADA: Y"; sem rótulo, a primeira é a contratante.
+      const qual: "contratante" | "contratada" = /contratad[ao]s?\W*$/.test(a)
+        ? "contratada"
+        : /contratantes?\W*$/.test(a)
+          ? "contratante"
+          : /advogad/.test(d) || contagem.contratante > 0
+            ? "contratada"
+            : "contratante";
+      const p: Papel = { papel: qual, indice: contagem[qual]++ };
+      empresas.set(chave, p);
+      return p;
+    }
     const temCompradora = [...empresas.values()].some((e) => e.papel === "compradora");
     let papel: Papel["papel"];
     if (/compradora|adquirente|proponente/.test(a)) papel = "compradora";
@@ -372,6 +402,15 @@ export function reconhecer(
     }
     const papelAntes = (pos: number): Papel | null => {
       const r = razoes.filter((x) => x.fim <= pos).pop();
+      if (!noContrato) return r?.papel ?? null;
+      // Contrato: o rótulo "CONTRATANTE"/"CONTRATADA" mais próximo vale quando vem depois da
+      // última razão social (ex.: sociedade de advogados sem LTDA no nome).
+      const rotulos = [...texto.slice(0, pos).matchAll(/\b(CONTRATANTE|CONTRATAD[AO])S?\b/g)];
+      const rotulo = rotulos[rotulos.length - 1];
+      if (rotulo && (!r || rotulo.index >= r.fim)) {
+        const qual = rotulo[1] === "CONTRATANTE" ? "contratante" : "contratada";
+        return razoes.filter((x) => x.papel.papel === qual).pop()?.papel ?? { papel: qual, indice: 0 };
+      }
       return r?.papel ?? null;
     };
 
@@ -381,7 +420,7 @@ export function reconhecer(
       /(?<!\d)\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}(?!\d)|(?<![\d./-])\d{14}(?![\d./-])/g,
     )) {
       if (!cnpjValido(m[0]) && soDigitos(m[0]).length === 14 && !m[0].includes("/")) continue;
-      const papel = papelAntes(m.index) ?? { papel: "vendedora", indice: 0 };
+      const papel = papelAntes(m.index) ?? (noContrato ? papelPadrao() : { papel: "vendedora", indice: 0 });
       cnpjs.push({ inicio: m.index, fim: m.index + m[0].length });
       add({
         paragrafo: p,
@@ -431,71 +470,110 @@ export function reconhecer(
     sequencias(comCnpj, "{{negocio.vendedorasComCnpj}}");
     sequencias(vend, "{{negocio.vendedorasNomes}}");
 
-    // Endereço: logradouro, número, complemento, bairro e CEP.
+    // Endereço: logradouro, número, complemento, bairro e CEP. No contrato, o de quem é
+    // "residente e domiciliado" é do representante da parte, não da empresa.
+    const enderecos: { inicio: number; tag: (campo: string) => string }[] = [];
+    const tagDoEndereco = (pos: number, papel: Papel) => {
+      const daPessoa = noContrato && /resident|domiciliad/i.test(texto.slice(Math.max(0, pos - 60), pos));
+      const lista = papel.papel === "contratada" ? "representantesContratadas" : "representantesContratantes";
+      return (campo: string) => (daPessoa ? `{{${lista}.0.${campo}}}` : tagDaEmpresa(papel, campo));
+    };
     for (const m of texto.matchAll(
       /(?<![\p{L}])(?:Rua|Avenida|Av\.|Rodovia|Rod\.|Alameda|Travessa|Praça|Estrada|Servidão)\s+[^,;()]+/gu,
     )) {
-      const papel = papelAntes(m.index) ?? { papel: "compradora", indice: 0 };
+      const tag = tagDoEndereco(m.index, papelAntes(m.index) ?? papelPadrao());
+      enderecos.push({ inicio: m.index, tag });
       const fimLog = m.index + m[0].trimEnd().length;
       add({
         paragrafo: p,
         inicio: m.index,
         fim: fimLog,
         tipo: "endereco",
-        sugestao: tagDaEmpresa(papel, "logradouro"),
+        sugestao: tag("logradouro"),
         prioridade: 70,
       });
+      // Partes depois do logradouro, separadas por vírgula, até o CEP ou o fim da frase:
+      // número ("nº 1000", "Km 120", "s/n"), complemento ("10º andar", "sala 5"),
+      // bairro ("bairro X" ou o nome antes da cidade) e cidade/UF ("Uberaba/MG", "São Paulo - SP").
       const resto = texto.slice(fimLog);
-      const num = /^\s*,\s*(?:n[º°o]\.?\s*|número\s*)?(\d+[A-Za-z]?)(?![\d.,]\d)/.exec(resto);
-      if (num) {
-        const inicio = fimLog + num[0].lastIndexOf(num[1]);
-        add({
-          paragrafo: p,
-          inicio,
-          fim: inicio + num[1].length,
-          tipo: "endereco",
-          sugestao: tagDaEmpresa(papel, "numero"),
-          prioridade: 70,
-        });
-        const depoisNum = fimLog + num[0].length;
-        const comp =
-          /^\s*,\s*((?:sala|conjunto|conj\.|apto\.?|apartamento|andar|bloco|loja)\s+[^,;()]+)/i.exec(
-            texto.slice(depoisNum),
-          );
-        if (comp) {
-          const inicioC = depoisNum + comp[0].indexOf(comp[1]);
-          add({
-            paragrafo: p,
-            inicio: inicioC,
-            fim: inicioC + comp[1].trimEnd().length,
-            tipo: "endereco",
-            sugestao: tagDaEmpresa(papel, "complemento"),
-            prioridade: 70,
-          });
-        }
+      const corte = /\bCEP\b|;|\.(?=\s+\p{Lu}|\s*$)|\(|\b[Nn]este ato\b|\binscrit|\brepresentad|$/u.exec(
+        resto,
+      );
+      const trecho = resto.slice(0, corte?.index ?? resto.length);
+      const partes: { inicio: number; texto: string }[] = [];
+      for (const m2 of trecho.matchAll(/,\s*([^,]+)/g)) {
+        const t = m2[1].trimEnd();
+        if (t) partes.push({ inicio: fimLog + m2.index + m2[0].indexOf(m2[1]), texto: t });
       }
-      const bairro = /\bbairro\s+([^,;()]+)/i.exec(resto);
-      if (bairro) {
-        const inicio = fimLog + bairro.index + bairro[0].indexOf(bairro[1]);
+      const marcar = (x: { inicio: number; texto: string }, campo: string, desloc = 0, valor = x.texto) =>
         add({
           paragrafo: p,
-          inicio,
-          fim: inicio + bairro[1].trimEnd().length,
+          inicio: x.inicio + desloc,
+          fim: x.inicio + desloc + valor.length,
           tipo: "endereco",
-          sugestao: tagDaEmpresa(papel, "bairro"),
+          sugestao: tag(campo),
           prioridade: 70,
         });
+      const CIDADE_UF = new RegExp(`^(${NOME_LUGAR})\\s*(/|\\s[-–]\\s)\\s*([A-Z]{2})$`, "u");
+      let bairroAchado = false;
+      for (const [i, x] of partes.entries()) {
+        const num = /^(?:n[º°o]\.?\s*|número\s*)?(\d+[A-Za-z]?)$/.exec(x.texto);
+        if (i === 0 && num) {
+          marcar(x, "numero", x.texto.lastIndexOf(num[1]), num[1]);
+          continue;
+        }
+        if (i === 0 && /^(?:km\s*\d+(?:[.,]\d+)?|s\/n[º°o]?)$/i.test(x.texto)) {
+          marcar(x, "numero");
+          continue;
+        }
+        if (
+          /^(?:(?:sala|salas|conjunto|conj\.|apto\.?|apartamento|andar|bloco|loja|pavimento|galpão|casa|lote|quadra)\s+\S|\d+[º°o]?\s*(?:andar|pavimento)\b|térreo\b)/i.test(
+            x.texto,
+          )
+        ) {
+          marcar(x, "complemento");
+          continue;
+        }
+        const bairroDito = /^bairro\s+(.+)$/i.exec(x.texto);
+        if (bairroDito) {
+          marcar(x, "bairro", x.texto.indexOf(bairroDito[1]), bairroDito[1]);
+          bairroAchado = true;
+          continue;
+        }
+        const cu = CIDADE_UF.exec(x.texto);
+        if (cu) {
+          if (cu[2] === "/") marcar(x, "cidadeUf");
+          else {
+            marcar(x, "cidade", 0, cu[1]);
+            marcar(x, "uf", x.texto.lastIndexOf(cu[3]), cu[3]);
+          }
+          break;
+        }
+        // Nome solto logo antes da cidade/UF: bairro.
+        const proxima = partes[i + 1];
+        if (
+          !bairroAchado &&
+          proxima &&
+          CIDADE_UF.test(proxima.texto) &&
+          new RegExp(`^${NOME_LUGAR}$`, "u").test(x.texto)
+        ) {
+          marcar(x, "bairro");
+          bairroAchado = true;
+        }
       }
     }
     for (const m of texto.matchAll(/\bCEP:?\s*(\d{5}-?\d{3})(?!\d)/g)) {
       const inicio = m.index + m[0].indexOf(m[1]);
-      const papel = papelAntes(m.index) ?? { papel: "compradora", indice: 0 };
+      // CEP logo depois de um endereço (até 200 caracteres) é desse endereço.
+      const doEndereco = enderecos.filter((e) => e.inicio < m.index && m.index - e.inicio < 200).pop();
+      const tag =
+        doEndereco?.tag ?? ((campo: string) => tagDaEmpresa(papelAntes(m.index) ?? papelPadrao(), campo));
       add({
         paragrafo: p,
         inicio,
         fim: inicio + m[1].length,
         tipo: "cep",
-        sugestao: tagDaEmpresa(papel, "cep"),
+        sugestao: tag("cep"),
         prioridade: 65,
       });
     }
@@ -505,7 +583,7 @@ export function reconhecer(
     ] as const)
       for (const m of texto.matchAll(re)) {
         const inicio = m.index + m[0].indexOf(m[1]);
-        const papel = papelAntes(m.index) ?? { papel: "compradora", indice: 0 };
+        const papel = papelAntes(m.index) ?? papelPadrao();
         add({
           paragrafo: p,
           inicio,

@@ -2,6 +2,12 @@
 
 Esta lista mostra as funcionalidades entregues no sistema, da mais nova para a mais antiga. Ela é atualizada a cada entrega.
 
+## 2026-12-12
+
+- [Templates] Gerar documento que preencha CPF pede "Confirme que é você".
+- [Templates] No modo genérico (e para completar o registro de base), o contrato reconhece contratante e contratada pelos rótulos e o endereço completo pelo contexto: "Km 120", "10º andar", bairro sem a palavra "bairro" e "Cidade/UF"; o endereço de quem é "residente e domiciliado" vai para o representante.
+- [Documentos] Versão do data room e arquivo do contrato com CPF mostram o selo "Restrito a quem gerou".
+
 ## 2026-12-11
 
 - [Acesso] Ao criar senha, um medidor com barrinhas mostra a força e dá dicas; no "Esqueci minha senha", a senha nova precisa ser diferente da atual.
