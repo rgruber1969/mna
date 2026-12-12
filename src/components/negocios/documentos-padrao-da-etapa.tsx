@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { comConfirmacao } from "@/components/acesso/confirmacao-recente";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { documentosPadraoDaEtapaAcao, gerarDocumentoPadraoAcao } from "@/app/acoes/etapas";
@@ -30,7 +31,7 @@ export function DocumentosPadraoDaEtapa({ dealId, etapaId }: { dealId: string; e
     f.set("documentoId", documentoId);
     setMsg(undefined);
     iniciar(async () => {
-      const r = await gerarDocumentoPadraoAcao(undefined, f);
+      const r = await comConfirmacao(() => gerarDocumentoPadraoAcao(undefined, f));
       setMsg(r);
       if (r?.ok) router.refresh();
     });

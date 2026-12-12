@@ -43,6 +43,7 @@ import {
   type Achado,
 } from "@/server/templates/reconhecer";
 import { AcessoNegado, exigirTenant, type Acesso, type AcessoTenant } from "./acesso";
+import { exigirConfirmacaoRecente } from "./confirmacao-recente";
 import { soDigitos } from "@/config/documentos";
 import { verificarArquivo } from "./antivirus";
 import {
@@ -687,6 +688,12 @@ export async function gerarDoTemplate(
   const cpfDePessoas =
     "cpfDePessoas" in registro ? [...new Set(registro.cpfDePessoas.map((x) => x.pessoaId))] : [];
   const restrito = cpfDePessoas.length > 0;
+  // Preencher CPF é revelar dado sensível: pede "Confirme que é você" (autenticacao-e-sessao.md).
+  // Sem CPF preenchido (sem a tag, sem permissão ou sem CPF cadastrado), não pede.
+  if (restrito) {
+    const confirmacao = await exigirConfirmacaoRecente(a);
+    if (confirmacao) return confirmacao;
+  }
   const cpfEmBranco = comCpf && !(await podeVerDadoSensivel(a));
   const campos = Object.fromEntries(
     Object.entries(opcoes.campos ?? {})

@@ -338,7 +338,9 @@ telas; o diálogo "Confirme que é você" só pergunta e repete a ação.
 * **Operações:** excluir negócio, versão de documento, valuation, empresa,
   pessoa ou contrato; baixar em lote (ZIP do data room e exportação do
   negócio; o download de um documento só **não** pede); revelar dados
-  sensíveis (CPF, RG, cônjuge, salário e conta bancária); trocar permissões
+  sensíveis (CPF, RG, cônjuge, salário e conta bancária), inclusive gerar
+  documento de template que preencha algum CPF (sem CPF preenchido, não pede;
+  desde 2026-12-12); trocar permissões
   (matriz do perfil e individual, modo de permissões, "exige 2FA" do perfil),
   perfil e administrador de um usuário; excluir perfil; atender pedido de
   titular (LGPD). A conferência de permissão vem antes: quem não pode nunca

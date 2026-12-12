@@ -2823,6 +2823,17 @@ describe("templates de documentos (ADR-0027)", () => {
       return paragrafosDoModelo((await lerArquivo(arq.chave))!).join("\n");
     };
 
+    // Preencher CPF pede "Confirme que é você": sem a confirmação recente, nada é gerado nem auditado.
+    vi.stubEnv("CONFIRMACAO_RECENTE_DESLIGADA", "nao");
+    try {
+      expect(await tp.gerarDoTemplate(g, criado.id, contrato.id)).toEqual({
+        erro: "confirmacao.erros.necessaria",
+      });
+      expect(await auditorias()).toHaveLength(0);
+    } finally {
+      vi.stubEnv("CONFIRMACAO_RECENTE_DESLIGADA", "sim");
+    }
+
     // Com a permissão: preenche, audita (sem o valor) e restringe o arquivo a quem gerou.
     expect(await tp.avisosDaGeracao(g, criado.id)).toEqual({ cpfEmBranco: false });
     const gerado = await tp.gerarDoTemplate(g, criado.id, contrato.id);
@@ -2864,7 +2875,10 @@ describe("templates de documentos (ADR-0027)", () => {
     const semEditar = acesso("gestor");
     try {
       expect(await tp.avisosDaGeracao(semEditar, criado.id)).toEqual({ cpfEmBranco: true });
+      // Sem CPF preenchido não há o que confirmar: gera mesmo sem confirmação recente.
+      vi.stubEnv("CONFIRMACAO_RECENTE_DESLIGADA", "nao");
       const semPermissao = await tp.gerarDoTemplate(semEditar, criado.id, contrato.id);
+      vi.stubEnv("CONFIRMACAO_RECENTE_DESLIGADA", "sim");
       if ("erro" in semPermissao || semPermissao.alvo !== "contrato") throw new Error("gerar sem permissão");
       expect(semPermissao).toMatchObject({ restrito: false, cpfEmBranco: true });
       const texto = await textoDe(semPermissao.arquivoId);

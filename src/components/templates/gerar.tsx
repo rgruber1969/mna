@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { comConfirmacao } from "@/components/acesso/confirmacao-recente";
 import {
   avisosDaGeracaoAcao,
   configuracaoDeTemplatesAcao,
@@ -121,12 +122,15 @@ export function GerarDoTemplate({
   async function gerar() {
     setGerando(true);
     setErro(null);
-    const r = await gerarDoTemplateAcao(templateId, alvoId, {
-      etapaId: etapaId || null,
-      campos,
-      formato,
-      material: material ? { identidade, incluiValuation } : undefined,
-    });
+    // Com CPF preenchido, o serviço pede "Confirme que é você" e a geração é repetida.
+    const r = await comConfirmacao(() =>
+      gerarDoTemplateAcao(templateId, alvoId, {
+        etapaId: etapaId || null,
+        campos,
+        formato,
+        material: material ? { identidade, incluiValuation } : undefined,
+      }),
+    );
     setGerando(false);
     if (r.erro || !r.gerado) return setErro(r.erro ?? "");
     setGerado(r.gerado);
