@@ -256,16 +256,19 @@ const PALAVRAS_SOLTAS = new Set([
  * (registro de base, só para quem vê dado sensível): CPF em dígitos → tag de
  * CPF da pessoa; nunca sai daqui nem vai para log.
  */
+/** Palavras de ligação: linha que termina nelas continua na seguinte ("inscrita no" | "CNPJ..."). */
+const LIGACAO =
+  /(?:^|\s)(?:no|na|nos|nas|do|da|dos|das|de|em|e|ou|a|o|as|os|ao|aos|à|às|com|por|pelo|pela|para|sob|seu|sua|que|um|uma|neste|nesta|rua|avenida|rodovia|alameda|travessa|praça|estrada)$/iu;
+
 /**
  * Linhas que continuam a frase anterior (modelo vindo de PDF, onde cada linha vira um parágrafo):
- * a anterior termina em vírgula ou, sendo longa, em letra minúscula; ou a seguinte começa em minúscula.
+ * a anterior termina em vírgula ou em palavra de ligação, ou a seguinte começa em minúscula.
  */
 function continua(antes: string, depois: string): boolean {
   const a = antes.trimEnd();
   const d = depois.trimStart();
   if (!a || !d || /[.;:!?]$/.test(a)) return false;
-  // Minúscula no fim só conta em linha longa (quebra de linha do PDF), não em cargo ou título curto.
-  return /,$/.test(a) || (a.length >= 40 && /\p{Ll}$/u.test(a)) || /^\p{Ll}/u.test(d);
+  return /,$/.test(a) || LIGACAO.test(a) || /^\p{Ll}/u.test(d);
 }
 
 type Grupo = { texto: string; ruido: boolean; membros: { p: number; desloc: number; tam: number }[] };
