@@ -35,6 +35,20 @@ export const notaDaLeitura = (texto: string, confianca: number): number =>
   (texto.match(/\p{L}{3,}/gu) ?? []).length * (confianca / 100);
 const NOTA_PARA_ACEITAR = 8;
 const GIROS = [90, 270, 180] as const;
+/**
+ * Confiança média (0 a 100) abaixo da qual a leitura é tida como fraca e a imagem é lida de
+ * novo tratada (contraste nivelado, ampliada, binarizada): foto de documento com fundo
+ * colorido, reflexo ou sombra. Scans limpos passam disso e não gastam tempo a mais.
+ */
+const CONFIANCA_BOA = 80;
+/** Imagens com lado menor que isso são ampliadas no tratamento (texto pequeno demais para o OCR). */
+const LADO_PEQUENO = 1500;
+/** Lado maior depois de ampliar. */
+const LADO_AMPLIADO = 2500;
+/** Largura ÷ altura acima disso: pode ser scan com as duas faces lado a lado. */
+const RAZAO_DE_DUAS_FACES = 1.6;
+/** Caracteres da zona de leitura por máquina (MRZ) do passaporte e do visto. */
+const CARACTERES_DA_MRZ = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<";
 
 /** Imagens maiores que isso (largura × altura) são recusadas, para não estourar a memória. */
 const PIXELS_MAXIMOS = 80_000_000;
@@ -68,6 +82,187 @@ export type ResultadoDoOcr =
   | { erro: "grande" | "nada_para_ler" | "falhou" };
 
 type ImagemParaLer = { png: Buffer; largura: number; altura: number; origem: OrigemDaImagem };
+type Trabalhador = Awaited<ReturnType<typeof import("tesseract.js").createWorker>>;
+type Blocos = NonNullable<Awaited<ReturnType<Trabalhador["recognize"]>>["data"]["blocks"]>;
+/** Uma leitura de uma versão da imagem (original, girada, tratada…). */
+type Leitura = {
+  texto: string;
+  confianca: number;
+  /** `notaDaLeitura` (decide o giro). */
+  nota: number;
+  /** `pontosDasPalavras` (compara as versões tratadas). */
+  pontos: number;
+  png: Buffer;
+  blocos: Blocos | null;
+};
+
+/**
+ * Pontos de uma leitura pelas palavras: cada palavra de 3 letras ou mais vale mais quanto maior a
+ * confiança dela, e nada abaixo de 50. Diferente da nota geral, ruído lido como muitas
+ * "palavras" de confiança baixa (fundo com padrão) não ganha de um texto menor e certo.
+ */
+const pontosDasPalavras = (blocos: Blocos | null) =>
+  (blocos ?? [])
+    .flatMap((b) => b.paragraphs.flatMap((p) => p.lines.flatMap((l) => l.words)))
+    .filter((x) => /\p{L}{3,}/u.test(x.text))
+    .reduce((soma, x) => soma + Math.max(0, (x.confidence - 50) / 50), 0);
+
+async function lerPng(w: Trabalhador, png: Buffer): Promise<Leitura> {
+  const { data } = await w.recognize(png, {}, { text: true, blocks: true });
+  const blocos = data.blocks ?? null;
+  return {
+    texto: data.text,
+    confianca: data.confidence,
+    nota: notaDaLeitura(data.text, data.confidence),
+    pontos: pontosDasPalavras(blocos),
+    png,
+    blocos,
+  };
+}
+
+/**
+ * Nivela o contraste de uma foto: divide cada pixel pelo fundo local (o mais claro de cada
+ * bloco, suavizado), o que tira sombra, reflexo e a cor do papel; depois estica os tons.
+ * Com `binarizar`, vira preto e branco pelo mesmo fundo local (limiar adaptativo), o que
+ * apaga o padrão de linhas claras do RG. `escala` > 1 amplia antes (texto pequeno).
+ */
+async function tratarImagem(png: Buffer, escala: number, binarizar: boolean): Promise<Buffer> {
+  let img = sharp(png).greyscale();
+  if (escala > 1) {
+    const meta = await sharp(png).metadata();
+    img = img.resize({ width: Math.round((meta.width ?? 0) * escala), kernel: "lanczos3" });
+  }
+  // Suaviza o granulado (ruído do celular, linhas finas do fundo) antes de medir o fundo.
+  img = sharp(
+    await img
+      .blur(Math.max(1, escala / 2))
+      .png()
+      .toBuffer(),
+  );
+  const { data, info } = await img.toColourspace("b-w").raw().toBuffer({ resolveWithObject: true });
+  const { width: w, height: h } = info;
+  // Fundo: o pixel mais claro de cada bloco (maior que o traço das letras), suavizado e ampliado.
+  const lado = Math.max(16, Math.round(Math.min(w, h) / 25));
+  const bw = Math.ceil(w / lado);
+  const bh = Math.ceil(h / lado);
+  const blocos = Buffer.alloc(bw * bh);
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const b = Math.floor(y / lado) * bw + Math.floor(x / lado);
+      if (data[y * w + x] > blocos[b]) blocos[b] = data[y * w + x];
+    }
+  const fundo = await sharp(blocos, { raw: { width: bw, height: bh, channels: 1 } })
+    .blur(1)
+    .resize({ width: w, height: h, fit: "fill", kernel: "cubic" })
+    .toColourspace("b-w")
+    .raw()
+    .toBuffer();
+  const saida = Buffer.alloc(w * h);
+  for (let i = 0; i < w * h; i++) {
+    const razao = data[i] / Math.max(fundo[i], 1);
+    // Fundo (razão ~1) fica branco; padrão claro do papel (~0,85), cinza-claro; letras, escuras.
+    saida[i] = binarizar
+      ? razao < LIMIAR
+        ? 0
+        : 255
+      : Math.max(0, Math.min(255, Math.round((255 * (razao - 0.55)) / 0.4)));
+  }
+  return sharp(saida, { raw: { width: w, height: h, channels: 1 } })
+    .withMetadata({ density: 300 })
+    .png()
+    .toBuffer();
+}
+
+/** Razão pixel ÷ fundo local abaixo da qual o pixel é tinta (preto) na versão binarizada. */
+const LIMIAR = 0.8;
+
+/**
+ * Coluna do vão vertical entre duas faces lado a lado (scan de frente e verso do RG): uma faixa
+ * do meio (35% a 65% da largura) quase sem tinta e larga (3% da largura, bem mais que o espaço
+ * entre palavras), com tinta dos dois lados em boa parte das linhas. Null se não houver vão: um
+ * texto comum com linhas curtas não é cortado no meio.
+ */
+async function vaoEntreFaces(png: Buffer): Promise<number | null> {
+  const { data, info } = await sharp(await tratarImagem(png, 1, true))
+    .toColourspace("b-w")
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const { width: w, height: h } = info;
+  const tinta = new Array<number>(w).fill(0);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (data[y * w + x] === 0) tinta[x]++;
+  const faixa = Math.max(6, Math.round(w * 0.03));
+  let melhor: { x: number; soma: number } | null = null;
+  for (let x = Math.round(w * 0.35); x + faixa < Math.round(w * 0.65); x++) {
+    let soma = 0;
+    for (let k = 0; k < faixa; k++) soma += tinta[x + k];
+    if (!melhor || soma < melhor.soma) melhor = { x: x + Math.floor(faixa / 2), soma };
+  }
+  if (!melhor || melhor.soma / faixa > h * 0.01) return null;
+  // Linhas com tinta de cada lado do vão: as duas faces têm texto em boa parte da altura.
+  const corte = melhor.x;
+  let comTinta = 0;
+  let esquerda = 0;
+  let direita = 0;
+  for (let y = 0; y < h; y++) {
+    let e = false;
+    let d = false;
+    for (let x = 0; x < w && !(e && d); x++) {
+      if (data[y * w + x] !== 0) continue;
+      if (x < corte) e = true;
+      else d = true;
+    }
+    if (e || d) comTinta++;
+    if (e) esquerda++;
+    if (d) direita++;
+  }
+  return esquerda >= comTinta * 0.4 && direita >= comTinta * 0.4 ? corte : null;
+}
+
+/** Linha que parece da MRZ (passaporte/visto): "P<"/"V<" no começo ou vários "<" seguidos. */
+const LINHA_DA_MRZ = /^\s*[PV]\s*[<«]|<\s*<|«/;
+
+/**
+ * Lê de novo a zona de leitura por máquina: recorta as linhas MRZ (pelas caixas da leitura,
+ * ou a faixa de baixo da imagem, ~28%), amplia e lê só com A-Z, 0-9 e "<", como um bloco de linhas.
+ * Devolve as linhas novas (2 ou 3, de 30 caracteres ou mais) ou null.
+ */
+async function lerMrz(w: Trabalhador, leitura: Leitura): Promise<string[] | null> {
+  const { PSM } = await import("tesseract.js");
+  const meta = await sharp(leitura.png).metadata();
+  const largura = meta.width ?? 0;
+  const altura = meta.height ?? 0;
+  const linhas = (leitura.blocos ?? []).flatMap((b) => b.paragraphs.flatMap((p) => p.lines));
+  const daMrz = linhas.filter((l) => LINHA_DA_MRZ.test(l.text));
+  let topo = Math.round(altura * 0.72);
+  let base = altura;
+  if (daMrz.length) {
+    const alturaDaLinha = Math.max(...daMrz.map((l) => l.bbox.y1 - l.bbox.y0));
+    topo = Math.max(0, Math.min(...daMrz.map((l) => l.bbox.y0)) - alturaDaLinha);
+    base = Math.min(altura, Math.max(...daMrz.map((l) => l.bbox.y1)) + alturaDaLinha);
+  }
+  if (base - topo < 20 || largura < 50) return null;
+  const recorte = await sharp(leitura.png)
+    .extract({ left: 0, top: topo, width: largura, height: base - topo })
+    .resize({ width: Math.max(largura, 2000), kernel: "lanczos3" })
+    .png()
+    .toBuffer();
+  await w.setParameters({
+    tessedit_char_whitelist: CARACTERES_DA_MRZ,
+    tessedit_pageseg_mode: PSM.SINGLE_BLOCK,
+  });
+  try {
+    const { data } = await w.recognize(await tratarImagem(recorte, 1, false));
+    const novas = data.text
+      .split("\n")
+      .map((l) => l.replace(/\s+/g, ""))
+      .filter((l) => l.length >= 30 && /^[A-Z0-9<]+$/.test(l));
+    return novas.length >= 2 ? novas : null;
+  } finally {
+    // De volta ao padrão do leitor (bloco único, todos os caracteres) para as próximas imagens.
+    await w.setParameters({ tessedit_char_whitelist: "", tessedit_pageseg_mode: PSM.SINGLE_BLOCK });
+  }
+}
+
 /** Imagens lidas por página de PDF (as maiores; páginas com tabela colada podem ter mais de uma). */
 const IMAGENS_POR_PAGINA = 4;
 /** Imagens menores que isso (largura × altura) são ícones ou logos: não são lidas. */
@@ -199,6 +394,82 @@ async function imagensDoOffice(conteudo: Uint8Array, limite: number) {
   return { imagens, total: nomes.length, paginasLidas: imagens.length };
 }
 
+/** Ainda há tempo para tentativas extras (metade do tempo máximo, para sobrar para o resto). */
+const temTempo = (inicio: number) => Date.now() - inicio < TEMPO_MAXIMO_MS / 2;
+const melhorEntre = (a: Leitura, b: Leitura) => (b.pontos > a.pontos ? b : a);
+
+/**
+ * Com posições (tarja da anonimização): as caixas têm de ser da imagem original, então nada de
+ * girar, recortar ou ampliar; só o contraste nivelado no mesmo tamanho, quando a leitura é fraca.
+ */
+async function melhorarComMesmaGeometria(w: Trabalhador, principal: Leitura): Promise<Leitura> {
+  if (principal.confianca >= CONFIANCA_BOA) return principal;
+  const nivelada = await lerPng(w, await tratarImagem(principal.png, 1, false));
+  return melhorEntre(principal, { ...nivelada, png: principal.png });
+}
+
+/** Junta a leitura de cada face (scan com frente e verso lado a lado), se houver vão entre elas. */
+async function lerFaces(w: Trabalhador, png: Buffer): Promise<Leitura | null> {
+  const vao = await vaoEntreFaces(png);
+  const { width: largura = 0, height: altura = 0 } = await sharp(png).metadata();
+  if (vao === null || !largura || !altura) return null;
+  const recortar = (left: number, width: number) =>
+    sharp(png).extract({ left, top: 0, width, height: altura }).png().toBuffer();
+  const esquerda = await lerPng(w, await recortar(0, vao));
+  const direita = await lerPng(w, await recortar(vao, largura - vao));
+  const texto = `${esquerda.texto.trim()}\n\n${direita.texto.trim()}`;
+  const confianca = (esquerda.confianca + direita.confianca) / 2;
+  return {
+    texto,
+    confianca,
+    nota: notaDaLeitura(texto, confianca),
+    pontos: esquerda.pontos + direita.pontos,
+    png,
+    blocos: null,
+  };
+}
+
+/**
+ * Tentativas extras quando a leitura principal é fraca ou há sinais (foto de documento):
+ * 1. pouca palavra: a imagem girada (foto de lado);
+ * 2. pouca confiança: o contraste nivelado (e ampliada, se pequena) e a versão em preto e branco;
+ * 3. imagem bem mais larga que alta, com vão no meio: cada face lida separada (sem isso, o OCR
+ *    junta numa linha só o que está lado a lado e o rótulo "NOME" se perde);
+ * 4. linhas com "<<" ou "P<": a MRZ lida de novo, recortada e só com os caracteres dela.
+ * Fica com a versão de mais pontos.
+ */
+async function melhorar(w: Trabalhador, principal: Leitura, inicio: number): Promise<Leitura> {
+  let melhor = principal;
+  if (melhor.nota < NOTA_PARA_ACEITAR)
+    for (const graus of GIROS) {
+      const girada = await lerPng(w, await sharp(principal.png).rotate(graus).png().toBuffer());
+      if (girada.nota > melhor.nota) melhor = girada;
+      if (melhor.nota >= NOTA_PARA_ACEITAR) break;
+    }
+  const { width: largura = 0, height: altura = 0 } = await sharp(melhor.png).metadata();
+  if (melhor.confianca < CONFIANCA_BOA && temTempo(inicio)) {
+    const escala =
+      Math.min(largura, altura) < LADO_PEQUENO ? Math.min(4, LADO_AMPLIADO / Math.max(largura, altura)) : 1;
+    const base = melhor.png;
+    melhor = melhorEntre(melhor, await lerPng(w, await tratarImagem(base, escala, false)));
+    if (melhor.confianca < CONFIANCA_BOA && temTempo(inicio))
+      melhor = melhorEntre(melhor, await lerPng(w, await tratarImagem(base, escala, true)));
+  }
+  if (largura / Math.max(altura, 1) > RAZAO_DE_DUAS_FACES && temTempo(inicio)) {
+    const faces = await lerFaces(w, melhor.png);
+    // As mesmas palavras, mas cada face em ordem: fica com as faces se não perder pontos.
+    if (faces && faces.pontos >= melhor.pontos * 0.9) melhor = faces;
+  }
+  if (/<\s*<|«|^\s*[PV]\s*</m.test(melhor.texto) && temTempo(inicio)) {
+    const mrz = await lerMrz(w, melhor);
+    if (mrz) {
+      const sem = melhor.texto.split("\n").filter((l) => !LINHA_DA_MRZ.test(l) && !/<{3,}/.test(l));
+      melhor = { ...melhor, texto: [...sem, ...mrz].join("\n") };
+    }
+  }
+  return melhor;
+}
+
 /**
  * Lê o texto de uma imagem (PNG, JPEG, WebP), de um PDF escaneado ou das
  * imagens dentro de um DOCX/PPTX. Para PDF
@@ -234,34 +505,21 @@ export async function lerComOcr(
     worker = await createWorker("por", 1, { langPath: PASTA_DO_IDIOMA(), gzip: true, cacheMethod: "none" });
     const w = worker;
     const lidas: ImagemLida[] = [];
+    const inicio = Date.now();
     const lerTudo = (async () => {
       const textos: string[] = [];
       for (const img of imagens) {
-        const { data } = await w.recognize(
-          img.png,
-          {},
-          opcoes.posicoes ? { text: true, blocks: true } : { text: true },
-        );
-        // Leitura fraca (pouca palavra ou pouca confiança): tenta a imagem girada e fica com a
-        // de melhor nota. Com posições (tarja), não gira: as caixas são da imagem original.
-        let melhor = data.text;
-        let nota = notaDaLeitura(data.text, data.confidence);
-        if (!opcoes.posicoes && nota < NOTA_PARA_ACEITAR) {
-          for (const graus of GIROS) {
-            const girada = await sharp(img.png).rotate(graus).png().toBuffer();
-            const outra = (await w.recognize(girada)).data;
-            const notaOutra = notaDaLeitura(outra.text, outra.confidence);
-            if (notaOutra > nota) [melhor, nota] = [outra.text, notaOutra];
-            if (nota >= NOTA_PARA_ACEITAR) break;
-          }
-        }
-        textos.push(melhor);
+        const principal = await lerPng(w, img.png);
+        const leitura = opcoes.posicoes
+          ? await melhorarComMesmaGeometria(w, principal)
+          : await melhorar(w, principal, inicio);
+        textos.push(leitura.texto);
         if (opcoes.posicoes)
           lidas.push({
             origem: img.origem,
             largura: img.largura,
             altura: img.altura,
-            linhas: (data.blocks ?? []).flatMap((b) =>
+            linhas: (leitura.blocos ?? []).flatMap((b) =>
               b.paragraphs.flatMap((p) =>
                 p.lines.map((l) =>
                   l.words

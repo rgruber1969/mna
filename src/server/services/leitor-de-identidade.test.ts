@@ -38,6 +38,13 @@ describe("passaporte e visto (MRZ)", () => {
     expect(i).toMatchObject({ tipo: "passaporte", numero: "", nome: "Maria Clara Teste" });
   });
 
+  it("nascimento com letra no lugar de número: corrigido pelo dígito verificador (S → 8, O → 0)", () => {
+    // OCR de foto: "800315" saiu "SOO315"; "S" pode ser 5 ou 8, e só 8 confere com o dígito 5.
+    const l2 = preencher("FZ123456<1BRASOO3155F3501014");
+    const i = lerIdentidade(`${preencher("P<BRATESTE<<MARIA<CLARA<<<<<KC<")}\n${l2}`);
+    expect(i).toMatchObject({ numero: "FZ123456", dataNascimento: "1980-03-15", nome: "Maria Clara Teste" });
+  });
+
   it("visto e século do nascimento (AA maior que o ano atual → 19AA; menor → 20AA)", () => {
     const l2 = preencher(`X98765432${digitoMrz("X98765432")}USA050210${digitoMrz("050210")}M`);
     const i = lerIdentidade(`${preencher("V<USAEXEMPLO<<JOHN")}\n${l2}`);
@@ -101,6 +108,26 @@ describe("RG", () => {
 
   it("texto que não é documento de identidade → null", () => {
     expect(lerIdentidade("CONTRATO SOCIAL DA EMPRESA EXEMPLO LTDA")).toBeNull();
+  });
+
+  it("foto com sobras do OCR nas pontas das linhas, número com espaço e data com dois-pontos", () => {
+    const i = lerIdentidade(
+      [
+        "ESTADO DO RIO DE JANEIRO o",
+        "CARTEIRA DE IDENTIDADE 2",
+        "REGISTRO GERAL 12.345 678.9 o",
+        "NOME ro",
+        "MARIA EXEMPLO DA SILVA TESTE |",
+        "FILIAÇÃO JOSE EXEMPLO á",
+        "DATA DE NASCIMENTO 15:03/1980",
+      ].join("\n"),
+    );
+    expect(i).toMatchObject({
+      nome: "Maria Exemplo da Silva Teste",
+      numero: "12.345.678-9",
+      dataNascimento: "1980-03-15",
+      uf: "RJ",
+    });
   });
 });
 

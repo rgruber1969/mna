@@ -2,7 +2,8 @@ import { zipSync, strToU8 } from "fflate";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { ehImagem, lerComOcr, TAMANHO_MAXIMO_OCR } from "./ocr";
-import { imagemComTexto, pdfEscaneado } from "./ocr.fixture";
+import { digitoMrz, lerIdentidade } from "@/server/services/leitor-de-identidade";
+import { fotoDeDocumento, imagemComTexto, pdfEscaneado } from "./ocr.fixture";
 
 /** OCR local (ADR-0029): leitura real com o Tesseract em WASM; por isso o tempo maior. */
 const LENTO = 60_000;
@@ -74,6 +75,100 @@ describe("OCR local", () => {
     },
     LENTO,
   );
+
+  describe("fotos e scans de documento de identidade (dados fictícios)", () => {
+    const FRENTE = [
+      "REPÚBLICA FEDERATIVA DO BRASIL",
+      "ESTADO DO RIO DE JANEIRO",
+      "SECRETARIA DE SEGURANÇA PÚBLICA",
+      "CARTEIRA DE IDENTIDADE",
+    ];
+    const VERSO = [
+      "REGISTRO GERAL 12.345.678-9",
+      "NOME",
+      "MARIA EXEMPLO DA SILVA TESTE",
+      "FILIAÇÃO JOSÉ EXEMPLO",
+      "DATA DE NASCIMENTO 15/03/1980",
+    ];
+    // Foto pequena, lavada (texto verde-acinzentado), com sombra de um lado e fundo com padrão.
+    // Antes do tratamento: "REGISTRO GERAL 12.345.678" sem o dígito e a data ilegível.
+    const rgLavado = () =>
+      fotoDeDocumento([[...FRENTE, ...VERSO]], { largura: 480, tinta: "#7d9a7a", sombra: 0.6 });
+
+    it(
+      "RG sobre fundo verde, foto lavada e pequena: lê com o contraste nivelado e ampliada",
+      async () => {
+        const r = await lerComOcr(await rgLavado(), "image/jpeg");
+        if ("erro" in r) throw new Error(r.erro);
+        expect(r.texto).toContain("12.345.678-9");
+        expect(r.texto).toContain("15/03/1980");
+        const i = lerIdentidade(r.texto);
+        expect(i).toMatchObject({
+          tipo: "rg",
+          numero: "12.345.678-9",
+          dataNascimento: "1980-03-15",
+          uf: "RJ",
+        });
+        expect(i?.nome).toMatch(/^Maria Exemplo/);
+      },
+      LENTO,
+    );
+
+    it(
+      "com posições (tarja): não amplia nem recorta; as caixas continuam na escala da imagem",
+      async () => {
+        const r = await lerComOcr(await rgLavado(), "image/jpeg", undefined, { posicoes: true });
+        if ("erro" in r) throw new Error(r.erro);
+        const [img] = r.imagens!;
+        expect(img.largura).toBe(480);
+        const caixas = img.linhas.flat().map((p) => p.caixa);
+        expect(caixas.length).toBeGreaterThan(0);
+        for (const [x0, y0, x1, y1] of caixas) {
+          expect(Math.max(x0, x1)).toBeLessThanOrEqual(img.largura);
+          expect(Math.max(y0, y1)).toBeLessThanOrEqual(img.altura);
+        }
+      },
+      LENTO,
+    );
+
+    it(
+      "scan com as duas faces lado a lado: lê cada face separada e o nome fica depois do rótulo",
+      async () => {
+        const r = await lerComOcr(await fotoDeDocumento([FRENTE, VERSO]), "image/jpeg");
+        if ("erro" in r) throw new Error(r.erro);
+        // Lida inteira, a linha sai "ESTADO DO RIO DE JANEIRO NOME" e o nome se perde.
+        expect(r.texto).toMatch(/^NOME\nMARIA EXEMPLO DA SILVA TESTE$/m);
+        expect(lerIdentidade(r.texto)).toMatchObject({
+          nome: "Maria Exemplo da Silva Teste",
+          numero: "12.345.678-9",
+        });
+      },
+      LENTO,
+    );
+
+    it(
+      "passaporte: a MRZ é lida de novo recortada, só com A-Z, 0-9 e <, e o dígito verificador confere",
+      async () => {
+        const p = (t: string) => t.padEnd(44, "<");
+        const linha2 = p(`FZ123456<${digitoMrz("FZ123456<")}BRA800315${digitoMrz("800315")}F3501014`);
+        const img = await fotoDeDocumento([["REPÚBLICA FEDERATIVA DO BRASIL", "PASSAPORTE"]], {
+          mrz: [p("P<BRATESTE<<MARIA<CLARA"), linha2],
+        });
+        const r = await lerComOcr(img, "image/jpeg");
+        if ("erro" in r) throw new Error(r.erro);
+        // Sem o recorte, a linha 2 sai com ruído no número e a nacionalidade errada.
+        expect(r.texto).toContain("FZ123456<1BRA");
+        expect(lerIdentidade(r.texto)).toMatchObject({
+          tipo: "passaporte",
+          nome: "Maria Clara Teste",
+          numero: "FZ123456",
+          nacionalidade: "BRA",
+          dataNascimento: "1980-03-15",
+        });
+      },
+      LENTO,
+    );
+  });
 
   it("recusa o que não pode ser lido", async () => {
     expect(await lerComOcr(Uint8Array.from([1, 2, 3]), "image/png")).toEqual({ erro: "falhou" });

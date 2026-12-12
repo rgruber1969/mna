@@ -84,7 +84,7 @@ function dataBr(d: string, m: string, a: string): string {
 /** Primeira data depois do rótulo de nascimento (na mesma linha ou na seguinte). */
 function nascimentoDepoisDoRotulo(corrido: string): string {
   const m = corrido.match(
-    /(?:NASCIMENTO|NASC\b\.?)[\s\S]{0,120}?(?<!\d)(\d{2})\s?[/.-]\s?(\d{2})\s?[/.-]\s?(\d{4})(?!\d)/,
+    /(?:NASCIMENTO|NASC\b\.?)[\s\S]{0,120}?(?<!\d)(\d{2})\s?[/.:-]\s?(\d{2})\s?[/.:-]\s?(\d{4})(?!\d)/,
   );
   return m ? dataBr(m[1], m[2], m[3]) : "";
 }
@@ -96,7 +96,20 @@ const ROTULO_NOME =
   /^(?:\d\s*(?:E\s*\d\s*)?)?NOME(?!\s+(?:SOCIAL|DO|DA|DE|DOS|EMPRESARIAL|FANTASIA)\b)(?:\s+(?:E\s+SOBRENOME|COMPLETO))?\b[\s:.-]*(.*)$/;
 
 /** Nome depois do rótulo "NOME" (mesma linha, ou até `maxLinhas` seguintes), parando nos outros rótulos. */
-function nomeDepoisDoRotulo(linhas: string[], maxLinhas = 2): string {
+/**
+ * Tira as sobras que o OCR põe nas pontas de uma linha de foto (reflexo e padrão do fundo
+ * lidos como "|", "o", "á", aspas): sinais soltos e letras sozinhas no começo e no fim.
+ */
+const semSobras = (linha: string) => {
+  const partes = linha.split(" ");
+  const sobra = (t: string | undefined) => t !== undefined && /^(?:[^\p{L}\d]+|\p{L})$/u.test(t);
+  while (sobra(partes.at(-1))) partes.pop();
+  while (sobra(partes[0])) partes.shift();
+  return partes.join(" ");
+};
+
+function nomeDepoisDoRotulo(linhasDoTexto: string[], maxLinhas = 2): string {
+  const linhas = linhasDoTexto.map(semSobras);
   const i = linhas.findIndex((l) => ROTULO_NOME.test(normalizarNome(l)));
   if (i < 0) return "";
   // O que vem na mesma linha do rótulo (o rótulo não tem acento: dá para cortar no original).
@@ -107,8 +120,10 @@ function nomeDepoisDoRotulo(linhas: string[], maxLinhas = 2): string {
     )[0]
     .trim();
   const partes: string[] = [];
-  // Nome na mesma linha do rótulo: só ela; rótulo sozinho: as linhas seguintes (nome quebrado).
-  const candidatas = mesmaLinha ? [mesmaLinha] : linhas.slice(i + 1, i + 1 + maxLinhas);
+  // Nome na mesma linha do rótulo: só ela; rótulo sozinho (ou só com 1–2 letras de sobra do
+  // OCR, ex.: "NOME ro"): as linhas seguintes (nome quebrado).
+  const candidatas =
+    mesmaLinha.replace(/[^\p{L}]/gu, "").length > 2 ? [mesmaLinha] : linhas.slice(i + 1, i + 1 + maxLinhas);
   for (const c of candidatas) {
     const n = normalizarNome(c);
     if (!n || FIM_DO_NOME.test(n) || !/^[A-Z' ]+$/.test(n)) break;
@@ -140,11 +155,39 @@ export const digitoMrz = (campo: string) =>
 /** Campos de letras: o OCR costuma trocar letras por números parecidos. */
 const comoLetras = (t: string) =>
   t.replace(/0/g, "O").replace(/1/g, "I").replace(/5/g, "S").replace(/8/g, "B").replace(/2/g, "Z");
-/** Campos de números: o inverso. */
-const comoNumeros = (t: string) =>
-  t.replace(/[OQD]/g, "0").replace(/[IL]/g, "1").replace(/S/g, "5").replace(/B/g, "8").replace(/Z/g, "2");
 
-const LINHA_2 = /([A-Z0-9<]{9})([0-9OIL])([A-Z0-9<]{3})([0-9OISBZ]{6})([0-9OIL])([MF<X])/;
+const LINHA_2 = /([A-Z0-9<]{9})([0-9OILSBZ])([A-Z0-9<]{3})([0-9OQDILSBZGT]{6})([0-9OQDILSBZGT])([MF<X])/;
+
+/** Dígitos que o OCR confunde com cada letra (na MRZ, "S" pode ser 5 ou 8; "Z", 2 ou 7). */
+const DIGITOS_PARECIDOS: Record<string, string[]> = {
+  O: ["0"],
+  Q: ["0"],
+  D: ["0"],
+  I: ["1"],
+  L: ["1"],
+  Z: ["2", "7"],
+  S: ["5", "8"],
+  B: ["8"],
+  G: ["6"],
+  T: ["7"],
+};
+const comoDigitos = (c: string) => (/\d/.test(c) ? [c] : (DIGITOS_PARECIDOS[c] ?? []));
+
+/**
+ * Campo numérico da MRZ (data) corrigido pelo dígito verificador: entre as leituras possíveis
+ * das letras parecidas com números, a única que confere com o dígito. Null se nenhuma (ou mais de
+ * uma) confere.
+ */
+function numerosPeloDigito(campo: string, dv: string): string | null {
+  let opcoes = [""];
+  for (const c of campo) {
+    opcoes = opcoes.flatMap((o) => comoDigitos(c).map((d) => o + d));
+    if (opcoes.length > 256) return null;
+  }
+  const dvs = comoDigitos(dv).map(Number);
+  const certas = opcoes.filter((o) => dvs.includes(digitoMrz(o)));
+  return certas.length === 1 ? certas[0] : null;
+}
 
 function lerMrz(texto: string): Identidade | null {
   const linhas = texto
@@ -177,10 +220,10 @@ function lerMrz(texto: string): Identidade | null {
     let dataNascimento = "";
     if (seguinte) {
       const [, num, dvNum, nac, nasc, dvNasc] = seguinte;
-      if (digitoMrz(num) === Number(comoNumeros(dvNum))) numero = num.replace(/</g, "");
+      if (comoDigitos(dvNum).map(Number).includes(digitoMrz(num))) numero = num.replace(/</g, "");
       nacionalidade = comoLetras(nac).replace(/</g, "");
-      const n = comoNumeros(nasc);
-      if (digitoMrz(n) === Number(comoNumeros(dvNasc))) {
+      const n = numerosPeloDigito(nasc, dvNasc);
+      if (n) {
         const aa = Number(n.slice(0, 2));
         const seculo = aa > new Date().getFullYear() % 100 ? "19" : "20";
         const mes = Number(n.slice(2, 4));
@@ -207,7 +250,7 @@ function lerMrz(texto: string): Identidade | null {
 // --- RG e CNH --------------------------------------------------------------------------
 
 const NUMERO_DO_RG =
-  /REGISTRO\s+GERAL\s*[:.-]?\s*(?:N[º°O]?\s*[.:]?\s*)?((?:\d{1,3}(?:\s?\.\s?\d{3}){1,3}|\d{5,11})(?:\s?-\s?[\dX])?)(?![\d/])/;
+  /REGISTRO\s+GERAL\s*[:.-]?\s*(?:N[º°O]?\s*[.:]?\s*)?(\d{1,3}(?:\s?\.\s?\d{3}|\s\d{3}){1,3}|\d{5,11})(?:\s?[-.]\s?([\dX]))?(?![\d/])/;
 const REGISTRO_DA_CNH = /REGISTRO[\s\S]{0,120}?(?<![\d./-])(\d(?:\s?\d){10})(?![\d/.-])/;
 
 /**
@@ -251,7 +294,8 @@ export function lerIdentidade(texto: string): Identidade | null {
   return {
     tipo: "rg",
     ...base,
-    numero: rg ? rg[1].replace(/\s/g, "") : "",
+    // Grupos separados por espaço (foto) viram pontos; o dígito, sempre depois do hífen.
+    numero: rg ? rg[1].replace(/\s*\.\s*|\s+/g, ".") + (rg[2] ? `-${rg[2]}` : "") : "",
     orgao,
     uf: ufPeloEstado(corrido),
   };

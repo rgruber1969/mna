@@ -4,6 +4,7 @@ Esta lista mostra as funcionalidades entregues no sistema, da mais nova para a m
 
 ## 2026-12-12
 
+- [Cadastro por documento] Leitura local melhor de fotos e scans de documentos: com leitura fraca, a imagem é lida de novo com o contraste nivelado (fundo verde do RG, sombra e reflexo), ampliada quando pequena e em preto e branco; scan com as duas faces lado a lado é lido face a face; a zona de leitura por máquina do passaporte e do visto ("P<…<<<") é lida de novo recortada, e a data é corrigida pelo dígito verificador.
 - [Templates] Gerar documento que preencha CPF pede "Confirme que é você".
 - [Templates] No modo genérico (e para completar o registro de base), o contrato reconhece contratante e contratada pelos rótulos e o endereço completo pelo contexto: "Km 120", "10º andar", bairro sem a palavra "bairro" e "Cidade/UF"; o endereço de quem é "residente e domiciliado" vai para o representante.
 - [Documentos] Versão do data room e arquivo do contrato com CPF mostram o selo "Restrito a quem gerou".
