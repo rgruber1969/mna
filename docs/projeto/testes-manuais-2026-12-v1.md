@@ -44,10 +44,10 @@ Saíram desta versão, já aprovados: telas e textos, prévia de e-mail, a maior
 
 ## 2. Templates
 
-- [ ] **CPF em template de contrato:** a tag de CPF só aparece em template de contrato; quem vê dados sensíveis gera com o CPF (evento na auditoria) e o arquivo só é visível para quem gerou; quem não vê gera sem o CPF.
-- [ ] **Endereços:** sócios, signatários e representantes saem com o endereço.
-- [ ] **Selo "Gerado do template X"** na versão do data room e no arquivo do contrato.
-- [ ] **Templates nas etapas:** em **Configurações → Cadastros auxiliares → Etapas padrão → Documentos padrão**, escolher o template e salvar; em **Negócio → Etapas**, "Gerar do template" cria o documento no data room.
+- [x] **CPF em template (Negócio, Oferta e Contrato; nunca nos materiais):** (testado em 2026-12-12) na revisão, o CPF achado no Word vira a tag da pessoa ou é apagado (nenhum CPF ou RG real fica no template); quem vê dados sensíveis gera com o CPF depois de "Confirme que é você" (evento na auditoria) e o arquivo só é visível para quem gerou, com o selo "Restrito a quem gerou" no data room e nos arquivos do contrato; quem não vê gera sem o CPF e sem confirmação.
+- [x] **Endereços:** (testado em 2026-12-12) sócios, signatários e representantes saem com o endereço. Na revisão de um contrato (modo genérico ou registro de base sem endereço no cadastro), as partes vêm como contratante e contratada e o endereço é reconhecido por inteiro: "Km 120", "10º andar", bairro sem a palavra "bairro", "Cidade/UF" e CEP; o de quem é "residente e domiciliado" vai para o representante.
+- [x] **Selo "Gerado do template X"** (testado em 2026-12-12) na versão do data room e no arquivo do contrato.
+- [x] **Templates nas etapas:** (testado em 2026-12-12) em **Configurações → Cadastros auxiliares → Etapas padrão → Documentos padrão**, escolher o template e salvar; em **Negócio → Etapas**, "Gerar do template" cria o documento no data room.
 
 ## 3. Cadastro por documento
 

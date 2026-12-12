@@ -10,7 +10,7 @@ Antes de começar:
 - Nos escritórios que já existem (BT e "exemplo"), marque à mão em **Usuários e acesso → Perfis** as ações novas dos perfis (ex.: "Documentos × enviar para fora" e "Empresas e pessoas × atender titular (LGPD)").
 - Marque ☑ o que passou; anote o que falhou, com print.
 
-Versão limpa de 2026-12-11: só o que falta testar. Os itens já aprovados (inclusive os de 11/12: senha errada, senha nova, tour guiado, rede do escritório, aceite dos termos e "Confirme que é você") ficam em `testes-manuais-2026-12-v1.md`.
+Versão limpa de 2026-12-11: só o que falta testar. Os itens já aprovados (inclusive os de 11/12: senha errada, senha nova, tour guiado, rede do escritório, aceite dos termos e "Confirme que é você"; e o bloco 2, Templates, aprovado em 12/12) ficam em `testes-manuais-2026-12-v1.md`.
 
 ## 1. Login e segurança da conta
 
@@ -19,13 +19,6 @@ Versão limpa de 2026-12-11: só o que falta testar. Os itens já aprovados (inc
   - [ ] **Microsoft** (entra.microsoft.com): "Registros de aplicativo → Novo registro", contas de qualquer diretório e pessoais, plataforma **Web** com `http://exemplo.localhost:3000/api/auth/callback/microsoft`; copiar o ID do aplicativo para `MICROSOFT_CLIENT_ID`, criar um segredo e copiar o **Valor** para `MICROSOFT_CLIENT_SECRET` (anotar o vencimento); `MICROSOFT_TENANT_ID` vazio;
   - [ ] "Confirme que é você" com quem entra só com Google ou Microsoft, sem senha nem 2FA: recebe a orientação de cadastrar passkey ou autenticador;
   - [ ] pôr as variáveis no `.env` (local) ou na Vercel (demonstração) e reiniciar (`pnpm dev:reiniciar`).
-
-## 2. Templates
-
-- [ ] **CPF em template (Negócio, Oferta e Contrato; nunca nos materiais):** na revisão, o CPF achado no Word vira a tag da pessoa ou é apagado (nenhum CPF ou RG real fica no template); quem vê dados sensíveis gera com o CPF depois de "Confirme que é você" (evento na auditoria) e o arquivo só é visível para quem gerou, com o selo "Restrito a quem gerou" no data room e nos arquivos do contrato; quem não vê gera sem o CPF e sem confirmação.
-- [ ] **Endereços:** sócios, signatários e representantes saem com o endereço. Na revisão de um contrato (modo genérico ou registro de base sem endereço no cadastro), as partes vêm como contratante e contratada e o endereço é reconhecido por inteiro: "Km 120", "10º andar", bairro sem a palavra "bairro", "Cidade/UF" e CEP; o de quem é "residente e domiciliado" vai para o representante.
-- [ ] **Selo "Gerado do template X"** na versão do data room e no arquivo do contrato.
-- [ ] **Templates nas etapas:** em **Configurações → Cadastros auxiliares → Etapas padrão → Documentos padrão**, escolher o template e salvar; em **Negócio → Etapas**, "Gerar do template" cria o documento no data room.
 
 ## 3. Cadastro por documento
 
