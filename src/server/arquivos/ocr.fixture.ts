@@ -1,4 +1,4 @@
-import { PDFDocument } from "pdf-lib";
+import { PDFDocument, StandardFonts } from "pdf-lib";
 import sharp from "sharp";
 
 /** Arquivos fictícios para os testes de OCR: texto simples desenhado numa imagem, sem arquivos no repositório. */
@@ -22,5 +22,17 @@ export async function pdfEscaneado(paginas: string[][]) {
     const p = doc.addPage([612, 300]);
     p.drawImage(img, { x: 0, y: 0, width: 612, height: (img.height / img.width) * 612 });
   }
+  return new Uint8Array(await doc.save());
+}
+
+/** PDF com texto curto (ex.: aviso de assinatura no rodapé) e o documento em imagem (ex.: CNH digital). */
+export async function pdfComTextoEImagem(rodape: string[], linhasDaImagem: string[]) {
+  const doc = await PDFDocument.create();
+  const fonte = await doc.embedFont(StandardFonts.Helvetica);
+  const img = await doc.embedPng(await imagemComTexto(linhasDaImagem));
+  const p = doc.addPage([612, 792]);
+  const altura = (img.height / img.width) * 612;
+  p.drawImage(img, { x: 0, y: 792 - altura, width: 612, height: altura });
+  rodape.forEach((l, i) => p.drawText(l, { x: 30, y: 40 - i * 12, size: 8, font: fonte }));
   return new Uint8Array(await doc.save());
 }

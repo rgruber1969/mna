@@ -15,6 +15,7 @@ Esta lista mostra as funcionalidades entregues no sistema, da mais nova para a m
 - [Templates] Na análise, "Cidade/UF" e "Cidade - UF" viram tags separadas de cidade e UF.
 - [Templates] Modelo vindo de PDF (uma linha por parágrafo) é analisado por frase: endereço e partes quebrados em várias linhas são reconhecidos.
 - [Cadastro por documento] Foto com o texto de lado (ex.: carteira de identidade) é lida de novo girada quando a leitura sai fraca; os botões "Ler documento" e "Ler com IA" mostram "Lendo…" na hora; a mensagem de nada encontrado orienta sobre o lado e a foto.
+- [Cadastro por documento] Lê RG, CNH e passaporte (ou visto) mesmo sem CPF e propõe a pessoa com nome, número do documento (mostrado mascarado), órgão, UF, nascimento e nacionalidade; fichas com o campo "Nome" também propõem a pessoa (com nascimento, e-mail e telefone, se houver). PDF e Word com imagens passam sempre pela leitura de imagem (ex.: CNH digital, cujo texto é só o aviso de assinatura no rodapé). A categoria do anexo já vem sugerida (RG, CNH ou outro). Pessoa já cadastrada não é alterada.
 
 ## 2026-12-11
 

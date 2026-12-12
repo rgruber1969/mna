@@ -85,7 +85,15 @@ Regras do cadastro (questionário `perguntas-empresas-pessoas.md`, 2026-11-18):
   reaproveitada: só o vínculo é criado (2026-11-19).
 * **Anexos e cadastro a partir de documento** (item 34, ADR-0021):
   documentos da empresa e da pessoa anexados ao cadastro, criptografados;
-  um PDF pode ser lido para propor empresas, sócios e vínculos. Com a
+  um PDF pode ser lido para propor empresas, sócios e vínculos. A leitura
+  local também propõe a pessoa sem depender de CPF: documento de identidade
+  (RG, CNH e passaporte ou visto pela zona de leitura por máquina, com
+  número, órgão, UF, nascimento e nacionalidade) e formulário com o rótulo
+  "Nome" (nascimento, e-mail e telefone dos rótulos); sem rótulo, nenhum
+  nome é adivinhado de texto corrido. PDF e DOCX com imagens passam sempre
+  também pelo OCR, com o texto lido somado ao extraído (ex.: CNH digital,
+  que só tem texto no rodapé). Esses dados só são gravados em pessoa nova;
+  a já cadastrada não é alterada (2026-12-12). Com a
   **leitura por IA** ligada (ADR-0030; só após o contrato com o provedor,
   marcado no console), "Ler com IA" complementa nomes, cargos e
   participações, com CPF, RG e demais identificadores mascarados no envio;

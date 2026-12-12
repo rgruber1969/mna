@@ -14,7 +14,20 @@ import { lerTexto, normalizarNome, textoDoPdf } from "./leitor-de-documentos";
 import { combinarComLeituraDaIa, lerCadastroComIa } from "./leitura-por-ia";
 import type { ChamadaDaIa } from "./assistente-ia";
 import { textoDoDocumento } from "./texto-de-documento";
-import { ehImagem, lerComOcr, LIMITE_DE_PAGINAS_OCR_NA_TELA } from "@/server/arquivos/ocr";
+import {
+  ehImagem,
+  lerComOcr,
+  LIMITE_DE_PAGINAS_OCR_NA_TELA,
+  officeTemImagens,
+  pdfTemImagens,
+} from "@/server/arquivos/ocr";
+import {
+  categoriaDaIdentidade,
+  identidadeUtil,
+  lerFormulario,
+  lerIdentidade,
+  type Identidade,
+} from "./leitor-de-identidade";
 import { adicionarVinculo, criarPessoa, nomeProprio, pessoaVazia, vinculoDaQualificacao } from "./pessoas";
 import { cadastrarEmpresaSocia } from "./participacoes";
 import { exigirPermissao } from "./permissoes/verificador";
@@ -74,11 +87,20 @@ export type PessoaProposta = {
   /** Cargo e participação lidos pela IA (só para conferir na tela). */
   cargo?: string;
   percentual?: string;
+  /** Lidos do documento de identidade (RG, CNH, passaporte): só para pessoa nova, conferidos na tela. */
+  dataNascimento?: string;
+  documento?: { tipo: "rg" | "cnh"; numero: string; orgao: string; uf: string };
+  passaporte?: { numero: string; pais: string; tipo?: "passaporte" | "visto" };
+  /** Código de 3 letras (ex.: BRA), do passaporte. */
+  nacionalidade?: string;
+  /** Lidos de formulário com rótulo (ficha cadastral etc.). */
+  email?: string;
+  telefone?: string;
 };
 
 export type Proposta = {
   temTexto: boolean;
-  /** O texto veio de OCR (imagem ou PDF escaneado): pode ter letras e números errados; conferir tudo. */
+  /** Houve OCR (imagem, PDF escaneado ou imagens dentro do PDF/DOCX): pode ter letras e números errados; conferir tudo. */
   viaOcr: boolean;
   /** OCR leu só as primeiras páginas (o arquivo tem mais). */
   ocrParcial: boolean;
@@ -156,6 +178,19 @@ export async function proporCadastro(
       texto = o.texto;
       leitura = lerTexto(texto);
     }
+  } else if (
+    // PDF ou DOCX com imagens relevantes (ex.: CNH digital: só o aviso de assinatura no rodapé, o
+    // documento é imagem; tabela ou RG colados no Word): lê também as imagens e junta ao texto.
+    ehPdf ? await pdfTemImagens(arquivo.conteudo) : officeTemImagens(arquivo.conteudo)
+  ) {
+    const o = await lerComOcr(arquivo.conteudo, tipo!, LIMITE_DE_PAGINAS_OCR_NA_TELA);
+    if (!("erro" in o) && o.texto.trim()) {
+      viaOcr = true;
+      ocrParcial = o.paginasLidas < o.paginasTotal;
+      paginasOcr = o.paginasLidas;
+      texto = texto.trim() ? `${texto}\n\n${o.texto}` : o.texto;
+      leitura = lerTexto(texto);
+    }
   }
   // Leitura por IA (ADR-0030): texto com identificadores mascarados; a resposta só complementa a
   // proposta, que passa pela mesma conferência. Sem contrato/liga recusa; se falhar, fica a local.
@@ -186,6 +221,13 @@ export async function proporCadastro(
       leituraPorIa = "usada";
     }
   }
+  // Documento de identidade ou formulário com rótulo "NOME" (pessoa mesmo sem CPF). O registro da
+  // CNH tem 11 dígitos e pode passar pelo teste de CPF: não é proposto como CPF.
+  const identidade = lerIdentidade(texto);
+  const formulario = identidadeUtil(identidade) ? null : lerFormulario(texto);
+  if (identidade?.tipo === "cnh" && identidade.numero)
+    leitura = { ...leitura, cpfs: leitura.cpfs.filter((c) => c.cpf !== identidade.numero) };
+
   const [porCpf, porNome] = await Promise.all([
     pessoasExistentes(
       a,
@@ -296,6 +338,41 @@ export async function proporCadastro(
     });
   }
 
+  // Documento de identidade (RG, CNH, passaporte) ou formulário com rótulo "NOME": completa a pessoa
+  // do CPF ou propõe a pessoa sem CPF (o resto é completado no cadastro).
+  let categoriaSugerida: string = leitura.categoriaSugerida;
+  const lida = identidadeUtil(identidade)
+    ? { nome: identidade.nome, cpf: identidade.cpf, dados: dadosDaIdentidade(identidade) }
+    : formulario
+      ? {
+          nome: formulario.nome,
+          cpf: formulario.cpf,
+          dados: {
+            ...(formulario.dataNascimento ? { dataNascimento: formulario.dataNascimento } : {}),
+            ...(formulario.email ? { email: formulario.email } : {}),
+            ...(formulario.telefone ? { telefone: formulario.telefone } : {}),
+          },
+        }
+      : null;
+  if (identidadeUtil(identidade)) categoriaSugerida = categoriaDaIdentidade(identidade);
+  if (lida) {
+    const n = normalizarNome(lida.nome);
+    const mesma =
+      (lida.cpf ? pessoas.find((p) => p.cpf === lida.cpf) : undefined) ??
+      (n ? pessoas.find((p) => normalizarNome(p.nome) === n) : undefined);
+    if (mesma) {
+      Object.assign(mesma, lida.dados);
+      if (!mesma.nome && lida.nome) mesma.nome = lida.nome;
+    } else if (!(lida.cpf && usados.has(lida.cpf)) && !nomesDeSocios.has(n) && pessoas.length < 30) {
+      pessoas.push({
+        cpf: "",
+        nome: lida.nome,
+        existenteId: (n && porNome.get(n)) || null,
+        ...lida.dados,
+      });
+    }
+  }
+
   await auditar(a, "documento.lido", "tenant", a.tenant.id, {
     empresas: empresas.length,
     pessoas: pessoas.length + empresas.reduce((n, e) => n + e.socios.length, 0),
@@ -304,11 +381,23 @@ export async function proporCadastro(
     temTexto: leitura.temTexto,
     viaOcr,
     ocrParcial,
-    categoriaSugerida: leitura.categoriaSugerida,
+    categoriaSugerida,
     empresas,
     pessoas,
     leituraPorIa,
   };
+}
+
+/** Campos da proposta vindos do documento de identidade (só os achados). */
+function dadosDaIdentidade(i: Identidade): Partial<PessoaProposta> {
+  const d: Partial<PessoaProposta> = {};
+  if (i.dataNascimento) d.dataNascimento = i.dataNascimento;
+  if ((i.tipo === "rg" || i.tipo === "cnh") && i.numero)
+    d.documento = { tipo: i.tipo, numero: i.numero, orgao: i.orgao, uf: i.uf };
+  if ((i.tipo === "passaporte" || i.tipo === "visto") && i.numero)
+    d.passaporte = { numero: i.numero, pais: i.pais, tipo: i.tipo };
+  if (i.nacionalidade) d.nacionalidade = i.nacionalidade;
+  return d;
 }
 
 // --- Etapa 2: confirmação ------------------------------------------------------------
@@ -361,6 +450,39 @@ const SelecaoSchema = z.object({
         cpf: z.string(),
         cargo: Texto.optional(),
         percentual: Texto.optional(),
+        // Lidos do documento de identidade: gravados só ao criar a pessoa.
+        dataNascimento: z.union([z.literal(""), z.string().regex(/^\d{4}-\d{2}-\d{2}$/)]).optional(),
+        documento: z
+          .object({
+            tipo: z.enum(["rg", "cnh"]),
+            numero: z.string().trim().max(30),
+            orgao: z.string().trim().max(20),
+            uf: z
+              .string()
+              .trim()
+              .regex(/^([A-Za-z]{2})?$/),
+          })
+          .optional(),
+        passaporte: z
+          .object({
+            numero: z
+              .string()
+              .trim()
+              .regex(/^[A-Za-z0-9]{0,20}$/),
+            pais: z
+              .string()
+              .trim()
+              .regex(/^([A-Za-z]{3})?$/),
+            tipo: z.enum(["passaporte", "visto"]).optional(),
+          })
+          .optional(),
+        nacionalidade: z
+          .string()
+          .trim()
+          .regex(/^([A-Za-z]{3})?$/)
+          .optional(),
+        email: z.union([z.literal(""), z.email().max(200)]).optional(),
+        telefone: z.string().trim().max(40).optional(),
       }),
     )
     .max(30),
@@ -413,12 +535,40 @@ export async function confirmarCadastro(
   let primeiraEmpresa: string | null = null;
   let primeiraPessoa: string | null = null;
 
-  const pessoaDe = async (p: { existenteId: string | null; nome: string; cpf: string | null }) => {
+  const pessoaDe = async (
+    p: { existenteId: string | null; nome: string; cpf: string | null } & Pick<
+      PessoaProposta,
+      "dataNascimento" | "documento" | "passaporte" | "nacionalidade" | "email" | "telefone"
+    >,
+  ) => {
+    // Pessoa já cadastrada não é alterada (nem pelos dados do documento de identidade).
     if (p.existenteId) return p.existenteId;
+    const nacionalidade = p.nacionalidade?.toUpperCase();
     const criada = await criarPessoa(a, {
       ...pessoaVazia,
       nome: p.nome,
       cpf: p.cpf ? formatarCpf(p.cpf) : "",
+      dataNascimento: p.dataNascimento ?? "",
+      email: p.email ?? "",
+      telefone: p.telefone ?? "",
+      ...(p.documento?.numero
+        ? {
+            documentoIdentidadeTipo: p.documento.tipo,
+            rg: p.documento.numero,
+            rgOrgao: p.documento.orgao,
+            rgUf: p.documento.uf,
+          }
+        : {}),
+      documentoEstrangeiro: p.passaporte?.numero
+        ? [
+            p.passaporte.tipo === "visto" ? "Visto" : "Passaporte",
+            p.passaporte.numero.toUpperCase(),
+            p.passaporte.pais && `(${p.passaporte.pais.toUpperCase()})`,
+          ]
+            .filter(Boolean)
+            .join(" ")
+        : "",
+      nacionalidade: !nacionalidade ? "" : nacionalidade === "BRA" ? "brasileira" : nacionalidade,
     });
     if ("erro" in criada) {
       r.falhas.push({ item: p.nome || (p.cpf ?? ""), erro: criada });
@@ -480,7 +630,7 @@ export async function confirmarCadastro(
         else if (!sc.existenteId) r.empresasCriadas++;
         continue;
       }
-      const pessoaId = await pessoaDe(sc);
+      const pessoaId = await pessoaDe({ existenteId: sc.existenteId, nome: sc.nome, cpf: sc.cpf });
       if (!pessoaId) continue;
       primeiraPessoa ??= pessoaId;
       const socio = tipoDe(sc.qualificacao);

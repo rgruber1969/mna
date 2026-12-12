@@ -6,12 +6,18 @@ import type { AcessoTenant } from "./acesso";
 import { listarAnexos } from "./anexos";
 import { listarParticipacoes } from "./participacoes";
 import { completarCadastrosPadrao } from "./cadastros-padrao";
-import { confirmarCadastro, proporCadastro, type Proposta } from "./cadastro-por-documento";
+import {
+  confirmarCadastro,
+  proporCadastro,
+  type Proposta,
+  type ResultadoDoCadastro,
+} from "./cadastro-por-documento";
+import { revelarDadosSensiveis } from "./pessoas";
 import { completarEmpresa, criarEmpresa, nomesParecidos, obterEmpresa } from "./empresas";
 import { encontrarDocumentos, lerDocumento } from "./leitor-de-documentos";
 import { pdfComTexto } from "@/testes/pdf-de-teste";
 import { cnpjDoSocio } from "@/config/documentos";
-import { imagemComTexto, pdfEscaneado } from "@/server/arquivos/ocr.fixture";
+import { imagemComTexto, pdfComTextoEImagem, pdfEscaneado } from "@/server/arquivos/ocr.fixture";
 
 /** Cadastro a partir de documento (ADR-0021): leitura local, proposta e confirmação. */
 const dono = new pg.Pool({ connectionString: process.env.DATABASE_URL_MIGRACAO_TESTE });
@@ -329,6 +335,178 @@ describe("proposta e confirmação", () => {
     })) as Proposta;
     expect(ilegivel).toMatchObject({ temTexto: false, viaOcr: false });
   }, 90_000);
+
+  it("RG em imagem (sem CPF) propõe a pessoa com o documento; categoria do anexo RG", async () => {
+    const a = acesso();
+    const p = (await proporCadastro(a, {
+      nome: "rg.png",
+      conteudo: await imagemComTexto([
+        "ESTADO DO RIO DE JANEIRO",
+        "SECRETARIA DE SEGURANCA PUBLICA",
+        "CARTEIRA DE IDENTIDADE",
+        "REGISTRO GERAL 12.345.678-9",
+        "NOME",
+        "LUCIANA TESTE FICTICIA",
+        "FILIACAO",
+        "DATA DE NASCIMENTO 15/03/1980",
+      ]),
+    })) as Proposta;
+    expect(p.viaOcr).toBe(true);
+    expect(p.categoriaSugerida).toBe("rg");
+    expect(p.pessoas).toEqual([
+      {
+        cpf: "",
+        nome: "Luciana Teste Ficticia",
+        existenteId: null,
+        dataNascimento: "1980-03-15",
+        documento: { tipo: "rg", numero: "12.345.678-9", orgao: "SSP", uf: "RJ" },
+      },
+    ]);
+  }, 90_000);
+
+  it("PDF com texto só no rodapé e a CNH em imagem: OCR junta o texto e completa a pessoa do CPF", async () => {
+    const a = acesso();
+    const p = (await proporCadastro(a, {
+      nome: "cnh-digital.pdf",
+      conteudo: await pdfComTextoEImagem(
+        ["Documento assinado digitalmente conforme MP 2.200-2/2001 (aviso fictício)"],
+        [
+          "CARTEIRA NACIONAL DE HABILITACAO",
+          "NOME",
+          "RENATO EXEMPLO TESTE",
+          `CPF ${CPF_SOCIA}`,
+          "DATA NASCIMENTO 20/07/1975",
+          "REGISTRO 01234567890",
+          "DETRAN-SP",
+        ],
+      ),
+    })) as Proposta;
+    expect(p).toMatchObject({ temTexto: true, viaOcr: true, categoriaSugerida: "cnh" });
+    expect(p.pessoas).toHaveLength(1);
+    expect(p.pessoas[0]).toMatchObject({
+      cpf: "52998224725",
+      dataNascimento: "1975-07-20",
+      documento: { tipo: "cnh", numero: "01234567890", orgao: "DETRAN", uf: "SP" },
+    });
+  }, 90_000);
+
+  it('PDF que já tem CPF no texto também lê a imagem; ficha com "Nome:" propõe a pessoa sem CPF', async () => {
+    simularReceita();
+    const a = acesso();
+    const p = (await proporCadastro(a, {
+      nome: "ficha.pdf",
+      conteudo: await pdfComTextoEImagem(
+        [`BELTRANO SOUZA, CPF ${CPF_OUTRO}`],
+        [
+          "FICHA CADASTRAL",
+          "Nome: Rosa Exemplo Teste",
+          "Data de nascimento: 02/04/1990",
+          "Telefone: (21) 3333-4444",
+        ],
+      ),
+    })) as Proposta;
+    expect(p.viaOcr).toBe(true);
+    expect(p.pessoas.map((x) => x.cpf)).toEqual(["11144477735", ""]);
+    expect(p.pessoas[1]).toMatchObject({
+      nome: "Rosa Exemplo Teste",
+      dataNascimento: "1990-04-02",
+      telefone: "(21) 3333-4444",
+    });
+  }, 90_000);
+
+  it("confirma RG criptografado, passaporte em documento estrangeiro; pessoa já cadastrada não muda", async () => {
+    const a = acesso();
+    const r = (await confirmarCadastro(
+      a,
+      {
+        empresas: [],
+        pessoas: [
+          {
+            incluir: true,
+            existenteId: null,
+            nome: "Helena Ficticia Rg",
+            cpf: "",
+            dataNascimento: "1980-03-15",
+            documento: { tipo: "rg", numero: "98.765.432-1", orgao: "SSP", uf: "rj" },
+          },
+          {
+            incluir: true,
+            existenteId: null,
+            nome: "Maria Clara Passaporte",
+            cpf: "",
+            passaporte: { numero: "FZ123456", pais: "BRA", tipo: "passaporte" },
+            nacionalidade: "BRA",
+          },
+        ],
+        anexo: { guardar: false, categoria: "rg" },
+      },
+      null,
+    )) as ResultadoDoCadastro;
+    expect(r).toMatchObject({ pessoasCriadas: 2, falhas: [] });
+    const { rows } = await dono.query(
+      `select id, nome, rg_cifrado, rg_orgao, rg_uf, documento_identidade_tipo, to_char(data_nascimento, 'YYYY-MM-DD') as nasc,
+              nacionalidade, documento_estrangeiro_cifrado
+         from pessoa where tenant_id = $1 and nome in ('Helena Ficticia Rg', 'Maria Clara Passaporte') order by nome`,
+      [tenantId],
+    );
+    const [helena, maria] = rows;
+    expect(helena).toMatchObject({
+      rg_orgao: "SSP",
+      rg_uf: "RJ",
+      documento_identidade_tipo: "rg",
+      nasc: "1980-03-15",
+    });
+    expect(JSON.stringify(helena)).not.toContain("98.765.432");
+    expect(JSON.stringify(maria)).not.toContain("FZ123456");
+    expect(maria.nacionalidade).toBe("brasileira");
+    expect(await revelarDadosSensiveis(a, helena.id)).toMatchObject({ rg: "98.765.432-1" });
+    expect(await revelarDadosSensiveis(a, maria.id)).toMatchObject({
+      documentoEstrangeiro: "Passaporte FZ123456 (BRA)",
+    });
+
+    // Já cadastrada: nada do documento é gravado nela.
+    const r2 = (await confirmarCadastro(
+      a,
+      {
+        empresas: [],
+        pessoas: [
+          {
+            incluir: true,
+            existenteId: maria.id,
+            nome: "Maria Clara Passaporte",
+            cpf: "",
+            dataNascimento: "1999-01-01",
+            documento: { tipo: "cnh", numero: "11122233344", orgao: "DETRAN", uf: "SP" },
+          },
+        ],
+        anexo: { guardar: false, categoria: "outro" },
+      },
+      null,
+    )) as ResultadoDoCadastro;
+    expect(r2.pessoasCriadas).toBe(0);
+    const depois = await dono.query(
+      `select data_nascimento, rg_cifrado, documento_identidade_tipo from pessoa where id = $1`,
+      [maria.id],
+    );
+    expect(depois.rows[0]).toMatchObject({
+      data_nascimento: null,
+      rg_cifrado: null,
+      documento_identidade_tipo: "rg",
+    });
+
+    // Formato inválido (data, UF) é recusado.
+    expect(
+      await confirmarCadastro(
+        a,
+        {
+          empresas: [],
+          pessoas: [{ incluir: true, existenteId: null, nome: "X Y", cpf: "", dataNascimento: "15/03/1980" }],
+          anexo: { guardar: false, categoria: "outro" },
+        },
+        null,
+      ),
+    ).toEqual({ erro: "cadastros.porDocumento.erros.selecaoInvalida" });
+  });
 
   it("recusa formato que não é lido e seleção inválida", async () => {
     const a = acesso();

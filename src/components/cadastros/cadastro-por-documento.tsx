@@ -9,7 +9,7 @@ import {
   type EstadoDoCadastro,
 } from "@/app/acoes/cadastro-por-documento";
 import type { Proposta } from "@/server/services/cadastro-por-documento";
-import { formatarCnpj, mascararCpf } from "@/config/documentos";
+import { formatarCnpj, mascararCpf, mascararDocumento } from "@/config/documentos";
 import { Ajuda, Aviso, Botao } from "@/components/ui/basicos";
 
 type EmpresaSel = Omit<Proposta["empresas"][number], "socios"> & {
@@ -321,6 +321,19 @@ export function CadastroPorDocumento({ iaDisponivel = false }: { iaDisponivel?: 
                       <span className="text-muted block text-xs">
                         {[
                           p.cpf && `CPF ${mascararCpf(p.cpf)}`,
+                          p.documento &&
+                            t(p.documento.tipo === "cnh" ? "identidadeCnh" : "identidadeRg", {
+                              numero: mascararDocumento(p.documento.numero),
+                            }),
+                          p.passaporte &&
+                            t(p.passaporte.tipo === "visto" ? "identidadeVisto" : "identidadePassaporte", {
+                              numero: mascararDocumento(p.passaporte.numero),
+                            }),
+                          p.dataNascimento &&
+                            t("nascimento", { data: p.dataNascimento.split("-").reverse().join("/") }),
+                          p.nacionalidade && t("nacionalidade", { codigo: p.nacionalidade }),
+                          p.email,
+                          p.telefone,
                           p.cargo,
                           p.percentual && tIa("participacao", { percentual: p.percentual }),
                         ]
