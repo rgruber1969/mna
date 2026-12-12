@@ -736,6 +736,13 @@
       "when": 1797110158978,
       "tag": "0104_ia_leitura_de_imagem",
       "breakpoints": true
+    },
+    {
+      "idx": 105,
+      "version": "7",
+      "when": 1797113650053,
+      "tag": "0105_anexo_indice_conteudo",
+      "breakpoints": true
     }
   ]
 }

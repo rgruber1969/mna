@@ -276,6 +276,59 @@ describe("proposta e confirmação", () => {
     );
     expect(r3).toMatchObject({ pessoasCriadas: 0, anexoGuardado: true });
     expect(await listarAnexos(a, { tipo: "pessoa", id: pessoaId })).toHaveLength(1);
+
+    // Mesmo arquivo de novo na mesma pessoa: não duplica o anexo (avisa).
+    const r4 = await confirmarCadastro(
+      a,
+      {
+        empresas: [],
+        pessoas: [
+          {
+            ...p2.pessoas[0],
+            incluir: true,
+            // Lidos do documento: completam só o que está vazio.
+            dataNascimento: "1980-03-15",
+            documento: { tipo: "cnh", numero: "12345678900", orgao: "DETRAN", uf: "RJ" },
+          },
+        ],
+        anexo: { guardar: true, categoria: "outro" },
+      },
+      { nome: "documento.pdf", conteudo: CONTRATO },
+    );
+    expect(r4).toMatchObject({ pessoasCriadas: 0, pessoasCompletadas: 1, anexoGuardado: false });
+    if ("erro" in r4) throw new Error(r4.erro);
+    expect(r4.falhas.map((x) => x.erro.erro)).toEqual(["cadastros.anexos.erros.repetido"]);
+    expect(await listarAnexos(a, { tipo: "pessoa", id: pessoaId })).toHaveLength(1);
+    const banco = await dono.query(
+      `select data_nascimento::text d, documento_identidade_tipo t, rg_orgao o, rg_uf u from pessoa where id = $1`,
+      [pessoaId],
+    );
+    expect(banco.rows[0]).toEqual({ d: "1980-03-15", t: "cnh", o: "DETRAN", u: "RJ" });
+    expect(await revelarDadosSensiveis(a, pessoaId)).toMatchObject({ rg: "12345678900" });
+
+    // Lido de novo com outros valores: nada que já existe é trocado.
+    const r5 = await confirmarCadastro(
+      a,
+      {
+        empresas: [],
+        pessoas: [
+          {
+            ...p2.pessoas[0],
+            incluir: true,
+            dataNascimento: "1990-01-01",
+            documento: { tipo: "rg", numero: "11.111.111-1", orgao: "SSP", uf: "SP" },
+          },
+        ],
+        anexo: { guardar: false, categoria: "outro" },
+      },
+      null,
+    );
+    expect(r5).toMatchObject({ pessoasCompletadas: 0 });
+    const semTroca = await dono.query(
+      `select data_nascimento::text d, documento_identidade_tipo t, rg_orgao o from pessoa where id = $1`,
+      [pessoaId],
+    );
+    expect(semTroca.rows[0]).toEqual({ d: "1980-03-15", t: "cnh", o: "DETRAN" });
   });
 
   it("lê DOCX fictício pelo mesmo fluxo de proposta; DOCX corrompido vira sem texto", async () => {
@@ -414,7 +467,7 @@ describe("proposta e confirmação", () => {
     });
   }, 90_000);
 
-  it("confirma RG criptografado, passaporte em documento estrangeiro; pessoa já cadastrada não muda", async () => {
+  it("confirma RG criptografado, passaporte em documento estrangeiro; pessoa já cadastrada só tem os campos vazios completados", async () => {
     const a = acesso();
     const r = (await confirmarCadastro(
       a,
@@ -464,7 +517,8 @@ describe("proposta e confirmação", () => {
       documentoEstrangeiro: "Passaporte FZ123456 (BRA)",
     });
 
-    // Já cadastrada: nada do documento é gravado nela.
+    // Já cadastrada: só os campos vazios são completados (nascimento e documento estavam vazios);
+    // o passaporte que já existia não muda.
     const r2 = (await confirmarCadastro(
       a,
       {
@@ -483,15 +537,19 @@ describe("proposta e confirmação", () => {
       },
       null,
     )) as ResultadoDoCadastro;
-    expect(r2.pessoasCriadas).toBe(0);
+    expect(r2).toMatchObject({ pessoasCriadas: 0, pessoasCompletadas: 1 });
     const depois = await dono.query(
-      `select data_nascimento, rg_cifrado, documento_identidade_tipo from pessoa where id = $1`,
+      `select to_char(data_nascimento, 'YYYY-MM-DD') as nasc, documento_identidade_tipo, rg_orgao from pessoa where id = $1`,
       [maria.id],
     );
     expect(depois.rows[0]).toMatchObject({
-      data_nascimento: null,
-      rg_cifrado: null,
-      documento_identidade_tipo: "rg",
+      nasc: "1999-01-01",
+      documento_identidade_tipo: "cnh",
+      rg_orgao: "DETRAN",
+    });
+    expect(await revelarDadosSensiveis(a, maria.id)).toMatchObject({
+      rg: "11122233344",
+      documentoEstrangeiro: "Passaporte FZ123456 (BRA)",
     });
 
     // Formato inválido (data, UF) é recusado.

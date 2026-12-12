@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import type { ErroDeServico } from "@/i18n/servidor";
@@ -7,7 +7,13 @@ import { comTenant } from "@/server/db/cliente";
 import { anexoCadastro, empresa, pessoa, usuario, vinculoTenant } from "@/server/db/esquema";
 import type { Acesso, AcessoTenant } from "./acesso";
 import { tipoRealDoArquivo, verificarArquivo } from "./antivirus";
-import { criptografar, criptografarArquivo, descriptografar, descriptografarArquivo } from "./cripto/cripto";
+import {
+  criptografar,
+  criptografarArquivo,
+  descriptografar,
+  descriptografarArquivo,
+  indiceCego,
+} from "./cripto/cripto";
 import { auditar } from "./empresas";
 import { notificar } from "./notificacoes";
 import { exigirPermissao } from "./permissoes/verificador";
@@ -133,6 +139,23 @@ export async function anexarArquivo(
   const descricao = (dados.descricao ?? "").trim().slice(0, 200) || null;
   const nome = dados.nome.trim().slice(0, 200) || "arquivo";
 
+  // Mesmo arquivo já anexado a este cadastro: recusa (índice cego, sem guardar o conteúdo em claro).
+  const indiceConteudo = indiceCego(a.tenant.id, createHash("sha256").update(dados.conteudo).digest("hex"));
+  const [repetido] = await comTenant(a.tenant.id, (tx) =>
+    tx
+      .select({ id: anexoCadastro.id })
+      .from(anexoCadastro)
+      .where(
+        and(
+          eq(anexoCadastro.indiceConteudo, indiceConteudo),
+          alvo.tipo === "empresa"
+            ? eq(anexoCadastro.empresaId, alvo.id)
+            : eq(anexoCadastro.pessoaId, alvo.id),
+        ),
+      ),
+  );
+  if (repetido) return { erro: "cadastros.anexos.erros.repetido" };
+
   // Antivírus antes de criptografar (depois, ninguém enxerga o conteúdo).
   if ((await verificarArquivo(dados.conteudo)) === "bloqueado") {
     await auditar(a, "anexo.bloqueado", alvo.tipo, alvo.id, { categoria: dados.categoria });
@@ -159,6 +182,7 @@ export async function anexarArquivo(
       nomeArquivoCifrado,
       tipoDeConteudo: tipo,
       tamanho: dados.conteudo.length,
+      indiceConteudo,
       chave,
       situacao: "disponivel",
       enviadoPor: a.usuario.id,

@@ -749,6 +749,48 @@ export function nomeProprio(nome: string): string {
     .join(" ");
 }
 
+/**
+ * Completa uma pessoa já cadastrada só nos campos que estão VAZIOS (ex.: dados lidos de um
+ * documento de identidade). Nunca sobrescreve o que já existe. Devolve os campos preenchidos
+ * (nomes, nunca valores) para a tela e a auditoria.
+ */
+export async function completarCamposVazios(
+  acesso: Acesso | null,
+  id: string,
+  novos: Partial<DadosPessoa>,
+): Promise<{ ok: true; campos: string[] } | ErroDeServico> {
+  const atual = await obterPessoa(acesso, id);
+  if (!atual) return { erro: "cadastros.erros.pessoaNaoEncontrada" };
+  const dados = { ...pessoaVazia } as Record<string, string>;
+  for (const k of Object.keys(pessoaVazia)) {
+    const v = (atual as unknown as Record<string, unknown>)[k];
+    if (typeof v === "string") dados[k] = v;
+  }
+  const campos: string[] = [];
+  const sensiveis = new Set<string>(CAMPOS_SENSIVEIS);
+  for (const [k, v] of Object.entries(novos)) {
+    if (typeof v !== "string" || !v.trim() || !(k in pessoaVazia)) continue;
+    // Sensível: só se ainda não houver valor (vazio na edição = manter o atual).
+    if (sensiveis.has(k)) {
+      if (atual.mascarados[k as CampoSensivel] === null) {
+        dados[k] = v;
+        campos.push(k);
+      }
+      continue;
+    }
+    if (k === "documentoIdentidadeTipo") continue; // decidido junto com o número, abaixo
+    if (!dados[k]?.trim()) {
+      dados[k] = v;
+      campos.push(k);
+    }
+  }
+  if (campos.includes("rg") && novos.documentoIdentidadeTipo)
+    dados.documentoIdentidadeTipo = novos.documentoIdentidadeTipo;
+  if (campos.length === 0) return { ok: true, campos };
+  const r = await editarPessoa(acesso, id, dados as unknown as DadosPessoa);
+  return "erro" in r ? r : { ok: true, campos };
+}
+
 export const pessoaVazia: DadosPessoa = {
   nome: "",
   email: "",

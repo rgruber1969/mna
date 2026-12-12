@@ -35,7 +35,14 @@ import {
   lerIdentidade,
   type Identidade,
 } from "./leitor-de-identidade";
-import { adicionarVinculo, criarPessoa, nomeProprio, pessoaVazia, vinculoDaQualificacao } from "./pessoas";
+import {
+  adicionarVinculo,
+  completarCamposVazios,
+  criarPessoa,
+  nomeProprio,
+  pessoaVazia,
+  vinculoDaQualificacao,
+} from "./pessoas";
 import { cadastrarEmpresaSocia } from "./participacoes";
 import { exigirPermissao } from "./permissoes/verificador";
 
@@ -570,6 +577,8 @@ export type ResultadoDoCadastro = {
   pessoasCriadas: number;
   vinculosCriados: number;
   anexoGuardado: boolean;
+  /** Pessoas já cadastradas que tiveram campos vazios completados com o que foi lido. */
+  pessoasCompletadas: number;
   /** Itens que não puderam ser gravados (ex.: dado inválido), com o erro. */
   falhas: { item: string; erro: ErroDeServico }[];
   /** Primeiro cadastro tocado, para abrir depois. */
@@ -590,6 +599,7 @@ export async function confirmarCadastro(
     pessoasCriadas: 0,
     vinculosCriados: 0,
     anexoGuardado: false,
+    pessoasCompletadas: 0,
     falhas: [],
     destino: null,
   };
@@ -616,12 +626,8 @@ export async function confirmarCadastro(
       "dataNascimento" | "documento" | "passaporte" | "nacionalidade" | "email" | "telefone"
     >,
   ) => {
-    // Pessoa já cadastrada não é alterada (nem pelos dados do documento de identidade).
-    if (p.existenteId) return p.existenteId;
     const nacionalidade = p.nacionalidade?.toUpperCase();
-    const criada = await criarPessoa(a, {
-      ...pessoaVazia,
-      nome: p.nome,
+    const lidos = {
       cpf: p.cpf ? formatarCpf(p.cpf) : "",
       dataNascimento: p.dataNascimento ?? "",
       email: p.email ?? "",
@@ -644,7 +650,15 @@ export async function confirmarCadastro(
             .join(" ")
         : "",
       nacionalidade: !nacionalidade ? "" : nacionalidade === "BRA" ? "brasileira" : nacionalidade,
-    });
+    };
+    // Pessoa já cadastrada: só os campos VAZIOS são completados com o que foi lido; nada é sobrescrito.
+    if (p.existenteId) {
+      const c = await completarCamposVazios(a, p.existenteId, lidos);
+      if ("erro" in c) r.falhas.push({ item: p.nome || "", erro: c });
+      else if (c.campos.length) r.pessoasCompletadas++;
+      return p.existenteId;
+    }
+    const criada = await criarPessoa(a, { ...pessoaVazia, nome: p.nome, ...lidos });
     if ("erro" in criada) {
       r.falhas.push({ item: p.nome || (p.cpf ?? ""), erro: criada });
       return null;

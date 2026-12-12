@@ -1,0 +1,1 @@
+ALTER TABLE "anexo_cadastro" ADD COLUMN "indice_conteudo" text;

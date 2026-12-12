@@ -1010,6 +1010,8 @@ export const anexoCadastro = pgTable(
     nomeArquivoCifrado: text("nome_arquivo_cifrado").notNull(),
     tipoDeConteudo: text("tipo_de_conteudo").notNull(),
     tamanho: integer("tamanho").notNull(),
+    /** Índice cego (HMAC do tenant) do conteúdo: impede anexar o mesmo arquivo duas vezes ao mesmo cadastro. */
+    indiceConteudo: text("indice_conteudo"),
     chave: text("chave").notNull(),
     /** Verificação de antivírus (ADR-0016): verificando, disponivel ou bloqueado. */
     situacao: text("situacao").notNull().default("verificando"),

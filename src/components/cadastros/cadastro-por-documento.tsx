@@ -156,6 +156,9 @@ export function CadastroPorDocumento({
               vinculos: resultado.vinculosCriados,
             })}
           </p>
+          {resultado.pessoasCompletadas > 0 && (
+            <p className="text-muted">{t("pessoasCompletadas", { n: resultado.pessoasCompletadas })}</p>
+          )}
           {resultado.anexoGuardado && <p className="text-muted">{t("anexoGuardado")}</p>}
           {resultado.falhasTraduzidas.map((f) => (
             <p key={f} className="text-danger">
@@ -379,6 +382,7 @@ export function CadastroPorDocumento({
                           onChange={(x) => mudarPessoa(i, { nome: x.target.value })}
                         />
                       )}
+                      {p.existenteId && p.nome && <span className="text-text block text-sm">{p.nome}</span>}
                       <span className="text-muted block text-xs">
                         {[
                           p.cpf && `CPF ${mascararCpf(p.cpf)}`,

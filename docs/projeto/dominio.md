@@ -92,8 +92,10 @@ Regras do cadastro (questionário `perguntas-empresas-pessoas.md`, 2026-11-18):
   "Nome" (nascimento, e-mail e telefone dos rótulos); sem rótulo, nenhum
   nome é adivinhado de texto corrido. PDF e DOCX com imagens passam sempre
   também pelo OCR, com o texto lido somado ao extraído (ex.: CNH digital,
-  que só tem texto no rodapé). Esses dados só são gravados em pessoa nova;
-  a já cadastrada não é alterada (2026-12-12). Com a
+  que só tem texto no rodapé). Na pessoa já cadastrada, o que foi lido só
+  completa os campos vazios; nada que já existe é trocado (2026-12-12). O
+  mesmo arquivo não é anexado duas vezes ao mesmo cadastro (comparação por
+  índice cego do conteúdo). Com a
   **leitura por IA** ligada (ADR-0030; só após o contrato com o provedor,
   marcado no console), "Ler com IA" complementa nomes, cargos e
   participações, com CPF, RG e demais identificadores mascarados no envio;

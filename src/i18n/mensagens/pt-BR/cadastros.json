@@ -330,6 +330,7 @@
       "erros": {
         "categoria": "Escolha o tipo de documento.",
         "naoEncontrado": "Documento ou cadastro não encontrado.",
+        "repetido": "Este arquivo já está anexado a este cadastro.",
         "escolhaArquivo": "Escolha um arquivo.",
         "grande": "O arquivo passa de 10 MB.",
         "formato": "Formato não aceito. Use PDF, PNG, JPG, WebP, DOCX ou XLSX.",
@@ -360,7 +361,7 @@
       "nadaEncontrado": "Nenhuma empresa ou pessoa foi encontrada no documento. Se for foto, confira se é o lado com o nome e os números (no RG, o verso), com boa luz e sem reflexo.",
       "empresa": "Empresa {cnpj}",
       "jaCadastrada": "já cadastrada",
-      "jaCadastradaUsar": "já cadastrada (marcada, nada é criado: o documento é guardado nela)",
+      "jaCadastradaUsar": "já cadastrada (marcada: os campos vazios são completados com o que foi lido e o documento é guardado nela; nada que já existe é trocado)",
       "semConsulta": "A base pública não respondeu: preencha a razão social.",
       "razaoSocial": "Razão social",
       "socios": "Sócios (quadro público da Receita)",
@@ -382,6 +383,7 @@
       "cadastrando": "Cadastrando…",
       "resultado": "Cadastro feito: {empresas, plural, =0 {nenhuma empresa nova} one {# empresa nova} other {# empresas novas}}, {pessoas, plural, =0 {nenhuma pessoa nova} one {# pessoa nova} other {# pessoas novas}} e {vinculos, plural, =0 {nenhum vínculo novo} one {# vínculo novo} other {# vínculos novos}}.",
       "anexoGuardado": "O documento foi guardado como anexo.",
+      "pessoasCompletadas": "{n, plural, one {# pessoa já cadastrada teve} other {# pessoas já cadastradas tiveram}} campos vazios completados com o que foi lido (nada que já existia foi trocado).",
       "abrirCadastro": "Abrir o cadastro",
       "erros": {
         "escolhaArquivo": "Escolha um documento em PDF, DOCX ou imagem.",
