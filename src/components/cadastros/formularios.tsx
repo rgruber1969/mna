@@ -584,6 +584,18 @@ export function FormPessoa({
         <PainelDeAba id="documentos">
           <Secao titulo={t("documentos")}>
             {sensivel("cpf")}
+            <label className="mb-4 block">
+              <span className="text-text mb-1 block text-sm font-medium">{t("documentoIdentidadeTipo")}</span>
+              <select
+                name="documentoIdentidadeTipo"
+                value={valores.documentoIdentidadeTipo || "rg"}
+                onChange={(e) => mudar("documentoIdentidadeTipo", e.target.value)}
+                className={estiloCampo}
+              >
+                <option value="rg">{t("tiposDeIdentidade.rg")}</option>
+                <option value="cnh">{t("tiposDeIdentidade.cnh")}</option>
+              </select>
+            </label>
             {sensivel("rg")}
             <Campo rotulo={t("rgOrgao")} nome="rgOrgao" valores={valores} mudar={mudar} />
             <Campo rotulo={t("rgUf")} nome="rgUf" valores={valores} mudar={mudar} maxLength={2} />

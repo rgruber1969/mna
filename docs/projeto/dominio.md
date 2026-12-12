@@ -195,7 +195,7 @@ comprador) consegue **não revelar quem são os clientes**.
   perfis diferentes em deals diferentes.
 * **Campos da pessoa** (qualificação nos contratos): nome completo, e-mail,
   telefone, nacionalidade, estado civil, profissão, data de nascimento,
-  endereço completo; **sensíveis, criptografados:** CPF, RG (órgão emissor
+  endereço completo; **sensíveis, criptografados:** CPF, documento de identidade (RG ou CNH; órgão emissor
   e UF) ou documento estrangeiro. **Cônjuge:** nome, e-mail (para futuras
   assinaturas eletrônicas e avisos) e, criptografados, CPF, RG e regime de
   bens.

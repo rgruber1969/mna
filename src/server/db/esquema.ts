@@ -905,6 +905,8 @@ export const pessoa = pgTable(
     ...endereco(),
     cpfCifrado: text("cpf_cifrado"),
     cpfIndice: text("cpf_indice"),
+    /** Tipo do documento de identidade guardado em rg_* (2026-12-12): RG ou CNH. */
+    documentoIdentidadeTipo: text("documento_identidade_tipo").$type<"rg" | "cnh">().notNull().default("rg"),
     rgCifrado: text("rg_cifrado"),
     rgOrgao: text("rg_orgao"),
     rgUf: text("rg_uf"),

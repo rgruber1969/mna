@@ -201,6 +201,7 @@ describe("pessoas e dados sensíveis", () => {
       nome: "Maria Teste",
       email: "Maria@Exemplo.test",
       cpf: "529.982.247-25",
+      documentoIdentidadeTipo: "cnh",
       rg: "12.345.678-9",
       rgOrgao: "Detran",
       rgUf: "rj",
@@ -214,7 +215,11 @@ describe("pessoas e dados sensíveis", () => {
     expect(linha).not.toContain(CPF);
     expect(linha).not.toContain("12.345.678-9");
     expect(linha).not.toContain("Comunhão");
-    expect(banco.rows[0]).toMatchObject({ email: "maria@exemplo.test", rg_uf: "RJ" });
+    expect(banco.rows[0]).toMatchObject({
+      email: "maria@exemplo.test",
+      rg_uf: "RJ",
+      documento_identidade_tipo: "cnh",
+    });
 
     const p = await obterPessoa(a, r.id);
     expect(p?.mascarados).toMatchObject({

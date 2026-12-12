@@ -209,6 +209,7 @@ describe("CPF e RG na revisão (ADR-0007, adendo de 2026-12-12)", () => {
     ]);
     expect(acharSensiveis("inscrito no CPF sob o nº 52998224725").map((x) => x.tipo)).toEqual(["cpf"]);
     expect(acharSensiveis("portador da carteira de identidade 4.567.890").map((x) => x.tipo)).toEqual(["rg"]);
+    expect(acharSensiveis("portador da CNH nº 12345678900").map((x) => x.tipo)).toEqual(["rg"]);
     // Telefone, CNPJ e números soltos não são CPF nem RG.
     expect(acharSensiveis("Telefone 48999998888, CNPJ 11.222.333/0001-81, ORG 123456")).toEqual([]);
   });
@@ -266,7 +267,8 @@ describe("endereço pelo contexto (contrato)", () => {
     expect(s(0, "Rodovia BR-050")).toBe("{{contratantes.0.logradouro}}");
     expect(s(0, "Km 120")).toBe("{{contratantes.0.numero}}");
     expect(s(0, "Zona Rural")).toBe("{{contratantes.0.bairro}}");
-    expect(s(0, "Cidade Alfa/MG")).toBe("{{contratantes.0.cidadeUf}}");
+    expect(s(0, "Cidade Alfa")).toBe("{{contratantes.0.cidade}}");
+    expect(s(0, "MG")).toBe("{{contratantes.0.uf}}");
     expect(s(0, "38001-970")).toBe("{{contratantes.0.cep}}");
   });
 
@@ -303,11 +305,13 @@ describe("modelo vindo de PDF (uma linha por parágrafo)", () => {
 
   it("lê as linhas da mesma frase juntas e devolve cada achado à sua linha", () => {
     expect(s(1, "Zona Rural")).toBe("{{contratantes.0.bairro}}");
-    expect(s(2, "Cidade Alfa/MG")).toBe("{{contratantes.0.cidadeUf}}");
+    expect(s(2, "Cidade Alfa")).toBe("{{contratantes.0.cidade}}");
+    expect(s(2, "MG")).toBe("{{contratantes.0.uf}}");
     expect(s(2, "38001-970")).toBe("{{contratantes.0.cep}}");
     expect(s(3, "ESCRITÓRIO TESTE SOCIEDADE DE ADVOGADOS")).toBe("{{contratadas.0.nome}}");
     expect(s(4, "44.555.666/0001-81")).toBe("{{contratadas.0.cnpj}}");
-    expect(s(5, "Cidade Beta/SP")).toBe("{{contratadas.0.cidadeUf}}");
+    expect(s(5, "Cidade Beta")).toBe("{{contratadas.0.cidade}}");
+    expect(s(5, "SP")).toBe("{{contratadas.0.uf}}");
     expect(s(5, "01310-100")).toBe("{{contratadas.0.cep}}");
   });
 

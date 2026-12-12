@@ -73,9 +73,9 @@ export type Achado = {
 
 /** CPF com pontuação, ou 11 dígitos logo depois de "CPF". */
 const RE_CPF = /(?<!\d)\d{3}\.\d{3}\.\d{3}-\d{2}(?!\d)|(?<=CPF[^\d]{0,15})\d{11}(?!\d)/g;
-/** Número do RG logo depois de "RG" ou "carteira/cédula de identidade" (com "nº", ":" etc.). */
+/** Número do RG ou da CNH logo depois de "RG", "CNH" ou "carteira/cédula de identidade" (com "nº", ":" etc.). */
 const RE_RG =
-  /(?<=(?<![\p{L}])(?:RG|R\.G\.|[Cc]arteira de [Ii]dentidade|[Cc][ée]dula de [Ii]dentidade)(?:\s*(?:n[º°o]\.?|n\.|número|sob o n[º°o]\.?))?\s*:?\s*)\d[\d.\-]{3,12}[\dxX](?![\d])/gu;
+  /(?<=(?<![\p{L}])(?:RG|R\.G\.|CNH|[Cc]arteira [Nn]acional de [Hh]abilita[çc][ãa]o|[Cc]arteira de [Ii]dentidade|[Cc][ée]dula de [Ii]dentidade)(?:\s*(?:n[º°o]\.?|n\.|número|sob o n[º°o]\.?))?\s*:?\s*)\d[\d.\-]{3,12}[\dxX](?![\d])/gu;
 
 /** CPF e RG escritos no texto (posições no parágrafo). Também usado ao salvar, para bloquear. */
 export function acharSensiveis(texto: string): { inicio: number; fim: number; tipo: Sensivel }[] {
@@ -551,7 +551,7 @@ export function reconhecer(
       });
       // Partes depois do logradouro, separadas por vírgula, até o CEP ou o fim da frase:
       // número ("nº 1000", "Km 120", "s/n"), complemento ("10º andar", "sala 5"),
-      // bairro ("bairro X" ou o nome antes da cidade) e cidade/UF ("Uberaba/MG", "São Paulo - SP").
+      // bairro ("bairro X" ou o nome antes da cidade), cidade e UF ("Uberaba/MG", "São Paulo - SP").
       const resto = texto.slice(fimLog);
       const corte = /\bCEP\b|;|\.(?=\s+\p{Lu}|\s*$)|\(|\b[Nn]este ato\b|\binscrit|\brepresentad|$/u.exec(
         resto,
@@ -571,7 +571,8 @@ export function reconhecer(
           sugestao: tag(campo),
           prioridade: 70,
         });
-      const CIDADE_UF = new RegExp(`^(${NOME_LUGAR})\\s*(/|\\s[-–]\\s)\\s*([A-Z]{2})$`, "u");
+      // Cidade e UF em tags separadas, com "/" ou "-" entre elas (o separador fica no modelo).
+      const CIDADE_UF = new RegExp(`^(${NOME_LUGAR})\\s*[/–-]\\s*([A-Z]{2})$`, "u");
       let bairroAchado = false;
       for (const [i, x] of partes.entries()) {
         const num = /^(?:n[º°o]\.?\s*|número\s*)?(\d+[A-Za-z]?)$/.exec(x.texto);
@@ -599,11 +600,8 @@ export function reconhecer(
         }
         const cu = CIDADE_UF.exec(x.texto);
         if (cu) {
-          if (cu[2] === "/") marcar(x, "cidadeUf");
-          else {
-            marcar(x, "cidade", 0, cu[1]);
-            marcar(x, "uf", x.texto.lastIndexOf(cu[3]), cu[3]);
-          }
+          marcar(x, "cidade", 0, cu[1]);
+          marcar(x, "uf", x.texto.lastIndexOf(cu[2]), cu[2]);
           break;
         }
         // Nome solto logo antes da cidade/UF: bairro.

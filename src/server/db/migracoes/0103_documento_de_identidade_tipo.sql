@@ -1,0 +1,1 @@
+ALTER TABLE "pessoa" ADD COLUMN "documento_identidade_tipo" text DEFAULT 'rg' NOT NULL;

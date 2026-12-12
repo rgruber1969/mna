@@ -92,6 +92,11 @@ const DadosPessoa = z.object({
     .transform((v) => v || null)
     .refine((v) => v === null || /^\d{4}-\d{2}-\d{2}$/.test(v), "cadastros.erros.dataNascimentoInvalida"),
   ...CamposEndereco,
+  // Documento de identidade: RG ou CNH (número em `rg`, criptografado; órgão e UF comuns).
+  documentoIdentidadeTipo: z
+    .string()
+    .trim()
+    .transform((v) => (v === "cnh" ? "cnh" : "rg") as "rg" | "cnh"),
   rgOrgao: opcional(20),
   rgUf: opcional(2).transform((v) => v?.toUpperCase() ?? null),
   conjugeNome: opcional(),
@@ -760,6 +765,7 @@ export const pessoaVazia: DadosPessoa = {
   cidade: "",
   uf: "",
   pais: "",
+  documentoIdentidadeTipo: "rg",
   rgOrgao: "",
   rgUf: "",
   conjugeNome: "",

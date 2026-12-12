@@ -10,6 +10,7 @@ Esta lista mostra as funcionalidades entregues no sistema, da mais nova para a m
 - [Contratos] Cada versão dos arquivos do contrato pode ser excluída por quem tem permissão de excluir o contrato (o arquivo restrito, só por quem o gerou), com "Confirme que é você".
 - [Cadastro por documento] CPF e CNPJ lidos por OCR com espaço ao redor do ponto, barra ou traço ("123. 456.789-09") passam a ser achados; em formulários (ex.: documento de veículo), o nome logo após "NOME" é o escolhido e sobras como "*****" lidas como letras são descartadas.
 - [Cadastro por documento] Pessoa já cadastrada pode ser marcada para o documento ser guardado nela (nada é criado); sem nada marcado, o sistema avisa em vez de concluir sem fazer nada.
+- [Pessoas] O campo RG virou "Documento de identidade", com a escolha RG ou CNH (número criptografado, órgão emissor e UF); a revisão de template também acha o número da CNH para apagar.
 - [Templates] Modelo vindo de PDF (uma linha por parágrafo) é analisado por frase: endereço e partes quebrados em várias linhas são reconhecidos.
 - [Cadastro por documento] Foto com o texto de lado (ex.: carteira de identidade) é lida de novo girada quando a leitura sai fraca; os botões "Ler documento" e "Ler com IA" mostram "Lendo…" na hora; a mensagem de nada encontrado orienta sobre o lado e a foto.
 
