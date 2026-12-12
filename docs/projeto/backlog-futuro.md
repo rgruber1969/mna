@@ -157,6 +157,15 @@ Esforço estimado na escala do `escopo-v1.md`: **P** (pequeno), **M**
 
 ## 2. Versão futura
 
+- [ ] [Templates] **Tag do documento de identidade (RG ou CNH)** (decidido
+      em 2026-12-12 deixar para depois; por ora só o CPF vira tag). Tipo,
+      número, órgão emissor, UF e frase pronta ("RG nº … SSP/RJ"), nos mesmos
+      destinos e listas do CPF e com as mesmas proteções: preenchido só para
+      quem vê dado sensível, auditado, arquivo restrito a quem gerou, nunca
+      nos materiais; na revisão o número achado poderia virar a tag (hoje só
+      é apagado). Exige adendo aos ADRs 0007 e 0027. Fazer quando um contrato
+      real exigir a qualificação com RG ou CNH.
+
 - [ ] [Acesso] **Tour guiado para tenant do lado comprador** (buy side;
       pedido de 2026-12-11). Hoje o lado do tour é deduzido das
       participações nos negócios, e quem não participa de nenhum (inclusive

@@ -223,10 +223,3 @@ na revisão, todo CPF achado vem marcado para troca pela tag (ou para ser
 apagado), e salvar fica bloqueado enquanto houver CPF ou RG no texto. A
 geração segue as regras de antes: preenche só para quem vê dado sensível,
 com auditoria e arquivo de acesso restrito a quem gerou.
-
-### Adendo de 2026-12-12 (2): tag do documento de identidade
-
-Decidido no adendo de 2026-12-12 (2) ao ADR-0007: o documento de identidade
-(RG ou CNH: tipo, número, órgão, UF e frase pronta) vira tag nos mesmos
-destinos e listas do CPF e com as mesmas proteções; a regra "RG nunca vira
-tag" deixa de valer.
