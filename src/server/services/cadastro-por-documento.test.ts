@@ -133,6 +133,16 @@ describe("leitor local", () => {
     expect(l.categoriaSugerida).toBe("contrato-social");
   });
 
+  it("aceita o espaço que o OCR põe ao redor de pontos, barra e traço", () => {
+    const l = encontrarDocumentos(
+      "NOME\nFULANA DE TAL EXEMPLO\nRES. CONTRAN\nAKKKKKK XXX WWWW\nCPF / CNPJ\n529. 982.247 -25 PLACA ABC1234\nEmpresa 11. 222.333/ 0001-81",
+    );
+    expect(l.cpfs).toEqual([{ cpf: "52998224725", nomeProximo: "FULANA DE TAL EXEMPLO" }]);
+    expect(l.cnpjs).toEqual(["11222333000181"]);
+    // Sem ponto nem traço, números separados por espaço não viram CPF.
+    expect(encontrarDocumentos("529 982 247 25").cpfs).toEqual([]);
+  });
+
   it("PDF sem texto e arquivo que não é PDF não quebram", async () => {
     expect((await lerDocumento(pdfComTexto([]))).temTexto).toBe(false);
     expect(encontrarDocumentos("nada aqui").cnpjs).toEqual([]);
