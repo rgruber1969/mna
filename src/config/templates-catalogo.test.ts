@@ -59,6 +59,10 @@ describe("CPF nas tags (ADR-0007, adendos de 2026-12-02 e 2026-12-12)", () => {
     expect(codigoValido("negocio", "{{signatariosComprador.2.cpf}}")).toBe(true);
     expect(codigoValido("oferta", "{{signatariosVendedor.0.cpf}}")).toBe(true);
     expect(codigoValido("ebook_completo", "{{#socios}}{{cpf}}{{/socios}}")).toBe(false);
+    // Sócios da compradora escolhida: negócio e oferta, nunca nos materiais (vão a todas as compradoras).
+    expect(codigoValido("negocio", "{{#sociosCompradora}}{{nome}}{{/sociosCompradora}}")).toBe(true);
+    expect(codigoValido("oferta", "{{sociosCompradora.0.cpf}}")).toBe(true);
+    expect(codigoValido("ebook_completo", "{{sociosCompradora.0.nome}}")).toBe(false);
     expect(codigoValido("onepager_teaser", "{{signatariosComprador.0.cpf}}")).toBe(false);
     expect(ehCodigoDeCpf("{{socios.0.cpf}}")).toBe(true);
     expect(ehCodigoDeCpf("{{#socios}}{{cpf}}{{/socios}}")).toBe(true);

@@ -3748,6 +3748,14 @@ describe("templates: dados do negócio para as tags (LOI)", () => {
       `update pessoa set logradouro = 'Av. Central', numero = '45', bairro = 'Centro', cidade = 'Vila Teste', uf = 'PR', cep = '80000000' where id = $1`,
       [await pessoaDe("curioso")],
     );
+    // Sócio da compradora (lista própria, só da compradora escolhida ou a da oferta).
+    await adicionarVinculo(acesso("admin", true), {
+      pessoaId: await pessoaDe("compb2"),
+      empresaId: compradoraA,
+      tipoId: tipoSocio,
+      cargo: "Diretor da compradora",
+      percentual: "",
+    });
     const r = await criarOferta(g, negocioId, {
       compradoraId: compradoraA,
       data: "2026-11-25",
@@ -3816,6 +3824,10 @@ describe("templates: dados do negócio para as tags (LOI)", () => {
         endereco: "Av. Central, 45, Centro, Vila Teste/PR, CEP 80000-000",
       }),
     );
+    expect(d.sociosCompradora).toEqual([
+      expect.objectContaining({ cargo: "Diretor da compradora", empresa: "Compradora A S.A." }),
+    ]);
+    expect(d.socios).not.toContainEqual(expect.objectContaining({ empresa: "Compradora A S.A." }));
     expect(d.data.hojeExtenso).toMatch(/^\d{2} de [a-zç]+ de \d{4}$/);
 
     // Quem é de outra compradora não vê as condições nem a vendedora.

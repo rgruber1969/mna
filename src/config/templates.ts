@@ -258,6 +258,8 @@ export const CATALOGO: Record<AlvoDoTemplate, { tags: TagDoCatalogo[]; listas: L
       lista("vendedoras", "vendedoras", EMPRESA_NA_LISTA),
       // Pessoas com CPF, preenchido só para quem vê dado sensível (ADR-0007, adendo de 2026-12-12).
       lista("socios", "vendedoras", PESSOA_COM_CPF),
+      // Sócios e representantes da compradora escolhida (ou a da oferta), 2026-12-12.
+      lista("sociosCompradora", "compradora", PESSOA_COM_CPF),
       lista("parcelas", "preco", [
         ["numero", "numero"],
         ...reais("valor"),
@@ -456,6 +458,8 @@ export const TAGS_QUE_REVELAM_A_VENDEDORA = new Set([
   "condicoes.apelidoVendedoras",
 ]);
 export const LISTAS_QUE_REVELAM_A_VENDEDORA = new Set(["vendedoras", "socios", "signatariosVendedor"]);
+/** Listas que não vão aos materiais (enviados a todas as compradoras): os sócios da compradora escolhida. */
+export const LISTAS_SO_DO_NEGOCIO = new Set(["sociosCompradora"]);
 const revelaVendedora = (tag: string) =>
   tag.startsWith("vendedora.") || TAGS_QUE_REVELAM_A_VENDEDORA.has(tag);
 
@@ -476,6 +480,7 @@ for (const material of MATERIAIS_DE_TEMPLATE) {
       ...CATALOGO.negocio.tags.filter((t) => !teaser || !revelaVendedora(t.tag)),
     ],
     listas: CATALOGO.negocio.listas
+      .filter((l) => !LISTAS_SO_DO_NEGOCIO.has(l.lista))
       .filter((l) => !teaser || !LISTAS_QUE_REVELAM_A_VENDEDORA.has(l.lista))
       .map((l) => ({ ...l, campos: l.campos.filter((f) => f.tipo !== "cpf") })),
   };

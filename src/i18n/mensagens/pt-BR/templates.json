@@ -1436,6 +1436,66 @@
       "representantesContratadas_endereco": {
         "descricao": "Endereço completo numa linha de cada representante das contratadas",
         "exemplo": "Rua das Palmeiras, 100, Sala 12, Centro, Cidade Exemplo/SC, CEP 89000-000"
+      },
+      "sociosCompradora_nome": {
+        "descricao": "Nome de cada sócio ou representante da compradora escolhida (ou a da oferta)",
+        "exemplo": "Maria Exemplo"
+      },
+      "sociosCompradora_cargo": {
+        "descricao": "Cargo ou vínculo de cada sócio ou representante da compradora escolhida (ou a da oferta)",
+        "exemplo": "Sócia administradora"
+      },
+      "sociosCompradora_email": {
+        "descricao": "E-mail de cada sócio ou representante da compradora escolhida (ou a da oferta)",
+        "exemplo": "maria@exemplo.test"
+      },
+      "sociosCompradora_empresa": {
+        "descricao": "Empresa de cada sócio ou representante da compradora escolhida (ou a da oferta)",
+        "exemplo": "Agro Exemplo Ltda"
+      },
+      "sociosCompradora_cpf": {
+        "descricao": "CPF de cada sócio ou representante da compradora escolhida (ou a da oferta). Só para quem pode ver dados sensíveis (sem a permissão fica em branco); o documento gerado fica com acesso restrito a quem o gerou",
+        "exemplo": "000.000.000-00"
+      },
+      "sociosCompradora_logradouro": {
+        "descricao": "Logradouro de cada sócio ou representante da compradora escolhida (ou a da oferta)",
+        "exemplo": "Rua das Palmeiras"
+      },
+      "sociosCompradora_numero": {
+        "descricao": "Número do endereço de cada sócio ou representante da compradora escolhida (ou a da oferta)",
+        "exemplo": "100"
+      },
+      "sociosCompradora_complemento": {
+        "descricao": "Complemento do endereço de cada sócio ou representante da compradora escolhida (ou a da oferta)",
+        "exemplo": "Sala 12"
+      },
+      "sociosCompradora_bairro": {
+        "descricao": "Bairro de cada sócio ou representante da compradora escolhida (ou a da oferta)",
+        "exemplo": "Centro"
+      },
+      "sociosCompradora_cidade": {
+        "descricao": "Cidade de cada sócio ou representante da compradora escolhida (ou a da oferta)",
+        "exemplo": "Cidade Exemplo"
+      },
+      "sociosCompradora_uf": {
+        "descricao": "UF de cada sócio ou representante da compradora escolhida (ou a da oferta)",
+        "exemplo": "SC"
+      },
+      "sociosCompradora_estado": {
+        "descricao": "Estado por extenso de cada sócio ou representante da compradora escolhida (ou a da oferta)",
+        "exemplo": "Santa Catarina"
+      },
+      "sociosCompradora_cep": {
+        "descricao": "CEP de cada sócio ou representante da compradora escolhida (ou a da oferta)",
+        "exemplo": "89000-000"
+      },
+      "sociosCompradora_cidadeUf": {
+        "descricao": "Cidade/UF de cada sócio ou representante da compradora escolhida (ou a da oferta)",
+        "exemplo": "Cidade Exemplo/SC"
+      },
+      "sociosCompradora_endereco": {
+        "descricao": "Endereço completo numa linha de cada sócio ou representante da compradora escolhida (ou a da oferta)",
+        "exemplo": "Rua das Palmeiras, 100, Sala 12, Centro, Cidade Exemplo/SC, CEP 89000-000"
       }
     },
     "gerar": {

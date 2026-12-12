@@ -13,6 +13,7 @@ import {
 import {
   CATALOGO,
   LISTAS_QUE_REVELAM_A_VENDEDORA,
+  LISTAS_SO_DO_NEGOCIO,
   TAGS_QUE_REVELAM_A_VENDEDORA,
   codigoDaTag,
   codigoDoCampo,
@@ -277,6 +278,8 @@ export async function dadosDoNegocio(
   // Pessoas: e-mail e cargo (vínculo com a empresa), sócios e representantes da vendedora.
   const pessoaIds = [...new Set(n.participantes.map((p) => p.pessoaId))];
   const vendedoraIds = vendedorasDoNegocio.map((e) => e.empresaId);
+  // Sócios: das vendedoras e da compradora escolhida (ou a da oferta).
+  const sociosIds = [...vendedoraIds, ...(escolhida ? [escolhida.empresaId] : [])];
   const [emails, vinculos, socios] = verEmpresas
     ? await comTenant(a.tenant.id, (tx) =>
         Promise.all([
@@ -309,9 +312,10 @@ export async function dadosDoNegocio(
                 .innerJoin(empresa, eq(empresa.id, vinculoPessoaEmpresa.empresaId))
                 .where(inArray(vinculoPessoaEmpresa.pessoaId, pessoaIds))
             : [],
-          vendedoraIds.length
+          sociosIds.length
             ? tx
                 .select({
+                  empresaId: vinculoPessoaEmpresa.empresaId,
                   pessoaId: pessoa.id,
                   nome: pessoa.nome,
                   email: pessoa.email,
@@ -331,7 +335,7 @@ export async function dadosDoNegocio(
                 .innerJoin(pessoa, eq(pessoa.id, vinculoPessoaEmpresa.pessoaId))
                 .innerJoin(tipoVinculo, eq(tipoVinculo.id, vinculoPessoaEmpresa.tipoId))
                 .innerJoin(empresa, eq(empresa.id, vinculoPessoaEmpresa.empresaId))
-                .where(and(inArray(vinculoPessoaEmpresa.empresaId, vendedoraIds)))
+                .where(and(inArray(vinculoPessoaEmpresa.empresaId, sociosIds)))
             : [],
         ]),
       )
@@ -412,17 +416,20 @@ export async function dadosDoNegocio(
       }
     : {};
 
-  const listaDeSocios = socios
-    .filter((x) => x.padrao === null || VINCULOS_DE_SOCIOS.has(x.padrao))
-    .map((x) => ({
-      pessoaId: x.pessoaId,
-      cpf: cpfs.get(x.pessoaId) ?? "",
-      nome: x.nome,
-      email: x.email ?? "",
-      cargo: x.cargo || x.tipo,
-      empresa: x.empresa,
-      ...endereco(x, verEmpresas),
-    }));
+  const sociosDe = (ids: string[]) =>
+    socios
+      .filter((x) => ids.includes(x.empresaId) && (x.padrao === null || VINCULOS_DE_SOCIOS.has(x.padrao)))
+      .map((x) => ({
+        pessoaId: x.pessoaId,
+        cpf: cpfs.get(x.pessoaId) ?? "",
+        nome: x.nome,
+        email: x.email ?? "",
+        cargo: x.cargo || x.tipo,
+        empresa: x.empresa,
+        ...endereco(x, verEmpresas),
+      }));
+  const listaDeSocios = sociosDe(vendedoraIds);
+  const sociosDaCompradora = escolhida ? sociosDe([escolhida.empresaId]) : [];
   const v = valuations[0];
   const exc = andamento?.exclusividade;
   const dias = exc ? Math.round((Date.parse(exc.fim) - Date.parse(exc.inicio)) / 86_400_000) : null;
@@ -437,6 +444,7 @@ export async function dadosDoNegocio(
     titulo: n.codinome,
     cpfDePessoas: pessoasComCpf({
       socios: listaDeSocios,
+      sociosCompradora: sociosDaCompradora,
       signatariosVendedor: doVendedor,
       signatariosComprador: doComprador,
     }),
@@ -495,6 +503,7 @@ export async function dadosDoNegocio(
       vendedoras,
       compradoras,
       socios: listaDeSocios.map(semId),
+      sociosCompradora: sociosDaCompradora.map(semId),
       parcelas,
       signatariosVendedor: doVendedor.map(semId),
       signatariosComprador: doComprador.map(semId),
@@ -838,6 +847,7 @@ export async function dadosDoMaterial(
     dados.vendedora = Object.fromEntries(Object.keys(dados.vendedora as Linha).map((k) => [k, ""]));
     for (const l of LISTAS_QUE_REVELAM_A_VENDEDORA) dados[l] = [];
   }
+  for (const l of LISTAS_SO_DO_NEGOCIO) dados[l] = [];
   dados.negocio = negocio;
   if (!o.incluiValuation) dados.valuation = {};
   dados.material = {

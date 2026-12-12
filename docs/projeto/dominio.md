@@ -828,6 +828,13 @@ Etapas padrão:
     completo e por campos; agora também sócios, signatários e representantes
     (`{{#socios}}{{endereco}}{{/socios}}` etc.), com o endereço cadastrado em
     Pessoas (dados-pessoais.md).
+  * **Sócios da compradora (2026-12-12):** lista `sociosCompradora` nos
+    templates de Negócio e Oferta, com os sócios e representantes da
+    compradora escolhida (na oferta, a da oferta): nome, cargo, e-mail,
+    empresa, endereço e CPF (mesmas regras do CPF). Fica fora dos materiais,
+    que vão a todas as compradoras.
+  * **Cidade e UF (2026-12-12):** na análise pelo contexto, "Cidade/UF" ou
+    "Cidade - UF" viram duas tags (cidade e UF); o separador fica no modelo.
 * **Aviso de documento novo** (2026-12-07): quando uma versão do data room
   fica disponível para alguém, cada pessoa que passou a vê-la recebe um
   aviso no sino: no envio concluído, na inclusão em "quem vê" e na
