@@ -256,6 +256,35 @@ const PALAVRAS_SOLTAS = new Set([
  * (registro de base, só para quem vê dado sensível): CPF em dígitos → tag de
  * CPF da pessoa; nunca sai daqui nem vai para log.
  */
+/**
+ * Linhas que continuam a frase anterior (modelo vindo de PDF, onde cada linha vira um parágrafo):
+ * a anterior termina em vírgula ou, sendo longa, em letra minúscula; ou a seguinte começa em minúscula.
+ */
+function continua(antes: string, depois: string): boolean {
+  const a = antes.trimEnd();
+  const d = depois.trimStart();
+  if (!a || !d || /[.;:!?]$/.test(a)) return false;
+  // Minúscula no fim só conta em linha longa (quebra de linha do PDF), não em cargo ou título curto.
+  return /,$/.test(a) || (a.length >= 40 && /\p{Ll}$/u.test(a)) || /^\p{Ll}/u.test(d);
+}
+
+type Grupo = { texto: string; ruido: boolean; membros: { p: number; desloc: number; tam: number }[] };
+
+/** Junta as linhas de uma mesma frase (separadas por espaço) para a análise do contexto. */
+function agrupar(paragrafos: string[], ruido: Set<number>): Grupo[] {
+  const grupos: Grupo[] = [];
+  paragrafos.forEach((t, p) => {
+    const g = grupos[grupos.length - 1];
+    if (g && !g.ruido && !ruido.has(p) && continua(paragrafos[p - 1], t)) {
+      g.membros.push({ p, desloc: g.texto.length + 1, tam: t.length });
+      g.texto += ` ${t}`;
+      return;
+    }
+    grupos.push({ texto: t, ruido: ruido.has(p), membros: [{ p, desloc: 0, tam: t.length }] });
+  });
+  return grupos;
+}
+
 export function reconhecer(
   paragrafos: string[],
   alvo: AlvoDoTemplate,
@@ -313,8 +342,11 @@ export function reconhecer(
     return p;
   }
 
-  paragrafos.forEach((texto, p) => {
-    const ehRuido = ruido.has(p);
+  // Análise por frase: linhas quebradas (PDF) são lidas juntas; cada achado volta depois à sua
+  // linha, e o que atravessa duas linhas fica de fora (a troca é feita dentro de um parágrafo).
+  const grupos = agrupar(paragrafos, ruido);
+  const inicioDosGrupos = candidatos.length;
+  grupos.forEach(({ texto, ruido: ehRuido }, p) => {
     const ctx = (inicio: number, fim: number) => frase(texto, inicio, fim);
 
     // CPF e RG: nunca ficam no modelo. CPF vira a tag de CPF (a da pessoa reconhecida) ou é
@@ -399,6 +431,28 @@ export function reconhecer(
         sugestao: tagDaEmpresa(papel, "razaoSocial"),
         prioridade: 80,
       });
+    }
+    // Contrato: "CONTRATANTE: Nome da parte," mesmo sem LTDA/SA (ex.: sociedade de advogados).
+    if (noContrato) {
+      for (const m of texto.matchAll(
+        /\b(?:CONTRATANTE|CONTRATAD[AO])S?\s*:\s*([^,;:]{3,120}?)\.?(?=\s*[,;]|$)/gu,
+      )) {
+        const inicio = m.index + m[0].indexOf(m[1]);
+        const fim = inicio + m[1].length;
+        if (razoes.some((r) => r.inicio < fim && inicio < r.fim)) continue;
+        const { antes, depois } = ctx(inicio, fim);
+        const papel = papelDe(m[1], antes, depois);
+        razoes.push({ inicio, fim, papel });
+        add({
+          paragrafo: p,
+          inicio,
+          fim,
+          tipo: "texto",
+          sugestao: tagDaEmpresa(papel, "razaoSocial"),
+          prioridade: 80,
+        });
+      }
+      razoes.sort((x, y) => x.inicio - y.inicio);
     }
     const papelAntes = (pos: number): Papel | null => {
       const r = razoes.filter((x) => x.fim <= pos).pop();
@@ -798,7 +852,7 @@ export function reconhecer(
     const test = new RegExp(`[Tt]estemunhas?:?\\s*(${NOME_PESSOA})?`, "u").exec(texto);
     if (test && !ehRuido) {
       const alvoTexto = test[1] ? { p, texto: test[1], pos: test.index + test[0].indexOf(test[1]) } : null;
-      const proximo = paragrafos[p + 1] ?? "";
+      const proximo = grupos[p + 1]?.texto ?? "";
       const nome =
         alvoTexto ??
         (new RegExp(`^\\s*${NOME_PESSOA}\\s*$`, "u").test(proximo)
@@ -816,6 +870,24 @@ export function reconhecer(
         });
     }
   });
+
+  // Achados da análise por frase de volta às linhas.
+  const foraDaLinha = new Set<Candidato>();
+  for (const c of candidatos.slice(inicioDosGrupos)) {
+    const m = grupos[c.paragrafo].membros.find((x) => x.desloc <= c.inicio && c.fim <= x.desloc + x.tam);
+    if (!m) {
+      foraDaLinha.add(c);
+      continue;
+    }
+    c.paragrafo = m.p;
+    c.inicio -= m.desloc;
+    c.fim -= m.desloc;
+  }
+  if (foraDaLinha.size) {
+    const ficam = candidatos.filter((c) => !foraDaLinha.has(c));
+    candidatos.length = 0;
+    candidatos.push(...ficam);
+  }
 
   // Blocos de assinatura: "Pela X:" seguido de nomes (e cargos).
   paragrafos.forEach((texto, p) => {

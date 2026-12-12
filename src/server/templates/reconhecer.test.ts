@@ -287,3 +287,31 @@ describe("endereço pelo contexto (contrato)", () => {
     expect(s(1, "01310-100")).toBe("{{contratadas.0.cep}}");
   });
 });
+
+describe("modelo vindo de PDF (uma linha por parágrafo)", () => {
+  const ps = [
+    "CONTRATANTE: AGRO TESTE LTDA., pessoa jurídica de direito privado, inscrita no",
+    "CNPJ sob o nº 11.222.333/0001-81, com sede na Rodovia BR-050, Km 120, Zona Rural,",
+    "Cidade Alfa/MG, CEP 38001-970, neste ato representada por seu sócio-administrador, JOÃO",
+    "CONTRATADA: ESCRITÓRIO TESTE SOCIEDADE DE ADVOGADOS, sociedade",
+    "de advogados inscrita no CNPJ sob o nº 44.555.666/0001-81, com sede na Avenida",
+    "Exemplo, nº 1000, 10º andar, Bela Vista, Cidade Beta/SP, CEP 01310-100, neste ato",
+    "Diretor Presidente",
+  ];
+  const a = reconhecer(ps, "contrato");
+  const s = (p: number, valor: string) => a.find((x) => x.paragrafo === p && x.valor === valor)?.sugestao;
+
+  it("lê as linhas da mesma frase juntas e devolve cada achado à sua linha", () => {
+    expect(s(1, "Zona Rural")).toBe("{{contratantes.0.bairro}}");
+    expect(s(2, "Cidade Alfa/MG")).toBe("{{contratantes.0.cidadeUf}}");
+    expect(s(2, "38001-970")).toBe("{{contratantes.0.cep}}");
+    expect(s(3, "ESCRITÓRIO TESTE SOCIEDADE DE ADVOGADOS")).toBe("{{contratadas.0.nome}}");
+    expect(s(4, "44.555.666/0001-81")).toBe("{{contratadas.0.cnpj}}");
+    expect(s(5, "Cidade Beta/SP")).toBe("{{contratadas.0.cidadeUf}}");
+    expect(s(5, "01310-100")).toBe("{{contratadas.0.cep}}");
+  });
+
+  it("o que atravessa duas linhas fica de fora (Avenida | Exemplo)", () => {
+    expect(a.some((x) => x.valor.includes("Avenida"))).toBe(false);
+  });
+});
