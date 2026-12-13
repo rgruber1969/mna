@@ -63,6 +63,12 @@ Esforço estimado na escala do `escopo-v1.md`: **P** (pequeno), **M**
 
 ### Esforço P
 
+- [ ] [IA] **Console desliga toda a IA de um escritório** (pedido em
+      2026-12-13): hoje o console só trava as leituras do cadastro (chave do
+      contrato, ADR-0030); a IA externa (perguntas e OnePager, ADR-0023) é
+      ligada e desligada só pelo administrador do escritório. Decisão de
+      arquitetura antes (adendo ao ADR-0023): chave mestra no console que
+      bloqueia tudo, inclusive o que o escritório ligou, com prós e contras.
 - [ ] [Segurança] **Recusar senhas comuns e vazadas** (ASVS V6.2.4, nível
       1, e V6.2.12, nível 2; deixado para a versão cliente em 2026-12-11).
       Decisão de arquitetura antes: lista local de senhas comuns ou consulta
