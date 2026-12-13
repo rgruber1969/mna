@@ -38,3 +38,6 @@ Thumbs.db
 
 # Produção (na máquina; nunca no git)
 .env.producao
+
+# Backup local: fica fora do Git desde 2026-12-13 (BACKUP_LOCAL_PASTA no .env).
+/backup/

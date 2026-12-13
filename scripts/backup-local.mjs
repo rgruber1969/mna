@@ -3,20 +3,25 @@
 //   - o banco local `mna` (pg_dump do container do Docker);
 //   - todos os arquivos do armazenamento local (RustFS);
 //   - o próprio .env (chaves e senhas locais).
-// O arquivo vai para backup/mna-backup.enc e sobe no git push; o histórico do
-// Git guarda as versões anteriores.
+// Cada backup é um arquivo novo (mna-backup-AAAA-MM-DD-HHMM.enc) na pasta
+// BACKUP_LOCAL_PASTA do .env, fora do Git (adendo de 2026-12-13 ao ADR-0002;
+// ex.: uma pasta do Google Drive, que sincroniza sozinha). Rotação automática:
+// fica o mais recente de cada um dos últimos 7 dias com backup e, antes deles,
+// o mais recente de cada uma das 4 semanas anteriores; os demais são apagados.
 //
 // Uso:
-//   pnpm backup:gerar                       gera/atualiza backup/mna-backup.enc
-//   pnpm backup:conferir                    abre o backup e mostra o conteúdo (não altera nada)
+//   pnpm backup:gerar                       gera um backup novo e aplica a rotação
+//   pnpm backup:conferir                    abre o backup mais recente e mostra o conteúdo
 //   pnpm backup:restaurar -- --confirmar    SUBSTITUI o banco e os arquivos locais pelo backup
+// Em conferir e restaurar, "-- --arquivo <caminho>" escolhe outro backup.
 //
 // Senha: variável BACKUP_SENHA no .env (ou no ambiente, num computador novo).
 // Guarde a mesma senha no seu gerenciador de senhas: sem ela o backup não abre.
 // Só para o ambiente local: recusa rodar com armazenamento ou banco fora do computador.
 import { spawnSync } from "node:child_process";
 import { createCipheriv, createDecipheriv, randomBytes, scryptSync } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
 import {
   CreateBucketCommand,
@@ -31,12 +36,20 @@ try {
   process.loadEnvFile();
 } catch {}
 
-const ARQUIVO = "backup/mna-backup.enc";
+// Arquivo único de antes de 2026-12-13 (ficava no Git); ainda lido se a pasta estiver vazia.
+const ARQUIVO_ANTIGO = "backup/mna-backup.enc";
+const NOME_DO_BACKUP = /^mna-backup-(\d{4})-(\d{2})-(\d{2})-(\d{2})(\d{2})\.enc$/;
+const DIAS_GUARDADOS = 7;
+const SEMANAS_GUARDADAS = 4;
 const ASSINATURA = Buffer.from("MNABKP1\n");
 const PARAMETROS_SCRYPT = { N: 2 ** 17, r: 8, p: 1, maxmem: 256 * 1024 * 1024 };
 
 const comando = process.argv[2];
 const confirmado = process.argv.includes("--confirmar");
+const arquivoEscolhido = (() => {
+  const i = process.argv.indexOf("--arquivo");
+  return i > 0 ? process.argv[i + 1] : undefined;
+})();
 
 function sair(mensagem) {
   console.error(mensagem);
@@ -53,6 +66,71 @@ function senha() {
   }
   if (s.length < 16) sair("BACKUP_SENHA precisa ter ao menos 16 caracteres.");
   return s;
+}
+
+function pasta() {
+  const p = process.env.BACKUP_LOCAL_PASTA?.trim();
+  if (!p) {
+    sair(
+      "Defina BACKUP_LOCAL_PASTA no .env: a pasta fora do Git onde ficam os backups " +
+        "(ex.: uma pasta do Google Drive).",
+    );
+  }
+  return p;
+}
+
+/** Backups da pasta, do mais recente para o mais antigo (pelo nome, que tem data e hora). */
+function backupsDaPasta(p) {
+  if (!existsSync(p)) return [];
+  return readdirSync(p)
+    .filter((n) => NOME_DO_BACKUP.test(n))
+    .sort()
+    .reverse();
+}
+
+const doisDigitos = (n) => String(n).padStart(2, "0");
+
+function nomeDoBackup(d) {
+  return (
+    `mna-backup-${d.getFullYear()}-${doisDigitos(d.getMonth() + 1)}-${doisDigitos(d.getDate())}-` +
+    `${doisDigitos(d.getHours())}${doisDigitos(d.getMinutes())}.enc`
+  );
+}
+
+/** Semana do ano (ISO 8601), para guardar um backup por semana. */
+function semanaDe(ano, mes, dia) {
+  const d = new Date(Date.UTC(ano, mes - 1, dia));
+  const diaDaSemana = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - diaDaSemana);
+  const inicio = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  return `${d.getUTCFullYear()}-${Math.ceil(((d - inicio) / 86400000 + 1) / 7)}`;
+}
+
+/** Quais nomes (já do mais recente para o mais antigo) ficam; o resto é apagado. */
+export function backupsQueFicam(nomes) {
+  const dias = new Set();
+  const semanasDosDias = new Set();
+  const semanasExtras = new Set();
+  const ficam = [];
+  for (const nome of nomes) {
+    const [, ano, mes, dia] = NOME_DO_BACKUP.exec(nome).map(Number);
+    const chaveDia = `${ano}-${mes}-${dia}`;
+    const semana = semanaDe(ano, mes, dia);
+    if (dias.has(chaveDia)) continue; // já ficou um mais recente do mesmo dia
+    dias.add(chaveDia);
+    if (dias.size <= DIAS_GUARDADOS) {
+      semanasDosDias.add(semana);
+      ficam.push(nome);
+    } else if (
+      !semanasDosDias.has(semana) &&
+      !semanasExtras.has(semana) &&
+      semanasExtras.size < SEMANAS_GUARDADAS
+    ) {
+      semanasExtras.add(semana);
+      ficam.push(nome);
+    }
+  }
+  return ficam;
 }
 
 function exigirLocal() {
@@ -113,9 +191,22 @@ function destrancar(bruto, s) {
   }
 }
 
+function arquivoParaLer() {
+  if (arquivoEscolhido) {
+    if (!existsSync(arquivoEscolhido)) sair(`Não encontrei ${arquivoEscolhido}.`);
+    return arquivoEscolhido;
+  }
+  const p = pasta();
+  const [maisRecente] = backupsDaPasta(p);
+  if (maisRecente) return join(p, maisRecente);
+  if (existsSync(ARQUIVO_ANTIGO)) return ARQUIVO_ANTIGO;
+  return sair(`Nenhum backup encontrado em ${p}.`);
+}
+
 function lerBackup() {
-  if (!existsSync(ARQUIVO)) sair(`Não encontrei ${ARQUIVO}.`);
-  return JSON.parse(gunzipSync(destrancar(readFileSync(ARQUIVO), senha())).toString("utf8"));
+  const arquivo = arquivoParaLer();
+  console.log(`Lendo ${arquivo}`);
+  return JSON.parse(gunzipSync(destrancar(readFileSync(arquivo), senha())).toString("utf8"));
 }
 
 const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
@@ -123,6 +214,7 @@ const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
 async function gerar() {
   exigirLocal();
   const s = senha();
+  const destino = pasta();
 
   const banco = noBanco(["pg_dump", "-U", usuarioDoBanco(), "-d", nomeDoBanco(), "-Fc"]);
 
@@ -153,12 +245,25 @@ async function gerar() {
     env,
   };
 
-  mkdirSync("backup", { recursive: true });
+  mkdirSync(destino, { recursive: true });
   const trancado = trancar(gzipSync(Buffer.from(JSON.stringify(pacote))), s);
-  writeFileSync(ARQUIVO, trancado);
+  const arquivo = join(destino, nomeDoBackup(new Date()));
+  // Grava com outro nome e só renomeia no fim: a sincronização da nuvem nunca
+  // pega um backup pela metade.
+  writeFileSync(`${arquivo}.parcial`, trancado);
+  renameSync(`${arquivo}.parcial`, arquivo);
   console.log(
-    `Backup gerado em ${ARQUIVO} (${kb(trancado.length)}): banco ${kb(banco.length)}, ` +
+    `Backup gerado em ${arquivo} (${kb(trancado.length)}): banco ${kb(banco.length)}, ` +
       `${arquivos.length} arquivo(s), .env ${env ? "incluído" : "ausente"}.`,
+  );
+
+  const todos = backupsDaPasta(destino);
+  const ficam = new Set(backupsQueFicam(todos));
+  const apagados = todos.filter((n) => !ficam.has(n));
+  for (const n of apagados) rmSync(join(destino, n));
+  console.log(
+    `Rotação: ${ficam.size} backup(s) guardado(s)` +
+      (apagados.length ? `; apagado(s): ${apagados.join(", ")}.` : "."),
   );
 }
 
@@ -231,7 +336,10 @@ async function restaurar() {
   console.log(`${p.arquivos.itens.length} arquivo(s) restaurado(s) no bucket "${bucket}".`);
 }
 
-if (comando === "gerar") await gerar();
+if (comando === "rotacao-teste") {
+  // Só para conferir a regra de rotação: recebe nomes e mostra os que ficariam.
+  console.log(backupsQueFicam(process.argv.slice(3).sort().reverse()).join("\n"));
+} else if (comando === "gerar") await gerar();
 else if (comando === "conferir") conferir();
 else if (comando === "restaurar") await restaurar();
 else sair("Uso: node scripts/backup-local.mjs gerar | conferir | restaurar --confirmar");

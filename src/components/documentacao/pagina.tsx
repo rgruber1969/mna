@@ -785,7 +785,7 @@ function Rotinas() {
       return r.situacao === "naoSeAplica"
         ? t("detalhes.backupLocalFora")
         : r.detalhe
-          ? `commit ${r.detalhe}`
+          ? r.detalhe
           : t("detalhes.backupLocalFalha");
     return t("detalhes.disponibilidade");
   };

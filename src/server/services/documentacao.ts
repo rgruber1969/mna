@@ -1,6 +1,5 @@
-import { execFile } from "node:child_process";
+import { readdir } from "node:fs/promises";
 import { connect as conectarTls } from "node:tls";
-import { promisify } from "node:util";
 import { nomeDoAmbiente } from "@/config/ambiente";
 import { ultimaCopiaDoBanco } from "@/server/arquivos/copias";
 import { versaoDoClamav } from "./antivirus-clamav";
@@ -134,18 +133,25 @@ async function certificados(): Promise<SituacaoDaRotina> {
 async function backupLocal(): Promise<SituacaoDaRotina> {
   const base = { chave: "backupLocal" as const };
   if (nomeDoAmbiente() !== "local") return { ...base, situacao: "naoSeAplica", ultima: null, detalhe: null };
+  // Desde 2026-12-13 os backups ficam fora do Git, na pasta BACKUP_LOCAL_PASTA,
+  // com data e hora no nome (mna-backup-AAAA-MM-DD-HHMM.enc).
+  const pasta = process.env.BACKUP_LOCAL_PASTA?.trim();
+  if (!pasta) return { ...base, situacao: "falha", ultima: null, detalhe: null };
   try {
-    const { stdout } = await comLimite(
-      promisify(execFile)("git", ["log", "-1", "--format=%cI|%h", "--", "backup/mna-backup.enc"]),
-    );
-    const [quando, commit] = stdout.trim().split("|");
-    if (!quando) return { ...base, situacao: "falha", ultima: null, detalhe: null };
-    const atrasado = Date.now() - new Date(quando).getTime() > 30 * HORA;
+    const nomes = await comLimite(readdir(pasta));
+    const [maisRecente] = nomes
+      .filter((n) => /^mna-backup-\d{4}-\d{2}-\d{2}-\d{4}\.enc$/.test(n))
+      .sort()
+      .reverse();
+    if (!maisRecente) return { ...base, situacao: "falha", ultima: null, detalhe: null };
+    const [, a, m, d, h, min] = /(\d{4})-(\d{2})-(\d{2})-(\d{2})(\d{2})/.exec(maisRecente)!.map(Number);
+    const quando = new Date(a!, m! - 1, d!, h!, min!);
+    const atrasado = Date.now() - quando.getTime() > 30 * HORA;
     return {
       ...base,
       situacao: atrasado ? "atencao" : "ok",
-      ultima: new Date(quando).toISOString(),
-      detalhe: commit ?? null,
+      ultima: quando.toISOString(),
+      detalhe: maisRecente,
     };
   } catch {
     return { ...base, situacao: "falha", ultima: null, detalhe: null };

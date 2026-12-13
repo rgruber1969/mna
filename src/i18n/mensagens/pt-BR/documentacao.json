@@ -104,7 +104,7 @@
         "antivirus": "Assinaturas do antivírus (ClamAV)",
         "atualizacoes": "Atualização de segurança do servidor",
         "certificados": "Certificados HTTPS",
-        "backupLocal": "Backup local no GitHub (desenvolvimento)",
+        "backupLocal": "Backup local no Google Drive (desenvolvimento)",
         "disponibilidade": "Disponibilidade (monitor externo)"
       },
       "frequencias": {
@@ -133,7 +133,7 @@
         "certificadosFalha": "Não foi possível ler o certificado",
         "certificadosLocal": "Sem HTTPS no ambiente local",
         "backupLocalFora": "Só no ambiente local",
-        "backupLocalFalha": "Nenhum backup encontrado no git",
+        "backupLocalFalha": "Nenhum backup na pasta BACKUP_LOCAL_PASTA",
         "disponibilidade": "Ver no painel do monitor externo",
         "copiaFora": "Cópia do banco não configurada neste ambiente"
       }

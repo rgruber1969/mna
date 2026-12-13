@@ -479,11 +479,26 @@ Claude Code. Decisões em vigor: [README](README.md).
   vira a chave diretamente: passa pelo *scrypt*, uma "moedora" lenta de
   propósito, que torna inviável testar milhões de senhas por tentativa e erro.
   O GCM também percebe se o arquivo foi alterado ou corrompido.
-* **Versões:** o arquivo é sobrescrito a cada backup, mas o Git guarda cada
-  versão enviada; dá para voltar a um backup antigo pelo histórico.
+* **Onde fica (desde 2026-12-13):** fora do Git, numa pasta do Google Drive
+  (`BACKUP_LOCAL_PASTA` no `.env`). Antes ficava no repositório, mas o Git
+  guarda cada versão para sempre: como uma gaveta onde nada sai, o
+  repositório só engordava (~74 MB a cada backup).
+* **Versões e rotação:** cada backup é um arquivo novo
+  (`mna-backup-AAAA-MM-DD-HHMM.enc`). A cada backup, o script faz a
+  "faxina": guarda o mais recente de cada um dos últimos 7 dias e um por
+  semana das 4 semanas anteriores, como as fotos de um álbum em que se
+  guarda uma por dia da última semana e uma por semana do mês anterior.
+* **Git LFS (descartado):** extensão do Git que guarda arquivos grandes num
+  depósito à parte e deixa no repositório só um "recibo". Barato, mas apagar
+  o que já foi para lá exige recriar o repositório.
+* **Limpeza do histórico:** reescrever os commits antigos para tirar deles as
+  cópias velhas do backup. Muda a "impressão digital" (hash) de todos os
+  commits; por isso se guarda antes uma cópia completa do repositório.
 * **Num computador novo:** instalar Git, Node, pnpm e Docker; `git clone` do
-  repositório; `pnpm install`; `docker compose up -d`; no terminal, definir a
-  senha (`$env:BACKUP_SENHA="..."` no PowerShell); `pnpm backup:restaurar --
+  repositório; `pnpm install`; `docker compose up -d`; instalar o Google
+  Drive e esperar a pasta de backups sincronizar; no terminal, definir a
+  senha (`$env:BACKUP_SENHA="..."`) e a pasta
+  (`$env:BACKUP_LOCAL_PASTA="G:\..."`) no PowerShell; `pnpm backup:restaurar --
   --confirmar` (recria o `.env` e para); `pnpm db:preparar`; de novo `pnpm
   backup:restaurar -- --confirmar` (agora com o banco pronto);
   `pnpm db:migrar:teste`.

@@ -126,3 +126,23 @@ Convenções:
   no histórico; (C) mais um lugar para cuidar. Comandos: `pnpm
   backup:gerar`, `backup:conferir` e `backup:restaurar -- --confirmar`.
   Só para o ambiente local; a produção usa o backup do provedor do banco.
+* Adendo (2026-12-13): **backup local sai do Git** e vai para uma pasta
+  sincronizada com a nuvem (Google Drive), configurada em
+  `BACKUP_LOCAL_PASTA` no `.env`. Motivo: o arquivo único chegou a 74 MB
+  (o GitHub recomenda até 50 MB e recusa acima de 100 MB) e cada versão
+  ficava inteira no histórico, que já somava ~470 MB e crescia ~74 MB por
+  backup. Alternativas apresentadas: (1) Git LFS (10 GB grátis, depois
+  cerca de US$ 0,07 por GB/mês; apagar versões antigas exige recriar o
+  repositório); (2) fora do Git, numa pasta de nuvem, com rotação;
+  (3) tirar do backup o que pode ser recriado (só adia o problema).
+  Escolhida pelo responsável: **(2)**, revendo a (C) descartada em
+  2026-11-18. Regras: (a) cada backup é um arquivo novo, com data e hora no
+  nome, gravado por inteiro antes de aparecer para a sincronização;
+  (b) rotação automática a cada backup: o mais recente de cada um dos
+  últimos 7 dias com backup e, antes deles, o de cada uma das 4 semanas
+  anteriores; (c) mesma criptografia e senha; (d) `backup/` fica no
+  `.gitignore`; (e) o histórico do Git foi limpo uma vez, mantendo só 3
+  versões antigas do backup (a primeira, uma intermediária e a última),
+  com cópia completa do repositório guardada antes da limpeza. Risco
+  aceito: o backup deixa de subir junto com o `git push`; depende da
+  sincronização da pasta de nuvem.

@@ -13,9 +13,10 @@ O que cada comando guarda (duas "caixas"):
   para o GitHub, que serve só de backup.
 - **`pnpm.cmd backup:gerar`**: o que fica fora do git (banco local, arquivos
   enviados no ambiente local e o `.env`). Tranca tudo com a `BACKUP_SENHA`
-  em `backup/mna-backup.enc`, dentro do projeto; esse arquivo entra num
-  commit e só chega ao GitHub com o `git push`. Por isso: backup antes do
-  push.
+  num arquivo novo (`mna-backup-AAAA-MM-DD-HHMM.enc`) na pasta
+  `BACKUP_LOCAL_PASTA` do `.env` (Google Drive), que sincroniza sozinha. A
+  cada backup, apaga os antigos: ficam 7 diários e 4 semanais. Não entra no
+  Git (desde 2026-12-13).
 
 Passo a passo:
 
@@ -27,14 +28,7 @@ Passo a passo:
    ```powershell
    pnpm.cmd backup:gerar
    ```
-3. Fazer o commit do arquivo:
-   ```powershell
-   git add backup/mna-backup.enc
-   ```
-   ```powershell
-   git commit -m "chore(backup): dados locais criptografados de AAAA-MM-DD"
-   ```
-4. Enviar tudo:
+3. Enviar o código:
    ```powershell
    git push
    ```
@@ -48,6 +42,8 @@ Cuidados:
   bloqueado pela política de scripts do Windows ("a execução de scripts foi
   desabilitada").
 - Sem a `BACKUP_SENHA` o backup não abre: guarde-a fora do computador.
+- Confira de vez em quando que o Google Drive está sincronizando (ícone na
+  bandeja do Windows): o backup só sai do computador por ele.
 
 ## Restaurar o backup local
 
@@ -60,6 +56,9 @@ Cuidados:
    pnpm.cmd backup:restaurar -- --confirmar
    ```
 3. Conferir a entrada em `exemplo.localhost:3000`.
+
+Usa o backup mais recente da pasta `BACKUP_LOCAL_PASTA`. Para um mais antigo,
+acrescente `--arquivo "<caminho do .enc>"` depois de `--confirmar`.
 
 ## Cópia diária do banco (v0)
 
