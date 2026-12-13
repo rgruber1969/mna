@@ -51,6 +51,13 @@ Feito em 2026-12-08.
    uso (adendo ao ADR-0034), com orçamento e aviso por e-mail. Os recursos
    Always Free continuam gratuitos; conferir o selo "Always
    Free-eligible" antes de criar qualquer coisa.
+5. **Upgrade parado (2026-12-13):** desde o pedido, a página "Upgrade and
+   Manage Payment" mostra "Your upgrade is in progress" e a conta segue como
+   Free Tier, sem e-mail de confirmação; "Out of capacity" na A1 desde então.
+   Chamado **4-0004530942** (técnico, severidade crítica) aberto em
+   2026-12-13. Em paralelo, tentativas automáticas de criar a máquina A1 por
+   script com chave de API (ferramenta fora do repositório, em
+   `C:\dev\mna-oracle`; só cria a máquina gratuita revisada).
 
 Limites do plano gratuito (Always Free) relevantes para a v0: máquina Ampere
 A1 com até 2 OCPU e 12 GB de memória; 200 GB de disco no total; 10 TB de
