@@ -68,6 +68,8 @@ async function Painel({ id, aba }: { id: Promise<string>; aba: Promise<string | 
   inicial.cep = e.cep ? formatarCep(e.cep) : "";
   inicial.grupoId = e.grupoId ?? "";
   const tAbas = await getTranslations("cadastros.abas");
+  const tDoc = await getTranslations("cadastros.porDocumento");
+  const podeCompletarComDocumento = podeEditar && podeCriar;
   const abaInicial = await aba;
   const comReceita = Boolean(e.cnpj && podeCriar && podeEditar);
 
@@ -79,6 +81,14 @@ async function Painel({ id, aba }: { id: Promise<string>; aba: Promise<string | 
             {t("voltar")}
           </Link>
           <Titulo sobre={e.doContratante ? t("sobreContratante") : t("sobreEmpresa")}>{e.razaoSocial}</Titulo>
+          {podeCompletarComDocumento && (
+            <Link
+              href={`/cadastro-por-documento?empresa=${e.id}`}
+              className="border-primary text-primary mb-4 inline-block rounded-md border px-3 py-1.5 text-sm font-medium"
+            >
+              {tDoc("completarComDocumento")}
+            </Link>
+          )}
           {e.doContratante && !e.cnpj && !e.identificadorEstrangeiro && (
             <p className="text-warning bg-warning-surface mb-4 rounded-md px-3 py-2 text-sm">
               {t("avisoContratanteSemCnpj")}

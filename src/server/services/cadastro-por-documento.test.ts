@@ -329,6 +329,32 @@ describe("proposta e confirmação", () => {
       [pessoaId],
     );
     expect(semTroca.rows[0]).toEqual({ d: "1980-03-15", t: "cnh", o: "DETRAN" });
+
+    // Aberto da pessoa ("Completar dados com documento"): sem nada marcado, o documento vai para ela.
+    const outro = new TextEncoder().encode("%PDF-1.4 outro documento ficticio");
+    const r6 = await confirmarCadastro(
+      a,
+      {
+        empresas: [],
+        pessoas: [],
+        anexo: { guardar: true, categoria: "rg" },
+        alvo: { tipo: "pessoa", id: pessoaId },
+      },
+      { nome: "rg.pdf", conteudo: outro },
+    );
+    expect(r6).toMatchObject({ anexoGuardado: true, destino: `/pessoas/${pessoaId}` });
+    expect(await listarAnexos(a, { tipo: "pessoa", id: pessoaId })).toHaveLength(2);
+    // Sem alvo e sem nada marcado continua recusado.
+    expect(
+      await confirmarCadastro(
+        a,
+        { empresas: [], pessoas: [], anexo: { guardar: true, categoria: "rg" } },
+        {
+          nome: "rg.pdf",
+          conteudo: outro,
+        },
+      ),
+    ).toEqual({ erro: "cadastros.porDocumento.erros.nadaMarcado" });
   });
 
   it("lê DOCX fictício pelo mesmo fluxo de proposta; DOCX corrompido vira sem texto", async () => {

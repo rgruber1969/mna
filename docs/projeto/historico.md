@@ -20,6 +20,8 @@ Esta lista mostra as funcionalidades entregues no sistema, da mais nova para a m
 - [Cadastro por documento] Nova opção "Ler a imagem com IA" para fotos e scans de documentos de identidade (imagem ou PDF de até 2 páginas): só com a chave "Leitura de imagem por IA" ligada pelo administrador em Configurações → APIs e IA (depende do contrato com o provedor, marcado pela RGRUBER); a cada uso, um aviso explica que a imagem vai inteira, com CPF, RG e foto, para fora do Brasil, e pede confirmação. O resultado volta para a mesma conferência; a leitura local continua sendo a padrão.
 - [Cadastro por documento] Pessoa já cadastrada tem os campos vazios completados com o que foi lido do documento (nada que já existe é trocado); o mesmo arquivo não é anexado duas vezes ao mesmo cadastro; a conferência mostra o nome da pessoa já cadastrada.
 - [Cadastro por documento] Barra e contador de segundos enquanto lê; arquivo acima de 10 MB avisado antes de enviar; "Pessoa cadastrada" / "Empresa cadastrada" no resultado; aviso de nada marcado perto do botão; a tela volta limpa ao ser reaberta; o "?" ao lado dos botões explica a diferença entre as três leituras; o balão de ajuda não quebra mais a página quando fica dentro de um parágrafo.
+- [Cadastro por documento] Botão "Completar dados com documento" na pessoa e na empresa: a leitura abre já ligada ao cadastro, completa só os campos vazios e guarda o documento nele; o resultado diz "Pessoa cadastrada" ou "Pessoa atualizada" e tem o botão "Abrir o cadastro"; o aviso de leitura parcial diz quantas páginas o documento tem e o limite de 8.
+- [Telas] Avisos de erro e de sucesso com cor de fundo, para mais destaque.
 
 ## 2026-12-11
 

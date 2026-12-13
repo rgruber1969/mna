@@ -257,7 +257,10 @@ export function FormIdentidade({ inicial }: { inicial: Inicial }) {
           </div>
         </div>
         {problemas.length > 0 && (
-          <div role="alert" className="text-danger border-danger mb-4 rounded-md border px-3 py-2 text-sm">
+          <div
+            role="alert"
+            className="text-danger border-danger bg-danger-soft mb-4 rounded-md border px-3 py-2 text-sm"
+          >
             {problemas.map((p) => (
               <p key={p}>{p}</p>
             ))}

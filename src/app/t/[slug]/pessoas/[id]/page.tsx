@@ -66,6 +66,8 @@ async function Painel({
   inicial.cep = p.cep ? formatarCep(p.cep) : "";
   const temSensiveis = Object.values(p.mascarados).some(Boolean);
   const tAbas = await getTranslations("cadastros.abas");
+  const tDoc = await getTranslations("cadastros.porDocumento");
+  const podeCompletarComDocumento = podeEditar && (await pode(acesso, "empresas", "criar"));
   const abaInicial = (await consulta).aba;
   // Perfis do tenant oferecidos no convite (só administradores convidam).
   const perfisDoConvite = acesso.administrador
@@ -80,6 +82,14 @@ async function Painel({
             {t("voltar")}
           </Link>
           <Titulo sobre={t("sobrePessoa")}>{p.nome}</Titulo>
+          {podeCompletarComDocumento && (
+            <Link
+              href={`/cadastro-por-documento?pessoa=${p.id}`}
+              className="border-primary text-primary mb-4 inline-block rounded-md border px-3 py-1.5 text-sm font-medium"
+            >
+              {tDoc("completarComDocumento")}
+            </Link>
+          )}
           {parecidas && (
             <p className="text-warning bg-warning-surface mb-4 rounded-md px-3 py-2 text-sm">
               {t("avisoMesmoNome")}

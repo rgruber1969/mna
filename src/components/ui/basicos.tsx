@@ -170,7 +170,10 @@ export function Botao({ children, ...props }: ComponentProps<"button">) {
 }
 
 export function Aviso({ tipo = "erro", children }: { tipo?: "erro" | "ok"; children: ReactNode }) {
-  const cor = tipo === "erro" ? "text-danger border-danger" : "text-success border-success";
+  const cor =
+    tipo === "erro"
+      ? "text-danger border-danger bg-danger-soft"
+      : "text-success border-success bg-success-soft";
   return (
     <p
       role={tipo === "erro" ? "alert" : "status"}

@@ -95,7 +95,9 @@ Regras do cadastro (questionário `perguntas-empresas-pessoas.md`, 2026-11-18):
   que só tem texto no rodapé). Na pessoa já cadastrada, o que foi lido só
   completa os campos vazios; nada que já existe é trocado (2026-12-12). O
   mesmo arquivo não é anexado duas vezes ao mesmo cadastro (comparação por
-  índice cego do conteúdo). Com a
+  índice cego do conteúdo). A mesma leitura abre de dentro da pessoa ou da
+  empresa ("Completar dados com documento"), já ligada a ela: o documento
+  vai para os anexos dela. Com a
   **leitura por IA** ligada (ADR-0030; só após o contrato com o provedor,
   marcado no console), "Ler com IA" complementa nomes, cargos e
   participações, com CPF, RG e demais identificadores mascarados no envio;

@@ -118,6 +118,8 @@ export type Proposta = {
   viaOcr: boolean;
   /** OCR leu só as primeiras páginas (o arquivo tem mais). */
   ocrParcial: boolean;
+  /** Páginas lidas pelo OCR e total do arquivo (para a mensagem de leitura parcial). */
+  paginasOcr?: { lidas: number; total: number };
   categoriaSugerida: string;
   empresas: EmpresaProposta[];
   /** CPFs do texto que não correspondem a nenhum sócio do quadro público. */
@@ -209,12 +211,14 @@ export async function proporCadastro(
   // sempre passa pela conferência de quem envia, que é o que cobre os erros de leitura.
   let viaOcr = false;
   let ocrParcial = false;
+  let totalOcr = 0;
   if (!leitura.temTexto && !ehDocx) {
     const o = await lerComOcr(arquivo.conteudo, tipo!, LIMITE_DE_PAGINAS_OCR_NA_TELA);
     if (!("erro" in o)) {
       viaOcr = true;
       ocrParcial = o.paginasLidas < o.paginasTotal;
       paginasOcr = o.paginasLidas;
+      totalOcr = o.paginasTotal;
       texto = o.texto;
       leitura = lerTexto(texto);
     }
@@ -228,6 +232,7 @@ export async function proporCadastro(
       viaOcr = true;
       ocrParcial = o.paginasLidas < o.paginasTotal;
       paginasOcr = o.paginasLidas;
+      totalOcr = o.paginasTotal;
       texto = texto.trim() ? `${texto}\n\n${o.texto}` : o.texto;
       leitura = lerTexto(texto);
     }
@@ -421,6 +426,7 @@ export async function proporCadastro(
     temTexto: leitura.temTexto,
     viaOcr,
     ocrParcial,
+    ...(ocrParcial && paginasOcr ? { paginasOcr: { lidas: paginasOcr, total: totalOcr } } : {}),
     categoriaSugerida,
     empresas,
     pessoas,
@@ -569,6 +575,8 @@ const SelecaoSchema = z.object({
     )
     .max(30),
   anexo: z.object({ guardar: z.boolean(), categoria: z.string() }),
+  /** "Completar dados com documento" aberto de uma pessoa ou empresa: o documento vai para ela. */
+  alvo: z.object({ tipo: z.enum(["pessoa", "empresa"]), id: z.uuid() }).optional(),
 });
 export type Selecao = z.input<typeof SelecaoSchema>;
 
@@ -605,7 +613,11 @@ export async function confirmarCadastro(
   };
 
   // Nada marcado: avisa em vez de "concluir" sem fazer nada (nem guardar o documento).
-  if (!s.data.empresas.some((e) => e.incluir) && !s.data.pessoas.some((p) => p.incluir))
+  if (
+    !s.data.empresas.some((e) => e.incluir) &&
+    !s.data.pessoas.some((p) => p.incluir) &&
+    !(s.data.alvo && s.data.anexo.guardar)
+  )
     return { erro: "cadastros.porDocumento.erros.nadaMarcado" };
 
   const tipos = await comTenant(a.tenant.id, (tx) =>
@@ -755,10 +767,13 @@ export async function confirmarCadastro(
   }
 
   // Documento lido guardado como anexo: na primeira empresa ou, sem empresa, na primeira pessoa.
-  if (s.data.anexo.guardar && arquivo && (primeiraEmpresa || primeiraPessoa)) {
-    const alvo = primeiraEmpresa
-      ? { tipo: "empresa" as const, id: primeiraEmpresa }
-      : { tipo: "pessoa" as const, id: primeiraPessoa! };
+  // Aberto de um cadastro ("Completar dados com documento"): o anexo vai sempre para ele.
+  if (s.data.anexo.guardar && arquivo && (s.data.alvo || primeiraEmpresa || primeiraPessoa)) {
+    const alvo = s.data.alvo
+      ? s.data.alvo
+      : primeiraEmpresa
+        ? { tipo: "empresa" as const, id: primeiraEmpresa }
+        : { tipo: "pessoa" as const, id: primeiraPessoa! };
     const lista: readonly string[] = alvo.tipo === "empresa" ? CATEGORIAS_DE_EMPRESA : CATEGORIAS_DE_PESSOA;
     const anexo = await anexarArquivo(a, alvo, {
       categoria: lista.includes(s.data.anexo.categoria) ? s.data.anexo.categoria : "outro",
@@ -769,11 +784,13 @@ export async function confirmarCadastro(
     else r.anexoGuardado = true;
   }
 
-  r.destino = primeiraEmpresa
-    ? `/empresas/${primeiraEmpresa}`
-    : primeiraPessoa
-      ? `/pessoas/${primeiraPessoa}`
-      : null;
+  r.destino = s.data.alvo
+    ? `/${s.data.alvo.tipo === "empresa" ? "empresas" : "pessoas"}/${s.data.alvo.id}`
+    : primeiraEmpresa
+      ? `/empresas/${primeiraEmpresa}`
+      : primeiraPessoa
+        ? `/pessoas/${primeiraPessoa}`
+        : null;
   await auditar(a, "documento.cadastro_confirmado", "tenant", a.tenant.id, {
     empresas: r.empresasCriadas,
     pessoas: r.pessoasCriadas,

@@ -18,7 +18,49 @@ type EmpresaSel = Omit<Proposta["empresas"][number], "socios"> & {
   completarId: string | null;
   socios: (Proposta["empresas"][number]["socios"][number] & { incluir: boolean })[];
 };
-type PessoaSel = Proposta["pessoas"][number] & { incluir: boolean };
+type PessoaSel = Proposta["pessoas"][number] & {
+  incluir: boolean;
+  /** Nome como saiu do documento, quando a pessoa foi ligada ao cadastro de onde a tela foi aberta. */
+  nomeLido?: string;
+};
+
+/** Cadastro de onde a tela foi aberta ("Completar dados com documento"). */
+export type AlvoDoDocumento = { tipo: "pessoa" | "empresa"; id: string; nome: string };
+
+const semAcento = (s: string) =>
+  s
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toUpperCase();
+
+/**
+ * Aberto de uma pessoa: a pessoa lida do documento é ligada a ela (a mesma, pelo cadastro; ou a
+ * única lida; ou a de mesmo nome). Se nenhuma servir, ela entra na lista para receber o documento.
+ * Só ela vem marcada; os campos dela só são completados onde estão vazios.
+ */
+function ligarAoAlvo(lista: PessoaSel[], alvo: AlvoDoDocumento): PessoaSel[] {
+  let i = lista.findIndex((x) => x.existenteId === alvo.id);
+  if (i < 0) {
+    const livres = lista.map((x, j) => (x.existenteId ? -1 : j)).filter((j) => j >= 0);
+    i =
+      livres.length === 1
+        ? livres[0]
+        : (livres.find((j) => semAcento(lista[j].nome) === semAcento(alvo.nome)) ?? -1);
+  }
+  const marcadas = lista.map((x) => ({ ...x, incluir: false }));
+  if (i < 0) return [{ cpf: "", nome: alvo.nome, existenteId: alvo.id, incluir: true }, ...marcadas];
+  const lida = marcadas[i];
+  marcadas[i] = {
+    ...lida,
+    existenteId: alvo.id,
+    nome: alvo.nome,
+    incluir: true,
+    ...(lida.nome && semAcento(lida.nome) !== semAcento(alvo.nome) ? { nomeLido: lida.nome } : {}),
+  };
+  return marcadas;
+}
 
 const CATEGORIAS_EMPRESA = [
   "cartao-cnpj",
@@ -44,7 +86,9 @@ const TAMANHO_MAXIMO = 10 * 1024 * 1024;
 export function CadastroPorDocumento({
   iaDisponivel = false,
   imagemIaDisponivel = false,
+  alvo,
 }: {
+  alvo?: AlvoDoDocumento;
   iaDisponivel?: boolean;
   /** "Ler a imagem com IA" (adendo de 2026-12-12 ao ADR-0030): chave própria do tenant. */
   imagemIaDisponivel?: boolean;
@@ -59,6 +103,7 @@ export function CadastroPorDocumento({
     temTexto: boolean;
     viaOcr: boolean;
     ocrParcial: boolean;
+    paginasOcr?: Proposta["paginasOcr"];
     leituraPorIa: Proposta["leituraPorIa"];
     leituraDeImagemPorIa: Proposta["leituraDeImagemPorIa"];
   } | null>(null);
@@ -123,6 +168,7 @@ export function CadastroPorDocumento({
         temTexto: p.temTexto,
         viaOcr: p.viaOcr,
         ocrParcial: p.ocrParcial,
+        paginasOcr: p.paginasOcr,
         leituraPorIa: p.leituraPorIa,
         leituraDeImagemPorIa: p.leituraDeImagemPorIa,
       });
@@ -137,12 +183,11 @@ export function CadastroPorDocumento({
       );
       // Já cadastrada: marcar não cria nada, só indica onde guardar o documento (vem marcada
       // quando não há empresa, para o anexo ir para ela).
-      setPessoas(
-        p.pessoas.map((x) => ({
-          ...x,
-          incluir: x.existenteId ? p.empresas.length === 0 : !!x.nome,
-        })),
-      );
+      const lista = p.pessoas.map((x) => ({
+        ...x,
+        incluir: x.existenteId ? p.empresas.length === 0 : !!x.nome,
+      }));
+      setPessoas(alvo?.tipo === "pessoa" ? ligarAoAlvo(lista, alvo) : lista);
     });
   };
 
@@ -151,7 +196,15 @@ export function CadastroPorDocumento({
     setErro(null);
     iniciar(async () => {
       const dados = new FormData(form.current!);
-      dados.set("selecao", JSON.stringify({ empresas, pessoas, anexo: { guardar, categoria } }));
+      dados.set(
+        "selecao",
+        JSON.stringify({
+          empresas,
+          pessoas,
+          anexo: { guardar, categoria },
+          ...(alvo ? { alvo: { tipo: alvo.tipo, id: alvo.id } } : {}),
+        }),
+      );
       const r = await confirmarCadastroAcao(dados);
       if (r?.erro)
         setErro(r.erro); // aparece perto do botão
@@ -179,7 +232,9 @@ export function CadastroPorDocumento({
 
   const nada = empresas.length === 0 && pessoas.length === 0;
   const temEmpresaMarcada = empresas.some((e) => e.incluir);
-  const categorias = temEmpresaMarcada ? CATEGORIAS_EMPRESA : CATEGORIAS_PESSOA;
+  const categorias = (alvo ? alvo.tipo === "empresa" : temEmpresaMarcada)
+    ? CATEGORIAS_EMPRESA
+    : CATEGORIAS_PESSOA;
   const situacao = (existenteId: string | null) =>
     existenteId ? <span className="text-muted text-xs">{t("jaCadastrada")}</span> : null;
 
@@ -187,15 +242,21 @@ export function CadastroPorDocumento({
     <form ref={form} onSubmit={(e) => e.preventDefault()}>
       {erro && nada && <Aviso>{erro}</Aviso>}
       {resultado && (
-        <div role="status" className="border-border mb-4 rounded-md border px-3 py-2 text-sm">
-          {resultado.empresasCriadas + resultado.pessoasCriadas + resultado.pessoasCompletadas > 0 && (
-            <p className="text-success font-semibold">
-              {t("cadastrado", {
-                empresas: resultado.empresasCriadas,
-                pessoas: resultado.pessoasCriadas + resultado.pessoasCompletadas,
-              })}
-            </p>
-          )}
+        <div
+          role="status"
+          className="border-success bg-success-soft mb-4 rounded-md border px-3 py-2 text-sm"
+        >
+          <p className="text-success font-semibold">
+            {resultado.empresasCriadas + resultado.pessoasCriadas + resultado.pessoasCompletadas > 0
+              ? t("cadastrado", {
+                  empresas: resultado.empresasCriadas,
+                  pessoas: resultado.pessoasCriadas,
+                  atualizadas: resultado.pessoasCompletadas,
+                })
+              : resultado.anexoGuardado
+                ? t("soDocumentoGuardado")
+                : t("nadaNovo")}
+          </p>
           <p className="text-text">
             {t("resultado", {
               empresas: resultado.empresasCriadas,
@@ -213,7 +274,10 @@ export function CadastroPorDocumento({
             </p>
           ))}
           {resultado.destino && (
-            <Link href={resultado.destino} className="text-primary font-medium">
+            <Link
+              href={resultado.destino}
+              className="bg-primary text-primary-foreground mt-2 inline-block rounded-md px-4 py-2 text-sm font-medium"
+            >
               {t("abrirCadastro")}
             </Link>
           )}
@@ -306,7 +370,13 @@ export function CadastroPorDocumento({
           {!lida.temTexto && <Aviso>{t("semTexto")}</Aviso>}
           {lida.viaOcr && (
             <Aviso>
-              {t(lida.ocrParcial ? "viaOcrParcial" : "viaOcr")} <Ajuda texto={t("ocrAjuda")} />
+              {lida.ocrParcial
+                ? t("viaOcrParcial", {
+                    lidas: lida.paginasOcr?.lidas ?? 8,
+                    total: lida.paginasOcr?.total ?? 0,
+                  })
+                : t("viaOcr")}{" "}
+              <Ajuda texto={t("ocrAjuda")} />
             </Aviso>
           )}
           {lida.leituraPorIa && (
@@ -438,6 +508,11 @@ export function CadastroPorDocumento({
                         />
                       )}
                       {p.existenteId && p.nome && <span className="text-text block text-sm">{p.nome}</span>}
+                      {p.nomeLido && (
+                        <span className="text-warning block text-xs">
+                          {t("nomeNoDocumento", { nome: p.nomeLido })}
+                        </span>
+                      )}
                       <span className="text-muted block text-xs">
                         {[
                           p.cpf && `CPF ${mascararCpf(p.cpf)}`,
