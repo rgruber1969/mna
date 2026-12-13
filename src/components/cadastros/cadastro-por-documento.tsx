@@ -402,6 +402,7 @@ export function CadastroPorDocumento({
                 </label>
               </legend>
               {situacao(e.existenteId)}
+              {e.consultada && <p className="text-muted mb-2 text-xs">{t("origemReceita")}</p>}
               {!e.consultada && !e.existenteId && (
                 <p className="text-warning mb-2 text-xs">{t("semConsulta")}</p>
               )}
@@ -567,7 +568,7 @@ export function CadastroPorDocumento({
               )}
               {erro && <Aviso>{erro}</Aviso>}
               <Botao type="button" onClick={confirmar} disabled={pendente}>
-                {pendente ? t("cadastrando") : t("cadastrar")}
+                {pendente && !lendo ? t("cadastrando") : t("cadastrar")}
               </Botao>
             </>
           )}
