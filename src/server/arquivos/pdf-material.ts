@@ -17,6 +17,8 @@ export type MaterialEmPdf = {
   /** Logomarca para fundo claro (PNG). */
   logo?: Uint8Array | null;
   rodape: string;
+  /** Data gravada no PDF (padrão: agora). Fixa, o mesmo conteúdo gera o mesmo arquivo. */
+  data?: Date;
 };
 
 const A4: [number, number] = [595.28, 841.89];
@@ -63,6 +65,10 @@ function quebrarPorLargura(texto: string, fonte: PDFFont, tamanho: number, largu
 
 export async function pdfDoMaterial(m: MaterialEmPdf): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
+  if (m.data) {
+    doc.setCreationDate(m.data);
+    doc.setModificationDate(m.data);
+  }
   const normal = await doc.embedFont(StandardFonts.Helvetica);
   const negrito = await doc.embedFont(StandardFonts.HelveticaBold);
   const cor = deHex(m.cor);

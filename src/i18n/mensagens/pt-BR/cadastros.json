@@ -154,6 +154,8 @@
       "semSocios": "A Receita não informa sócios para este CNPJ.",
       "consultando": "Consultando...",
       "consultarSocios": "Consultar sócios na Receita",
+      "consultaGuardada": "O resultado da consulta foi guardado nos Anexos da empresa (PDF \"Consulta à Receita\").",
+      "consultaRepetida": "A consulta de hoje, com o mesmo resultado, já está nos Anexos da empresa.",
       "jaCadastrado": "já cadastrado",
       "nomeDoGrupo": "Nome do grupo",
       "criarGrupo": "Criar grupo",
@@ -181,7 +183,10 @@
       "rgOrgao": "Órgão emissor",
       "rgUf": "UF de emissão",
       "documentoIdentidadeTipo": "Documento de identidade",
-      "tiposDeIdentidade": { "rg": "RG", "cnh": "CNH" },
+      "tiposDeIdentidade": {
+        "rg": "RG",
+        "cnh": "CNH"
+      },
       "conjuge": "Cônjuge",
       "conjugeNome": "Nome do cônjuge",
       "conjugeEmail": "E-mail do cônjuge",
@@ -320,6 +325,7 @@
         "alteracao-contratual": "Alteração contratual",
         "procuracao": "Procuração",
         "certidao": "Certidão",
+        "consulta-receita": "Consulta à Receita (sócios)",
         "cpf": "CPF",
         "rg": "RG",
         "cnh": "CNH",
@@ -488,6 +494,23 @@
         "cadastroNaoEncontrado": "Cadastro não encontrado.",
         "contaNaoEncontrada": "Conta não encontrada."
       }
+    },
+    "comprovanteReceita": {
+      "titulo": "Consulta à base pública da Receita Federal",
+      "subtitulo": "CNPJ {cnpj} · consultado em {data}",
+      "dadosCadastrais": "Dados cadastrais",
+      "nomeFantasia": "Nome fantasia: {valor}",
+      "cnae": "CNAE principal: {valor}",
+      "telefone": "Telefone: {valor}",
+      "email": "E-mail: {valor}",
+      "endereco": "Endereço",
+      "socios": "Quadro de sócios e administradores",
+      "semSocios": "A Receita não informou sócios.",
+      "empresaSocia": "empresa sócia",
+      "fonte": "Fonte",
+      "fonteComBase": "Dados públicos do CNPJ (Receita Federal), obtidos por serviço de consulta público. Base da Receita de {data}. O CPF dos sócios aparece mascarado pela própria Receita.",
+      "fonteSemBase": "Dados públicos do CNPJ (Receita Federal), obtidos por serviço de consulta público; o serviço não informa a data da base. O CPF dos sócios aparece mascarado pela própria Receita.",
+      "rodape": "Consulta à Receita · {data}"
     }
   },
   "configuracoes": {

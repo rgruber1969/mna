@@ -273,7 +273,6 @@ async function Painel({ id, aba }: { id: Promise<string>; aba: Promise<string | 
                   <p className="text-muted mb-4 text-sm">{t("sociosExplicacao")}</p>
                   <SociosDaReceita
                     empresaId={e.id}
-                    cnpj={e.cnpj!}
                     jaCadastrados={[
                       ...e.vinculos.map((v) => v.pessoa),
                       ...participacoes.socias.map((p) => p.nome),

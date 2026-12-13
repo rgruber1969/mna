@@ -23,6 +23,7 @@ Esta lista mostra as funcionalidades entregues no sistema, da mais nova para a m
 - [Cadastro por documento] Botão "Completar dados com documento" na pessoa e na empresa: a leitura abre já ligada ao cadastro, completa só os campos vazios e guarda o documento nele; o resultado diz "Pessoa cadastrada" ou "Pessoa atualizada" e tem o botão "Abrir o cadastro"; o aviso de leitura parcial diz quantas páginas o documento tem e o limite de 8.
 - [Telas] Avisos de erro e de sucesso com cor de fundo, para mais destaque.
 - [Cadastro por documento] A conferência deixa claro que só o CNPJ saiu do documento e que razão social, endereço e sócios vêm da consulta à Receita; o botão de cadastrar não mostra mais "Cadastrando…" durante uma nova leitura.
+- [Empresas] "Consultar sócios na Receita" virou botão e guarda o resultado da consulta como anexo da empresa (PDF "Consulta à Receita (sócios)", com dados cadastrais, endereço, quadro de sócios, fonte e data); a mesma consulta no mesmo dia não gera anexo repetido.
 
 ## 2026-12-11
 

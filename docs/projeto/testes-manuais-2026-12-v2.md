@@ -20,6 +20,11 @@ Versão limpa de 2026-12-11: só o que falta testar. Os itens já aprovados (inc
   - [ ] "Confirme que é você" com quem entra só com Google ou Microsoft, sem senha nem 2FA: recebe a orientação de cadastrar passkey ou autenticador;
   - [ ] pôr as variáveis no `.env` (local) ou na Vercel (demonstração) e reiniciar (`pnpm dev:reiniciar`).
 
+## 3. Consulta de sócios na Receita (novo, 13/12)
+
+- [ ] Na empresa com CNPJ, aba "Sócios na Receita": "Consultar sócios na Receita" é um botão; lista os sócios e guarda o PDF "Consulta à Receita (sócios)" nos Anexos da empresa (abrir e conferir dados cadastrais, endereço, sócios, fonte e data).
+- [ ] Consultar de novo no mesmo dia: avisa que a consulta de hoje já está nos Anexos (não cria um segundo).
+
 ## 4. Mensagens e e-mails
 
 - [ ] **Mensagem por e-mail:** marcar "Mensagens × enviar por e-mail" num perfil (ex.: Coordenador do negócio; vale para qualquer perfil que tenha a ação); na conversa, "Enviar também por e-mail" manda o aviso com link, sem o texto da mensagem.

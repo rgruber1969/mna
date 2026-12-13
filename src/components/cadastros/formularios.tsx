@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useId, useEffect, useState, useTransition, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import {
@@ -8,6 +9,7 @@ import {
   cadastrarSocioAcao,
   consultarCepAcao,
   consultarCnpjAcao,
+  consultarSociosAcao,
   criarGrupoAcao,
   revelarDadosSensiveisAcao,
   salvarEmpresaAcao,
@@ -338,11 +340,9 @@ export function FormEmpresa({
 /** Sócios do quadro societário da Receita, sugeridos como pessoas (o usuário confirma cada um). */
 export function SociosDaReceita({
   empresaId,
-  cnpj,
   jaCadastrados,
 }: {
   empresaId: string;
-  cnpj: string;
   jaCadastrados: string[];
 }) {
   const t = useTranslations("cadastros.formularios");
@@ -351,6 +351,7 @@ export function SociosDaReceita({
     { nome: string; qualificacao: string; documentoParcial: string; tipo: string }[] | null
   >(null);
   const [buscando, iniciar] = useTransition();
+  const router = useRouter();
   const [aviso, setAviso] = useState<string | null>(null);
   const [atualizadoEm, setAtualizadoEm] = useState<string | null>(null);
   const normalizar = (n: string) => n.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
@@ -366,14 +367,17 @@ export function SociosDaReceita({
           disabled={buscando}
           onClick={() =>
             iniciar(async () => {
-              const d = await consultarCnpjAcao(cnpj);
+              const { dados: d, anexo } = await consultarSociosAcao(empresaId);
               if (!d) return setAviso(t("consultaIndisponivel"));
               setSocios(d.socios);
               setAtualizadoEm(d.sociosAtualizadosEm);
               if (d.socios.length === 0) setAviso(t("semSocios"));
+              else if (anexo !== "nao")
+                setAviso(t(anexo === "guardado" ? "consultaGuardada" : "consultaRepetida"));
+              if (anexo === "guardado") router.refresh();
             })
           }
-          className="text-primary text-sm font-medium"
+          className="bg-primary text-primary-foreground rounded-md px-4 py-2 text-sm font-medium disabled:opacity-60"
         >
           {buscando ? t("consultando") : t("consultarSocios")}
         </button>

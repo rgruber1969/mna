@@ -35,6 +35,7 @@ export const CATEGORIAS_DE_EMPRESA = [
   "alteracao-contratual",
   "procuracao",
   "certidao",
+  "consulta-receita",
   "outro",
 ] as const;
 export const CATEGORIAS_DE_PESSOA = [

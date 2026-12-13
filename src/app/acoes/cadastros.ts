@@ -1,5 +1,6 @@
 "use server";
 
+import { consultarSociosEGuardar, type ConsultaDeSocios } from "@/server/services/comprovante-da-receita";
 import { headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import { traduzirErro, type ErroDeServico } from "@/i18n/servidor";
@@ -90,6 +91,11 @@ const dadosPessoa = (f: FormData) =>
 
 export async function consultarCnpjAcao(cnpj: string): Promise<DadosDoCnpj | null> {
   return consultarCnpj(await acesso(), cnpj);
+}
+
+/** "Consultar sócios na Receita" na empresa: consulta e guarda o resultado como anexo. */
+export async function consultarSociosAcao(empresaId: string): Promise<ConsultaDeSocios> {
+  return consultarSociosEGuardar(await acesso(), empresaId);
 }
 
 export async function consultarCepAcao(cep: string): Promise<Endereco | null> {
