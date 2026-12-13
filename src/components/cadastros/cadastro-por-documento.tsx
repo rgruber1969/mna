@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import {
   confirmarCadastroAcao,
   proporCadastroAcao,
@@ -38,6 +38,9 @@ const entrada =
  * (empresas, sócios e outras pessoas encontradas) e grava só o que marcar.
  * O mesmo formulário guarda o arquivo, para virar anexo na confirmação.
  */
+/** Mesmo limite do servidor (10 MB). */
+const TAMANHO_MAXIMO = 10 * 1024 * 1024;
+
 export function CadastroPorDocumento({
   iaDisponivel = false,
   imagemIaDisponivel = false,
@@ -48,7 +51,6 @@ export function CadastroPorDocumento({
 }) {
   const t = useTranslations("cadastros.porDocumento");
   const tIa = useTranslations("cadastroPorIa");
-  const tAjuda = useTranslations("leituraPorIa");
   const tAnexo = useTranslations("cadastros.anexos");
   const form = useRef<HTMLFormElement>(null);
   const [pendente, iniciar] = useTransition();
@@ -67,19 +69,52 @@ export function CadastroPorDocumento({
   const [guardar, setGuardar] = useState(true);
   const [categoria, setCategoria] = useState("outro");
   const [resultado, setResultado] = useState<NonNullable<EstadoDoCadastro>["resultado"] | null>(null);
+  const [segundos, setSegundos] = useState(0);
+
+  // Contador de segundos enquanto lê (o OCR e a IA podem levar alguns segundos).
+  useEffect(() => {
+    if (!pendente || !lendo) return;
+    const id = setInterval(() => setSegundos((s) => s + 1), 1000);
+    return () => clearInterval(id);
+  }, [pendente, lendo]);
+
+  // Ao sair da tela (ela fica guardada pela navegação), limpa o resultado e a proposta anteriores.
+  useEffect(
+    () => () => {
+      setResultado(null);
+      setLida(null);
+      setErro(null);
+      setEmpresas([]);
+      setPessoas([]);
+    },
+    [],
+  );
+
+  // Mensagem de erro visível onde a pessoa está (perto do botão), não só no topo.
+  const avisarErro = (e: string | null) => {
+    setErro(e);
+    if (e) requestAnimationFrame(() => form.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  };
 
   // Fora da transição: dentro dela o "Lendo…" só apareceria quando a leitura já tivesse acabado.
   const ler = (modo: "local" | "ia" | "imagem" = "local") => {
+    // Arquivo grande demais: avisa antes de enviar (o servidor recusaria sem mensagem clara).
+    const arquivo = (form.current?.elements.namedItem("arquivo") as HTMLInputElement | null)?.files?.[0];
+    if (arquivo && arquivo.size > TAMANHO_MAXIMO) {
+      avisarErro(tAnexo("erros.grande"));
+      return;
+    }
+    setSegundos(0);
     setLendo(modo);
+    setErro(null);
+    setResultado(null);
     iniciar(async () => {
-      setErro(null);
-      setResultado(null);
       const dados = new FormData(form.current!);
       if (modo === "ia") dados.set("ia", "1");
       if (modo === "imagem") dados.set("ia", "imagem");
       const r = await proporCadastroAcao(dados);
       if (r?.erro || !r?.proposta) {
-        setErro(r?.erro ?? null);
+        avisarErro(r?.erro ?? null);
         setLida(null);
         return;
       }
@@ -113,16 +148,20 @@ export function CadastroPorDocumento({
 
   const confirmar = () => {
     setLendo(null);
+    setErro(null);
     iniciar(async () => {
-      setErro(null);
       const dados = new FormData(form.current!);
       dados.set("selecao", JSON.stringify({ empresas, pessoas, anexo: { guardar, categoria } }));
       const r = await confirmarCadastroAcao(dados);
-      if (r?.erro) setErro(r.erro);
+      if (r?.erro)
+        setErro(r.erro); // aparece perto do botão
       else if (r?.resultado) {
         setResultado(r.resultado);
         setLida(null);
+        setEmpresas([]);
+        setPessoas([]);
         form.current?.reset();
+        requestAnimationFrame(() => form.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
       }
     });
   };
@@ -146,10 +185,18 @@ export function CadastroPorDocumento({
 
   return (
     <form ref={form} onSubmit={(e) => e.preventDefault()}>
-      {erro && <Aviso>{erro}</Aviso>}
+      {erro && nada && <Aviso>{erro}</Aviso>}
       {resultado && (
         <div role="status" className="border-border mb-4 rounded-md border px-3 py-2 text-sm">
-          <p className="text-text font-medium">
+          {resultado.empresasCriadas + resultado.pessoasCriadas + resultado.pessoasCompletadas > 0 && (
+            <p className="text-success font-semibold">
+              {t("cadastrado", {
+                empresas: resultado.empresasCriadas,
+                pessoas: resultado.pessoasCriadas + resultado.pessoasCompletadas,
+              })}
+            </p>
+          )}
+          <p className="text-text">
             {t("resultado", {
               empresas: resultado.empresasCriadas,
               pessoas: resultado.pessoasCriadas,
@@ -212,8 +259,16 @@ export function CadastroPorDocumento({
             {pendente && lendo === "imagem" ? tIa("imagem.lendo") : tIa("imagem.ler")}
           </button>
         )}
-        <Ajuda texto={tAjuda("ajuda")} />
+        <Ajuda texto={t("leiturasAjuda")} />
       </div>
+      {pendente && lendo && (
+        <div role="status" aria-live="polite" className="mt-3">
+          <div className="bg-border h-1.5 w-full overflow-hidden rounded-full">
+            <div className="bg-primary barra-indeterminada h-full w-1/3 rounded-full" />
+          </div>
+          <p className="text-muted mt-1 text-xs">{t("lendoHa", { segundos })}</p>
+        </div>
+      )}
       {confirmarImagem && (
         <Janela
           titulo={tIa("imagem.confirmarTitulo")}
@@ -435,6 +490,7 @@ export function CadastroPorDocumento({
                   </select>
                 </label>
               )}
+              {erro && <Aviso>{erro}</Aviso>}
               <Botao type="button" onClick={confirmar} disabled={pendente}>
                 {pendente ? t("cadastrando") : t("cadastrar")}
               </Botao>

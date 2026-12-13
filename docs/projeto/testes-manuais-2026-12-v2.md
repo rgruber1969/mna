@@ -30,7 +30,7 @@ Versão limpa de 2026-12-11: só o que falta testar. Os itens já aprovados (inc
 - [ ] **Foto difícil:** foto de lado é lida mesmo assim; foto com fundo colorido ou scan com as duas faces lado a lado é lida pelo OCR melhorado (pode errar letras; conferir).
 - [ ] **Pessoa já cadastrada:** aparece com o nome e "já cadastrada", marcada quando é a única; gravando, só os campos **vazios** dela são completados com o que foi lido (nada que já existe é trocado) e o resultado avisa; o documento vai para os anexos dela.
 - [ ] **Sem nada marcado:** "Cadastrar o que está marcado" avisa em vez de concluir sem fazer nada.
-- [ ] **Anexo repetido:** ler e gravar o mesmo arquivo de novo na mesma pessoa não cria um segundo anexo; o resultado avisa "Este arquivo já está anexado a este cadastro".
+- [ ] **Anexo repetido:** ler e gravar o mesmo arquivo de novo na mesma pessoa não cria um segundo anexo; o resultado avisa "Documento já gravado anteriormente neste cadastro".
 - [ ] **"Ler a imagem com IA":** em Configurações → APIs e IA, a chave "Leitura de imagem por IA" vem desligada, só liga com o contrato marcado no console e pede confirmação; o botão abre o aviso (imagem inteira, com CPF, RG e foto, para fora do Brasil) e só envia em "Enviar e ler"; aceita imagem ou PDF de até 2 páginas; a pessoa proposta passa pela mesma conferência; o uso aparece no consumo do console e na auditoria, sem conteúdo; desmarcar o contrato no console desliga as duas leituras por IA.
 
 ## 4. Mensagens e e-mails

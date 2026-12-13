@@ -133,14 +133,15 @@ export function Ajuda({ texto }: { texto: string }) {
       >
         ?
       </button>
-      <div
+      {/* span (não div): a ajuda costuma ficar dentro de parágrafos, e <div> dentro de <p> quebra a página. */}
+      <span
         id={id}
         popover="auto"
         role="note"
-        className="bg-surface text-text border-border backdrop:bg-backdrop/40 m-auto max-h-[calc(100dvh-2rem)] max-w-sm overflow-y-auto rounded-lg border p-4 text-sm font-normal whitespace-pre-line shadow-lg"
+        className="bg-surface text-text border-border backdrop:bg-backdrop/40 m-auto max-h-[calc(100dvh-2rem)] max-w-sm overflow-y-auto rounded-lg border p-4 text-sm font-normal whitespace-pre-line shadow-lg open:block"
       >
         {texto}
-      </div>
+      </span>
     </>
   );
 }

@@ -276,3 +276,23 @@ input[type="file"]::file-selector-button:hover {
 :root[data-tema="escuro"] :is(input:not([type="checkbox"], [type="radio"]), select, textarea).border-border {
   border-color: var(--border-campo);
 }
+
+/* Barra de progresso sem porcentagem (leitura de documento). */
+@keyframes barra-indeterminada {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+.barra-indeterminada {
+  animation: barra-indeterminada 1.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .barra-indeterminada {
+    animation: none;
+    width: 100%;
+    opacity: 0.5;
+  }
+}
