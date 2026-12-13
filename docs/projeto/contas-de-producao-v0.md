@@ -222,7 +222,8 @@ Paulo):**
    - pedido de saída do modo de teste enviado (transacional, site
      `https://www.rgruber.com.br`, porque o endereço do sistema ainda não
      existia); o formulário não tem mais campo de descrição; resposta em
-     até 96 horas no `aws@`;
+     até 96 horas no `aws@`; **aprovado em 2026-12-13**: fora do modo
+     de teste, cota de 50.000 e-mails por dia;
    - credenciais SMTP pelo card **"Credenciais SMTP do IAM"** →
      **"Criar credenciais do IAM"**, usuário `mna-v0-smtp` (só
      `ses:SendRawEmail`). **Não usar** o card "Gerenciador de e-mail SMTP"
