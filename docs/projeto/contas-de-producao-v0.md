@@ -55,7 +55,8 @@ Feito em 2026-12-08.
    Manage Payment" mostra "Your upgrade is in progress" e a conta segue como
    Free Tier, sem e-mail de confirmação; "Out of capacity" na A1 desde então.
    Chamado **4-0004530942** (técnico, severidade crítica) aberto em
-   2026-12-13. Em paralelo, tentativas automáticas de criar a máquina A1 por
+   2026-12-13, e chamado de cobrança **17019518** (Billing Support,
+   citando o primeiro) no mesmo dia. Em paralelo, tentativas automáticas de criar a máquina A1 por
    script com chave de API (ferramenta fora do repositório, em
    `C:\dev\mna-oracle`; só cria a máquina gratuita revisada).
 
