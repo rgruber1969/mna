@@ -51,9 +51,17 @@ Saíram desta versão, já aprovados: telas e textos, prévia de e-mail, a maior
 
 ## 3. Cadastro por documento
 
-- [ ] Lê um DOCX e uma imagem ou PDF escaneado (OCR) e propõe os campos para conferência.
-- [ ] **Escaneado com mais de 8 páginas:** lê só as 8 primeiras e mostra o aviso de leitura parcial; o "?" ao lado do aviso (e ao lado do texto de explicação, acima do campo do arquivo) explica o limite de 8 páginas aqui e de 30 no data room, em segundo plano.
-- [ ] **"Ler com IA":** nomes, cargos e participações melhores que a leitura local; CPF e RG corretos; nada é gravado sem confirmar; o uso conta no consumo e aparece na auditoria sem o texto.
+- [x] (testado em 2026-12-13) Lê um DOCX e uma imagem ou PDF escaneado (OCR) e propõe os campos para conferência.
+- [x] (testado em 2026-12-13) **Escaneado com mais de 8 páginas:** lê só as 8 primeiras e o aviso diz quantas páginas o documento tem e que o limite é 8 (PDF com texto é lido inteiro; o limite vale só para páginas escaneadas, lidas por imagem); o "?" ao lado do aviso (e ao lado do texto de explicação, acima do campo do arquivo) explica o limite de 8 páginas aqui e de 30 no data room, em segundo plano.
+- [x] (testado em 2026-12-13) **"Ler com IA":** nomes, cargos e participações melhores que a leitura local; CPF e RG corretos; nada é gravado sem confirmar; o uso conta no consumo e aparece na auditoria sem o texto.
+- [x] (testado em 2026-12-13) **Documento de identidade sem CPF ("Ler documento"):** RG (verso), CNH (inclusive o PDF da CNH digital, que só tem texto no rodapé) e passaporte ou visto (linhas "<<<") propõem a pessoa com nome, documento mascarado, nascimento e nacionalidade; o tipo do anexo vem sugerido (RG, CNH ou Outro); gravando, a pessoa nova fica com o documento (tipo, número criptografado, órgão, UF), o nascimento e, no passaporte, "Documento estrangeiro".
+- [x] (testado em 2026-12-13) **Ficha com campo "Nome"** (sem CPF): propõe a pessoa com o nome e o que tiver rótulo (nascimento, e-mail, telefone).
+- [x] (testado em 2026-12-13) **Foto difícil:** foto de lado é lida mesmo assim; foto com fundo colorido ou scan com as duas faces lado a lado é lida pelo OCR melhorado (pode errar letras; conferir).
+- [x] (testado em 2026-12-13) **Pessoa já cadastrada:** aparece com o nome e "já cadastrada", marcada quando é a única; gravando, só os campos **vazios** dela são completados com o que foi lido (nada que já existe é trocado) e o resultado avisa; o documento vai para os anexos dela.
+- [x] (testado em 2026-12-13) **Sem nada marcado:** "Cadastrar o que está marcado" avisa em vez de concluir sem fazer nada.
+- [x] (testado em 2026-12-13) **"Completar dados com documento"** (botão no topo da pessoa e da empresa): abre a leitura já ligada ao cadastro; a pessoa lida vem ligada a ela (com "Nome no documento" quando o nome difere); gravando, só os campos vazios são completados, o documento vai para os anexos dela e o resultado diz "Pessoa atualizada" (ou "Documento guardado no cadastro") com o botão "Abrir o cadastro".
+- [x] (testado em 2026-12-13) **Anexo repetido:** ler e gravar o mesmo arquivo de novo na mesma pessoa não cria um segundo anexo; o resultado avisa "Documento já gravado anteriormente neste cadastro".
+- [x] (testado em 2026-12-13) **"Ler a imagem com IA":** em Configurações → APIs e IA, a chave "Leitura de imagem por IA" vem desligada, só liga com o contrato marcado no console e pede confirmação; o botão abre o aviso (imagem inteira, com CPF, RG e foto, para fora do Brasil) e só envia em "Enviar e ler"; aceita imagem ou PDF de até 2 páginas; a pessoa proposta passa pela mesma conferência; o uso aparece no consumo do console e na auditoria, sem conteúdo; desmarcar o contrato no console desliga as duas leituras por IA.
 
 ## 4. Mensagens e e-mails
 

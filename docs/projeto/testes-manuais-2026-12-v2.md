@@ -10,7 +10,7 @@ Antes de começar:
 - Nos escritórios que já existem (BT e "exemplo"), marque à mão em **Usuários e acesso → Perfis** as ações novas dos perfis (ex.: "Documentos × enviar para fora" e "Empresas e pessoas × atender titular (LGPD)").
 - Marque ☑ o que passou; anote o que falhou, com print.
 
-Versão limpa de 2026-12-11: só o que falta testar. Os itens já aprovados (inclusive os de 11/12: senha errada, senha nova, tour guiado, rede do escritório, aceite dos termos e "Confirme que é você"; e o bloco 2, Templates, aprovado em 12/12) ficam em `testes-manuais-2026-12-v1.md`.
+Versão limpa de 2026-12-11: só o que falta testar. Os itens já aprovados (inclusive os de 11/12: senha errada, senha nova, tour guiado, rede do escritório, aceite dos termos e "Confirme que é você"; o bloco 2, Templates, aprovado em 12/12; e o bloco 3, Cadastro por documento, aprovado em 13/12) ficam em `testes-manuais-2026-12-v1.md`.
 
 ## 1. Login e segurança da conta
 
@@ -19,20 +19,6 @@ Versão limpa de 2026-12-11: só o que falta testar. Os itens já aprovados (inc
   - [ ] **Microsoft** (entra.microsoft.com): "Registros de aplicativo → Novo registro", contas de qualquer diretório e pessoais, plataforma **Web** com `http://exemplo.localhost:3000/api/auth/callback/microsoft`; copiar o ID do aplicativo para `MICROSOFT_CLIENT_ID`, criar um segredo e copiar o **Valor** para `MICROSOFT_CLIENT_SECRET` (anotar o vencimento); `MICROSOFT_TENANT_ID` vazio;
   - [ ] "Confirme que é você" com quem entra só com Google ou Microsoft, sem senha nem 2FA: recebe a orientação de cadastrar passkey ou autenticador;
   - [ ] pôr as variáveis no `.env` (local) ou na Vercel (demonstração) e reiniciar (`pnpm dev:reiniciar`).
-
-## 3. Cadastro por documento
-
-- [ ] Lê um DOCX e uma imagem ou PDF escaneado (OCR) e propõe os campos para conferência.
-- [ ] **Escaneado com mais de 8 páginas:** lê só as 8 primeiras e o aviso diz quantas páginas o documento tem e que o limite é 8 (PDF com texto é lido inteiro; o limite vale só para páginas escaneadas, lidas por imagem); o "?" ao lado do aviso (e ao lado do texto de explicação, acima do campo do arquivo) explica o limite de 8 páginas aqui e de 30 no data room, em segundo plano.
-- [ ] **"Ler com IA":** nomes, cargos e participações melhores que a leitura local; CPF e RG corretos; nada é gravado sem confirmar; o uso conta no consumo e aparece na auditoria sem o texto.
-- [ ] **Documento de identidade sem CPF ("Ler documento"):** RG (verso), CNH (inclusive o PDF da CNH digital, que só tem texto no rodapé) e passaporte ou visto (linhas "<<<") propõem a pessoa com nome, documento mascarado, nascimento e nacionalidade; o tipo do anexo vem sugerido (RG, CNH ou Outro); gravando, a pessoa nova fica com o documento (tipo, número criptografado, órgão, UF), o nascimento e, no passaporte, "Documento estrangeiro".
-- [ ] **Ficha com campo "Nome"** (sem CPF): propõe a pessoa com o nome e o que tiver rótulo (nascimento, e-mail, telefone).
-- [ ] **Foto difícil:** foto de lado é lida mesmo assim; foto com fundo colorido ou scan com as duas faces lado a lado é lida pelo OCR melhorado (pode errar letras; conferir).
-- [ ] **Pessoa já cadastrada:** aparece com o nome e "já cadastrada", marcada quando é a única; gravando, só os campos **vazios** dela são completados com o que foi lido (nada que já existe é trocado) e o resultado avisa; o documento vai para os anexos dela.
-- [ ] **Sem nada marcado:** "Cadastrar o que está marcado" avisa em vez de concluir sem fazer nada.
-- [ ] **"Completar dados com documento"** (botão no topo da pessoa e da empresa): abre a leitura já ligada ao cadastro; a pessoa lida vem ligada a ela (com "Nome no documento" quando o nome difere); gravando, só os campos vazios são completados, o documento vai para os anexos dela e o resultado diz "Pessoa atualizada" (ou "Documento guardado no cadastro") com o botão "Abrir o cadastro".
-- [ ] **Anexo repetido:** ler e gravar o mesmo arquivo de novo na mesma pessoa não cria um segundo anexo; o resultado avisa "Documento já gravado anteriormente neste cadastro".
-- [ ] **"Ler a imagem com IA":** em Configurações → APIs e IA, a chave "Leitura de imagem por IA" vem desligada, só liga com o contrato marcado no console e pede confirmação; o botão abre o aviso (imagem inteira, com CPF, RG e foto, para fora do Brasil) e só envia em "Enviar e ler"; aceita imagem ou PDF de até 2 páginas; a pessoa proposta passa pela mesma conferência; o uso aparece no consumo do console e na auditoria, sem conteúdo; desmarcar o contrato no console desliga as duas leituras por IA.
 
 ## 4. Mensagens e e-mails
 
