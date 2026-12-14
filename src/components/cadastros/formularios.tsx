@@ -356,6 +356,17 @@ export function SociosDaReceita({
   const [atualizadoEm, setAtualizadoEm] = useState<string | null>(null);
   const normalizar = (n: string) => n.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
   const existentes = new Set(jaCadastrados.map(normalizar));
+  const consultar = () =>
+    iniciar(async () => {
+      setAviso(null);
+      const { dados: d, anexo } = await consultarSociosAcao(empresaId);
+      if (!d) return setAviso(t("consultaIndisponivel"));
+      setSocios(d.socios);
+      setAtualizadoEm(d.sociosAtualizadosEm);
+      if (d.socios.length === 0) setAviso(t("semSocios"));
+      else if (anexo !== "nao") setAviso(t(anexo === "guardado" ? "consultaGuardada" : "consultaRepetida"));
+      if (anexo === "guardado") router.refresh();
+    });
   // Sócios já ligados como pessoas ou como empresas sócias.
   return (
     <div>
@@ -365,55 +376,54 @@ export function SociosDaReceita({
         <button
           type="button"
           disabled={buscando}
-          onClick={() =>
-            iniciar(async () => {
-              const { dados: d, anexo } = await consultarSociosAcao(empresaId);
-              if (!d) return setAviso(t("consultaIndisponivel"));
-              setSocios(d.socios);
-              setAtualizadoEm(d.sociosAtualizadosEm);
-              if (d.socios.length === 0) setAviso(t("semSocios"));
-              else if (anexo !== "nao")
-                setAviso(t(anexo === "guardado" ? "consultaGuardada" : "consultaRepetida"));
-              if (anexo === "guardado") router.refresh();
-            })
-          }
+          onClick={consultar}
           className="bg-primary text-primary-foreground rounded-md px-4 py-2 text-sm font-medium disabled:opacity-60"
         >
           {buscando ? t("consultando") : t("consultarSocios")}
         </button>
       ) : (
-        <ul className="divide-border divide-y text-sm">
-          {socios.map((s) => (
-            <li key={s.nome} className="flex items-center justify-between gap-4 py-2">
-              <span>
-                {s.nome}
-                <span className="text-muted block text-xs">
-                  {[s.qualificacao, s.tipo === "pj" && t("empresaSocia")].filter(Boolean).join(" · ")}
+        <>
+          <button
+            type="button"
+            disabled={buscando}
+            onClick={consultar}
+            className="border-border text-text mb-3 rounded-md border px-3 py-1.5 text-xs font-medium disabled:opacity-60"
+          >
+            {buscando ? t("consultando") : t("consultarDeNovo")}
+          </button>
+          <ul className="divide-border divide-y text-sm">
+            {socios.map((s) => (
+              <li key={s.nome} className="flex items-center justify-between gap-4 py-2">
+                <span>
+                  {s.nome}
+                  <span className="text-muted block text-xs">
+                    {[s.qualificacao, s.tipo === "pj" && t("empresaSocia")].filter(Boolean).join(" · ")}
+                  </span>
                 </span>
-              </span>
-              {existentes.has(normalizar(s.nome)) ? (
-                <span className="text-success text-xs font-medium">{t("jaCadastrado")}</span>
-              ) : (
-                <form action={cadastrar}>
-                  <input type="hidden" name="empresaId" value={empresaId} />
-                  <input type="hidden" name="nome" value={s.nome} />
-                  <input type="hidden" name="qualificacao" value={s.qualificacao} />
-                  <input type="hidden" name="tipo" value={s.tipo} />
-                  <input type="hidden" name="documento" value={s.documentoParcial} />
-                  <button
-                    type="submit"
-                    disabled={cadastrando}
-                    className="text-primary text-right text-xs font-medium"
-                  >
-                    {s.tipo === "pj"
-                      ? t("cadastrarEmpresaSocia")
-                      : t("cadastrarPessoaComo", { qualificacao: s.qualificacao || t("socio") })}
-                  </button>
-                </form>
-              )}
-            </li>
-          ))}
-        </ul>
+                {existentes.has(normalizar(s.nome)) ? (
+                  <span className="text-success text-xs font-medium">{t("jaCadastrado")}</span>
+                ) : (
+                  <form action={cadastrar}>
+                    <input type="hidden" name="empresaId" value={empresaId} />
+                    <input type="hidden" name="nome" value={s.nome} />
+                    <input type="hidden" name="qualificacao" value={s.qualificacao} />
+                    <input type="hidden" name="tipo" value={s.tipo} />
+                    <input type="hidden" name="documento" value={s.documentoParcial} />
+                    <button
+                      type="submit"
+                      disabled={cadastrando}
+                      className="text-primary text-right text-xs font-medium"
+                    >
+                      {s.tipo === "pj"
+                        ? t("cadastrarEmpresaSocia")
+                        : t("cadastrarPessoaComo", { qualificacao: s.qualificacao || t("socio") })}
+                    </button>
+                  </form>
+                )}
+              </li>
+            ))}
+          </ul>
+        </>
       )}
       {socios && socios.length > 0 && (
         <p className="text-muted mt-4 text-xs">
