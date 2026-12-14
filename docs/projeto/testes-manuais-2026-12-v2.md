@@ -10,7 +10,7 @@ Antes de começar:
 - Nos escritórios que já existem (BT e "exemplo"), marque à mão em **Usuários e acesso → Perfis** as ações novas dos perfis (ex.: "Documentos × enviar para fora" e "Empresas e pessoas × atender titular (LGPD)").
 - Marque ☑ o que passou; anote o que falhou, com print.
 
-Versão limpa de 2026-12-11: só o que falta testar. Os itens já aprovados (inclusive os de 11/12: senha errada, senha nova, tour guiado, rede do escritório, aceite dos termos e "Confirme que é você"; o bloco 2, Templates, aprovado em 12/12; e o bloco 3, Cadastro por documento, aprovado em 13/12) ficam em `testes-manuais-2026-12-v1.md`.
+Versão limpa de 2026-12-11: só o que falta testar. Os itens já aprovados (inclusive os de 11/12: senha errada, senha nova, tour guiado, rede do escritório, aceite dos termos e "Confirme que é você"; o bloco 2, Templates, aprovado em 12/12; o bloco 3, Cadastro por documento, e a Consulta de sócios na Receita, aprovados em 13/12) ficam em `testes-manuais-2026-12-v1.md`.
 
 ## 1. Login e segurança da conta
 
@@ -19,11 +19,6 @@ Versão limpa de 2026-12-11: só o que falta testar. Os itens já aprovados (inc
   - [ ] **Microsoft** (entra.microsoft.com): "Registros de aplicativo → Novo registro", contas de qualquer diretório e pessoais, plataforma **Web** com `http://exemplo.localhost:3000/api/auth/callback/microsoft`; copiar o ID do aplicativo para `MICROSOFT_CLIENT_ID`, criar um segredo e copiar o **Valor** para `MICROSOFT_CLIENT_SECRET` (anotar o vencimento); `MICROSOFT_TENANT_ID` vazio;
   - [ ] "Confirme que é você" com quem entra só com Google ou Microsoft, sem senha nem 2FA: recebe a orientação de cadastrar passkey ou autenticador;
   - [ ] pôr as variáveis no `.env` (local) ou na Vercel (demonstração) e reiniciar (`pnpm dev:reiniciar`).
-
-## 3. Consulta de sócios na Receita (novo, 13/12)
-
-- [ ] Na empresa com CNPJ, aba "Sócios na Receita": "Consultar sócios na Receita" é um botão; lista os sócios e guarda o PDF "Consulta à Receita (sócios)" nos Anexos da empresa (abrir e conferir dados cadastrais, endereço, sócios, fonte e data).
-- [ ] Consultar de novo no mesmo dia: avisa que a consulta de hoje já está nos Anexos (não cria um segundo).
 
 ## 4. Mensagens e e-mails
 

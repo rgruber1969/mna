@@ -63,6 +63,11 @@ Saíram desta versão, já aprovados: telas e textos, prévia de e-mail, a maior
 - [x] (testado em 2026-12-13) **Anexo repetido:** ler e gravar o mesmo arquivo de novo na mesma pessoa não cria um segundo anexo; o resultado avisa "Documento já gravado anteriormente neste cadastro".
 - [x] (testado em 2026-12-13) **"Ler a imagem com IA":** em Configurações → APIs e IA, a chave "Leitura de imagem por IA" vem desligada, só liga com o contrato marcado no console e pede confirmação; o botão abre o aviso (imagem inteira, com CPF, RG e foto, para fora do Brasil) e só envia em "Enviar e ler"; aceita imagem ou PDF de até 2 páginas; a pessoa proposta passa pela mesma conferência; o uso aparece no consumo do console e na auditoria, sem conteúdo; desmarcar o contrato no console desliga as duas leituras por IA.
 
+### Consulta de sócios na Receita (novo em 13/12)
+
+- [x] (testado em 2026-12-13) Na empresa com CNPJ, aba "Sócios na Receita": "Consultar sócios na Receita" é um botão; lista os sócios e guarda o PDF "Consulta à Receita (sócios)" nos Anexos da empresa (dados cadastrais, endereço, sócios, fonte e data).
+- [x] (testado em 2026-12-13) Consultar de novo no mesmo dia (botão "Consultar de novo" acima da lista): avisa que a consulta de hoje já está nos Anexos, mostra a hora da consulta e não cria um segundo anexo.
+
 ## 4. Mensagens e e-mails
 
 - [ ] **Mensagem por e-mail:** marcar "Mensagens × enviar por e-mail" num perfil (ex.: Coordenador do negócio; vale para qualquer perfil que tenha a ação); na conversa, "Enviar também por e-mail" manda o aviso com link, sem o texto da mensagem.
