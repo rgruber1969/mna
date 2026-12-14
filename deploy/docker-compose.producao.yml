@@ -70,7 +70,7 @@ services:
 
   # Editor de Word no navegador (ADR-0026): trocas assinadas com JWT.
   editor-docx:
-    image: onlyoffice/documentserver:8.2.2
+    image: onlyoffice/documentserver:10.0.0.1
     restart: unless-stopped
     environment:
       JWT_ENABLED: "true"
