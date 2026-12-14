@@ -115,6 +115,13 @@ Feito em 2026-12-09 (detalhes em [contas-de-producao-v0.md](contas-de-producao-v
 
 ### Passo 3. Máquina da Oracle (Ampere A1, Ubuntu LTS, São Paulo)
 
+Andamento (2026-12-14): máquina `mna-v0-servidor` criada às 8h39 pelo script
+de tentativas automáticas (13ª tentativa de hora em hora; ferramenta fora do
+repositório), IP público 147.15.85.94; itens 3 e 4 feitos (fuso
+America/Sao_Paulo; reinício automático às 04:00; o aviso por e-mail das
+atualizações fica para quando houver envio de e-mail na máquina). A chave
+`mna-v0` tem frase-senha: destravar uma vez por sessão com `ssh-add`.
+
 Andamento (2026-12-09): chave SSH `mna-v0` criada em `%USERPROFILE%.ssh`
 (a pasta precisa existir antes do `ssh-keygen`); rede `vcn-mna` criada pelo
 assistente "Create VCN with Internet Connectivity" (subnet pública
@@ -131,11 +138,14 @@ o que libera o IP público (criando a rede junto, o botão fica travado).
    sudo apt update && sudo apt -y upgrade
    sudo apt -y install docker.io docker-compose-v2 git unattended-upgrades
    sudo usermod -aG docker $USER   # sair e entrar de novo no SSH
-   sudo iptables -I INPUT 6 -p tcp --dport 80 -j ACCEPT
-   sudo iptables -I INPUT 6 -p tcp --dport 443 -j ACCEPT
+   sudo iptables -L INPUT -n --line-numbers   # achar a linha do REJECT
+   sudo iptables -I INPUT 5 -p tcp --dport 80 -m state --state NEW -j ACCEPT
+   sudo iptables -I INPUT 5 -p tcp --dport 443 -m state --state NEW -j ACCEPT
    sudo netfilter-persistent save
    sudo dpkg-reconfigure -plow unattended-upgrades
    ```
+   As regras de 80 e 443 entram **antes** da linha do `REJECT` (na imagem
+   da Oracle de 2026-12 ela é a 5ª; inseridas depois dela, nunca valem).
 4. Atualização automática de segurança (ADR-0034, regra 10): em
    `/etc/apt/apt.conf.d/50unattended-upgrades`, ligar
    `Automatic-Reboot "true"`, `Automatic-Reboot-Time "04:00"` e
