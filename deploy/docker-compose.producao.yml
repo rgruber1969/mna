@@ -50,7 +50,9 @@ services:
 
   # Antivírus (ADR-0016, adendo): assinaturas atualizadas sozinhas (freshclam).
   antivirus:
-    image: clamav/clamav:stable
+    # Imagem oficial em Debian: a clamav/clamav (Alpine) não tem versão ARM, e a
+    # máquina da v0 é ARM (Ampere A1). Mesmo ClamAV, healthcheck e variáveis CLAMD_CONF_*.
+    image: clamav/clamav-debian:stable
     restart: unless-stopped
     environment:
       # Arquivos do data room podem ser grandes: aceita até 200 MB por verificação.

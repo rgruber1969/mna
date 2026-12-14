@@ -250,7 +250,9 @@ docker compose -f deploy/docker-compose.producao.yml --env-file .env.producao up
 docker compose -f deploy/docker-compose.producao.yml --env-file .env.producao logs -f aplicacao
 ```
 
-Na primeira vez o ClamAV leva alguns minutos baixando as assinaturas. Se a
+Na primeira vez o ClamAV leva alguns minutos baixando as assinaturas. O antivírus usa a imagem `clamav/clamav-debian` (a
+`clamav/clamav`, Alpine, não tem versão ARM: a primeira subida, em 2026-12-14,
+parou com "no matching manifest for linux/arm64"). Se a
 aplicação recusar iniciar, o log diz qual variável falta. Conferir:
 `https://mna.rgruber.com.br/api/status` responde 200 com cadeado válido.
 
