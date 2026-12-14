@@ -155,6 +155,7 @@
       "consultando": "Consultando...",
       "consultarSocios": "Consultar sócios na Receita",
       "consultarDeNovo": "Consultar de novo",
+      "consultadoAs": "Consultado às {hora}",
       "consultaGuardada": "O resultado da consulta foi guardado nos Anexos da empresa (PDF \"Consulta à Receita\").",
       "consultaRepetida": "A consulta de hoje, com o mesmo resultado, já está nos Anexos da empresa.",
       "jaCadastrado": "já cadastrado",

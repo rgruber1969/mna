@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useId, useEffect, useState, useTransition, type ReactNode } from "react";
-import { useTranslations } from "next-intl";
+import { useTranslations, useFormatter } from "next-intl";
 import {
   adicionarParticipacaoAcao,
   adicionarVinculoAcao,
@@ -356,6 +356,8 @@ export function SociosDaReceita({
   const [atualizadoEm, setAtualizadoEm] = useState<string | null>(null);
   const normalizar = (n: string) => n.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
   const existentes = new Set(jaCadastrados.map(normalizar));
+  const [consultadoEm, setConsultadoEm] = useState<Date | null>(null);
+  const formatar = useFormatter();
   const consultar = () =>
     iniciar(async () => {
       const { dados: d, anexo } = await consultarSociosAcao(empresaId);
@@ -365,12 +367,22 @@ export function SociosDaReceita({
       if (d.socios.length === 0) setAviso(t("semSocios"));
       else if (anexo !== "nao") setAviso(t(anexo === "guardado" ? "consultaGuardada" : "consultaRepetida"));
       if (anexo === "guardado") router.refresh();
+      setConsultadoEm(new Date());
     });
   // Sócios já ligados como pessoas ou como empresas sócias.
   return (
     <div>
       <Mensagem estado={estado} />
-      {aviso && <p className="text-muted mb-4 text-sm">{aviso}</p>}
+      {aviso && (
+        <p className="text-muted mb-4 text-sm">
+          {aviso}
+          {consultadoEm && (
+            <span className="block text-xs">
+              {t("consultadoAs", { hora: formatar.dateTime(consultadoEm, { timeStyle: "medium" }) })}
+            </span>
+          )}
+        </p>
+      )}
       {socios === null ? (
         <button
           type="button"
