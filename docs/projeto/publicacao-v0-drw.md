@@ -116,11 +116,10 @@ Feito em 2026-12-09 (detalhes em [contas-de-producao-v0.md](contas-de-producao-v
 ### Situação em 2026-12-14
 
 No ar em `https://mna.rgruber.com.br` (console e `drw`, HTTPS da Let's
-Encrypt). Feitos: passos 3 a 9 e 12.1 (administrador do console com 2FA).
+Encrypt). Feitos: passos 3 a 11 e 12.1 (administrador do console com 2FA).
 Neon com as 106 migrações (aplicadas do computador local com o dono; a
-máquina não tem a senha do dono). Faltam: passo 10 (cron da cópia diária e
-teste de restauração), passo 11 (monitor e Dependabot) e passos 12.2 a 12.4
-(tenant DRW, teste final, termo). A cópia local do `.env.producao` usada
+máquina não tem a senha do dono). Faltam: passos 12.2 a 12.4 (tenant DRW,
+teste final, termo). A cópia local do `.env.producao` usada
 na edição foi apagada; os valores estão no Bitwarden e na máquina.
 
 ### Passo 3. Máquina da Oracle (Ampere A1, Ubuntu LTS, São Paulo)
@@ -293,12 +292,22 @@ No painel do Inngest, "Sync app" com
    `restaurar AAAA-MM-DD <endereço> --confirmar` e anotar abaixo a data e o
    resultado.
 
+Notas da execução (2026-12-14):
+* O registro do agendamento vai para `/var/log/mna-copia.log`.
+* O `pg_dump` exige a autoridade certificadora para validar o Neon:
+  `PGSSLROOTCERT=system` no serviço `copia` do compose.
+* O banco de teste foi criado pelo dono no SQL Editor do Neon, pertencendo a
+  `mna_copia`. O Neon exige que o dono seja membro do papel para isso:
+  `GRANT mna_copia TO mnadb_owner; CREATE DATABASE restauracao_teste OWNER
+  mna_copia; REVOKE mna_copia FROM mnadb_owner;`. Depois do teste:
+  `DROP DATABASE restauracao_teste;`.
+
 ### Passo 11. Monitoramento
 
 * Monitor de disponibilidade gratuito (ex.: UptimeRobot) chamando
   `https://mna.rgruber.com.br/api/status` a cada 5 minutos, com aviso por
   e-mail; se quiser, um segundo monitor para `BACKUP_AVISO_URL`.
-* Dependabot ligado no GitHub.
+* Dependabot ligado no GitHub (alertas e atualizações de segurança; `.github/dependabot.yml` semanal). Feito em 2026-12-14, junto com o monitor "MNA v0" no UptimeRobot (5 minutos, aviso por e-mail).
 
 ### Passo 12. Primeiro acesso, tenant DRW e teste final
 
@@ -330,5 +339,5 @@ No painel do Inngest, "Sync app" com
 
 | Item | Data | Resultado |
 |---|---|---|
-| Teste de restauração da cópia do banco | _ainda não feito_ | |
+| Teste de restauração da cópia do banco | 2026-12-14 | OK: cópia de 2026-12-14 (0,3 MB) restaurada em `restauracao_teste`; 96 tabelas, 106 migrações, 1 usuário (console) |
 | Publicação da v0 | _ainda não feita_ | |
