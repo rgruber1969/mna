@@ -299,8 +299,9 @@ Notas da execução (2026-12-14):
 * O banco de teste foi criado pelo dono no SQL Editor do Neon, pertencendo a
   `mna_copia`. O Neon exige que o dono seja membro do papel para isso:
   `GRANT mna_copia TO mnadb_owner; CREATE DATABASE restauracao_teste OWNER
-  mna_copia; REVOKE mna_copia FROM mnadb_owner;`. Depois do teste:
-  `DROP DATABASE restauracao_teste;`.
+  mna_copia; REVOKE mna_copia FROM mnadb_owner;`. Para apagar depois do
+  teste vale o mesmo: `GRANT mna_copia TO mnadb_owner; DROP DATABASE
+  restauracao_teste; REVOKE mna_copia FROM mnadb_owner;`.
 
 ### Passo 11. Monitoramento
 
