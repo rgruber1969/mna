@@ -116,10 +116,13 @@ Feito em 2026-12-09 (detalhes em [contas-de-producao-v0.md](contas-de-producao-v
 ### Situação em 2026-12-14
 
 No ar em `https://mna.rgruber.com.br` (console e `drw`, HTTPS da Let's
-Encrypt). Feitos: passos 3 a 11 e 12.1 (administrador do console com 2FA).
+Encrypt). Feitos: passos 3 a 11, 12.1 (administrador do console com 2FA) e
+12.2 (tenant `drw` com identidade visual: marca `#245C44`, secundária
+`#3F9A6E`, destaque escolhido entre as sugestões da tela; o responsável é o
+administrador da DRW). Testes iniciais OK pelo responsável.
 Neon com as 106 migrações (aplicadas do computador local com o dono; a
-máquina não tem a senha do dono). Faltam: passos 12.2 a 12.4 (tenant DRW,
-teste final, termo). A cópia local do `.env.producao` usada
+máquina não tem a senha do dono). Faltam: completar a lista do teste final
+(12.3) e o termo (12.4). A cópia local do `.env.producao` usada
 na edição foi apagada; os valores estão no Bitwarden e na máquina.
 
 ### Passo 3. Máquina da Oracle (Ampere A1, Ubuntu LTS, São Paulo)
@@ -341,4 +344,4 @@ Notas da execução (2026-12-14):
 | Item | Data | Resultado |
 |---|---|---|
 | Teste de restauração da cópia do banco | 2026-12-14 | OK: cópia de 2026-12-14 (0,3 MB) restaurada em `restauracao_teste`; 96 tabelas, 106 migrações, 1 usuário (console) |
-| Publicação da v0 | _ainda não feita_ | |
+| Publicação da v0 | 2026-12-14 | No ar; tenant `drw` criado; testes iniciais OK |
