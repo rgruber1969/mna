@@ -256,6 +256,16 @@ parou com "no matching manifest for linux/arm64"). Se a
 aplicação recusar iniciar, o log diz qual variável falta. Conferir:
 `https://mna.rgruber.com.br/api/status` responde 200 com cadeado válido.
 
+**Atualizações seguintes** (sempre depois do `git push`; o código só chega
+à máquina pelo GitHub):
+```bash
+bash /opt/mna/deploy/atualizar.sh
+```
+O script monta a imagem nova com o editor de Word pausado: em 2026-12-14 uma
+montagem com tudo ligado esgotou os 12 GB e travou a máquina (reinício
+forçado pela API da Oracle). A máquina tem também 6 GB de área de troca
+(`/swapfile`, `vm.swappiness=10`).
+
 ### Passo 9. Registrar o endereço no Inngest
 
 No painel do Inngest, "Sync app" com
