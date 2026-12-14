@@ -15,7 +15,15 @@ export type Banco = NodePgDatabase<typeof esquema>;
 
 export function criarBanco(url = process.env.DATABASE_URL): { banco: Banco; pool: Pool } {
   if (!url) throw new Error("DATABASE_URL não definida.");
-  const pool = new Pool({ connectionString: url });
+  // Conexões paradas fecham em 1 minuto: o Neon gratuito "adormece" após uns
+  // 5 minutos sem uso e derruba as conexões abertas.
+  const pool = new Pool({ connectionString: url, idleTimeoutMillis: 60_000 });
+  // Conexão parada derrubada pelo servidor (ex.: Neon adormecendo): o pool
+  // descarta a conexão e abre outra no próximo uso. Sem este tratamento, o
+  // erro escaparia como "uncaughtException". Só o código do erro vai ao log.
+  pool.on("error", (e: Error & { code?: string }) => {
+    console.warn(`[banco] conexão parada encerrada pelo servidor (${e.code ?? "sem código"}).`);
+  });
   return { banco: drizzle(pool, { schema: esquema }), pool };
 }
 
