@@ -1,0 +1,35 @@
+# Alertas e pedidos de atualização (ADR-0034, regra 10): o Dependabot abre
+# pedidos de atualização; nada é aplicado sem passar pelos testes e pelo
+# deploy/atualizar.sh. Semanal, para não virar ruído.
+version: 2
+updates:
+  # Pacotes do Node (pnpm): só os de segurança abrem pedido fora do lote semanal.
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "America/Sao_Paulo"
+    open-pull-requests-limit: 5
+    groups:
+      dependencias-menores:
+        update-types: ["minor", "patch"]
+
+  # Imagens base do Dockerfile (node).
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "America/Sao_Paulo"
+
+  # Imagens do docker-compose da produção (caddy, clamav, onlyoffice).
+  - package-ecosystem: "docker-compose"
+    directory: "/deploy"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "America/Sao_Paulo"
