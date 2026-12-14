@@ -98,6 +98,18 @@ Com dois usuários fictícios do "exemplo" com perfis diferentes:
 - [ ] **Dados pessoais:** CPF, RG e salário mascarados para quem não vê dado sensível, também na API (`/api/docs`, chave do "exemplo").
 - [ ] **MCP:** sem token, `/api/mcp` recusa; com token, só lê.
 
+## 10. Testar em produção (v0, tenant `drw`)
+
+Em `https://drw.mna.rgruber.com.br`, com dados fictícios. Você faz nas
+telas; o Claude confere por trás (registro da máquina e execuções no Inngest)
+e gera o arquivo EICAR na hora.
+
+- [ ] envia um documento qualquer e vê se chega a "Disponível";
+- [ ] envia o arquivo de teste EICAR e vê se é bloqueado;
+- [ ] abre e salva um Word no editor;
+- [ ] usa "Melhorar a resposta com IA";
+- [ ] depois apaga esses dados.
+
 ## 9. Testes no celular (por último)
 
 Depois da v0 no ar: o celular só alcança o sistema com endereço público (o
