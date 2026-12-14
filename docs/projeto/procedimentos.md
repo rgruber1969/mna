@@ -53,6 +53,15 @@ Cuidados:
   bloqueado pela política de scripts do Windows ("a execução de scripts foi
   desabilitada").
 - Sem a `BACKUP_SENHA` o backup não abre: guarde-a fora do computador.
+  Ela fica no `.env` (para o script rodar sozinho) e no gerenciador de
+  senhas; nunca num arquivo solto no Google Drive, que é onde fica o backup.
+  Tem no mínimo 16 caracteres; não é a chave em si: vira a chave pelo
+  scrypt, de propósito lento contra tentativas. Trocar a senha só vale para
+  os backups seguintes: os antigos continuam abrindo apenas com a senha
+  antiga.
+- O `.env` só vai para o Drive dentro do arquivo trancado: o Google (ou
+  quem entrar na conta) vê apenas bytes embaralhados. Nunca copiar o `.env`
+  aberto para a nuvem.
 - Confira de vez em quando que o Google Drive está sincronizando (ícone na
   bandeja do Windows): o backup só sai do computador por ele.
 
