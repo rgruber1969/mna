@@ -88,6 +88,10 @@ services:
     build: { context: .., target: copia }
     profiles: ["copia"]
     env_file: ../.env.producao
+    environment:
+      # sslmode=verify-full no pg_dump/pg_restore (libpq) exige a autoridade
+      # certificadora: "system" usa as do sistema (o Node já usa sozinho).
+      PGSSLROOTCERT: system
     command: ["gerar"]
 
 volumes:
