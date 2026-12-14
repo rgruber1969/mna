@@ -296,7 +296,7 @@ export function ContasBancarias({
           <button
             type="button"
             onClick={() => setAdicionando(true)}
-            className="text-primary mt-4 text-sm font-medium"
+            className="bg-primary text-primary-foreground mt-4 rounded-md px-4 py-2 text-sm font-medium"
           >
             {t("nova")}
           </button>

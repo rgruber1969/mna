@@ -454,7 +454,7 @@
     "contas": {
       "explicacao": "Contas e chaves Pix (ex.: para pagamento de honorários). Agência, conta e chave ficam protegidas e aparecem mascaradas; \"Mostrar\" revela e fica registrado.",
       "nenhuma": "Nenhuma conta cadastrada.",
-      "nova": "+ Adicionar conta ou chave Pix",
+      "nova": "Adicionar conta ou chave Pix",
       "adicionar": "Adicionar",
       "editar": "Editar",
       "mostrar": "Mostrar",

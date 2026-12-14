@@ -358,7 +358,6 @@ export function SociosDaReceita({
   const existentes = new Set(jaCadastrados.map(normalizar));
   const consultar = () =>
     iniciar(async () => {
-      setAviso(null);
       const { dados: d, anexo } = await consultarSociosAcao(empresaId);
       if (!d) return setAviso(t("consultaIndisponivel"));
       setSocios(d.socios);
