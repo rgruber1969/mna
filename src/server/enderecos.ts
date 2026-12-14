@@ -37,12 +37,16 @@ export function dominio(): string {
   return (process.env.APP_DOMINIO ?? "localhost:3000").toLowerCase();
 }
 
+/**
+ * Protocolo dos links (convites, e-mails). APP_PROTOCOLO manda quando
+ * definido; sem ele, https em produção e http no resto. Antes, "https" no
+ * APP_PROTOCOLO era ignorado: um script rodado fora do servidor com o
+ * ambiente da produção (ex.: convite do console) gerava link http.
+ */
 export function protocolo(): "http" | "https" {
-  return process.env.APP_PROTOCOLO === "http"
-    ? "http"
-    : process.env.NODE_ENV === "production"
-      ? "https"
-      : "http";
+  const p = process.env.APP_PROTOCOLO;
+  if (p === "http" || p === "https") return p;
+  return process.env.NODE_ENV === "production" ? "https" : "http";
 }
 
 /** Motivo da recusa do slug, ou null se ele é válido. */
