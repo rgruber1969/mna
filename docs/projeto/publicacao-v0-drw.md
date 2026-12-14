@@ -113,6 +113,16 @@ Feito em 2026-12-09 (detalhes em [contas-de-producao-v0.md](contas-de-producao-v
    DMARC no Registro.br); pedir a saída do modo de teste ("sandbox"; a AWS
    responde em até 1 dia); criar as credenciais SMTP.
 
+### Situação em 2026-12-14
+
+No ar em `https://mna.rgruber.com.br` (console e `drw`, HTTPS da Let's
+Encrypt). Feitos: passos 3 a 9 e 12.1 (administrador do console com 2FA).
+Neon com as 106 migrações (aplicadas do computador local com o dono; a
+máquina não tem a senha do dono). Faltam: passo 10 (cron da cópia diária e
+teste de restauração), passo 11 (monitor e Dependabot) e passos 12.2 a 12.4
+(tenant DRW, teste final, termo). A cópia local do `.env.producao` usada
+na edição foi apagada; os valores estão no Bitwarden e na máquina.
+
 ### Passo 3. Máquina da Oracle (Ampere A1, Ubuntu LTS, São Paulo)
 
 Andamento (2026-12-14): máquina `mna-v0-servidor` criada às 8h39 pelo script
