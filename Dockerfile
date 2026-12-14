@@ -4,7 +4,7 @@
 #   - alvo "copia": a cópia diária do banco (pnpm banco:copia), com o cliente
 #     do Postgres 17 (mesma versão do Neon; Debian trixie).
 
-FROM node:22-trixie-slim AS base
+FROM node:26-trixie-slim AS base
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH NEXT_TELEMETRY_DISABLED=1
 RUN corepack enable
 
