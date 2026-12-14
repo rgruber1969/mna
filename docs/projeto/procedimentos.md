@@ -7,16 +7,27 @@ máquina da v0, por SSH.
 
 ## Backup diário (local)
 
-O que cada comando guarda (duas "caixas"):
+O que cada comando guarda (duas "caixas", que não se misturam desde
+2026-12-13):
 
-- **`git push`**: o que está no git (código e documentos de `docs/`). Vai
-  para o GitHub, que serve só de backup.
-- **`pnpm.cmd backup:gerar`**: o que fica fora do git (banco local, arquivos
-  enviados no ambiente local e o `.env`). Tranca tudo com a `BACKUP_SENHA`
-  num arquivo novo (`mna-backup-AAAA-MM-DD-HHMM.enc`) na pasta
-  `BACKUP_LOCAL_PASTA` do `.env` (Google Drive), que sincroniza sozinha. A
-  cada backup, apaga os antigos: ficam 7 diários e 4 semanais. Não entra no
-  Git (desde 2026-12-13).
+| | `git push` (GitHub) | `pnpm.cmd backup:gerar` (Google Drive) |
+|---|---|---|
+| O que vai | Código-fonte, scripts, configurações sem segredo e documentos (`docs/`) | Banco de dados local (cópia completa), arquivos enviados no ambiente local (data room, anexos, logos) e o `.env` |
+| O que não vai | `.env`, banco, arquivos enviados, `node_modules`, `.next` e a pasta `backup/` | Código-fonte (esse está no GitHub) |
+| Onde fica | Repositório privado no GitHub | Pasta `BACKUP_LOCAL_PASTA` do `.env` (Google Drive, sincroniza sozinha) |
+| Proteção | Repositório privado | Arquivo trancado com a `BACKUP_SENHA` (AES-256-GCM) |
+| Versões | Todo o histórico de commits | Um arquivo por backup (`mna-backup-AAAA-MM-DD-HHMM.enc`); a cada backup, ficam o mais recente de cada um dos últimos 7 dias e um por semana das 4 semanas anteriores, e os demais são apagados |
+
+Para recuperar tudo num computador novo são precisos os dois: o código (do
+GitHub) e o backup (do Drive), com a `BACKUP_SENHA`.
+
+Histórico (2026-12-13): até essa data o backup era um único arquivo
+`backup/mna-backup.enc` commitado no Git, e cada versão ficava para sempre no
+histórico (chegou a 74 MB por arquivo e ~470 MB no repositório). O histórico
+foi limpo e manteve só 3 versões antigas (18/11, 29/11 e 13/12). Uma cópia
+completa do repositório de antes da limpeza ficou no Drive, na mesma pasta:
+`mna-repositorio-antes-da-limpeza-2026-12-13.bundle` (a rotação não a
+apaga). Decisão no adendo de 2026-12-13 ao ADR-0002.
 
 Passo a passo:
 
@@ -59,6 +70,46 @@ Cuidados:
 
 Usa o backup mais recente da pasta `BACKUP_LOCAL_PASTA`. Para um mais antigo,
 acrescente `--arquivo "<caminho do .enc>"` depois de `--confirmar`.
+
+Num computador novo:
+
+1. Instalar Git, Node, pnpm, Docker e o Google Drive; esperar a pasta de
+   backups sincronizar.
+2. Baixar o código e instalar as dependências:
+   ```powershell
+   git clone https://github.com/rgruber1969/mna.git C:\dev\mna
+   ```
+   ```powershell
+   cd C:\dev\mna; pnpm.cmd install; docker compose up -d
+   ```
+3. Informar a senha e a pasta só nesta janela do terminal:
+   ```powershell
+   $env:BACKUP_SENHA="<senha do gerenciador de senhas>"
+   ```
+   ```powershell
+   $env:BACKUP_LOCAL_PASTA="G:\Meu Drive\...\bkp"
+   ```
+4. Restaurar (a primeira vez recria o `.env` e para):
+   ```powershell
+   pnpm.cmd backup:restaurar -- --confirmar
+   ```
+5. Preparar o banco e restaurar de novo (agora banco e arquivos):
+   ```powershell
+   pnpm.cmd db:preparar
+   ```
+   ```powershell
+   pnpm.cmd backup:restaurar -- --confirmar
+   ```
+   ```powershell
+   pnpm.cmd db:migrar:teste
+   ```
+
+Recuperar algo do histórico de antes de 2026-12-13 (só se precisar): o
+arquivo `mna-repositorio-antes-da-limpeza-2026-12-13.bundle` do Drive é um
+repositório completo; vira uma pasta comum com:
+```powershell
+git clone "<caminho do .bundle>" C:\dev\mna-antigo
+```
 
 ## Cópia diária do banco (v0)
 
