@@ -32,6 +32,13 @@ echo "== 4. Conferindo"
 for _ in $(seq 1 30); do
   if curl -fsS -o /dev/null "https://${APP_DOMINIO:-mna.rgruber.com.br}/api/status"; then
     echo "OK: aplicação respondendo."
+    # Avisa o Inngest (nuvem) das funções da versão nova: o mesmo que o botão
+    # "Resync" do painel. Sem isso, função nova ou alterada não roda.
+    if curl -fsS -o /dev/null -X PUT "https://${APP_DOMINIO:-mna.rgruber.com.br}/api/inngest"; then
+      echo "OK: funções registradas no Inngest."
+    else
+      echo "ATENÇÃO: registro no Inngest falhou; use \"Resync\" no painel do Inngest." >&2
+    fi
     docker image prune -f >/dev/null
     exit 0
   fi

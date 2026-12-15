@@ -35,6 +35,10 @@ services:
     env_file: ../.env.producao
     environment:
       AMBIENTE: producao
+      # Endereço público que o Inngest usa para chamar a aplicação: atrás do
+      # Caddy ela se vê como localhost, e o registro automático (PUT em
+      # /api/inngest, no deploy/atualizar.sh) seria recusado.
+      INNGEST_SERVE_ORIGIN: https://${APP_DOMINIO}
       ANTIVIRUS: clamav
       CLAMAV_HOST: antivirus
       CLAMAV_PORTA: "3310"

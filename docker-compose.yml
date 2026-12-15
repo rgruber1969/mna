@@ -52,7 +52,9 @@ services:
   inngest:
     image: inngest/inngest:v1.53.0
     restart: unless-stopped
-    command: inngest dev -u http://host.docker.internal:${APP_PORT:-3000}/api/inngest
+    # --poll-interval 60: pergunta à aplicação se as funções mudaram 1x por
+    # minuto (o padrão, 5 s, enche o terminal do pnpm dev de "PUT /api/inngest").
+    command: inngest dev --poll-interval 60 -u http://host.docker.internal:${APP_PORT:-3000}/api/inngest
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
