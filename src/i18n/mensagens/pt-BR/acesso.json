@@ -120,11 +120,13 @@
       "endereco": "Endereço (subdomínio)",
       "exemploEndereco": "ex.: bt",
       "criar": "Criar tenant",
-      "criando": "Criando..."
+      "criando": "Criando...",
+      "lembreteTermo": "Lembrete: antes de convidar pessoas do contratante, confira se o termo de uso e de tratamento de dados está assinado. Pode criar o tenant e testar com dados fictícios antes disso."
     },
     "convidarAdministrador": {
       "nome": "Nome",
-      "enviar": "Enviar convite"
+      "enviar": "Enviar convite",
+      "lembreteTermo": "Lembrete: convide pessoas do contratante só depois do termo de uso e de tratamento de dados assinado."
     },
     "inicio": {
       "administrador": "Administrador",

@@ -224,6 +224,7 @@ export function FormNovoTenant() {
         required
       />
       <Botao disabled={enviando}>{enviando ? t("criando") : t("criar")}</Botao>
+      <p className="text-muted mt-3 text-xs">{t("lembreteTermo")}</p>
     </form>
   );
 }
@@ -240,6 +241,7 @@ export function FormConvidarAdministrador({ tenantId }: { tenantId: string }) {
       <Campo rotulo={t("nome")} name="nome" required />
       <Campo rotulo={tGeral("email")} name="email" type="email" required />
       <Botao disabled={enviando}>{enviando ? tGeral("enviando") : t("enviar")}</Botao>
+      <p className="text-muted mt-3 text-xs">{t("lembreteTermo")}</p>
     </form>
   );
 }
