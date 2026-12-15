@@ -52,9 +52,10 @@ services:
   inngest:
     image: inngest/inngest:v1.53.0
     restart: unless-stopped
-    # --poll-interval 60: pergunta à aplicação se as funções mudaram 1x por
-    # minuto (o padrão, 5 s, enche o terminal do pnpm dev de "PUT /api/inngest").
-    command: inngest dev --poll-interval 60 -u http://host.docker.internal:${APP_PORT:-3000}/api/inngest
+    # --poll-interval 1800: pergunta à aplicação se as funções mudaram a cada
+    # 30 minutos (o padrão, 5 s, enche o terminal do pnpm dev de "PUT /api/inngest").
+    # Função nova no código: reiniciar o contêiner (docker compose restart inngest).
+    command: inngest dev --poll-interval 1800 -u http://host.docker.internal:${APP_PORT:-3000}/api/inngest
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
