@@ -75,8 +75,7 @@ function ModelosDeEmail({
               <th className="py-2 pr-3 font-medium">{t("colEmail")}</th>
               <th className="py-2 pr-3 font-medium">{t("colQuem")}</th>
               <th className="py-2 pr-3 font-medium">{t("colQuando")}</th>
-              <th className="py-2 pr-3 font-medium">{t("colOrigem")}</th>
-              <th className="py-2" />
+              <th className="py-2 font-medium">{t("colOrigem")}</th>
             </tr>
           </thead>
           <tbody className="divide-border divide-y">
@@ -90,24 +89,25 @@ function ModelosDeEmail({
                         {t("personalizado")}
                       </span>
                     )}
+                    {/* Ações logo abaixo do nome: sempre à vista, mesmo em tela estreita. */}
+                    <div className="mt-1 flex flex-wrap gap-x-3 font-normal">
+                      <BotaoDePreviaDeEmail rotulo={t("ver")} carregar={() => previaDoModeloAcao(m.tipo)} />
+                      <button
+                        type="button"
+                        className="text-primary text-sm font-medium"
+                        onClick={() => setEditando((x) => (x === m.tipo ? null : m.tipo))}
+                      >
+                        {t("personalizar")}
+                      </button>
+                    </div>
                   </td>
                   <td className="text-text py-2 pr-3">{t(`tipos.${m.tipo}.quem`)}</td>
                   <td className="text-muted py-2 pr-3">{t(`tipos.${m.tipo}.quando`)}</td>
-                  <td className="text-text py-2 pr-3 whitespace-nowrap">{t(`origem.${m.origem}`)}</td>
-                  <td className="space-x-3 py-2 whitespace-nowrap">
-                    <BotaoDePreviaDeEmail rotulo={t("ver")} carregar={() => previaDoModeloAcao(m.tipo)} />
-                    <button
-                      type="button"
-                      className="text-primary text-sm font-medium"
-                      onClick={() => setEditando((x) => (x === m.tipo ? null : m.tipo))}
-                    >
-                      {t("personalizar")}
-                    </button>
-                  </td>
+                  <td className="text-text py-2 whitespace-nowrap">{t(`origem.${m.origem}`)}</td>
                 </tr>
                 {editando === m.tipo && (
                   <tr>
-                    <td colSpan={5} className="bg-primary-soft/40 p-3">
+                    <td colSpan={4} className="bg-primary-soft/40 p-3">
                       <EditorDeTextos
                         tipo={m.tipo}
                         atuais={textos[m.tipo]}
