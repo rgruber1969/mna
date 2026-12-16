@@ -70,10 +70,10 @@ Saíram desta versão, já aprovados: telas e textos, prévia de e-mail, a maior
 
 ## 4. Mensagens e e-mails
 
-- [ ] **Mensagem por e-mail:** marcar "Mensagens × enviar por e-mail" num perfil (ex.: Coordenador do negócio; vale para qualquer perfil que tenha a ação); na conversa, "Enviar também por e-mail" manda o aviso com link, sem o texto da mensagem.
-- [ ] **E-mails do escritório (ADR-0032)**, administrador fictício em **Configurações → E-mails**:
-  - [ ] **Modelos → Personalizar:** escrever introdução e assinatura no Convite; "Ver prévia" mostra os dois antes de salvar; salvo, aparece o selo "Personalizado" e o convite real (Mailpit) sai com eles; "Voltar ao padrão" apaga;
-  - [ ] **Envio e remetente:** mostra o serviço e o remetente atual; configurar `nao-responda` + um domínio fictício (ex.: `escritorio-exemplo.com.br`) mostra os registros DNS com "Copiar" e o "?" com o passo a passo; "Verificar agora" (simulado) passa a "verificado" e o próximo e-mail no Mailpit sai com o endereço do domínio; `gmail.com` é recusado; "Remover" volta ao remetente da plataforma.
+- [x] (testado em 2026-12-16) **Mensagem por e-mail:** marcar "Mensagens × enviar por e-mail" num perfil (ex.: Coordenador do negócio; vale para qualquer perfil que tenha a ação); na conversa, "Enviar também por e-mail" manda o aviso com link, sem o texto da mensagem.
+- [x] (testado em 2026-12-16) **E-mails do escritório (ADR-0032)**, administrador fictício em **Configurações → E-mails**:
+  - [x] (testado em 2026-12-16) **Modelos → Personalizar:** escrever introdução e assinatura no Convite; "Ver prévia" mostra os dois antes de salvar; salvo, aparece o selo "Personalizado" e o convite real (Mailpit) sai com eles; "Voltar ao padrão" apaga;
+  - [x] (testado em 2026-12-16) **Envio e remetente:** mostra o serviço e o remetente atual; configurar `nao-responda` + um domínio fictício (ex.: `escritorio-exemplo.com.br`) mostra os registros DNS com "Copiar" e o "?" com o passo a passo; "Verificar agora" (simulado) passa a "verificado" e o próximo e-mail no Mailpit sai com o endereço do domínio; `gmail.com` é recusado; "Remover" volta ao remetente da plataforma.
 - [ ] **Documento novo disponível:**
   - [ ] o vendedor envia um documento liberado a um comprador fictício; depois da aprovação (bloco 6), o comprador recebe o aviso no sino ("documento ... disponível para você"); quem enviou não recebe;
   - [ ] incluir outra pessoa do lado vendedor em "Alterar quem vê" avisa só a pessoa incluída;
