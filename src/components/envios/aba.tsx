@@ -43,6 +43,13 @@ export function AbaDeEnviosExternos({
   const [escolhidas, setEscolhidas] = useState<Set<string>>(
     new Set(preSelecionadas.filter((id) => dados.opcoes.some((o) => o.versaoId === id))),
   );
+  // Chegou com versões marcadas (data room ou materiais): mostra só elas, para não
+  // confundir; "Mostrar outras versões" abre a lista completa.
+  // (a lista fica fixa nas que vieram marcadas: desmarcar uma não a esconde)
+  const [soMarcadas, setSoMarcadas] = useState(escolhidas.size > 0);
+  const opcoesVisiveis = soMarcadas
+    ? dados.opcoes.filter((o) => preSelecionadas.includes(o.versaoId))
+    : dados.opcoes;
   const [pedidos, setPedidos] = useState<Set<string>>(new Set());
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
@@ -130,7 +137,7 @@ export function AbaDeEnviosExternos({
               <p className="text-muted text-sm">{t("semOpcoes")}</p>
             ) : (
               <ul className="border-border max-h-64 divide-y overflow-auto rounded-md border">
-                {dados.opcoes.map((o) => (
+                {opcoesVisiveis.map((o) => (
                   <li key={o.versaoId}>
                     <label className="flex cursor-pointer items-start gap-3 px-3 py-2 text-sm">
                       <input
@@ -148,6 +155,15 @@ export function AbaDeEnviosExternos({
                   </li>
                 ))}
               </ul>
+            )}
+            {soMarcadas && dados.opcoes.length > opcoesVisiveis.length && (
+              <button
+                type="button"
+                onClick={() => setSoMarcadas(false)}
+                className="text-primary mt-2 text-sm font-medium"
+              >
+                {t("mostrarOutras", { n: dados.opcoes.length - opcoesVisiveis.length })}
+              </button>
             )}
           </fieldset>
           {dados.pedidos.length > 0 && (

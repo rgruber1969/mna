@@ -11,6 +11,7 @@
     "itens": "O que enviar",
     "itensAjuda": "Só aparecem as versões disponíveis que você pode baixar e enviar para fora. E-book e OnePager só depois de liberados.",
     "semOpcoes": "Nenhuma versão disponível para enviar.",
+    "mostrarOutras": "Mostrar outras versões ({n})",
     "material": "E-book/OnePager",
     "nome": "Nome do destinatário",
     "emailDoDestinatario": "E-mail do destinatário",
