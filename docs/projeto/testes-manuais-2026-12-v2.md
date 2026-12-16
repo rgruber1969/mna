@@ -22,6 +22,7 @@ Versão limpa de 2026-12-11: só o que falta testar. Os itens já aprovados (inc
 
 ## 4. Mensagens e e-mails
 
+Bloco concluído em 2026-12-16 (itens em `testes-manuais-2026-12-v1.md`).
 
 ## 5. IA
 
