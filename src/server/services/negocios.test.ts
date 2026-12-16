@@ -1725,7 +1725,8 @@ describe("busca por assunto (ADR-0031)", () => {
   it("acha pelo sentido sem a palavra exata, mostra o trecho e só devolve versões visíveis", async () => {
     const versoes = await dono.query<{ id: string }>(
       `select v.id from documento_versao v join documento d on d.id = v.documento_id
-       where d.titulo = 'Memorando dos advogados'`,
+       where d.titulo = 'Memorando dos advogados' and d.tenant_id = $1`,
+      [tenantId],
     );
     expect(versoes.rows).toHaveLength(1);
     expect(await indexarVetoresDaVersao(tenantId, versoes.rows[0].id)).toBe("gravados");
