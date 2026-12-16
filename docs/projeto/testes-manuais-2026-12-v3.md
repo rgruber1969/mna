@@ -1,0 +1,106 @@
+# Roteiro de testes manuais (dezembro de 2026, versão 5 de 16/12)
+
+Antes de começar:
+
+- Serviços: `docker compose up -d` (com o Docker Desktop aberto). Aplicação: `pnpm.cmd dev` numa aba própria do terminal.
+- Lado vendedor: seu usuário em `bt.localhost:3000`. Lado comprador e usuário comum: usuários fictícios (ex.: `comprador-a@teste.com.br`, `vendedor@teste.com.br`) numa janela InPrivate, com "Modo desenvolvimento: entrar só com e-mail" (troque o e-mail que vem preenchido).
+- E-mails chegam no Mailpit (`http://localhost:8025`).
+- Nos escritórios que já existem (BT e "exemplo"), marque à mão em **Usuários e acesso → Perfis** as ações novas dos perfis (ex.: "Documentos × enviar para fora" e "Empresas e pessoas × atender titular (LGPD)").
+- Marque ☑ o que passou; anote o que falhou, com print.
+
+Versão limpa de 2026-12-16: só o que falta testar, com os blocos renumerados. Os itens aprovados ficam em `testes-manuais-2026-12-v1.md` (inclusive o bloco 4 da versão anterior, Mensagens e e-mails, concluído em 16/12).
+
+## 1. Login e segurança da conta
+
+- [ ] **Google e Microsoft** (no ambiente publicado com HTTPS, a v0, decidido em 2026-12-11: o Google recusa `http://...localhost`; o endereço de retorno é `https://drw.mna.rgruber.com.br/api/auth/callback/<provedor>`, um por escritório): entrar com as credenciais reais. Antes, uma vez só (gratuito; passo a passo completo em `autenticacao-e-sessao.md`, "Passo a passo: criar os aplicativos"):
+  - [ ] **Google** (console.cloud.google.com): projeto; tela de consentimento tipo **Externo**, escopos básicos, publicada ("Em produção"); credencial "ID do cliente OAuth" tipo **Aplicativo da Web** com o endereço de retorno `https://drw.mna.rgruber.com.br/api/auth/callback/google` (e o de cada escritório); copiar para `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET`;
+  - [ ] **Microsoft** (entra.microsoft.com): "Registros de aplicativo → Novo registro", contas de qualquer diretório e pessoais, plataforma **Web** com `https://drw.mna.rgruber.com.br/api/auth/callback/microsoft`; copiar o ID do aplicativo para `MICROSOFT_CLIENT_ID`, criar um segredo e copiar o **Valor** para `MICROSOFT_CLIENT_SECRET` (anotar o vencimento); `MICROSOFT_TENANT_ID` vazio;
+  - [ ] "Confirme que é você" com quem entra só com Google ou Microsoft, sem senha nem 2FA: recebe a orientação de cadastrar passkey ou autenticador;
+  - [ ] pôr as variáveis no `.env.producao` da máquina e publicar de novo (`deploy/atualizar.sh`, só quando o responsável pedir).
+
+## 2. IA
+
+- [ ] **OnePager teaser → "Gerar com IA":** pede confirmação, traz a proposta com os nomes reais e nunca oferece o e-book completo.
+
+- [ ] **Console → Inteligência artificial:** o link novo "Saldo de créditos no painel do provedor" abre o saldo (`platform.claude.com/spending/billing`) depois de entrar na conta da Anthropic (os de uso e de chaves já foram aprovados).
+
+## 3. Lado comprador (sigilo)
+
+Dois compradores fictícios de compradoras diferentes (A e B) no mesmo negócio (ex.: o comprador-a, da TATICCA, e um segundo comprador de outra compradora):
+
+- [ ] A não vê pedidos, documentos, ofertas, mensagens nem tarefas de B.
+- [ ] O comprador não vê valor estimado, previsão de fechamento, percentual nem objeto; nas etapas, só os nomes.
+- [ ] No histórico, em "enviado por" e no e-book, o comprador vê "Lado vendedor"; nas menções do canal, só os coordenadores do vendedor.
+- [ ] E-book: ao liberar, o vendedor escolhe as compradoras ("Todas" como atalho); compradora não liberada não vê a versão.
+- [ ] Documento "Todos os participantes" enviado por A: só a equipe de A e o vendedor veem.
+- [ ] "Quem vê" e assinaturas não mostram pessoas de outra compradora.
+- [ ] **Liberação ao lado comprador (alçada dupla e simples):**
+  - [ ] em **Usuários e acesso → (usuário) → Liberação ao lado comprador** há duas opções, **alçada dupla** e **alçada simples**, além de retirar a alçada; o "?" explica as regras; marcar pede "Confirme que é você"; quem era aprovador antes ficou com alçada dupla;
+  - [ ] o vendedor envia um documento liberado a A: o vendedor vê "Aguardando aprovação para o lado comprador"; A não vê; o aprovador recebe o aviso no sino;
+  - [ ] quem pediu não tem os botões; o aprovador aprova: A passa a ver e recebe o aviso; quem pediu recebe "aprovada";
+  - [ ] incluir B em "Alterar quem vê" abre novo pedido (B só vê depois de aprovado); tirar A tira o acesso na hora;
+  - [ ] **Recusar** (botão ao lado de "Aguardando aprovação para o lado comprador", na coluna da versão do data room): só aparece para quem tem alçada; o comprador continua sem ver; a lista "quem vê" não muda; quem pediu recebe "recusada"; o "?" ao lado do botão explica essas regras;
+  - [ ] imagem ou PDF escaneado: "Aprovar" espera a leitura (OCR) terminar;
+  - [ ] **alçada dupla** (o antigo "aprovador"): aprova pedidos de outras pessoas, nunca o próprio (o próprio pedido não mostra os botões);
+    - [ ] **teste completo com duas pessoas com alçada dupla** (adiado em 2026-12-16 para antes da versão cliente; na v0 o responsável usa alçada simples): quem inclui o documento com o comprador em "Quem vê" vê "Aguardando aprovação para o lado comprador", não tem os botões no próprio pedido e o comprador não vê; a outra pessoa recebe o aviso no sino e aprova; só então o comprador vê e é avisado, e quem pediu recebe "aprovada". Repetir com "Recusar" e com o e-book e o OnePager;
+  - [ ] **alçada simples:** marcar "alçada simples" em quem envia; o documento que ele libera a A aparece para A na hora, sem pedido pendente; na auditoria, pedido e aprovação pela mesma pessoa; se o arquivo ainda está no OCR, o pedido fica pendente e a própria pessoa clica em "Aprovar" depois;
+  - [ ] o "?" ao lado de "Quem vê" (envio e "Alterar quem vê") e ao lado de "Aguardando aprovação" mostra as mesmas regras;
+  - [ ] na auditoria e no histórico do negócio (só o lado vendedor vê): pedido, aprovação, recusa; na auditoria, a marcação de aprovador.
+- [ ] **E-book e OnePager com alçada** (mesmas regras dos documentos): sem alçada simples, "Liberar ao comprador" abre o pedido; a versão mostra "Aguardando aprovação para o lado comprador (compradoras), pedida por ..." com o "?"; quem tem alçada recebe o aviso no sino e vê Aprovar e Recusar (com o "?" da recusa); a compradora só vê depois de aprovado; recusado, aparece "Liberação recusada" e quem pediu recebe o aviso; com alçada dupla, o próprio pedido precisa de outro aprovador; com alçada simples, libera na hora; tudo na auditoria e no histórico do negócio.
+- [ ] **Pedido de compradora sem NDA:** no item do pedido, o "?" ao lado de "Documentos no data room" (e ao lado de "Aguardando aprovação do Coordenador") explica as regras: só categorias "Pode ir sem NDA", a compradora só vê depois que o Coordenador (ou administrador) clica em "Aprovar envio", e vale também a alçada da liberação.
+
+## 4. Data room e anonimização
+
+- [ ] **OCR:** um PDF escaneado, uma imagem ou um Word só com imagem é encontrado pela busca por uma palavra dele.
+- [ ] **OCR em arquivo com texto e imagem:** um Word, PowerPoint ou PDF com texto e uma tabela colada como imagem é encontrado pela busca por uma palavra que só está na imagem (em alguns minutos); o texto lido se soma ao do arquivo e entra também no aviso de clientes: se a imagem cita um cliente de negócio anonimizado, quem enviou recebe o aviso. Word enviado antes de 07/12: rodar `pnpm documentos:indexar` e buscar de novo.
+  - [ ] **PDF com texto:** o OCR só roda se alguma imagem ocupar pelo menos 5% de uma página; um PDF só de texto (sem imagem grande) fica disponível e pode ser liberado sem esperar o OCR;
+  - [ ] imagens TIFF e GIF dentro do Word e do PowerPoint também são lidas (EMF/WMF, desenhos vetoriais, não: estão na Versão futura).
+- [ ] **Anonimização em imagens (08/12, opção C):** num negócio com anonimização de clientes, enviar uma foto (PNG/JPEG) ou um PDF escaneado com o nome de um cliente, e um PDF com texto e uma tabela colada como imagem com nome de cliente (o caso real do "ATLAN"):
+  - [ ] a versão fica retida ("Revisar anonimização"); ninguém mais vê; a janela de revisão mostra "Lendo as imagens (OCR)…" e os botões ficam travados até terminar;
+  - [ ] terminada a leitura (alguns minutos), chega o aviso no sino "As imagens de um documento que você enviou foram lidas…";
+  - [ ] a revisão mostra "Nas imagens: N tarjas propostas", os clientes achados (texto + imagens) e os parecidos para marcar; o "?" explica as regras;
+  - [ ] **"Ver prévia"** baixa o arquivo com tarja branca e o código (ex.: C00001) no lugar do nome; o resto da imagem continua legível;
+  - [ ] **"Trocar pelos códigos"** libera a versão com o selo "Anonimizado"; "Baixar original" continua só para quem pode; a busca por conteúdo não acha o nome do cliente (acha outras palavras da imagem) depois de alguns minutos;
+  - [ ] imagem **sem** nome de cliente também fica retida; a revisão diz "Nenhum nome de cliente encontrado nas imagens" e só oferece "Liberar como está";
+  - [ ] "Manter o original" libera sem trocar e sem aviso novo;
+  - [ ] na auditoria: envio com anonimização, prévia baixada e documento anonimizado (com o número de tarjas, sem nomes);
+  - [ ] em negócio **sem** anonimização, a imagem fica disponível direto, como antes.
+- [ ] **Busca por assunto com o modelo novo (e5-base, 08/12):** depois de `pnpm documentos:indexar` (recalcula os vetores; a tarefa periódica também faz, aos poucos), a busca "Por assunto" com uma pergunta sem as palavras exatas (ex.: "cláusula de não concorrência", "como será o pagamento") traz o documento certo; uma pergunta sem relação (ex.: "receita de bolo") não traz nada.
+- [ ] **Sigla de 2 letras:** em **Anonimização**, adicionar um cliente "KS" (ou com nome fantasia "KS"); num documento com "KS Fomento" e "ks" minúsculo, só o "KS" em maiúsculas vira o código.
+- [ ] **Erro ao adicionar** (ex.: razão social com 1 letra): a mensagem aparece logo acima da linha de inclusão.
+- [ ] **Envio para fora** (Negócio → Documentos → caixas das versões → "Enviar para fora"; ou Envios externos → "Novo envio"):
+  - [ ] o pedido aguarda a aprovação de um coordenador do vendedor (aviso no sino e e-mail no Mailpit, sem o nome do documento nem o destinatário);
+  - [ ] aprovado, o destinatário recebe o link; a página `/e/...` pede o código de 6 dígitos enviado em outro e-mail;
+  - [ ] o download aparece na auditoria; revogado ou vencido, o link não abre;
+  - [ ] **pedido de documentos:** em "Novo envio", marcar um pedido em "Pedidos de documentos"; aprovado, a página do link mostra a planilha respondida (`...-respondido.xlsx`) com as respostas do momento em que o envio foi montado.
+
+## 5. Segurança (revisão manual)
+
+Com dois usuários fictícios com perfis diferentes:
+
+- [ ] **Isolamento:** trocar o endereço para `bt.localhost:3000` pede login de novo e não mostra dados do outro escritório.
+- [ ] **IDOR:** link de negócio, documento ou contrato que o outro usuário não vê dá "não encontrado".
+- [ ] **Permissões:** o perfil restrito não vê nem usa botões sem permissão (criar, editar, excluir, baixar).
+- [ ] **Data room:** arquivo recém-enviado não baixa antes de ficar "Disponível".
+- [ ] **Dados pessoais:** CPF, RG e salário mascarados para quem não vê dado sensível, também na API (`/api/docs`, chave do "exemplo").
+- [ ] **MCP:** sem token, `/api/mcp` recusa; com token, só lê.
+
+## 6. Testar em produção (v0, tenant `drw`)
+
+Em `https://drw.mna.rgruber.com.br`, com dados fictícios. Você faz nas
+telas; o Claude confere por trás (registro da máquina e execuções no Inngest)
+e gera o arquivo EICAR na hora.
+
+- [ ] envia um documento qualquer e vê se chega a "Disponível";
+- [ ] envia o arquivo de teste EICAR e vê se é bloqueado;
+- [ ] abre e salva um Word no editor;
+- [ ] usa "Melhorar a resposta com IA";
+- [ ] depois apaga esses dados.
+
+## 7. Testes no celular (por último)
+
+Depois da v0 no ar: o celular só alcança o sistema com endereço público (o
+`localhost` existe só no computador).
+
+- [ ] **Senha errada de outro endereço:** com a conta bloqueada por senha errada no computador, o celular **no 4G** (fora do Wi-Fi) entra normalmente: o bloqueio vale para a combinação conta + endereço de rede, para ninguém trancar a conta de outra pessoa de propósito.
+- [ ] **Tour guiado no celular:** cartão no rodapé e gaveta do menu aberta nos passos do menu.
