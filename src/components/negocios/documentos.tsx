@@ -1,6 +1,7 @@
 "use client";
 
 import { BotaoDeAssinatura } from "@/components/negocios/assinatura";
+import { pedirAba } from "@/components/ui/abas";
 import { BotaoDeIcone, EspacoDeIcone, LinkDeIcone } from "@/components/ui/icone-de-acao";
 import { Fragment, useMemo, useState, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -943,9 +944,11 @@ export function DataRoomDoNegocio({
         {podeEnviarFora && !dr.fechado && selecionados.size > 0 && (
           <button
             type="button"
-            onClick={() =>
-              router.push(`/negocios/${dealId}?aba=envios&incluir=${[...selecionados].join(",")}`)
-            }
+            onClick={() => {
+              router.push(`/negocios/${dealId}?aba=envios&incluir=${[...selecionados].join(",")}`);
+              // A URL pode já dizer "aba=envios" (troca de aba não navega): pede a troca direto.
+              pedirAba("envios");
+            }}
             className="border-primary text-primary rounded-md border px-3 py-1.5 text-sm font-medium"
           >
             {t("enviarParaFora", { n: selecionados.size })}

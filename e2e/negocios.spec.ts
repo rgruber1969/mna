@@ -121,7 +121,7 @@ test("cria o negócio, mostra as abas e inclui uma compradora", async ({ page })
   await expect(page.getByText(/edição gráfica/)).toBeVisible();
   // Data room: enviar um PDF (direto ao armazenamento) e vê-lo na lista.
   await page.getByRole("tab", { name: /^Documentos/ }).click();
-  await page.getByRole("button", { name: "Enviar documento" }).click();
+  await page.getByRole("button", { name: "Incluir documento" }).click();
   await page.getByLabel("Título").fill("Contrato social");
   await page.getByLabel("Arquivo").setInputFiles({
     name: "contrato.pdf",
@@ -132,7 +132,7 @@ test("cria o negócio, mostra as abas e inclui uma compradora", async ({ page })
   await expect(page.getByRole("button", { name: /Contrato social/ })).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText("Arquivo gravado com sucesso!")).toBeVisible();
   // Vários arquivos de uma vez: cada um vira um documento com o nome do arquivo.
-  await page.getByRole("button", { name: "Enviar documento" }).click();
+  await page.getByRole("button", { name: "Incluir documento" }).click();
   await page.getByLabel("Arquivo").setInputFiles([
     { name: "anexo-a.pdf", mimeType: "application/pdf", buffer: Buffer.from(pdfComTexto(["ANEXO A"])) },
     { name: "anexo-b.pdf", mimeType: "application/pdf", buffer: Buffer.from(pdfComTexto(["ANEXO B"])) },
@@ -217,7 +217,7 @@ test("cria o negócio, mostra as abas e inclui uma compradora", async ({ page })
   await painel.getByRole("tab", { name: "Documentos" }).click();
   await expect(painel.getByRole("button", { name: /Contrato social/ })).toBeVisible();
   // Enviar pelo painel: o aviso de sucesso continua visível depois de recarregar a lista.
-  await painel.getByRole("button", { name: "Enviar documento" }).click();
+  await painel.getByRole("button", { name: "Incluir documento" }).click();
   await painel.getByLabel("Título").fill("Ata pelo painel");
   await painel.getByLabel("Arquivo").setInputFiles({
     name: "ata.pdf",

@@ -623,6 +623,8 @@ async function Painel({
             {envios && (
               <PainelDeAba id="envios">
                 <AbaDeEnviosExternos
+                  // Nova seleção vinda de Documentos: recomeça o formulário com ela.
+                  key={(await incluir) ?? ""}
                   dealId={n.id}
                   dados={envios}
                   preSelecionadas={((await incluir) ?? "").split(",").filter(Boolean).slice(0, 50)}
