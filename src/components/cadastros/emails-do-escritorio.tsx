@@ -69,7 +69,14 @@ function ModelosDeEmail({
       </h2>
       <p className="text-muted mb-4 max-w-3xl text-sm">{t("explicacao")}</p>
       <div className="overflow-x-auto">
-        <table className="w-full text-sm">
+        {/* Larguras fixas: a tabela nunca passa da largura da tela (o texto quebra). */}
+        <table className="w-full table-fixed text-sm">
+          <colgroup>
+            <col className="w-[30%]" />
+            <col className="w-[22%]" />
+            <col className="w-[34%]" />
+            <col className="w-[14%]" />
+          </colgroup>
           <thead>
             <tr className="border-border text-muted border-b text-left">
               <th className="py-2 pr-3 font-medium">{t("colEmail")}</th>
@@ -103,7 +110,7 @@ function ModelosDeEmail({
                   </td>
                   <td className="text-text py-2 pr-3">{t(`tipos.${m.tipo}.quem`)}</td>
                   <td className="text-muted py-2 pr-3">{t(`tipos.${m.tipo}.quando`)}</td>
-                  <td className="text-text py-2 whitespace-nowrap">{t(`origem.${m.origem}`)}</td>
+                  <td className="text-text py-2">{t(`origem.${m.origem}`)}</td>
                 </tr>
                 {editando === m.tipo && (
                   <tr>
