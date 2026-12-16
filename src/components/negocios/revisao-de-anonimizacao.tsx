@@ -188,6 +188,7 @@ export function RevisaoDeAnonimizacao({
           {/\.pdf$/i.test(revisao.nomeArquivo) && !nadaAchado && (
             <p className="text-muted text-xs">{t("pdf")}</p>
           )}
+          {lendo && <p className="text-warning text-right text-xs">{t("imagens.botoesTravados")}</p>}
           <div className="flex flex-wrap justify-end gap-2 pt-2">
             <button type="button" onClick={fechar} className="text-muted px-3 py-1.5 text-sm">
               {t("depois")}

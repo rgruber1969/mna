@@ -75,6 +75,7 @@
       "liberarComoEsta": "Liberar como está",
       "imagens": {
         "lendo": "Lendo as imagens (OCR)… pode levar alguns minutos. Você recebe um aviso quando terminar; feche esta janela e volte depois.",
+        "botoesTravados": "Os botões ficam liberados quando a leitura das imagens terminar: assim nenhum nome de cliente numa imagem sai sem tarja.",
         "tarjas": "Nas imagens: {n, plural, one {# tarja proposta} other {# tarjas propostas}} sobre nomes de clientes.",
         "semNomes": "Nenhum nome de cliente encontrado nas imagens.",
         "parcial": "(lidas {lidas} de {total} páginas; as demais não foram lidas)",

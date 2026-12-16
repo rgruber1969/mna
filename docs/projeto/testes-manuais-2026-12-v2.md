@@ -22,8 +22,6 @@ Versão limpa de 2026-12-11: só o que falta testar. Os itens já aprovados (inc
 
 ## 4. Mensagens e e-mails
 
-- [ ] **Documento novo disponível:**
-  - [ ] sem abrir o sino, em até uns 25 minutos chega um e-mail só, com a quantidade de documentos novos no negócio e sem o nome deles; com o sino aberto antes disso, o e-mail não vai.
 
 ## 5. IA
 

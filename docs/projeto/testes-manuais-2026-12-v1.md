@@ -74,11 +74,11 @@ Saíram desta versão, já aprovados: telas e textos, prévia de e-mail, a maior
 - [x] (testado em 2026-12-16) **E-mails do escritório (ADR-0032)**, administrador fictício em **Configurações → E-mails**:
   - [x] (testado em 2026-12-16) **Modelos → Personalizar:** escrever introdução e assinatura no Convite; "Ver prévia" mostra os dois antes de salvar; salvo, aparece o selo "Personalizado" e o convite real (Mailpit) sai com eles; "Voltar ao padrão" apaga;
   - [x] (testado em 2026-12-16) **Envio e remetente:** mostra o serviço e o remetente atual; configurar `nao-responda` + um domínio fictício (ex.: `escritorio-exemplo.com.br`) mostra os registros DNS com "Copiar" e o "?" com o passo a passo; "Verificar agora" (simulado) passa a "verificado" e o próximo e-mail no Mailpit sai com o endereço do domínio; `gmail.com` é recusado; "Remover" volta ao remetente da plataforma.
-- [ ] **Documento novo disponível:**
+- [x] (testado em 2026-12-16) **Documento novo disponível:**
   - [x] (testado em 2026-12-16) o vendedor envia um documento liberado a um comprador fictício; depois da aprovação (bloco 6), o comprador recebe o aviso no sino ("documento ... disponível para você"); quem enviou não recebe;
   - [x] (testado em 2026-12-16) incluir outra pessoa do lado vendedor em "Alterar quem vê" avisa só a pessoa incluída (cada pessoa recebe um aviso só por versão: tirar e devolver o acesso não avisa de novo);
   - [x] (testado em 2026-12-16) **decisão da anonimização:** quando quem enviou aprova a anonimização, só as pessoas do lado de quem enviou recebem o aviso (o lado oposto recebe depois, pela liberação ao lado comprador); a janela da revisão explica isso num texto logo abaixo da pergunta (não num "?");
-  - [ ] sem abrir o sino, em até uns 25 minutos chega um e-mail só, com a quantidade de documentos novos no negócio e sem o nome deles; com o sino aberto antes disso, o e-mail não vai.
+  - [x] (testado em 2026-12-16) sem abrir o sino, em até uns 25 minutos chega um e-mail só, com a quantidade de documentos novos no negócio e sem o nome deles; com o sino aberto antes disso, o e-mail não vai.
 
 ## 5. IA
 
