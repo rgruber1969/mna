@@ -77,7 +77,7 @@ Saíram desta versão, já aprovados: telas e textos, prévia de e-mail, a maior
 - [ ] **Documento novo disponível:**
   - [x] (testado em 2026-12-16) o vendedor envia um documento liberado a um comprador fictício; depois da aprovação (bloco 6), o comprador recebe o aviso no sino ("documento ... disponível para você"); quem enviou não recebe;
   - [x] (testado em 2026-12-16) incluir outra pessoa do lado vendedor em "Alterar quem vê" avisa só a pessoa incluída (cada pessoa recebe um aviso só por versão: tirar e devolver o acesso não avisa de novo);
-  - [ ] **decisão da anonimização:** quando quem enviou aprova a anonimização, só as pessoas do lado de quem enviou recebem o aviso (o lado oposto recebe depois, pela liberação ao lado comprador); o "?" da revisão da anonimização explica isso;
+  - [x] (testado em 2026-12-16) **decisão da anonimização:** quando quem enviou aprova a anonimização, só as pessoas do lado de quem enviou recebem o aviso (o lado oposto recebe depois, pela liberação ao lado comprador); a janela da revisão explica isso num texto logo abaixo da pergunta (não num "?");
   - [ ] sem abrir o sino, em até uns 25 minutos chega um e-mail só, com a quantidade de documentos novos no negócio e sem o nome deles; com o sino aberto antes disso, o e-mail não vai.
 
 ## 5. IA
