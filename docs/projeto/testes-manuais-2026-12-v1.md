@@ -76,7 +76,7 @@ Saíram desta versão, já aprovados: telas e textos, prévia de e-mail, a maior
   - [x] (testado em 2026-12-16) **Envio e remetente:** mostra o serviço e o remetente atual; configurar `nao-responda` + um domínio fictício (ex.: `escritorio-exemplo.com.br`) mostra os registros DNS com "Copiar" e o "?" com o passo a passo; "Verificar agora" (simulado) passa a "verificado" e o próximo e-mail no Mailpit sai com o endereço do domínio; `gmail.com` é recusado; "Remover" volta ao remetente da plataforma.
 - [ ] **Documento novo disponível:**
   - [x] (testado em 2026-12-16) o vendedor envia um documento liberado a um comprador fictício; depois da aprovação (bloco 6), o comprador recebe o aviso no sino ("documento ... disponível para você"); quem enviou não recebe;
-  - [ ] incluir outra pessoa do lado vendedor em "Alterar quem vê" avisa só a pessoa incluída;
+  - [x] (testado em 2026-12-16) incluir outra pessoa do lado vendedor em "Alterar quem vê" avisa só a pessoa incluída (cada pessoa recebe um aviso só por versão: tirar e devolver o acesso não avisa de novo);
   - [ ] **decisão da anonimização:** quando quem enviou aprova a anonimização, só as pessoas do lado de quem enviou recebem o aviso (o lado oposto recebe depois, pela liberação ao lado comprador); o "?" da revisão da anonimização explica isso;
   - [ ] sem abrir o sino, em até uns 25 minutos chega um e-mail só, com a quantidade de documentos novos no negócio e sem o nome deles; com o sino aberto antes disso, o e-mail não vai.
 
