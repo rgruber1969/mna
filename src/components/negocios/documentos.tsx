@@ -725,12 +725,14 @@ export function DataRoomDoNegocio({
   const tl = useTranslations("comum.lista");
   const parametros = useSearchParams();
   const [filtro, setFiltro] = useState(etapaFiltro);
+  // Padrão (pedido de 2026-12-16): última versão, da mais recente para a mais antiga.
+  // Datas começam da mais recente; textos, de A a Z.
+  const ascDoCampo = (campo: CampoDeOrdem) => campo !== "ultimaVersao";
   const [ordem, setOrdem] = useState<{ campo: CampoDeOrdem; asc: boolean }>(() => {
-    const campo = noEndereco ? parametros.get("docOrdem") : null;
-    return {
-      campo: CAMPOS_DE_ORDEM.includes(campo as CampoDeOrdem) ? (campo as CampoDeOrdem) : "documento",
-      asc: !noEndereco || parametros.get("docDirecao") !== "desc",
-    };
+    const p = noEndereco ? parametros.get("docOrdem") : null;
+    const campo = CAMPOS_DE_ORDEM.includes(p as CampoDeOrdem) ? (p as CampoDeOrdem) : "ultimaVersao";
+    const direcao = noEndereco ? parametros.get("docDirecao") : null;
+    return { campo, asc: direcao === "asc" ? true : direcao === "desc" ? false : ascDoCampo(campo) };
   });
   /** Filtro e ordem no endereço, sem recarregar a página (voltar mantém a lista como estava). */
   const gravarNoEndereco = (mudancas: Record<string, string | null>) => {
@@ -747,11 +749,12 @@ export function DataRoomDoNegocio({
     gravarNoEndereco({ etapa: f || null });
   };
   const ordenar = (campo: CampoDeOrdem) => {
-    const asc = ordem.campo === campo ? !ordem.asc : true;
+    const asc = ordem.campo === campo ? !ordem.asc : ascDoCampo(campo);
     setOrdem({ campo, asc });
+    const padrao = campo === "ultimaVersao" && !asc;
     gravarNoEndereco({
-      docOrdem: campo === "documento" ? null : campo,
-      docDirecao: asc ? null : "desc",
+      docOrdem: padrao ? null : campo,
+      docDirecao: padrao ? null : asc ? "asc" : "desc",
     });
   };
   const [aberto, setAberto] = useState<string | null>(null);
