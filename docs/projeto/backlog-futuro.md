@@ -60,17 +60,6 @@ Esforço estimado na escala do `escopo-v1.md`: **P** (pequeno), **M**
       fixa do usuário `mna-v0-sistema` (permissão mínima). Na versão
       cliente, trocar por credenciais temporárias (IAM Roles Anywhere, com
       certificado) ou, no mínimo, rotacionar a chave a cada 90 dias.
-- [ ] [Testes, ADR-0013] Testar a **liberação ao lado comprador com
-      alçada dupla** antes de liberar para clientes (adiado em 2026-12-16:
-      nos testes da v0 o responsável usou alçada simples). Com duas pessoas
-      do lado vendedor com alçada: quem inclui o documento com o comprador
-      em "Quem vê" vê "Aguardando aprovação para o lado comprador", não tem
-      os botões no próprio pedido e o comprador não vê; a outra pessoa
-      recebe o aviso no sino e aprova; só então o comprador vê e é avisado,
-      e quem pediu recebe "aprovada". Repetir com "Recusar" e com o e-book
-      e o OnePager. Passo a passo completo no bloco 6 do roteiro de testes
-      (`testes-manuais-2026-12-v2.md`, "Liberação ao lado comprador").
-
 ### Esforço P
 
 - [ ] [IA] **Console desliga toda a IA de um escritório** (pedido em
