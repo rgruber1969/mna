@@ -260,14 +260,17 @@ function EscolhaDeAcesso({
         <Ajuda texto={tl("ajuda")} />
       </legend>
       <p className="text-muted mb-1 text-xs">{t("quemVeAjuda")}</p>
-      <label className="text-text mb-2 flex items-center gap-2 text-sm font-medium">
-        <input
-          type="checkbox"
-          checked={escolha.todos}
-          onChange={(e) => mudar({ ...escolha, todos: e.target.checked })}
-        />
-        {t("todosParticipantes")}
-      </label>
+      <div className="mb-2 flex items-center gap-2">
+        <label className="text-text flex items-center gap-2 text-sm font-medium">
+          <input
+            type="checkbox"
+            checked={escolha.todos}
+            onChange={(e) => mudar({ ...escolha, todos: e.target.checked })}
+          />
+          {t("todosParticipantes")}
+        </label>
+        <Ajuda texto={t("todosParticipantesAjuda")} />
+      </div>
       <div className={escolha.todos ? "pointer-events-none opacity-50" : ""}>
         <div className="mb-2 flex flex-wrap gap-2">
           {atalho(t("meuLado"), dr.meuLado)}
@@ -954,6 +957,7 @@ export function DataRoomDoNegocio({
             {t("enviarParaFora", { n: selecionados.size })}
           </button>
         )}
+        {podeEnviarFora && !dr.fechado && selecionados.size > 0 && <Ajuda texto={t("enviarParaForaAjuda")} />}
         {!dr.fechado && dr.destinos.length > 0 && !envio && (
           <button
             type="button"
