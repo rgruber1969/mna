@@ -1118,7 +1118,8 @@ export function DataRoomDoNegocio({
                           <button
                             type="button"
                             onClick={() => setRevisar([ultima.id])}
-                            className="text-primary block font-medium"
+                            // Botão com borda: em texto solto, parecia só um aviso (teste de 2026-12-16).
+                            className="border-primary text-primary mt-1 block rounded-md border px-2 py-0.5 font-medium"
                           >
                             {t("anonimizacao.revisar")}
                           </button>
