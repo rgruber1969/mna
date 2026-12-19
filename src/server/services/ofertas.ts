@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
-import { lerNumero } from "@/config/ofertas";
+import { lerNumero, usuarioCabeNaOferta } from "@/config/ofertas";
 import type { ErroDeServico } from "@/i18n/servidor";
 import {
   chaveDoArquivo,
@@ -334,7 +334,8 @@ export type OpcoesDaOferta = {
   compradoras: { id: string; nome: string }[];
   vendedoras: { id: string; nome: string }[];
   perfis: { id: string; nome: string }[];
-  usuarios: { id: string; nome: string }[];
+  /** grupos: "vendedor" ou `c:<compradora>`; a oferta só pode ir a esses dois lados. */
+  usuarios: { id: string; nome: string; grupos: string[] }[];
   meuLado: string[];
 };
 
@@ -359,7 +360,7 @@ export async function opcoesDaOferta(acesso: Acesso | null, dealId: string): Pro
     compradoras: compradoras.filter((c) => ctx.compradoraPermitida(c.id)),
     vendedoras: ctx.podeVerVendedora ? vendedoras.map((v) => ({ id: v.empresaId, nome: v.nome })) : [],
     perfis: dr?.opcoesDeAcesso.perfis ?? [],
-    usuarios: (dr?.opcoesDeAcesso.usuarios ?? []).map((u) => ({ id: u.id, nome: u.nome })),
+    usuarios: (dr?.opcoesDeAcesso.usuarios ?? []).map((u) => ({ id: u.id, nome: u.nome, grupos: u.grupos })),
     meuLado: dr?.meuLado ?? [],
   };
 }
@@ -541,7 +542,9 @@ async function validar(
     rodada = anterior.rodada + 1;
   }
   const perfis = new Set(opcoes.perfis.map((p) => p.id));
-  const usuarios = new Set(opcoes.usuarios.map((u) => u.id));
+  const usuarios = new Set(
+    opcoes.usuarios.filter((u) => usuarioCabeNaOferta(u, d.compradoraId)).map((u) => u.id),
+  );
   return {
     d: {
       ...d,

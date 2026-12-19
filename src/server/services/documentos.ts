@@ -491,7 +491,8 @@ export type DataRoom = {
   etapas: { id: string; nome: string; paiId: string | null }[];
   opcoesDeAcesso: {
     perfis: { id: string; nome: string }[];
-    usuarios: { id: string; nome: string; lado: string | null }[];
+    /** grupos: "vendedor" ou `c:<compradora>` (a compradora e quem trabalha para ela). */
+    usuarios: { id: string; nome: string; lado: string | null; grupos: string[] }[];
   };
   /** Usuários do mesmo lado de quem envia (pré-seleção da lista de acesso). */
   meuLado: string[];
@@ -704,7 +705,12 @@ async function dataRoomDoNegocioSemCache(acesso: Acesso | null, dealId: string):
         .filter((p) => pessoaVisivel(p.usuarioId!))
         .map((p) => [
           p.usuarioId!,
-          { id: p.usuarioId!, nome: p.nome, lado: ladoDaParticipacao(empresas, p) },
+          {
+            id: p.usuarioId!,
+            nome: p.nome,
+            lado: ladoDaParticipacao(empresas, p),
+            grupos: [...(ctx.gruposDe.get(p.usuarioId!) ?? [])],
+          },
         ]),
     ).values(),
   ].sort((x, y) => x.nome.localeCompare(y.nome));

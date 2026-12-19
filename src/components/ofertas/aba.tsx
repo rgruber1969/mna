@@ -47,6 +47,7 @@ import {
   type TermosNoFormulario,
 } from "./termos";
 import type { OfertaNaTela, OfertasDoNegocio, OpcoesDaOferta } from "@/server/services/ofertas";
+import { usuarioCabeNaOferta } from "@/config/ofertas";
 import { ItemDoBacklog } from "@/components/ui/item-do-backlog";
 import { Janela } from "@/components/ui/janela";
 import type { PreviaDaOfertaImportada } from "@/server/services/ofertas-importacao";
@@ -455,7 +456,9 @@ function FormOferta({
               />
               <Marcas
                 titulo={t("usuarios")}
-                opcoes={opcoes.usuarios}
+                opcoes={opcoes.usuarios.filter(
+                  (u) => !v.compradoraId || usuarioCabeNaOferta(u, v.compradoraId),
+                )}
                 escolhidas={v.usuarios}
                 mudar={(x) => mudar("usuarios", x)}
               />

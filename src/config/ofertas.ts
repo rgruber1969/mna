@@ -86,3 +86,8 @@ export function lerNumero(v: string): string | null {
   if (/^\d{1,3}(\.\d{3})+$/.test(s)) return s.replace(/\./g, "");
   return s;
 }
+
+/** Pessoas que podem ver a oferta de uma compradora: o lado vendedor e a equipe dela (teste de 2026-12-19). */
+export function usuarioCabeNaOferta(u: { grupos: string[] }, compradoraId: string): boolean {
+  return u.grupos.some((g) => g === "vendedor" || g === `c:${compradoraId}`);
+}
