@@ -15,7 +15,7 @@ import {
   importarOfertaAcao,
   previaDeOfertaAcao,
 } from "@/app/acoes/ofertas";
-import { lerNumero, ratear, totalNominal, valorPresente } from "@/config/ofertas";
+import { detalheDoValorPresente, lerNumero, ratear, totalNominal, valorPresente } from "@/config/ofertas";
 import { Abas, PainelDeAba, useAbas } from "@/components/ui/abas";
 import { CampoDeValor } from "@/components/ui/campo-de-valor";
 import {
@@ -502,6 +502,83 @@ function AbrirAbaDaOferta({ campo }: { campo?: string }) {
   return null;
 }
 
+/** Janela "Ver cálculo": o valor presente linha a linha (teste de 2026-12-19). */
+function CalculoDoValorPresente({
+  oferta,
+  taxa,
+  previsao,
+  fechar,
+}: {
+  oferta: OfertaNaTela;
+  taxa: number;
+  previsao: string | null;
+  fechar: () => void;
+}) {
+  const t = useTranslations("ofertas");
+  const d = detalheDoValorPresente(oferta, taxa, previsao);
+  const anos = (x: number) => x.toLocaleString("pt-BR", { maximumFractionDigits: 2 });
+  const td = `${estiloTabela.td} text-right whitespace-nowrap`;
+  return (
+    <Janela
+      titulo={t("calculo.titulo", { compradora: oferta.compradora, n: oferta.rodada })}
+      rotuloFechar={t("calculo.fechar")}
+      fechar={fechar}
+      largura="max-w-2xl"
+    >
+      <p className="text-muted mb-3 text-sm">
+        {t(d.doClosing ? "calculo.baseClosing" : "calculo.baseOferta", {
+          data: br(d.dataBase),
+          taxa: taxa.toLocaleString("pt-BR"),
+        })}
+      </p>
+      {d.linhas.length === 0 ? (
+        <p className="text-text text-sm">{t("calculo.semEstrutura", { valor: moeda(d.valorPresente) })}</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className={estiloTabela.tabela}>
+            <thead className={estiloTabela.cabecalho}>
+              <tr>
+                <th className={estiloTabela.th}>{t("calculo.pagamento")}</th>
+                <th className={estiloTabela.th}>{t("calculo.vencimento")}</th>
+                <th className={`${estiloTabela.th} text-right`}>{t("calculo.valor")}</th>
+                <th className={`${estiloTabela.th} text-right`}>{t("calculo.anos")}</th>
+                <th className={`${estiloTabela.th} text-right`}>{t("valorPresente")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {d.linhas.map((l, i) => (
+                <tr key={i} className={estiloTabela.linha}>
+                  <td className={estiloTabela.td}>
+                    {l.tipo === "parcela"
+                      ? t("calculo.parcela", { n: l.numero ?? 0 })
+                      : t(`calculo.${l.tipo}`)}
+                  </td>
+                  <td className={`${estiloTabela.td} whitespace-nowrap`}>
+                    {l.tipo === "parcela"
+                      ? br(l.vencimento ?? null)
+                      : t(l.tipo === "vista" ? "calculo.noClosing" : "calculo.valorCheio")}
+                  </td>
+                  <td className={td}>{moeda(l.valor)}</td>
+                  <td className={td}>{anos(l.anos)}</td>
+                  <td className={td}>{moeda(l.valorPresente)}</td>
+                </tr>
+              ))}
+              <tr className="font-semibold">
+                <td className={estiloTabela.td}>{t("calculo.total")}</td>
+                <td className={estiloTabela.td} />
+                <td className={td}>{moeda(d.total)}</td>
+                <td className={td} />
+                <td className={td}>{moeda(d.valorPresente)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      )}
+      <p className="text-muted mt-3 text-xs">{t("calculo.formula")}</p>
+    </Janela>
+  );
+}
+
 function Detalhe({ rotuloTexto, valor }: { rotuloTexto: string; valor: string | null }) {
   if (!valor) return null;
   return (
@@ -615,6 +692,7 @@ export function AbaDeOfertas({
   const [ok, setOk] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [escolhendo, setEscolhendo] = useState<OfertaNaTela | null>(null);
+  const [calculo, setCalculo] = useState<OfertaNaTela | null>(null);
   const [taxa, setTaxa] = useState("12");
   const atualizar = () => router.refresh();
   // Tabela única (teste de 2026-12-19): a comparação (valor presente pela taxa e
@@ -642,7 +720,7 @@ export function AbaDeOfertas({
           <ItemDoBacklog tela="ofertas" />
           {comValorPresente && lista.length > 0 && (
             <label className="ml-2 flex items-center gap-2 text-sm">
-              <span className="text-muted">{t("taxa")}</span>
+              <span className="text-muted whitespace-nowrap">{t("taxa")}</span>
               <Ajuda texto={t("taxaAjuda")} />
               <input
                 inputMode="decimal"
@@ -796,6 +874,18 @@ export function AbaDeOfertas({
                     {comValorPresente && (
                       <td className={`${estiloTabela.td} text-right font-medium whitespace-nowrap`}>
                         {moeda(vpDe(o))}
+                        <span className="text-muted block text-xs font-normal">
+                          {t(dados.previsaoFechamento ? "vpBaseClosing" : "vpBaseOferta", {
+                            data: br(dados.previsaoFechamento ?? o.data),
+                          })}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setCalculo(o)}
+                          className="text-primary text-xs font-normal underline"
+                        >
+                          {t("verCalculo")}
+                        </button>
                       </td>
                     )}
                     <td className={`${estiloTabela.td} whitespace-nowrap`}>
@@ -935,6 +1025,14 @@ export function AbaDeOfertas({
             </tbody>
           </table>
         </div>
+      )}
+      {calculo && (
+        <CalculoDoValorPresente
+          oferta={calculo}
+          taxa={taxaNum}
+          previsao={dados.previsaoFechamento}
+          fechar={() => setCalculo(null)}
+        />
       )}
       {escolhendo && (
         <Janela

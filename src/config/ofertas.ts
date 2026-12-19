@@ -50,16 +50,67 @@ export function totalNominal(o: ValoresDaOferta): number {
  * estimado, sem desconto (não tem data certa).
  */
 export function valorPresente(o: ValoresDaOferta, taxaAnual: number, closing?: string | null): number {
-  const estrutura = n(o.parcelaVista) + o.parcelas.reduce((s, p) => s + n(p.valor), 0) + n(o.earnoutValor);
-  if (estrutura === 0) return totalNominal(o);
+  return detalheDoValorPresente(o, taxaAnual, closing).valorPresente;
+}
+
+export type LinhaDoValorPresente = {
+  tipo: "vista" | "parcela" | "earnout";
+  /** Número da parcela (só em "parcela"). */
+  numero?: number;
+  /** Vencimento (só em "parcela"). */
+  vencimento?: string;
+  valor: number;
+  /** Prazo em anos desde a data-base (dias corridos / 365). */
+  anos: number;
+  valorPresente: number;
+};
+
+/**
+ * O cálculo do valor presente, linha a linha (janela "Ver cálculo", teste de
+ * 2026-12-19). Sem estrutura de pagamento, não há linhas: vale o equity value
+ * (ou o enterprise value), sem desconto.
+ */
+export function detalheDoValorPresente(
+  o: ValoresDaOferta,
+  taxaAnual: number,
+  closing?: string | null,
+): {
+  dataBase: string;
+  doClosing: boolean;
+  linhas: LinhaDoValorPresente[];
+  total: number;
+  valorPresente: number;
+} {
   const dataBase = closing || o.data;
+  const doClosing = Boolean(closing);
+  const estrutura = n(o.parcelaVista) + o.parcelas.reduce((s, p) => s + n(p.valor), 0) + n(o.earnoutValor);
+  if (estrutura === 0) {
+    const total = totalNominal(o);
+    return { dataBase, doClosing, linhas: [], total, valorPresente: total };
+  }
   const base = Date.parse(dataBase);
   const fator = 1 + taxaAnual / 100;
-  const parcelas = o.parcelas.reduce((s, p) => {
-    const dias = Math.max(0, (Date.parse(vencimento(p, dataBase)) - base) / 86_400_000);
-    return s + n(p.valor) / Math.pow(fator, dias / 365);
-  }, 0);
-  return centavos(n(o.parcelaVista) + parcelas + n(o.earnoutValor));
+  const linhas: LinhaDoValorPresente[] = [];
+  if (n(o.parcelaVista))
+    linhas.push({ tipo: "vista", valor: n(o.parcelaVista), anos: 0, valorPresente: n(o.parcelaVista) });
+  let exato = n(o.parcelaVista) + n(o.earnoutValor);
+  o.parcelas.forEach((p, i) => {
+    const venc = vencimento(p, dataBase);
+    const anos = Math.max(0, (Date.parse(venc) - base) / 86_400_000) / 365;
+    const vp = n(p.valor) / Math.pow(fator, anos);
+    exato += vp;
+    linhas.push({
+      tipo: "parcela",
+      numero: i + 1,
+      vencimento: venc,
+      valor: n(p.valor),
+      anos,
+      valorPresente: centavos(vp),
+    });
+  });
+  if (n(o.earnoutValor))
+    linhas.push({ tipo: "earnout", valor: n(o.earnoutValor), anos: 0, valorPresente: n(o.earnoutValor) });
+  return { dataBase, doClosing, linhas, total: centavos(estrutura), valorPresente: centavos(exato) };
 }
 
 /** Divide um valor pelos percentuais; a última vendedora absorve o arredondamento. */
