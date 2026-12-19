@@ -38,10 +38,10 @@ test.beforeAll(async () => {
     [email],
   );
   // Usuário comum (administrador exigiria 2FA) com perfil que cadastra empresas e pessoas.
-  await p.query(`insert into vinculo_tenant (tenant_id, usuario_id, situacao) values ($1, $2, 'ativo')`, [
-    t.rows[0].id,
-    u.rows[0].id,
-  ]);
+  await p.query(
+    `insert into vinculo_tenant (tenant_id, usuario_id, situacao, tour) values ($1, $2, 'ativo', 'pulado')`,
+    [t.rows[0].id, u.rows[0].id],
+  );
   const perfil = await p.query<{ id: string }>(
     `insert into perfil (tenant_id, camada, nome, descricao, matriz)
      values ($1, 'tenant', 'Cadastro', '', '{"painel":["ver"],"empresas":["ver","criar","editar","excluir","baixar"]}'::jsonb)

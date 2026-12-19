@@ -28,10 +28,10 @@ test.beforeAll(async () => {
     `insert into usuario (nome, email, email_verificado) values ('Pessoa Dev', $1, true) returning id`,
     [email],
   );
-  await p.query(`insert into vinculo_tenant (tenant_id, usuario_id, situacao) values ($1, $2, 'ativo')`, [
-    t.rows[0].id,
-    u.rows[0].id,
-  ]);
+  await p.query(
+    `insert into vinculo_tenant (tenant_id, usuario_id, situacao, tour) values ($1, $2, 'ativo', 'pulado')`,
+    [t.rows[0].id, u.rows[0].id],
+  );
   await p.end();
 });
 
