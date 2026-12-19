@@ -399,6 +399,21 @@ const temTempo = (inicio: number) => Date.now() - inicio < TEMPO_MAXIMO_MS / 2;
 const melhorEntre = (a: Leitura, b: Leitura) => (b.pontos > a.pontos ? b : a);
 
 /**
+ * Leitura como texto esparso (palavras soltas, sem exigir blocos). Tabela colada como imagem
+ * tem linhas de grade que confundem a leitura em bloco único: ela lia só o cabeçalho e perdia as
+ * linhas (nomes de clientes sem tarja, teste de 2026-12-19). Mesma imagem: as caixas valem.
+ */
+async function lerEsparso(w: Trabalhador, png: Buffer): Promise<Leitura> {
+  const { PSM } = await import("tesseract.js");
+  await w.setParameters({ tessedit_pageseg_mode: PSM.SPARSE_TEXT });
+  try {
+    return await lerPng(w, png);
+  } finally {
+    await w.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_BLOCK });
+  }
+}
+
+/**
  * Com posições (tarja da anonimização): as caixas têm de ser da imagem original, então nada de
  * girar, recortar ou ampliar; só o contraste nivelado no mesmo tamanho, quando a leitura é fraca.
  */
@@ -443,7 +458,9 @@ async function melhorar(w: Trabalhador, principal: Leitura, inicio: number): Pro
   if (melhor.nota < NOTA_PARA_ACEITAR)
     for (const graus of GIROS) {
       const girada = await lerPng(w, await sharp(principal.png).rotate(graus).png().toBuffer());
-      if (girada.nota > melhor.nota) melhor = girada;
+      // Girar só vale se também ler mais palavras confiáveis: na tabela colada como imagem, a
+      // leitura girada (ruído) ganhava pela nota geral e apagava o texto certo (2026-12-19).
+      if (girada.nota > melhor.nota && girada.pontos >= melhor.pontos) melhor = girada;
       if (melhor.nota >= NOTA_PARA_ACEITAR) break;
     }
   const { width: largura = 0, height: altura = 0 } = await sharp(melhor.png).metadata();
@@ -509,7 +526,10 @@ export async function lerComOcr(
     const lerTudo = (async () => {
       const textos: string[] = [];
       for (const img of imagens) {
-        const principal = await lerPng(w, img.png);
+        // Imagem de dentro de PDF ou Office (tabela colada, página escaneada): também em texto esparso.
+        const emBloco = await lerPng(w, img.png);
+        const principal =
+          img.origem.tipo === "imagem" ? emBloco : melhorEntre(emBloco, await lerEsparso(w, img.png));
         const leitura = opcoes.posicoes
           ? await melhorarComMesmaGeometria(w, principal)
           : await melhorar(w, principal, inicio);

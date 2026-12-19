@@ -3,7 +3,7 @@ import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { ehImagem, lerComOcr, TAMANHO_MAXIMO_OCR } from "./ocr";
 import { digitoMrz, lerIdentidade } from "@/server/services/leitor-de-identidade";
-import { fotoDeDocumento, imagemComTexto, pdfEscaneado } from "./ocr.fixture";
+import { fotoDeDocumento, imagemComTexto, pdfComTabelaEmImagem, pdfEscaneado } from "./ocr.fixture";
 
 /** OCR local (ADR-0029): leitura real com o Tesseract em WASM; por isso o tempo maior. */
 const LENTO = 60_000;
@@ -169,6 +169,33 @@ describe("OCR local", () => {
       LENTO,
     );
   });
+
+  it(
+    "tabela colada como imagem num PDF: lê as linhas da grade, com posições (2026-12-19)",
+    async () => {
+      const pdf = await pdfComTabelaEmImagem(
+        ["Resumo de contratos.", "A tabela abaixo foi colada como imagem."],
+        [
+          ["Empresa", "Contrato", "Status"],
+          ["KS", "CT-2027-001", "Ativo"],
+          ["DELTA", "CT-2027-002", "Pendente"],
+          ["KS", "CT-2027-003", "Encerrado"],
+        ],
+      );
+      for (const posicoes of [false, true]) {
+        const r = await lerComOcr(pdf, "application/pdf", 30, { posicoes });
+        if ("erro" in r) throw new Error(r.erro);
+        expect(r.texto).toContain("DELTA");
+        expect(r.texto).toContain("Encerrado");
+        if (posicoes) {
+          const palavras = r.imagens!.flatMap((i) => i.linhas.flat()).map((p) => p.texto);
+          // Antes da correção, a leitura em bloco único trazia só o cabeçalho da tabela.
+          expect(palavras).toEqual(expect.arrayContaining(["DELTA", "Pendente", "Encerrado"]));
+        }
+      }
+    },
+    LENTO * 2,
+  );
 
   it("recusa o que não pode ser lido", async () => {
     expect(await lerComOcr(Uint8Array.from([1, 2, 3]), "image/png")).toEqual({ erro: "falhou" });

@@ -37,6 +37,35 @@ export async function pdfComTextoEImagem(rodape: string[], linhasDaImagem: strin
   return new Uint8Array(await doc.save());
 }
 
+/**
+ * Tabela colada como imagem (planilha copiada): cabeçalho escuro com letra branca, linhas
+ * alternadas e grade cinza, num PDF que também tem texto (caso real de 2026-12-19).
+ */
+export async function pdfComTabelaEmImagem(texto: string[], tabela: string[][]) {
+  const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const colunas = tabela[0].length;
+  const [lw, lh] = [260, 70];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${colunas * lw}" height="${tabela.length * lh}">${tabela
+    .map((linha, i) =>
+      linha
+        .map(
+          (celula, j) =>
+            `<rect x="${j * lw}" y="${i * lh}" width="${lw}" height="${lh}" fill="${i === 0 ? "#1f4e79" : i % 2 ? "#eaeff6" : "#ffffff"}" stroke="#999999" stroke-width="3"/><text x="${j * lw + lw / 2}" y="${i * lh + 46}" text-anchor="middle" font-size="28" font-family="Arial, sans-serif" font-weight="${i === 0 ? "bold" : "normal"}" fill="${i === 0 ? "white" : "#222222"}">${esc(celula)}</text>`,
+        )
+        .join(""),
+    )
+    .join("")}</svg>`;
+  const doc = await PDFDocument.create();
+  const fonte = await doc.embedFont(StandardFonts.Helvetica);
+  const img = await doc.embedPng(await sharp(Buffer.from(svg)).png().toBuffer());
+  const p = doc.addPage([612, 792]);
+  texto.forEach((l, i) => p.drawText(l, { x: 50, y: 740 - i * 16, size: 11, font: fonte }));
+  const largura = 512;
+  const altura = (img.height / img.width) * largura;
+  p.drawImage(img, { x: 50, y: 680 - altura, width: largura, height: altura });
+  return new Uint8Array(await doc.save());
+}
+
 /** Ruído determinístico (mesma imagem a cada teste). */
 function aleatorio(semente: number) {
   let s = semente;
