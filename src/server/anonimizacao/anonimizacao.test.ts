@@ -12,6 +12,8 @@ const TERMOS: Termo[] = [
   { termo: "AB", codigo: "C00009" },
 ];
 
+const TERMOS_KS = [{ termo: "KS", codigo: "C00172" }];
+
 describe("buscador de nomes", () => {
   it("acha sem diferenciar acentos, maiúsculas e espaços, e prefere o termo mais longo", () => {
     const b = criarBuscador(TERMOS);
@@ -37,6 +39,17 @@ describe("buscador de nomes", () => {
   it("troca siglas de 2 letras só em maiúsculas e como palavra inteira (2026-12-07)", () => {
     const b = criarBuscador(TERMOS);
     expect(b.substituir("Cliente AB, ab e Ab; ABC.").texto).toBe("Cliente C00009, ab e Ab; ABC.");
+  });
+
+  it("sigla curta em outra caixa vira sugestão; aprovada como variação, troca só aquela forma (2026-12-19)", () => {
+    const p = acharParecidos("KS Fomento, ks e Ks.", TERMOS_KS);
+    expect(p.map((x) => x.trecho).sort()).toEqual(["Ks", "ks"]);
+    expect(p[0]).toMatchObject({ codigo: "C00172", termo: "KS" });
+    const b = criarBuscador([...TERMOS_KS, { termo: "ks", codigo: "C00172" }]);
+    expect(b.substituir("KS Fomento, ks e Ks.").texto).toBe("C00172 Fomento, C00172 e Ks.");
+    expect(
+      acharParecidos("KS, ks e Ks.", [...TERMOS_KS, { termo: "ks", codigo: "C00172" }]).map((x) => x.trecho),
+    ).toEqual(["Ks"]);
   });
 
   it("sugere nomes parecidos (erros de grafia), sem repetir os exatos", () => {

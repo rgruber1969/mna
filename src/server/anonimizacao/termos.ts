@@ -17,11 +17,16 @@ export const MINIMO_DE_LETRAS = 2;
 /**
  * Siglas curtas (2 letras, como "KS" ou "FS") só são trocadas quando aparecem
  * exatamente assim, em maiúsculas e como palavra inteira: "ks" ou "Fs" no meio
- * do texto não são nomes de cliente (decisão de 2026-12-07).
+ * do texto não são nomes de cliente (decisão de 2026-12-07). Em outra caixa
+ * ("ks", "Ks") a sigla vira sugestão em "Nomes parecidos", para a pessoa
+ * marcar; aprovada e guardada como variação, passa a ser trocada exatamente
+ * como foi escrita. A sigla vale sempre como está escrita (decisão de 2026-12-19).
  */
 const SIGLA_CURTA = 3;
 
 const letras = (s: string) => (s.match(/[\p{L}\p{N}]/gu) ?? []).length;
+/** Sigla curta é trocada exatamente como está escrita no cadastro ou na variação: "KS", "ks" ou "Ks". */
+const formaDaSigla = (termo: string) => termo;
 const semAcento = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "");
 /** Forma de comparar: sem acento, minúscula, espaços simples. */
 export const normalizar = (s: string) =>
@@ -50,7 +55,7 @@ const escaparRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** Expressão de um termo: letras com qualquer acento ou caixa, espaços flexíveis. */
 function fonteDoTermo(termo: string): string {
-  if (letras(termo) < SIGLA_CURTA) return escaparRegex(termo.toUpperCase());
+  if (letras(termo) < SIGLA_CURTA) return escaparRegex(formaDaSigla(termo));
   let fonte = "";
   for (const c of termo
     .normalize("NFC")
@@ -76,7 +81,8 @@ export function prepararTermos(termos: Termo[]): Termo[] {
   for (const t of termos) {
     const termo = t.termo.replace(/[\s ]+/g, " ").trim();
     if (letras(termo) < MINIMO_DE_LETRAS) continue;
-    const chave = normalizar(termo);
+    // Sigla curta: "KS" e a variação "ks" são termos diferentes (cada um troca só a sua forma).
+    const chave = letras(termo) < SIGLA_CURTA ? `sigla:${formaDaSigla(termo)}` : normalizar(termo);
     if (!vistos.has(chave)) vistos.set(chave, { ...t, termo });
   }
   // Mais longos primeiro: "ABC Comércio Ltda" vence "ABC" na mesma posição.
@@ -178,7 +184,6 @@ export function acharParecidos(texto: string, entrada: Termo[], limite = 200): P
     .filter((t) => t.norm.replace(/[^a-z0-9]/g, "").length >= LETRAS_MINIMAS_PARECIDO)
     .map((t) => ({ ...t, palavras: t.norm.split(" ").length }))
     .filter((t) => t.palavras <= MAXIMO_DE_PALAVRAS);
-  if (!termos.length) return [];
   const exatos = new Set(prepararTermos(entrada).map((t) => normalizar(t.termo)));
   const palavras = [...texto.matchAll(/[\p{L}\p{N}][\p{L}\p{N}&.'-]*/gu)].map((m) => ({
     inicio: m.index,
@@ -224,10 +229,33 @@ export function acharParecidos(texto: string, entrada: Termo[], limite = 200): P
       if (achados.size >= limite) break;
     }
   }
+  // Siglas curtas em outra caixa ("ks" para "KS"): sugestão, nunca troca automática.
+  const siglas = prepararTermos(entrada).filter((t) => letras(t.termo) < SIGLA_CURTA);
+  const formasExatas = new Set(siglas.map((t) => formaDaSigla(t.termo)));
+  for (const t of siglas) {
+    const exata = formaDaSigla(t.termo);
+    const re = new RegExp(`(?<![\\p{L}\\p{N}])${escaparRegex(exata)}(?![\\p{L}\\p{N}])`, "giu");
+    for (const m of texto.matchAll(re)) {
+      if (formasExatas.has(m[0])) continue;
+      const chave = `sigla|${m[0]}|${t.codigo}`;
+      const atual = achados.get(chave);
+      if (atual) atual.ocorrencias++;
+      else
+        achados.set(chave, {
+          trecho: m[0],
+          codigo: t.codigo,
+          clienteId: t.clienteId,
+          termo: t.termo,
+          semelhanca: 1,
+          ocorrencias: 1,
+        });
+    }
+  }
   // Um trecho fica só com o termo mais parecido.
   const melhores = new Map<string, Parecido>();
   for (const p of achados.values()) {
-    const chave = normalizar(p.trecho);
+    // Siglas curtas: cada forma ("ks", "Ks") é uma sugestão própria.
+    const chave = letras(p.trecho) < SIGLA_CURTA ? `sigla:${p.trecho}` : normalizar(p.trecho);
     const atual = melhores.get(chave);
     if (!atual || p.semelhanca > atual.semelhanca) melhores.set(chave, p);
   }
