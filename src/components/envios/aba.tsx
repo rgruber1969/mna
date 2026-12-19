@@ -47,9 +47,11 @@ export function AbaDeEnviosExternos({
   // confundir; "Mostrar outras versões" abre a lista completa.
   // (a lista fica fixa nas que vieram marcadas: desmarcar uma não a esconde)
   const [soMarcadas, setSoMarcadas] = useState(escolhidas.size > 0);
+  // As marcadas em Documentos vêm primeiro; "Mostrar outras versões" põe as demais abaixo delas.
+  const marcadasAntes = dados.opcoes.filter((o) => preSelecionadas.includes(o.versaoId));
   const opcoesVisiveis = soMarcadas
-    ? dados.opcoes.filter((o) => preSelecionadas.includes(o.versaoId))
-    : dados.opcoes;
+    ? marcadasAntes
+    : [...marcadasAntes, ...dados.opcoes.filter((o) => !preSelecionadas.includes(o.versaoId))];
   const [pedidos, setPedidos] = useState<Set<string>>(new Set());
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
@@ -247,7 +249,8 @@ export function AbaDeEnviosExternos({
           <div className="flex gap-2">
             <button
               type="submit"
-              disabled={pendente || escolhidas.size === 0}
+              // Só pedido de documentos (sem versão) também vale (teste de 2026-12-19).
+              disabled={pendente || escolhidas.size + pedidos.size === 0}
               className="bg-primary text-primary-foreground rounded-md px-4 py-2 text-sm font-medium disabled:opacity-60"
             >
               {pendente ? t("enviando") : t("enviarParaAprovar")}

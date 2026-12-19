@@ -951,9 +951,11 @@ export function DataRoomDoNegocio({
           <button
             type="button"
             onClick={() => {
-              router.push(`/negocios/${dealId}?aba=envios&incluir=${[...selecionados].join(",")}`);
               // A URL pode já dizer "aba=envios" (troca de aba não navega): pede a troca direto.
+              // Antes da navegação: a troca regrava a URL e, depois, apagava o "incluir" no
+              // meio da navegação (o formulário só abria no segundo clique, teste de 2026-12-19).
               pedirAba("envios");
+              router.push(`/negocios/${dealId}?aba=envios&incluir=${[...selecionados].join(",")}`);
             }}
             className="border-primary text-primary rounded-md border px-3 py-1.5 text-sm font-medium"
           >
