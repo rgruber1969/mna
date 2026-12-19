@@ -153,3 +153,14 @@ Depois da v0 no ar: o celular só alcança o sistema com endereço público (o
 
 - [ ] **Senha errada de outro endereço:** com a conta bloqueada por senha errada no computador, o celular **no 4G** (fora do Wi-Fi) entra normalmente: o bloqueio vale para a combinação conta + endereço de rede, para ninguém trancar a conta de outra pessoa de propósito.
 - [ ] **Tour guiado no celular:** cartão no rodapé e gaveta do menu aberta nos passos do menu.
+
+### Data room e anonimização (aprovado em 2026-12-19, roteiro v3)
+
+- [x] (testado em 2026-12-19) **OCR em arquivo com texto e imagem:** um Word, PowerPoint ou PDF com texto e uma tabela colada como imagem é encontrado pela busca por uma palavra que só está na imagem (em alguns minutos); o texto lido se soma ao do arquivo e entra também no aviso de clientes: se a imagem cita um cliente de negócio anonimizado, quem enviou recebe o aviso. Word enviado antes de 07/12: rodar `pnpm documentos:indexar` e buscar de novo.
+  - [x] (testado em 2026-12-19) **PDF com texto:** o OCR só roda se alguma imagem ocupar pelo menos 5% de uma página; um PDF só de texto (sem imagem grande) fica disponível e pode ser liberado sem esperar o OCR;
+  - [x] (testado em 2026-12-19) imagens TIFF e GIF dentro do Word e do PowerPoint também são lidas (EMF/WMF, desenhos vetoriais, não: estão na Versão futura).
+- [x] (testado em 2026-12-19) **Envio para fora** (Negócio → Documentos → caixas das versões → "Enviar para fora"; ou Envios externos → "Novo envio"):
+  - [x] (testado em 2026-12-19) o pedido aguarda a aprovação de um coordenador do vendedor (aviso no sino e e-mail no Mailpit, sem o nome do documento nem o destinatário);
+  - [x] (testado em 2026-12-19) aprovado, o destinatário recebe o link; a página `/e/...` pede o código de 6 dígitos enviado em outro e-mail;
+  - [x] (testado em 2026-12-19) o download aparece na auditoria; revogado ou vencido, o link não abre;
+  - [x] (testado em 2026-12-19) **pedido de documentos:** em "Novo envio", marcar um pedido em "Pedidos de documentos"; aprovado, a página do link mostra a planilha respondida (`...-respondido.xlsx`) com as respostas do momento em que o envio foi montado.

@@ -35,18 +35,7 @@ Dois compradores fictícios de compradoras diferentes (A e B) no mesmo negócio 
 - [ ] **E-book e OnePager com alçada** (mesmas regras dos documentos): sem alçada simples, "Liberar ao comprador" abre o pedido; a versão mostra "Aguardando aprovação para o lado comprador (compradoras), pedida por ..." com o "?"; quem tem alçada recebe o aviso no sino e vê Aprovar e Recusar (com o "?" da recusa); a compradora só vê depois de aprovado; recusado, aparece "Liberação recusada" e quem pediu recebe o aviso; com alçada dupla, o próprio pedido precisa de outro aprovador; com alçada simples, libera na hora; tudo na auditoria e no histórico do negócio.
 - [ ] **Pedido de compradora sem NDA:** no item do pedido, o "?" ao lado de "Documentos no data room" (e ao lado de "Aguardando aprovação do Coordenador") explica as regras: só categorias "Pode ir sem NDA", a compradora só vê depois que o Coordenador (ou administrador) clica em "Aprovar envio", e vale também a alçada da liberação.
 
-## 3. Data room e anonimização
-
-- [ ] **OCR em arquivo com texto e imagem:** um Word, PowerPoint ou PDF com texto e uma tabela colada como imagem é encontrado pela busca por uma palavra que só está na imagem (em alguns minutos); o texto lido se soma ao do arquivo e entra também no aviso de clientes: se a imagem cita um cliente de negócio anonimizado, quem enviou recebe o aviso. Word enviado antes de 07/12: rodar `pnpm documentos:indexar` e buscar de novo.
-  - [ ] **PDF com texto:** o OCR só roda se alguma imagem ocupar pelo menos 5% de uma página; um PDF só de texto (sem imagem grande) fica disponível e pode ser liberado sem esperar o OCR;
-  - [ ] imagens TIFF e GIF dentro do Word e do PowerPoint também são lidas (EMF/WMF, desenhos vetoriais, não: estão na Versão futura).
-- [ ] **Envio para fora** (Negócio → Documentos → caixas das versões → "Enviar para fora"; ou Envios externos → "Novo envio"):
-  - [ ] o pedido aguarda a aprovação de um coordenador do vendedor (aviso no sino e e-mail no Mailpit, sem o nome do documento nem o destinatário);
-  - [ ] aprovado, o destinatário recebe o link; a página `/e/...` pede o código de 6 dígitos enviado em outro e-mail;
-  - [ ] o download aparece na auditoria; revogado ou vencido, o link não abre;
-  - [ ] **pedido de documentos:** em "Novo envio", marcar um pedido em "Pedidos de documentos"; aprovado, a página do link mostra a planilha respondida (`...-respondido.xlsx`) com as respostas do momento em que o envio foi montado.
-
-## 4. Segurança (revisão manual)
+## 3. Segurança (revisão manual)
 
 Com dois usuários fictícios com perfis diferentes:
 
@@ -57,7 +46,7 @@ Com dois usuários fictícios com perfis diferentes:
 - [ ] **Dados pessoais:** CPF, RG e salário mascarados para quem não vê dado sensível, também na API (`/api/docs`, chave do "exemplo").
 - [ ] **MCP:** sem token, `/api/mcp` recusa; com token, só lê.
 
-## 5. Testar em produção (v0, tenant `drw`)
+## 4. Testar em produção (v0, tenant `drw`)
 
 Em `https://drw.mna.rgruber.com.br`, com dados fictícios. Você faz nas
 telas; o Claude confere por trás (registro da máquina e execuções no Inngest)
@@ -77,7 +66,7 @@ e gera o arquivo EICAR na hora.
   - [ ] "Confirme que é você" com quem entra só com Google ou Microsoft, sem senha nem 2FA: recebe a orientação de cadastrar passkey ou autenticador;
   - [ ] pôr as variáveis no `.env.producao` da máquina e publicar de novo (`deploy/atualizar.sh`, só quando o responsável pedir).
 
-## 6. Testes no celular (por último)
+## 5. Testes no celular (por último)
 
 Depois da v0 no ar: o celular só alcança o sistema com endereço público (o
 `localhost` existe só no computador).
