@@ -48,6 +48,7 @@ import {
 } from "./termos";
 import type { OfertaNaTela, OfertasDoNegocio, OpcoesDaOferta } from "@/server/services/ofertas";
 import { ItemDoBacklog } from "@/components/ui/item-do-backlog";
+import { Janela } from "@/components/ui/janela";
 import type { PreviaDaOfertaImportada } from "@/server/services/ofertas-importacao";
 
 const campo = "border-border bg-background text-text w-full rounded-md border px-3 py-2 text-sm";
@@ -498,70 +499,6 @@ function AbrirAbaDaOferta({ campo }: { campo?: string }) {
   return null;
 }
 
-/** Comparação lado a lado (O3): total, valor presente pela taxa e parte de cada vendedora. */
-function Comparacao({ ofertas, previsao }: { ofertas: OfertaNaTela[]; previsao: string | null }) {
-  const t = useTranslations("ofertas");
-  const [taxa, setTaxa] = useState("12");
-  const taxaNum = Number(lerNumero(taxa) ?? "0") || 0;
-  const comRateio = ofertas.some((o) => o.rateio.length > 1);
-  return (
-    <section className="mb-5">
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-text text-sm font-semibold">{t("comparacao")}</h3>
-        <label className="flex items-center gap-2 text-sm">
-          <span className="text-muted">{t("taxa")}</span>
-          <input
-            inputMode="decimal"
-            value={taxa}
-            onChange={(e) => setTaxa(e.target.value)}
-            className={`${campo} w-20`}
-          />
-        </label>
-      </div>
-      <div className="overflow-x-auto">
-        <table className={estiloTabela.tabela}>
-          <thead className={estiloTabela.cabecalho}>
-            <tr>
-              <th className={estiloTabela.th}>{t("compradora")}</th>
-              <th className={estiloTabela.th}>{t("instrumento")}</th>
-              <th className={estiloTabela.th}>{t("total")}</th>
-              <th className={estiloTabela.th}>{t("valorPresente")}</th>
-              {comRateio && <th className={estiloTabela.th}>{t("porVendedora")}</th>}
-            </tr>
-          </thead>
-          <tbody>
-            {ofertas.map((o) => {
-              const vp = valorPresente(o, taxaNum, previsao);
-              return (
-                <tr key={o.id} className={estiloTabela.linha}>
-                  <td className={estiloTabela.td}>
-                    {o.compradora}
-                    <span className="text-muted block text-xs">
-                      {t("rodada", { n: o.rodada })} · {br(o.data)}
-                    </span>
-                  </td>
-                  <td className={`${estiloTabela.td} text-xs`}>{t(`instrumentos.${o.instrumento}`)}</td>
-                  <td className={`${estiloTabela.td} whitespace-nowrap`}>{moeda(totalNominal(o))}</td>
-                  <td className={`${estiloTabela.td} font-medium whitespace-nowrap`}>{moeda(vp)}</td>
-                  {comRateio && (
-                    <td className={`${estiloTabela.td} text-xs`}>
-                      {ratear(vp, o.rateio).map((r) => (
-                        <span key={r.empresaId} className="block whitespace-nowrap">
-                          {o.rateio.find((x) => x.empresaId === r.empresaId)?.nome}: {moeda(r.valor)}
-                        </span>
-                      ))}
-                    </td>
-                  )}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-    </section>
-  );
-}
-
 function Detalhe({ rotuloTexto, valor }: { rotuloTexto: string; valor: string | null }) {
   if (!valor) return null;
   return (
@@ -674,14 +611,43 @@ export function AbaDeOfertas({
   const [lendo, setLendo] = useState(false);
   const [ok, setOk] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
+  const [escolhendo, setEscolhendo] = useState<OfertaNaTela | null>(null);
+  const [taxa, setTaxa] = useState("12");
   const atualizar = () => router.refresh();
-  const lista = compradoraId ? dados.ofertas.filter((o) => o.compradoraId === compradoraId) : dados.ofertas;
+  // Tabela única (teste de 2026-12-19): a comparação (valor presente pela taxa e
+  // parte de cada vendedora) entra na própria lista, ordenada pelo valor presente.
+  const comValorPresente = dados.completa;
+  const taxaNum = Number(lerNumero(taxa) ?? "0") || 0;
+  const vpDe = (o: OfertaNaTela) => valorPresente(o, taxaNum, dados.previsaoFechamento);
+  const filtradas = compradoraId
+    ? dados.ofertas.filter((o) => o.compradoraId === compradoraId)
+    : dados.ofertas;
+  const lista = comValorPresente ? [...filtradas].sort((a, b) => vpDe(b) - vpDe(a)) : filtradas;
+  const colunas = comValorPresente ? 5 : 4;
+  async function escolher(o: OfertaNaTela) {
+    const r = await aceitarOfertaAcao(o.id);
+    setEscolhendo(null);
+    if (r.erro) return setErro(r.erro);
+    setOk(t(r.funil ? "escolhidaComFunil" : "escolhidaSemFunil"));
+    atualizar();
+  }
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
         <span className="flex items-center gap-2">
           <Ajuda texto={t("ajuda")} />
           <ItemDoBacklog tela="ofertas" />
+          {comValorPresente && lista.length > 0 && (
+            <label className="ml-2 flex items-center gap-2 text-sm">
+              <span className="text-muted">{t("taxa")}</span>
+              <input
+                inputMode="decimal"
+                value={taxa}
+                onChange={(e) => setTaxa(e.target.value)}
+                className={`${campo} w-20`}
+              />
+            </label>
+          )}
         </span>
         {dados.podeCriar && opcoes && !editando && !importando && (
           <span className="flex gap-2">
@@ -776,9 +742,6 @@ export function AbaDeOfertas({
           }}
         />
       )}
-      {!compradoraId && dados.completa && dados.ofertas.length > 1 && (
-        <Comparacao ofertas={dados.ofertas} previsao={dados.previsaoFechamento} />
-      )}
       {lista.length === 0 ? (
         <p className="text-muted text-sm">{t("nenhuma")}</p>
       ) : (
@@ -787,10 +750,12 @@ export function AbaDeOfertas({
             <thead className={estiloTabela.cabecalho}>
               <tr>
                 <th className={estiloTabela.th}>{t("compradora")}</th>
-                <th className={estiloTabela.th}>{t("data")}</th>
                 <th className={estiloTabela.th}>{t("instrumento")}</th>
-                <th className={estiloTabela.th}>{t("total")}</th>
-                <th className={estiloTabela.th}></th>
+                <th className={`${estiloTabela.th} text-right`}>{t("total")}</th>
+                {comValorPresente && (
+                  <th className={`${estiloTabela.th} text-right`}>{t("valorPresente")}</th>
+                )}
+                <th className={`${estiloTabela.th} text-right`}>{t("acoes")}</th>
               </tr>
             </thead>
             <tbody>
@@ -807,38 +772,42 @@ export function AbaDeOfertas({
                         {aberta === o.id ? "▾" : "▸"} {o.compradora}
                       </button>
                       <span className="text-muted block text-xs">
-                        {t("rodada", { n: o.rodada })}
-                        {o.aceita && (
-                          <span className="text-success ml-2 font-semibold">{t("escolhida")}</span>
-                        )}
+                        {t("rodada", { n: o.rodada })} · {br(o.data)}
                       </span>
+                      {comValorPresente && o.rateio.length > 1 && (
+                        <span className="text-muted block text-xs">
+                          {ratear(vpDe(o), o.rateio)
+                            .map(
+                              (r) =>
+                                `${o.rateio.find((x) => x.empresaId === r.empresaId)?.nome}: ${moeda(r.valor)}`,
+                            )
+                            .join(" · ")}
+                        </span>
+                      )}
                     </td>
-                    <td className={`${estiloTabela.td} text-xs whitespace-nowrap`}>{br(o.data)}</td>
                     <td className={`${estiloTabela.td} text-xs`}>{t(`instrumentos.${o.instrumento}`)}</td>
-                    <td className={`${estiloTabela.td} whitespace-nowrap`}>{moeda(totalNominal(o))}</td>
+                    <td className={`${estiloTabela.td} text-right whitespace-nowrap`}>
+                      {moeda(totalNominal(o))}
+                    </td>
+                    {comValorPresente && (
+                      <td className={`${estiloTabela.td} text-right font-medium whitespace-nowrap`}>
+                        {moeda(vpDe(o))}
+                      </td>
+                    )}
                     <td className={`${estiloTabela.td} whitespace-nowrap`}>
-                      <span className="flex gap-4 text-xs">
+                      <span className="flex items-center justify-end gap-4 text-xs">
+                        {o.aceita && (
+                          <span className="bg-success-surface text-success rounded-md px-2 py-0.5 font-semibold">
+                            {t("escolhida")}
+                          </span>
+                        )}
                         {dados.podeAceitar && !o.aceita && (
                           <button
                             type="button"
-                            className="text-primary font-semibold"
-                            onClick={async () => {
-                              const jaHa = dados.ofertas.some((x) => x.aceita);
-                              if (
-                                !confirm(
-                                  t(jaHa ? "confirmarTrocarEscolha" : "confirmarEscolher", {
-                                    compradora: o.compradora,
-                                  }),
-                                )
-                              )
-                                return;
-                              const r = await aceitarOfertaAcao(o.id);
-                              if (r.erro) return setErro(r.erro);
-                              setOk(t(r.funil ? "escolhidaComFunil" : "escolhidaSemFunil"));
-                              atualizar();
-                            }}
+                            onClick={() => setEscolhendo(o)}
+                            className="border-primary text-primary rounded-md border px-2 py-1 font-medium"
                           >
-                            {t("escolher")}
+                            {t("escolherCurto")}
                           </button>
                         )}
                         {o.podeEditar && !editando && (
@@ -861,7 +830,7 @@ export function AbaDeOfertas({
                   </tr>
                   {aberta === o.id && (
                     <tr>
-                      <td colSpan={5} className="bg-background px-4 py-4">
+                      <td colSpan={colunas} className="bg-background px-4 py-4">
                         <dl>
                           <Detalhe
                             rotuloTexto={t("enterpriseValue")}
@@ -962,6 +931,36 @@ export function AbaDeOfertas({
             </tbody>
           </table>
         </div>
+      )}
+      {escolhendo && (
+        <Janela
+          titulo={t("escolher")}
+          rotuloFechar={t("cancelar")}
+          fechar={() => setEscolhendo(null)}
+          largura="max-w-md"
+        >
+          <p className="text-text text-sm">
+            {t(dados.ofertas.some((x) => x.aceita) ? "confirmarTrocarEscolha" : "confirmarEscolher", {
+              compradora: escolhendo.compradora,
+            })}
+          </p>
+          <div className="mt-4 flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setEscolhendo(null)}
+              className="text-muted px-3 py-1.5 text-sm"
+            >
+              {t("cancelar")}
+            </button>
+            <button
+              type="button"
+              onClick={() => escolher(escolhendo)}
+              className="bg-primary text-primary-foreground rounded-md px-3 py-1.5 text-sm font-semibold"
+            >
+              {t("escolher")}
+            </button>
+          </div>
+        </Janela>
       )}
     </div>
   );

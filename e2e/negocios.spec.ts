@@ -34,10 +34,10 @@ test.beforeAll(async () => {
     `insert into usuario (nome, email, email_verificado) values ('Pessoa Negócio', $1, true) returning id`,
     [email],
   );
-  await p.query(`insert into vinculo_tenant (tenant_id, usuario_id, situacao) values ($1, $2, 'ativo')`, [
-    t.rows[0].id,
-    u.rows[0].id,
-  ]);
+  await p.query(
+    `insert into vinculo_tenant (tenant_id, usuario_id, situacao, tour) values ($1, $2, 'ativo', 'pulado')`,
+    [t.rows[0].id, u.rows[0].id],
+  );
   await p.end();
   // Perfis, papéis, tipos de operação, empresa do contratante e a pessoa do usuário.
   execSync(`pnpm -s tenants:completar-padrao ${slug}`, { stdio: "ignore" });
@@ -295,7 +295,7 @@ test("ofertas: registra, contraproposta e comparação", async ({ page }) => {
   await page.goto(`http://${slug}.${dominio}/negocios`);
   await page.getByRole("link", { name: "N-0001 Projeto Teste" }).click();
   await page.getByRole("tab", { name: /^Compradoras e ofertas/ }).click();
-  // Atalho "Registrar oferta" no cabeçalho do funil: a gaveta de ofertas abre com o formulário.
+  // Atalho "Registrar oferta" no cabeçalho do funil: a janela de ofertas abre com o formulário.
   await page.getByRole("button", { name: "Registrar oferta" }).first().click();
   const gaveta = page.getByRole("dialog");
   await gaveta.getByLabel("Instrumento").selectOption("loi");
@@ -307,13 +307,14 @@ test("ofertas: registra, contraproposta e comparação", async ({ page }) => {
   await page.getByRole("button", { name: "Salvar" }).click();
   await expect(page.getByText("Oferta salva.")).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText("R$ 15.000.000,00")).toBeVisible();
-  // Contraproposta (rodada 2): a comparação aparece com duas ofertas.
+  // Contraproposta (rodada 2): a tabela única traz as duas, com o valor presente.
   await gaveta.getByRole("button", { name: "Registrar oferta" }).click();
   await page.getByLabel("Contraproposta de (oferta anterior)").selectOption({ index: 1 });
   await page.getByLabel("Parcela à vista, R$").fill("16.000.000,00");
   await page.getByRole("button", { name: "Salvar" }).click();
   await expect(page.getByText("Rodada 2").first()).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByRole("heading", { name: "Comparação" })).toBeVisible();
+  await expect(gaveta.getByRole("columnheader", { name: "Valor presente" })).toBeVisible();
+  await expect(gaveta.getByRole("button", { name: "Escolher", exact: true }).first()).toBeVisible();
   await expect(page.getByText("R$ 16.000.000,00").first()).toBeVisible();
   if (process.env.CAPTURAS)
     await page.screenshot({ path: `${process.env.CAPTURAS}/ofertas.png`, fullPage: true });

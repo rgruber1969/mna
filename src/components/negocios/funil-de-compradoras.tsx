@@ -8,6 +8,7 @@ import { alterarSituacaoNoFunilAcao } from "@/app/acoes/negocios";
 import { totalNominal } from "@/config/ofertas";
 import { Ajuda, Aviso } from "@/components/ui/basicos";
 import { Gaveta } from "@/components/ui/gaveta";
+import { Janela } from "@/components/ui/janela";
 import { COMPLETOS, TEASERS } from "@/components/ebook/aba";
 import { GavetaDeMateriais } from "@/components/ebook/gaveta-de-materiais";
 import { AbaDeOfertas } from "@/components/ofertas/aba";
@@ -679,7 +680,7 @@ export function FunilDeCompradoras({
         </Gaveta>
       )}
       {gaveta?.tipo === "ofertas" && ofertas && (
-        <Gaveta
+        <Janela
           titulo={
             gaveta.compradoraId
               ? t("gavetaOfertasDe", {
@@ -689,7 +690,7 @@ export function FunilDeCompradoras({
           }
           rotuloFechar={t("fechar")}
           fechar={() => setGaveta(null)}
-          largura="max-w-4xl"
+          largura="max-w-5xl"
         >
           <AbaDeOfertas
             dealId={dealId}
@@ -698,7 +699,7 @@ export function FunilDeCompradoras({
             novaAoAbrir={Boolean(gaveta.nova)}
             compradoraId={gaveta.compradoraId}
           />
-        </Gaveta>
+        </Janela>
       )}
       {cartaoAberto && (
         <Gaveta
