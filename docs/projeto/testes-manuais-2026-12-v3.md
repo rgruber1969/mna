@@ -20,7 +20,6 @@ Versão limpa de 2026-12-16: só o que falta testar, com os blocos renumerados. 
 
 Dois compradores fictícios de compradoras diferentes (A e B) no mesmo negócio (ex.: o comprador-a, da TATICCA, e um segundo comprador de outra compradora):
 
-- [ ] O comprador não vê valor estimado, previsão de fechamento, percentual nem objeto; nas etapas, vê o nome e as datas só das etapas do seu alcance, sem as observações (Etapas → Editar, campo Observações, que o lado vendedor vê abaixo da etapa).
 - [ ] **Liberação ao lado comprador (alçada dupla e simples):**
   - [ ] em **Usuários e acesso → (usuário) → Liberação ao lado comprador** há duas opções, **alçada dupla** e **alçada simples**, além de retirar a alçada; o "?" explica as regras; marcar pede "Confirme que é você";
   - [ ] o vendedor envia um documento liberado a A: o vendedor vê "Aguardando aprovação para o lado comprador"; A não vê; o aprovador recebe o aviso no sino;
@@ -52,9 +51,7 @@ Dois compradores fictícios de compradoras diferentes (A e B) no mesmo negócio 
   - [ ] "Manter o original" libera sem trocar e sem aviso novo;
   - [ ] na auditoria: envio com anonimização, prévia baixada e documento anonimizado (com o número de tarjas, sem nomes);
   - [ ] em negócio **sem** anonimização, a imagem fica disponível direto, como antes.
-- [ ] **Busca por assunto com o modelo novo (e5-base, 08/12):** depois de `pnpm documentos:indexar` (recalcula os vetores; a tarefa periódica também faz, aos poucos), a busca "Por assunto" com uma pergunta sem as palavras exatas (ex.: "cláusula de não concorrência", "como será o pagamento") traz o documento certo; uma pergunta sem relação (ex.: "receita de bolo") não traz nada.
 - [ ] **Sigla de 2 letras:** em **Anonimização**, adicionar um cliente "KS" (ou com nome fantasia "KS"); num documento com "KS Fomento" e "ks" minúsculo, só o "KS" em maiúsculas vira o código.
-- [ ] **Erro ao adicionar** (ex.: razão social com 1 letra): a mensagem aparece logo acima da linha de inclusão.
 - [ ] **Envio para fora** (Negócio → Documentos → caixas das versões → "Enviar para fora"; ou Envios externos → "Novo envio"):
   - [ ] o pedido aguarda a aprovação de um coordenador do vendedor (aviso no sino e e-mail no Mailpit, sem o nome do documento nem o destinatário);
   - [ ] aprovado, o destinatário recebe o link; a página `/e/...` pede o código de 6 dígitos enviado em outro e-mail;

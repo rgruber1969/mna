@@ -91,7 +91,7 @@ Saíram desta versão, já aprovados: telas e textos, prévia de e-mail, a maior
 Dois compradores fictícios de compradoras diferentes (A e B) no mesmo negócio do "exemplo":
 
 - [x] (testado em 2026-12-19) A não vê pedidos, documentos, ofertas, mensagens nem tarefas de B.
-- [ ] O comprador não vê valor estimado, previsão de fechamento, percentual nem objeto; nas etapas, só os nomes.
+- [x] (testado em 2026-12-19) O comprador não vê valor estimado, previsão de fechamento, percentual nem objeto; nas etapas, só os nomes.
 - [x] (testado em 2026-12-19) No histórico, em "enviado por" e no e-book, o comprador vê "Lado vendedor"; nas menções do canal, só os coordenadores do vendedor.
 - [x] (testado em 2026-12-19) E-book: ao liberar, o vendedor escolhe as compradoras ("Todas" como atalho); compradora não liberada não vê a versão.
 - [x] (testado em 2026-12-19) Documento "Todos os participantes" enviado por A: só a equipe de A e o vendedor veem.
@@ -126,9 +126,9 @@ Dois compradores fictícios de compradoras diferentes (A e B) no mesmo negócio 
   - [ ] "Manter o original" libera sem trocar e sem aviso novo;
   - [ ] na auditoria: envio com anonimização, prévia baixada e documento anonimizado (com o número de tarjas, sem nomes);
   - [ ] em negócio **sem** anonimização, a imagem fica disponível direto, como antes.
-- [ ] **Busca por assunto com o modelo novo (e5-base, 08/12):** depois de `pnpm documentos:indexar` (recalcula os vetores; a tarefa periódica também faz, aos poucos), a busca "Por assunto" com uma pergunta sem as palavras exatas (ex.: "cláusula de não concorrência", "como será o pagamento") traz o documento certo; uma pergunta sem relação (ex.: "receita de bolo") não traz nada.
+- [x] (testado em 2026-12-19) **Busca por assunto com o modelo novo (e5-base, 08/12):** depois de `pnpm documentos:indexar` (recalcula os vetores; a tarefa periódica também faz, aos poucos), a busca "Por assunto" com uma pergunta sem as palavras exatas (ex.: "cláusula de não concorrência", "como será o pagamento") traz o documento certo; uma pergunta sem relação (ex.: "receita de bolo") não traz nada.
 - [ ] **Sigla de 2 letras:** em **Anonimização**, adicionar um cliente "KS" (ou com nome fantasia "KS"); num documento com "KS Fomento" e "ks" minúsculo, só o "KS" em maiúsculas vira o código.
-- [ ] **Erro ao adicionar** (ex.: razão social com 1 letra): a mensagem aparece logo acima da linha de inclusão.
+- [x] (testado em 2026-12-19) **Erro ao adicionar** (ex.: razão social com 1 letra): a mensagem aparece logo acima da linha de inclusão.
 - [ ] **Envio para fora** (Negócio → Documentos → caixas das versões → "Enviar para fora"; ou Envios externos → "Novo envio"):
   - [ ] o pedido aguarda a aprovação de um coordenador do vendedor (aviso no sino e e-mail no Mailpit, sem o nome do documento nem o destinatário);
   - [ ] aprovado, o destinatário recebe o link; a página `/e/...` pede o código de 6 dígitos enviado em outro e-mail;
