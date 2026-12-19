@@ -39,13 +39,20 @@ export function RevisaoDeAnonimizacao({
   const [trocando, setTrocando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
+  const lendoAgora = revisao?.imagens?.situacao === "lendo";
   useEffect(() => {
     let vivo = true;
-    revisaoDaAnonimizacaoAcao(versaoId).then((r) => vivo && setRevisao(r));
+    const carregar = () => revisaoDaAnonimizacaoAcao(versaoId).then((r) => vivo && setRevisao(r));
+    // Enquanto o OCR lê as imagens, pergunta de novo a cada 10 s: ao terminar, as
+    // tarjas aparecem e os botões liberam sem fechar a janela (teste de 2026-12-19).
+    const intervalo = lendoAgora ? window.setInterval(carregar, 10_000) : undefined;
+    if (revisao === undefined) carregar();
     return () => {
       vivo = false;
+      if (intervalo) window.clearInterval(intervalo);
     };
-  }, [versaoId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- recarrega só ao mudar a versão ou a situação da leitura
+  }, [versaoId, lendoAgora]);
 
   async function previa() {
     setTrabalhando(true);
