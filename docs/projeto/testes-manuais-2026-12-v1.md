@@ -92,8 +92,8 @@ Dois compradores fictícios de compradoras diferentes (A e B) no mesmo negócio 
 
 - [x] (testado em 2026-12-19) A não vê pedidos, documentos, ofertas, mensagens nem tarefas de B.
 - [ ] O comprador não vê valor estimado, previsão de fechamento, percentual nem objeto; nas etapas, só os nomes.
-- [ ] No histórico, em "enviado por" e no e-book, o comprador vê "Lado vendedor"; nas menções do canal, só os coordenadores do vendedor.
-- [ ] E-book: ao liberar, o vendedor escolhe as compradoras ("Todas" como atalho); compradora não liberada não vê a versão.
+- [x] (testado em 2026-12-19) No histórico, em "enviado por" e no e-book, o comprador vê "Lado vendedor"; nas menções do canal, só os coordenadores do vendedor.
+- [x] (testado em 2026-12-19) E-book: ao liberar, o vendedor escolhe as compradoras ("Todas" como atalho); compradora não liberada não vê a versão.
 - [x] (testado em 2026-12-19) Documento "Todos os participantes" enviado por A: só a equipe de A e o vendedor veem.
 - [x] (testado em 2026-12-19) "Quem vê" e assinaturas não mostram pessoas de outra compradora.
 - [ ] **Liberação ao lado comprador (alçada dupla e simples):**

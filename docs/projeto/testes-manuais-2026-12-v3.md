@@ -20,11 +20,9 @@ Versão limpa de 2026-12-16: só o que falta testar, com os blocos renumerados. 
 
 Dois compradores fictícios de compradoras diferentes (A e B) no mesmo negócio (ex.: o comprador-a, da TATICCA, e um segundo comprador de outra compradora):
 
-- [ ] O comprador não vê valor estimado, previsão de fechamento, percentual nem objeto; nas etapas, vê o nome e as datas só das etapas do seu alcance, sem responsáveis nem observações.
-- [ ] No histórico, em "enviado por" e no e-book, o comprador vê "Lado vendedor"; nas menções do canal, só os coordenadores do vendedor.
-- [ ] E-book: ao liberar, o vendedor escolhe as compradoras ("Todas" como atalho); compradora não liberada não vê a versão.
+- [ ] O comprador não vê valor estimado, previsão de fechamento, percentual nem objeto; nas etapas, vê o nome e as datas só das etapas do seu alcance, sem as observações (Etapas → Editar, campo Observações, que o lado vendedor vê abaixo da etapa).
 - [ ] **Liberação ao lado comprador (alçada dupla e simples):**
-  - [ ] em **Usuários e acesso → (usuário) → Liberação ao lado comprador** há duas opções, **alçada dupla** e **alçada simples**, além de retirar a alçada; o "?" explica as regras; marcar pede "Confirme que é você"; quem era aprovador antes ficou com alçada dupla;
+  - [ ] em **Usuários e acesso → (usuário) → Liberação ao lado comprador** há duas opções, **alçada dupla** e **alçada simples**, além de retirar a alçada; o "?" explica as regras; marcar pede "Confirme que é você";
   - [ ] o vendedor envia um documento liberado a A: o vendedor vê "Aguardando aprovação para o lado comprador"; A não vê; o aprovador recebe o aviso no sino;
   - [ ] quem pediu não tem os botões; o aprovador aprova: A passa a ver e recebe o aviso; quem pediu recebe "aprovada";
   - [ ] incluir B em "Alterar quem vê" abre novo pedido (B só vê depois de aprovado); tirar A tira o acesso na hora;
