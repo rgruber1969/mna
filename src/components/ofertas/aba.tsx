@@ -506,16 +506,20 @@ function AbrirAbaDaOferta({ campo }: { campo?: string }) {
 function CalculoDoValorPresente({
   oferta,
   taxa,
+  mudarTaxa,
   previsao,
   fechar,
 }: {
   oferta: OfertaNaTela;
-  taxa: number;
+  /** A taxa como digitada; mudar aqui muda também a tabela de ofertas. */
+  taxa: string;
+  mudarTaxa: (v: string) => void;
   previsao: string | null;
   fechar: () => void;
 }) {
   const t = useTranslations("ofertas");
-  const d = detalheDoValorPresente(oferta, taxa, previsao);
+  const taxaNum = Number(lerNumero(taxa) ?? "0") || 0;
+  const d = detalheDoValorPresente(oferta, taxaNum, previsao);
   const anos = (x: number) => x.toLocaleString("pt-BR", { maximumFractionDigits: 2 });
   const td = `${estiloTabela.td} text-right whitespace-nowrap`;
   return (
@@ -525,11 +529,18 @@ function CalculoDoValorPresente({
       fechar={fechar}
       largura="max-w-2xl"
     >
+      <label className="mb-2 flex items-center gap-2 text-sm">
+        <span className="text-muted whitespace-nowrap">{t("taxa")}</span>
+        <Ajuda texto={t("taxaAjuda")} />
+        <input
+          inputMode="decimal"
+          value={taxa}
+          onChange={(e) => mudarTaxa(e.target.value)}
+          className={`${campo} w-20`}
+        />
+      </label>
       <p className="text-muted mb-3 text-sm">
-        {t(d.doClosing ? "calculo.baseClosing" : "calculo.baseOferta", {
-          data: br(d.dataBase),
-          taxa: taxa.toLocaleString("pt-BR"),
-        })}
+        {t(d.doClosing ? "calculo.baseClosing" : "calculo.baseOferta", { data: br(d.dataBase) })}
       </p>
       {d.linhas.length === 0 ? (
         <p className="text-text text-sm">{t("calculo.semEstrutura", { valor: moeda(d.valorPresente) })}</p>
@@ -718,18 +729,6 @@ export function AbaDeOfertas({
         <span className="flex items-center gap-2">
           <Ajuda texto={t("ajuda")} />
           <ItemDoBacklog tela="ofertas" />
-          {comValorPresente && lista.length > 0 && (
-            <label className="ml-2 flex items-center gap-2 text-sm">
-              <span className="text-muted whitespace-nowrap">{t("taxa")}</span>
-              <Ajuda texto={t("taxaAjuda")} />
-              <input
-                inputMode="decimal"
-                value={taxa}
-                onChange={(e) => setTaxa(e.target.value)}
-                className={`${campo} w-20`}
-              />
-            </label>
-          )}
         </span>
         {dados.podeCriar && opcoes && !editando && !importando && (
           <span className="flex gap-2">
@@ -1029,7 +1028,8 @@ export function AbaDeOfertas({
       {calculo && (
         <CalculoDoValorPresente
           oferta={calculo}
-          taxa={taxaNum}
+          taxa={taxa}
+          mudarTaxa={setTaxa}
           previsao={dados.previsaoFechamento}
           fechar={() => setCalculo(null)}
         />

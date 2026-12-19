@@ -69,8 +69,8 @@
     "calculo": {
       "titulo": "Valor presente: {compradora}, rodada {n}",
       "fechar": "Fechar",
-      "baseClosing": "Data-base: {data} (previsão de fechamento do negócio). Taxa: {taxa}% ao ano.",
-      "baseOferta": "Data-base: {data} (data da oferta: o negócio não tem previsão de fechamento). Taxa: {taxa}% ao ano.",
+      "baseClosing": "Data-base: {data} (previsão de fechamento do negócio).",
+      "baseOferta": "Data-base: {data} (data da oferta: o negócio não tem previsão de fechamento).",
       "semEstrutura": "Esta oferta não tem estrutura de pagamento (à vista, parcelas ou earn-out): o valor presente é o equity value (ou o enterprise value), {valor}, sem desconto.",
       "pagamento": "Pagamento",
       "vencimento": "Vencimento",
@@ -82,7 +82,7 @@
       "noClosing": "no closing",
       "valorCheio": "valor cheio, sem data certa",
       "total": "Total",
-      "formula": "Cada parcela é dividida por (1 + taxa) elevado ao prazo em anos (dias corridos ÷ 365). Mudar a taxa na janela de ofertas refaz o cálculo."
+      "formula": "Cada parcela é dividida por (1 + taxa) elevado ao prazo em anos (dias corridos ÷ 365). Mudar a taxa aqui refaz o cálculo e o valor presente da tabela de ofertas (nada é gravado)."
     },
     "comparacao": "Comparação",
     "taxa": "Taxa de desconto (% ao ano)",
