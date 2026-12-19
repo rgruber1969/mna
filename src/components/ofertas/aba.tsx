@@ -640,6 +640,7 @@ export function AbaDeOfertas({
           {comValorPresente && lista.length > 0 && (
             <label className="ml-2 flex items-center gap-2 text-sm">
               <span className="text-muted">{t("taxa")}</span>
+              <Ajuda texto={t("taxaAjuda")} />
               <input
                 inputMode="decimal"
                 value={taxa}

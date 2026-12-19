@@ -65,6 +65,7 @@
     "acoes": "Ações",
     "comparacao": "Comparação",
     "taxa": "Taxa de desconto (% ao ano)",
+    "taxaAjuda": "Serve para comparar ofertas com pagamentos em datas diferentes. Dinheiro recebido depois vale menos que dinheiro recebido hoje: cada parcela é trazida para a data do closing (ou da oferta, sem previsão de fechamento) descontando esta taxa ao ano. A parcela à vista e o earn-out entram pelo valor cheio. Exemplo: com 12%, R$ 112 a receber daqui a um ano valem R$ 100 hoje. A taxa só muda a comparação na tela; nada é gravado.",
     "porVendedora": "Por vendedora (valor presente)",
     "arquivos": "Arquivos",
     "enviarArquivo": "Anexar arquivo",
