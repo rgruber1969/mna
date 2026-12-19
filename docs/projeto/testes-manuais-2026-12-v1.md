@@ -94,7 +94,7 @@ Dois compradores fictícios de compradoras diferentes (A e B) no mesmo negócio 
 - [ ] O comprador não vê valor estimado, previsão de fechamento, percentual nem objeto; nas etapas, só os nomes.
 - [ ] No histórico, em "enviado por" e no e-book, o comprador vê "Lado vendedor"; nas menções do canal, só os coordenadores do vendedor.
 - [ ] E-book: ao liberar, o vendedor escolhe as compradoras ("Todas" como atalho); compradora não liberada não vê a versão.
-- [ ] Documento "Todos os participantes" enviado por A: só a equipe de A e o vendedor veem.
+- [x] (testado em 2026-12-19) Documento "Todos os participantes" enviado por A: só a equipe de A e o vendedor veem.
 - [ ] "Quem vê" e assinaturas não mostram pessoas de outra compradora.
 - [ ] **Liberação ao lado comprador (alçada dupla e simples):**
   - [ ] em **Usuários e acesso → (usuário) → Liberação ao lado comprador** há duas opções, **alçada dupla** e **alçada simples**, além de retirar a alçada; o "?" explica as regras; marcar pede "Confirme que é você"; quem era aprovador antes ficou com alçada dupla;

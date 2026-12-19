@@ -67,6 +67,7 @@
       "manter": "Manter o original",
       "depois": "Decidir depois",
       "trocando": "Trocando os nomes…",
+      "liberando": "Liberando…",
       "feito": "Documento anonimizado: {n, plural, one {# nome trocado} other {# nomes trocados}}.",
       "mantido": "Documento liberado sem trocar os nomes.",
       "pdf": "Em PDF, o texto do nome é removido e uma tarja branca com o código fica no lugar; o layout pode mudar levemente.",

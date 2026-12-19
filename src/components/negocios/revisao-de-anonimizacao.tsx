@@ -35,6 +35,8 @@ export function RevisaoDeAnonimizacao({
   const [marcados, setMarcados] = useState<Set<string>>(new Set());
   const [guardar, setGuardar] = useState(true);
   const [trabalhando, setTrabalhando] = useState(false);
+  // Qual botão foi clicado: "Trocando os nomes…" só quando é a troca.
+  const [trocando, setTrocando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
   useEffect(() => {
@@ -56,6 +58,7 @@ export function RevisaoDeAnonimizacao({
 
   async function decidir(substituir: boolean) {
     setTrabalhando(true);
+    setTrocando(substituir);
     setErro(null);
     const r = await decidirAnonimizacaoAcao(versaoId, {
       substituir,
@@ -209,7 +212,7 @@ export function RevisaoDeAnonimizacao({
               onClick={() => decidir(false)}
               className="border-border text-text rounded-md border px-3 py-1.5 text-sm font-medium disabled:opacity-60"
             >
-              {nadaAchado ? t("liberarComoEsta") : t("manter")}
+              {trabalhando && !trocando ? t("liberando") : nadaAchado ? t("liberarComoEsta") : t("manter")}
             </button>
             {!nadaAchado && (
               <button
@@ -218,7 +221,7 @@ export function RevisaoDeAnonimizacao({
                 onClick={() => decidir(true)}
                 className="bg-primary text-primary-foreground rounded-md px-3 py-1.5 text-sm font-semibold disabled:opacity-60"
               >
-                {trabalhando ? t("trocando") : t("substituir")}
+                {trabalhando && trocando ? t("trocando") : t("substituir")}
               </button>
             )}
           </div>
