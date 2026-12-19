@@ -90,12 +90,12 @@ Saíram desta versão, já aprovados: telas e textos, prévia de e-mail, a maior
 
 Dois compradores fictícios de compradoras diferentes (A e B) no mesmo negócio do "exemplo":
 
-- [ ] A não vê pedidos, documentos, ofertas, mensagens nem tarefas de B.
+- [x] (testado em 2026-12-19) A não vê pedidos, documentos, ofertas, mensagens nem tarefas de B.
 - [ ] O comprador não vê valor estimado, previsão de fechamento, percentual nem objeto; nas etapas, só os nomes.
 - [ ] No histórico, em "enviado por" e no e-book, o comprador vê "Lado vendedor"; nas menções do canal, só os coordenadores do vendedor.
 - [ ] E-book: ao liberar, o vendedor escolhe as compradoras ("Todas" como atalho); compradora não liberada não vê a versão.
 - [x] (testado em 2026-12-19) Documento "Todos os participantes" enviado por A: só a equipe de A e o vendedor veem.
-- [ ] "Quem vê" e assinaturas não mostram pessoas de outra compradora.
+- [x] (testado em 2026-12-19) "Quem vê" e assinaturas não mostram pessoas de outra compradora.
 - [ ] **Liberação ao lado comprador (alçada dupla e simples):**
   - [ ] em **Usuários e acesso → (usuário) → Liberação ao lado comprador** há duas opções, **alçada dupla** e **alçada simples**, além de retirar a alçada; o "?" explica as regras; marcar pede "Confirme que é você"; quem era aprovador antes ficou com alçada dupla;
   - [ ] o vendedor envia um documento liberado a A: o vendedor vê "Aguardando aprovação para o lado comprador"; A não vê; o aprovador recebe o aviso no sino;

@@ -608,7 +608,8 @@ export function AbaDoEbook({
         {dados.materiais.map((m) => (
           <section key={m.material} className="border-border rounded-lg border p-4">
             <h3 className="text-text font-semibold">{t(`materiais.${m.material}`)}</h3>
-            <p className="text-muted text-xs">{t(`descricoes.${m.material}`)}</p>
+            {/* A descrição é orientação interna do vendedor: o comprador não a vê (teste de 2026-12-19). */}
+            {dados.vendedor && <p className="text-muted text-xs">{t(`descricoes.${m.material}`)}</p>}
             {m.versoes.length === 0 ? (
               <p className="text-muted mt-4 text-sm">{t("nenhumaVersao")}</p>
             ) : (
