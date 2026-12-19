@@ -456,6 +456,15 @@ export function FormIncluirParticipante({
   const [estado, incluir, incluindo] = useAcaoComAtualizacao(adicionarParticipanteAcao);
   const [pessoaId, setPessoaId] = useState("");
   const [alcance, setAlcance] = useState<"deal" | "etapas">("deal");
+  // Incluído com sucesso: o formulário volta ao início (sem pessoa escolhida).
+  const [estadoAnterior, setEstadoAnterior] = useState(estado);
+  if (estado !== estadoAnterior) {
+    setEstadoAnterior(estado);
+    if (estado && "ok" in estado) {
+      setPessoaId("");
+      setAlcance("deal");
+    }
+  }
   const escolhida = pessoas.find((p) => p.id === pessoaId);
   const empresas = escolhida?.empresas ?? [];
   return (
