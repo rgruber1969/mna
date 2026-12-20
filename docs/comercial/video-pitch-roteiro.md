@@ -20,11 +20,11 @@ plataforma que cobre o deal inteiro.
 | 1 | 0–3 s | **M&A é assunto sério.** | Fundo azul noite; o símbolo "R" surge discreto |
 | 2 | 3–8 s | **Todos no mesmo deal.** | Fundo claro. **Cinco ilustrações** (vendedor, advogado, advisor, auditor, comprador), no estilo plano da marca em azul e cinza, entram uma a uma, cada uma com o nome embaixo, e se ligam a um deal no centro |
 | 3 | 8–16 s | **Do teaser ao closing.** | No pé da tela, a linha das 8 etapas do deal vai se acendendo da esquerda para a direita (controle das etapas). Acima, sete cartões surgem a cada ~1 s, cada um com um recorte da tela real: **Teaser · Valuation · E-book · Data room (documentos e versões) · Due diligence · Ofertas · Etapas do deal** |
-| 4 | 16–21 s | **Cada um vê somente o que pode.** | Tela do data room: a compradora A vê os documentos dela; os da compradora B aparecem com cadeado |
+| 4 | 16–21 s | **Cada um vê somente o que tem permissão.** | Tela do data room: a compradora A vê os documentos dela; os da compradora B aparecem com cadeado |
 | 5 | 21–27 s | **Anonimização: nomes de clientes viram códigos.** | Trecho de um documento: o nome do cliente é coberto por uma tarja com o código (ex.: "C00172"), também dentro de uma tabela em imagem |
 | 6 | 27–31 s | **Tudo registrado. Auditoria completa.** | Linhas do histórico surgindo: "visualizou", "baixou", "aprovou o envio" |
 | 7 | 31–35 s | **Segurança desde a arquitetura.** | Quatro selos em sequência: *criptografia de dados pessoais* · *isolamento por cliente* · *LGPD* · *dois fatores* |
-| 8 | 35–38 s | **MNA: M&A seguro!** | Fundo azul noite e logotipo RGRUBER com rgruber.com.br |
+| 8 | 35–38 s | **Plataforma MNA: M&A com segurança.** | Fundo azul noite e logotipo RGRUBER com rgruber.com.br |
 
 Ritmo (`ui-motion`):
 - até 6 palavras por texto, com pelo menos 1,2 s de leitura;
@@ -41,7 +41,7 @@ Ritmo de leitura: cerca de 2,5 palavras por segundo, com pausa curta entre os sl
 | M&A é assunto sério | 0–3 s | M&A é assunto sério. |
 | Todos no mesmo deal | 3–11,5 s | Num deal, muita gente trabalha junto, e o MNA atende a todos: a vendedora, o advogado, o advisor, a auditoria e a compradora. |
 | Do teaser ao closing | 11,5–29,5 s | Do teaser ao closing, você monta o teaser e o e-book, faz o valuation, organiza o data room, conduz a due diligence e as ofertas. E sabe sempre em que etapa o deal está e qual é o próximo passo. |
-| Cada um vê somente o que pode | 29,5–34,6 s | Cada um vê só o que pode. Uma compradora não enxerga o que é da outra. |
+| Cada um vê somente o que tem permissão | 29,5–34,6 s | Cada um vê somente o que tem permissão. Uma compradora não enxerga o que é da outra. |
 | Anonimização | 34,6–39,7 s | Os nomes dos seus clientes viram códigos, até dentro das imagens. |
 | Tudo registrado | 39,7–44,8 s | Quem viu, quem baixou, quem aprovou: fica tudo registrado. |
 | Segurança | 44,8–51,8 s | E a segurança vem da base: dados pessoais criptografados, cada escritório isolado, LGPD e login em dois passos. |
@@ -53,7 +53,7 @@ Ritmo de leitura: cerca de 2,5 palavras por segundo, com pausa curta entre os sl
 |---|---|
 | Teaser, e-book, data room com versões, due diligence (pedidos), ofertas, etapas | Escopo da V1 (`docs/projeto/escopo-v1.md`) |
 | Valuation | Item 18 do escopo, real desde 2026-11-29 |
-| Cada um vê somente o que pode (compradoras isoladas) | ADR-0013; testes do bloco "Lado comprador" |
+| Cada um vê somente o que tem permissão (compradoras isoladas) | ADR-0013; testes do bloco "Lado comprador" |
 | Nomes viram códigos, também em imagens | ADR-0029 (adendo); anonimização aprovada nos testes de 19/12 |
 | Auditoria completa | Auditoria de visualizações, downloads e envios (regra inegociável do projeto) |
 | Criptografia de dados pessoais | ADR-0007 e ADR-0017 |
