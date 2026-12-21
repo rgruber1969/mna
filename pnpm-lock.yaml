@@ -213,8 +213,8 @@ importers:
         specifier: ^1.84.0
         version: 1.84.0(@oxc-project/types@0.156.0)(idb-keyval@6.3.0)(lightningcss@1.33.0)(qrcode@1.5.4)(rolldown@1.2.19)(supports-color@7.2.0)(tailwindcss@4.3.3)(typescript@5.9.3)(vite@8.3.8(@types/node@20.19.43)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(zod@4.6.7)
       '@simplewebauthn/browser':
-        specifier: ^13.3.0
-        version: 13.3.0
+        specifier: ^14.2.0
+        version: 14.2.0
       '@simplewebauthn/server':
         specifier: 13.3.3
         version: 13.3.3
@@ -2479,6 +2479,9 @@ packages:
 
   '@simplewebauthn/browser@13.3.0':
     resolution: {integrity: sha512-BE/UWv6FOToAdVk0EokzkqQQDOWtNydYlY6+OrmiZ5SCNmb41VehttboTetUM3T/fr6EAFYVXjz4My2wg230rQ==}
+
+  '@simplewebauthn/browser@14.2.0':
+    resolution: {integrity: sha512-NQlI3PqGBCJ6HN/VdEltGWr4fqPawbDftgULgMJKd9H84rcJ/I7u11zXjCz7hBHf3/RlhOhXIeuPJo7jbJhu7w==}
 
   '@simplewebauthn/server@13.3.3':
     resolution: {integrity: sha512-LelX/lcy5cjc15A86i/aNxHhB5eU7dd20QsbP0VLAf9e38+SLlsnqCCyecx3xqfGofhmX05h1J9fKRYWxw+luA==}
@@ -8870,6 +8873,8 @@ snapshots:
   '@schummar/icu-type-parser@1.21.5': {}
 
   '@simplewebauthn/browser@13.3.0': {}
+
+  '@simplewebauthn/browser@14.2.0': {}
 
   '@simplewebauthn/server@13.3.3':
     dependencies:
