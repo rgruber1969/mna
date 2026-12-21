@@ -140,12 +140,12 @@ Dois compradores fictícios de compradoras diferentes (A e B) no mesmo negócio 
 
 Com dois usuários fictícios do "exemplo" com perfis diferentes:
 
-- [ ] **Isolamento:** trocar o endereço para `bt.localhost:3000` pede login de novo e não mostra dados do outro escritório.
-- [ ] **IDOR:** link de negócio, documento ou contrato que o outro usuário não vê dá "não encontrado".
-- [ ] **Permissões:** o perfil restrito não vê nem usa botões sem permissão (criar, editar, excluir, baixar).
-- [ ] **Data room:** arquivo recém-enviado não baixa antes de ficar "Disponível".
-- [ ] **Dados pessoais:** CPF, RG e salário mascarados para quem não vê dado sensível, também na API (`/api/docs`, chave do "exemplo").
-- [ ] **MCP:** sem token, `/api/mcp` recusa; com token, só lê.
+- [x] (testado em 2026-12-21) **Isolamento:** trocar o endereço para `bt.localhost:3000` pede login de novo e não mostra dados do outro escritório.
+- [x] (testado em 2026-12-21) **IDOR:** link de negócio, documento ou contrato que o outro usuário não vê dá "não encontrado". A tentativa negada vai para a auditoria ("Acesso negado"; contratos e demais itens filtrados corrigidos em c9b1ed2).
+- [x] (testado em 2026-12-21) **Permissões:** o perfil restrito não vê nem usa botões sem permissão (criar, editar, excluir, baixar).
+- [x] (testado em 2026-12-21) **Data room:** arquivo recém-enviado não baixa antes de ficar "Disponível".
+- [x] (testado em 2026-12-21) **Dados pessoais:** CPF, RG e salário mascarados para quem não vê dado sensível, também na API (`/api/docs`, chave do "exemplo").
+- [x] (testado em 2026-12-21) **MCP:** sem token, `/api/mcp` recusa; com token, só lê.
 
 ## 9. Testes no celular (por último)
 

@@ -10,18 +10,7 @@ Antes de começar:
 
 Versão limpa de 2026-12-16: só o que falta testar, com os blocos renumerados. Os itens aprovados ficam em `testes-manuais-2026-12-v1.md` (inclusive o bloco 4 da versão anterior, Mensagens e e-mails, concluído em 16/12).
 
-## 1. Segurança (revisão manual)
-
-Com dois usuários fictícios com perfis diferentes:
-
-- [ ] **Isolamento:** trocar o endereço para `bt.localhost:3000` pede login de novo e não mostra dados do outro escritório.
-- [ ] **IDOR:** link de negócio, documento ou contrato que o outro usuário não vê dá "não encontrado".
-- [ ] **Permissões:** o perfil restrito não vê nem usa botões sem permissão (criar, editar, excluir, baixar).
-- [ ] **Data room:** arquivo recém-enviado não baixa antes de ficar "Disponível".
-- [ ] **Dados pessoais:** CPF, RG e salário mascarados para quem não vê dado sensível, também na API (`/api/docs`, chave do "exemplo").
-- [ ] **MCP:** sem token, `/api/mcp` recusa; com token, só lê.
-
-## 2. Testar em produção (v0, tenant `drw`)
+## 1. Testar em produção (v0, tenant `drw`)
 
 Em `https://drw.mna.rgruber.com.br`, com dados fictícios. Você faz nas
 telas; o Claude confere por trás (registro da máquina e execuções no Inngest)
@@ -41,7 +30,7 @@ e gera o arquivo EICAR na hora.
   - [ ] "Confirme que é você" com quem entra só com Google ou Microsoft, sem senha nem 2FA: recebe a orientação de cadastrar passkey ou autenticador;
   - [ ] pôr as variáveis no `.env.producao` da máquina e publicar de novo (`deploy/atualizar.sh`, só quando o responsável pedir).
 
-## 3. Testes no celular (por último)
+## 2. Testes no celular (por último)
 
 Depois da v0 no ar: o celular só alcança o sistema com endereço público (o
 `localhost` existe só no computador).
