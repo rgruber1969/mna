@@ -82,7 +82,7 @@ Saíram desta versão, já aprovados: telas e textos, prévia de e-mail, a maior
 
 ## 5. IA
 
-- [ ] **OnePager teaser → "Gerar com IA":** pede confirmação, traz a proposta com os nomes reais e nunca oferece o e-book completo.
+- [x] **OnePager teaser → "Gerar com IA":** pede confirmação, traz a proposta com os nomes reais e nunca oferece o e-book completo. (testado em 2026-12-21)
 
 - [x] **Console → Inteligência artificial:** o link novo "Saldo de créditos no painel do provedor" abre o saldo (`platform.claude.com/spending/billing`) depois de entrar na conta da Anthropic (os de uso e de chaves já foram aprovados). (testado em 2026-12-21)
 
