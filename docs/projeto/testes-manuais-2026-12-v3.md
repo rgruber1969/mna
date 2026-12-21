@@ -10,26 +10,7 @@ Antes de começar:
 
 Versão limpa de 2026-12-16: só o que falta testar, com os blocos renumerados. Os itens aprovados ficam em `testes-manuais-2026-12-v1.md` (inclusive o bloco 4 da versão anterior, Mensagens e e-mails, concluído em 16/12).
 
-## 1. Lado comprador (sigilo)
-
-Dois compradores fictícios de compradoras diferentes (A e B) no mesmo negócio (ex.: o comprador-a, da TATICCA, e um segundo comprador de outra compradora):
-
-- [ ] **Liberação ao lado comprador (alçada dupla e simples):**
-  - [ ] em **Usuários e acesso → (usuário) → Liberação ao lado comprador** há duas opções, **alçada dupla** e **alçada simples**, além de retirar a alçada; o "?" explica as regras; marcar pede "Confirme que é você";
-  - [ ] o vendedor envia um documento liberado a A: o vendedor vê "Aguardando aprovação para o lado comprador"; A não vê; o aprovador recebe o aviso no sino;
-  - [ ] quem pediu não tem os botões; o aprovador aprova: A passa a ver e recebe o aviso; quem pediu recebe "aprovada";
-  - [ ] incluir B em "Alterar quem vê" abre novo pedido (B só vê depois de aprovado); tirar A tira o acesso na hora;
-  - [ ] **Recusar** (botão ao lado de "Aguardando aprovação para o lado comprador", na coluna da versão do data room): só aparece para quem tem alçada; o comprador continua sem ver; a lista "quem vê" não muda; quem pediu recebe "recusada"; o "?" ao lado do botão explica essas regras;
-  - [ ] imagem ou PDF escaneado: "Aprovar" espera a leitura (OCR) terminar;
-  - [ ] **alçada dupla** (o antigo "aprovador"): aprova pedidos de outras pessoas, nunca o próprio (o próprio pedido não mostra os botões);
-    - [ ] **teste completo com duas pessoas com alçada dupla** (adiado em 2026-12-16 para antes da versão cliente; na v0 o responsável usa alçada simples): quem inclui o documento com o comprador em "Quem vê" vê "Aguardando aprovação para o lado comprador", não tem os botões no próprio pedido e o comprador não vê; a outra pessoa recebe o aviso no sino e aprova; só então o comprador vê e é avisado, e quem pediu recebe "aprovada". Repetir com "Recusar" e com o e-book e o OnePager;
-  - [ ] **alçada simples:** marcar "alçada simples" em quem envia; o documento que ele libera a A aparece para A na hora, sem pedido pendente; na auditoria, pedido e aprovação pela mesma pessoa; se o arquivo ainda está no OCR, o pedido fica pendente e a própria pessoa clica em "Aprovar" depois;
-  - [ ] o "?" ao lado de "Quem vê" (envio e "Alterar quem vê") e ao lado de "Aguardando aprovação" mostra as mesmas regras;
-  - [ ] na auditoria e no histórico do negócio (só o lado vendedor vê): pedido, aprovação, recusa; na auditoria, a marcação de aprovador.
-- [ ] **E-book e OnePager com alçada** (mesmas regras dos documentos): sem alçada simples, "Liberar ao comprador" abre o pedido; a versão mostra "Aguardando aprovação para o lado comprador (compradoras), pedida por ..." com o "?"; quem tem alçada recebe o aviso no sino e vê Aprovar e Recusar (com o "?" da recusa); a compradora só vê depois de aprovado; recusado, aparece "Liberação recusada" e quem pediu recebe o aviso; com alçada dupla, o próprio pedido precisa de outro aprovador; com alçada simples, libera na hora; tudo na auditoria e no histórico do negócio.
-- [ ] **Pedido de compradora sem NDA:** no item do pedido, o "?" ao lado de "Documentos no data room" (e ao lado de "Aguardando aprovação do Coordenador") explica as regras: só categorias "Pode ir sem NDA", a compradora só vê depois que o Coordenador (ou administrador) clica em "Aprovar envio", e vale também a alçada da liberação.
-
-## 2. Segurança (revisão manual)
+## 1. Segurança (revisão manual)
 
 Com dois usuários fictícios com perfis diferentes:
 
@@ -40,7 +21,7 @@ Com dois usuários fictícios com perfis diferentes:
 - [ ] **Dados pessoais:** CPF, RG e salário mascarados para quem não vê dado sensível, também na API (`/api/docs`, chave do "exemplo").
 - [ ] **MCP:** sem token, `/api/mcp` recusa; com token, só lê.
 
-## 3. Testar em produção (v0, tenant `drw`)
+## 2. Testar em produção (v0, tenant `drw`)
 
 Em `https://drw.mna.rgruber.com.br`, com dados fictícios. Você faz nas
 telas; o Claude confere por trás (registro da máquina e execuções no Inngest)
@@ -60,7 +41,7 @@ e gera o arquivo EICAR na hora.
   - [ ] "Confirme que é você" com quem entra só com Google ou Microsoft, sem senha nem 2FA: recebe a orientação de cadastrar passkey ou autenticador;
   - [ ] pôr as variáveis no `.env.producao` da máquina e publicar de novo (`deploy/atualizar.sh`, só quando o responsável pedir).
 
-## 4. Testes no celular (por último)
+## 3. Testes no celular (por último)
 
 Depois da v0 no ar: o celular só alcança o sistema com endereço público (o
 `localhost` existe só no computador).
