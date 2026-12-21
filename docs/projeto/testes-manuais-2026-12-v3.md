@@ -14,7 +14,6 @@ Versão limpa de 2026-12-16: só o que falta testar, com os blocos renumerados. 
 
 - [ ] **OnePager teaser → "Gerar com IA":** pede confirmação, traz a proposta com os nomes reais e nunca oferece o e-book completo.
 
-- [ ] **Console → Inteligência artificial:** o link novo "Saldo de créditos no painel do provedor" abre o saldo (`platform.claude.com/spending/billing`) depois de entrar na conta da Anthropic (os de uso e de chaves já foram aprovados).
 
 ## 2. Lado comprador (sigilo)
 
