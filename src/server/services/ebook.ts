@@ -50,7 +50,7 @@ import { proporOnePagerComIa, type NomesDoNegocio } from "./onepager-ia";
 import { concluirEnvio, dataRoomDoNegocio, excluirVersao, iniciarEnvio, linkDeDownload } from "./documentos";
 import { AcessoNegado } from "./acesso";
 import type { Acao } from "./permissoes/catalogo";
-import { pode } from "./permissoes/verificador";
+import { pode, registrarAcessoNegado, registrarSeExistir } from "./permissoes/verificador";
 import { valuationsDoNegocio } from "./valuations";
 import { itensEnviaveis } from "./envios-externos";
 
@@ -1473,7 +1473,15 @@ export async function guardarWordDaVersao(
 export async function versaoComWord(a: AcessoTenant, versaoId: string) {
   if (!estaLigada("ebook")) return null;
   const r = await versaoVisivel(a, versaoId);
-  if (!r || !r.v.docxChave || r.ctx.fechado || !r.ctx.pode("criar")) return null;
+  if (!r) {
+    await registrarSeExistir(a, { tabela: ebookVersao, id: ebookVersao.id }, versaoId, "ebook");
+    return null;
+  }
+  if (!r.ctx.pode("criar")) {
+    await registrarAcessoNegado(a, "ebook", "criar", { alvoId: versaoId });
+    return null;
+  }
+  if (!r.v.docxChave || r.ctx.fechado) return null;
   return r;
 }
 

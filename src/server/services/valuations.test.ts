@@ -165,4 +165,30 @@ describe("valuations reais", () => {
     expect(await excluirValuation(acesso("ana"), r.id)).toEqual({ ok: true });
     expect(await vê("ana")).toBe(false);
   });
+
+  it('abrir pelo link um valuation que não vê: "não encontrado" e "Acesso negado" na auditoria', async () => {
+    const r = await criarValuation(acesso("ana"), {
+      titulo: "Valuation Sigiloso",
+      empresa: "Beta S.A.",
+      dealId: "",
+    });
+    if (!("id" in r) || !r.id) throw new Error("não criou");
+    const negacoes = async (alvoId: string) =>
+      (
+        await dono.query(
+          `select 1 from evento_auditoria where tenant_id = $1 and tipo = 'acesso.negado' and ator_id = $2
+             and detalhes->>'alvoId' = $3 and detalhes->>'recurso' = 'valuations'`,
+          [tenantId, ids.eva, alvoId],
+        )
+      ).rowCount;
+    expect(await obterValuation(acesso("eva"), r.id)).toBeNull();
+    expect(await negacoes(r.id)).toBe(1);
+    // Identificador que não existe: só "não encontrado", sem evento (não houve tentativa sobre dado real).
+    const inexistente = "00000000-0000-4000-8000-000000000000";
+    expect(await obterValuation(acesso("eva"), inexistente)).toBeNull();
+    expect(await negacoes(inexistente)).toBe(0);
+    // Quem vê não gera negação.
+    expect(await obterValuation(acesso("ana"), r.id)).not.toBeNull();
+    expect(await negacoes(r.id)).toBe(1);
+  });
 });

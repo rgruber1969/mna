@@ -25,7 +25,7 @@ import {
   versaoComWord,
 } from "./ebook";
 import { acessoDoEditorDeDocumentos, exigirTenant, type Acesso, type AcessoTenant } from "./acesso";
-import { pode } from "./permissoes/verificador";
+import { pode, registrarAcessoNegado } from "./permissoes/verificador";
 import { concluirEnvio, iniciarEnvio, versaoAcessivel } from "./documentos";
 import { auditar } from "./empresas";
 
@@ -359,7 +359,10 @@ export async function abrirTemplateNoEditor(
 ): Promise<ConfiguracaoDoEditor | ErroDeServico> {
   const a = exigirTenant(acesso);
   if (!editorDocxLigado() || !estaLigada("templatesDocx")) return { erro: "documentos.editor.desligado" };
-  if (!(await pode(a, "cadastros", "editar"))) return { erro: "documentos.editor.semPermissao" };
+  if (!(await pode(a, "cadastros", "editar"))) {
+    await registrarAcessoNegado(a, "cadastros", "editar", { alvoId: templateId });
+    return { erro: "documentos.editor.semPermissao" };
+  }
   const x = await linhaDoTemplate(a.tenant.id, templateId);
   if (!x) return { erro: "templates.erros.templateInexistente" };
   const base = { tenantId: a.tenant.id, templateId: x.id, usuarioId: a.usuario.id };

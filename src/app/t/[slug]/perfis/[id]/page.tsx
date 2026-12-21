@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
+import { exigirAdministradorComRegistro } from "@/server/services/permissoes/verificador";
 import { Suspense } from "react";
 import { excluirPerfilAcao, exigirDoPerfilAcao } from "@/app/acoes/perfis";
 import { obterAcesso } from "@/server/services/acesso";
@@ -23,7 +24,10 @@ async function Detalhe({ id }: { id: Promise<string> }) {
   if (acesso?.area !== "tenant") redirect("/entrar");
   const portao = portaoDeDoisFatores(acesso);
   if (portao) return portao;
-  if (!acesso.administrador) notFound();
+  if (!acesso.administrador) {
+    await exigirAdministradorComRegistro(acesso, "perfis").catch(() => null);
+    notFound();
+  }
   const p = await obterPerfil(acesso, await id);
   if (!p) notFound();
   const t = await getTranslations("administracao.perfis.detalhe");

@@ -16,7 +16,7 @@ import { listarParticipacoes } from "@/server/services/participacoes";
 import { removerParticipacaoAcao } from "@/app/acoes/cadastros";
 import { AnexosDoCadastro } from "@/components/cadastros/anexos";
 import { listarPessoas } from "@/server/services/pessoas";
-import { pode } from "@/server/services/permissoes/verificador";
+import { exigirPermissao, pode } from "@/server/services/permissoes/verificador";
 import { formatarCep, formatarCnpj } from "@/config/documentos";
 import { AcessoDaPessoa } from "@/components/cadastros/acesso-da-pessoa";
 import { NovaPessoaNaEmpresa } from "@/components/cadastros/nova-pessoa-na-empresa";
@@ -39,7 +39,11 @@ async function Painel({ id, aba }: { id: Promise<string>; aba: Promise<string | 
   if (acesso?.area !== "tenant") redirect("/entrar");
   const portao = portaoDeDoisFatores(acesso);
   if (portao) return portao;
-  if (!(await pode(acesso, "empresas", "ver"))) notFound();
+  if (!(await pode(acesso, "empresas", "ver"))) {
+    // Registra o "Acesso negado" (o verificador grava a negação na auditoria).
+    await exigirPermissao(acesso, "empresas", "ver").catch(() => null);
+    notFound();
+  }
   const t = await getTranslations("cadastros.empresas");
   const e = await obterEmpresa(acesso, await id);
   if (!e) notFound();

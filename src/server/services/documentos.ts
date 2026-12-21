@@ -48,7 +48,7 @@ import {
 } from "./negocios";
 import { notificar } from "./notificacoes";
 import { concede, type Acao } from "./permissoes/catalogo";
-import { exigirPermissao, pode } from "./permissoes/verificador";
+import { exigirPermissao, pode, registrarSeExistir } from "./permissoes/verificador";
 import { analisarArquivo, anonimizarArquivo, tipoSuportado } from "@/server/anonimizacao";
 import { aplicarTarjas, tarjasEscolhidas, type PropostaDeImagens } from "@/server/anonimizacao/imagem";
 import { normalizar } from "@/server/anonimizacao/termos";
@@ -995,13 +995,25 @@ export async function versaoAcessivel(a: AcessoTenant, versaoId: string) {
   return { ...linha, ctx };
 }
 
+/**
+ * versaoAcessivel para o que a própria pessoa pediu (link, botão, API): se a versão existe e ela
+ * não a vê, a tela diz "não encontrado" e a tentativa vai para a auditoria (teste de 2026-12-21).
+ * As consultas internas ("quem mais vê", avisos, envio externo) continuam com versaoAcessivel.
+ */
+async function versaoPedidaPelaPessoa(a: AcessoTenant, versaoId: string) {
+  const x = await versaoAcessivel(a, versaoId);
+  if (!x)
+    await registrarSeExistir(a, { tabela: documentoVersao, id: documentoVersao.id }, versaoId, "documentos");
+  return x;
+}
+
 /** Link temporário de download (só versão disponível e com "Documentos × baixar"); auditado. */
 export async function linkDeDownload(
   acesso: Acesso | null,
   versaoId: string,
 ): Promise<{ url: string } | ErroDeServico> {
   const a = exigirTenant(acesso);
-  const x = await versaoAcessivel(a, versaoId);
+  const x = await versaoPedidaPelaPessoa(a, versaoId);
   if (!x || x.v.situacao !== "disponivel") return { erro: "documentos.erros.naoEncontrado" };
   if (!x.ctx.podeDoc(x.etapaId, "baixar")) await negar(a, "baixar", x.dealId);
   if (x.v.enviadoPor !== a.usuario.id && !x.v.baixadaPorOutros)
@@ -1038,7 +1050,7 @@ export async function zipDeVersoes(
   let total = 0;
   let negocio: string | null = null;
   for (const id of ids) {
-    const x = await versaoAcessivel(a, id);
+    const x = await versaoPedidaPelaPessoa(a, id);
     if (!x || x.v.situacao !== "disponivel" || !x.ctx.podeDoc(x.etapaId, "baixar")) continue;
     if (negocio && negocio !== x.dealId) continue; // um negócio por ZIP
     negocio = x.dealId;
@@ -1081,7 +1093,7 @@ export async function conteudoParaVisualizar(
   versaoId: string,
 ): Promise<{ conteudo: Uint8Array; tipo: string; nome: string } | null> {
   const a = exigirTenant(acesso);
-  const x = await versaoAcessivel(a, versaoId);
+  const x = await versaoPedidaPelaPessoa(a, versaoId);
   if (!x || !x.v.tipoDeConteudo) return null;
   // Disponível; ou esperando a revisão da anonimização, só para o lado de quem enviou (o arquivo ainda é o original).
   const emRevisao =
@@ -1111,7 +1123,7 @@ export async function excluirVersao(
   semConfirmacao = false,
 ): Promise<Resultado> {
   const a = exigirTenant(acesso);
-  const x = await versaoAcessivel(a, versaoId);
+  const x = await versaoPedidaPelaPessoa(a, versaoId);
   if (!x) return { erro: "documentos.erros.naoEncontrado" };
   const fechado = await negocioFechado(a, x.dealId);
   if (fechado) return fechado;
@@ -1182,7 +1194,7 @@ export async function editarComentarioDaVersao(
 ): Promise<Resultado> {
   const a = exigirTenant(acesso);
   const texto = comentario.trim().slice(0, 2000);
-  const x = await versaoAcessivel(a, versaoId);
+  const x = await versaoPedidaPelaPessoa(a, versaoId);
   if (!x) return { erro: "documentos.erros.naoEncontrado" };
   if (x.v.enviadoPor !== a.usuario.id && !a.administrador) await negar(a, "editar", x.dealId);
   const fechado = await negocioFechado(a, x.dealId);
@@ -1206,7 +1218,7 @@ export async function alterarAcessoDaVersao(
   dados: { todos: boolean; perfis: string[]; usuarios: string[] },
 ): Promise<Resultado> {
   const a = exigirTenant(acesso);
-  const x = await versaoAcessivel(a, versaoId);
+  const x = await versaoPedidaPelaPessoa(a, versaoId);
   if (!x) return { erro: "documentos.erros.naoEncontrado" };
   const fechado = await negocioFechado(a, x.dealId);
   if (fechado) return fechado;
@@ -1654,7 +1666,7 @@ export async function linkDoOriginal(
   versaoId: string,
 ): Promise<{ url: string } | ErroDeServico> {
   const a = exigirTenant(acesso);
-  const x = await versaoAcessivel(a, versaoId);
+  const x = await versaoPedidaPelaPessoa(a, versaoId);
   if (!x || x.v.situacao !== "disponivel" || !x.v.anonimizada || !x.v.chaveOriginal)
     return { erro: "documentos.erros.naoEncontrado" };
   if (!x.ctx.podeDoc(x.etapaId, "baixar")) await negar(a, "baixar", x.dealId);

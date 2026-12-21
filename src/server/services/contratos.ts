@@ -54,7 +54,7 @@ import {
   visaoDoNegocio,
 } from "./negocios";
 import type { Acao } from "./permissoes/catalogo";
-import { pode } from "./permissoes/verificador";
+import { pode, registrarAcessoNegado } from "./permissoes/verificador";
 import { exigirConfirmacaoRecente } from "./confirmacao-recente";
 
 /**
@@ -379,7 +379,11 @@ export async function linhaVisivel(a: AcessoTenant, id: string) {
   const ctxs = contextoDosNegocios(a);
   const ctx = c.dealId ? await ctxs.negocio(c.dealId) : null;
   const acessos = (await acessosDe(a, [id])).get(id) ?? [];
-  if (!visivel(a, c, acessos, ctx)) return null;
+  if (!visivel(a, c, acessos, ctx)) {
+    // Existe, mas a pessoa não vê: "não encontrado" na tela e "Acesso negado" na auditoria.
+    await registrarAcessoNegado(a, "contratos", "ver", { alvoId: id });
+    return null;
+  }
   const pode = await capacidades(a, c, ctx, ctxs.avulso);
   return { c, ctx, acessos, pode };
 }

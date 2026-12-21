@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
+import { exigirAdministradorComRegistro } from "@/server/services/permissoes/verificador";
 import { Suspense } from "react";
 import {
   alcadaLiberacaoAcao,
@@ -32,7 +33,10 @@ async function Detalhe({ id }: { id: Promise<string> }) {
   if (acesso?.area !== "tenant") redirect("/entrar");
   const portao = portaoDeDoisFatores(acesso);
   if (portao) return portao;
-  if (!acesso.administrador) notFound();
+  if (!acesso.administrador) {
+    await exigirAdministradorComRegistro(acesso, "usuarios").catch(() => null);
+    notFound();
+  }
   const u = await obterUsuario(acesso, await id);
   if (!u) notFound();
   const permissoes = await permissoesDoUsuario(acesso, u.id);

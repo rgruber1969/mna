@@ -18,7 +18,7 @@ import { planilhaSimples } from "@/server/arquivos/planilha-simples";
 import { normalizar, type Termo } from "@/server/anonimizacao/termos";
 import { lerTexto } from "@/server/anonimizacao/texto";
 import { criptografar, descriptografar, indiceCego } from "./cripto/cripto";
-import { exigirPermissao, pode } from "./permissoes/verificador";
+import { exigirPermissao, pode, registrarSeExistir } from "./permissoes/verificador";
 import type { Acesso, AcessoTenant } from "./acesso";
 import { auditar } from "./empresas";
 import { nomeVisivel } from "./negocios";
@@ -217,7 +217,10 @@ export async function detalheDaAnonimizacao(
 ): Promise<DetalheDaAnonimizacao | null> {
   const a = await exigirPermissao(acesso, "anonimizacoes", "ver");
   const x = await anonimizacaoVisivel(a, id);
-  if (!x) return null;
+  if (!x) {
+    await registrarSeExistir(a, { tabela: anonimizacao, id: anonimizacao.id }, id, "anonimizacoes");
+    return null;
+  }
   const [clientes, negocios, marcados, pessoas, comAcesso] = await comTenant(a.tenant.id, (tx) =>
     Promise.all([
       tx

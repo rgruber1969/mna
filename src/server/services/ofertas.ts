@@ -41,7 +41,7 @@ import { auditar } from "./empresas";
 import { negocioFechado, visaoDoNegocio, empresasDoNegocio } from "./negocios";
 import { alterarSituacaoNoFunil } from "./negocios-andamento";
 import type { Acao } from "./permissoes/catalogo";
-import { pode } from "./permissoes/verificador";
+import { pode, registrarAcessoNegado } from "./permissoes/verificador";
 
 /**
  * Ofertas recebidas (item 32; dominio.md, "Ofertas"; O1–O4).
@@ -650,6 +650,8 @@ async function linhaVisivel(a: AcessoTenant, id: string) {
   if (!o) return null;
   const lista = await ofertasDoNegocio(a, o.dealId);
   const tela = lista?.ofertas.find((x) => x.id === id);
+  // Existe, mas a pessoa não vê (ex.: oferta de outra compradora): auditoria registra a tentativa.
+  if (!tela) await registrarAcessoNegado(a, "ofertas", "ver", { alvoId: id, dealId: o.dealId });
   return tela ? { o, tela } : null;
 }
 

@@ -29,7 +29,7 @@ import type { Acesso, AcessoTenant } from "./acesso";
 import { auditar } from "./empresas";
 import { paginaDeNegocios } from "./negocios";
 import { ofertasDoNegocio } from "./ofertas";
-import { exigirPermissao, pode } from "./permissoes/verificador";
+import { exigirPermissao, pode, registrarSeExistir } from "./permissoes/verificador";
 import { exigirConfirmacaoRecente } from "./confirmacao-recente";
 
 /**
@@ -88,6 +88,7 @@ async function linhaVisivel(a: AcessoTenant, id: string) {
       .from(valuation)
       .where(and(eq(valuation.id, id), filtro)),
   );
+  if (!v) await registrarSeExistir(a, { tabela: valuation, id: valuation.id }, id, "valuations");
   return v ?? null;
 }
 

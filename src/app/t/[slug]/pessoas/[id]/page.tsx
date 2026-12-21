@@ -15,7 +15,7 @@ import { listarEmpresas } from "@/server/services/empresas";
 import { obterPessoa } from "@/server/services/pessoas";
 import { CATEGORIAS_DE_PESSOA, listarAnexos } from "@/server/services/anexos";
 import { AnexosDoCadastro } from "@/components/cadastros/anexos";
-import { pode } from "@/server/services/permissoes/verificador";
+import { exigirPermissao, pode } from "@/server/services/permissoes/verificador";
 import { pedidosDaPessoa } from "@/server/services/titulares";
 import { hojeEmSaoPaulo } from "@/server/services/negocios-andamento";
 import { FormNovoPedidoDoTitular, ListaDePedidosDoTitular } from "@/components/titulares/pedidos";
@@ -40,7 +40,11 @@ async function Painel({
   if (acesso?.area !== "tenant") redirect("/entrar");
   const portao = portaoDeDoisFatores(acesso);
   if (portao) return portao;
-  if (!(await pode(acesso, "empresas", "ver"))) notFound();
+  if (!(await pode(acesso, "empresas", "ver"))) {
+    // Registra o "Acesso negado" (o verificador grava a negação na auditoria).
+    await exigirPermissao(acesso, "empresas", "ver").catch(() => null);
+    notFound();
+  }
   const t = await getTranslations("cadastros.pessoas");
   const p = await obterPessoa(acesso, await id);
   if (!p) notFound();

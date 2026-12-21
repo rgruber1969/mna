@@ -1,4 +1,6 @@
 import { and, eq, gte, isNotNull, isNull, or, sql } from "drizzle-orm";
+import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
+import { z } from "zod";
 import { comTenant } from "@/server/db/cliente";
 import {
   eventoAuditoria,
@@ -8,7 +10,7 @@ import {
   perfilUsuario,
   pessoa,
 } from "@/server/db/esquema";
-import { AcessoNegado, exigirTenant, type Acesso, type AcessoTenant } from "../acesso";
+import { AcessoNegado, exigirAdministrador, exigirTenant, type Acesso, type AcessoTenant } from "../acesso";
 import {
   concede,
   normalizarMatriz,
@@ -170,14 +172,58 @@ export async function exigirPermissao(
 ): Promise<AcessoTenant> {
   const a = exigirTenant(acesso);
   if (await pode(a, recurso, acao, contexto)) return a;
+  await registrarAcessoNegado(a, recurso, acao, contexto ? { dealId: contexto.dealId } : {});
+  throw new AcessoNegado();
+}
+
+/** Grava "Acesso negado" na auditoria (sem dado pessoal: só recurso, ação e identificadores). */
+export async function registrarAcessoNegado(
+  a: AcessoTenant,
+  recurso: string,
+  acao: string,
+  detalhes: Record<string, string> = {},
+): Promise<void> {
   await comTenant(a.tenant.id, (tx) =>
     tx.insert(eventoAuditoria).values({
       tenantId: a.tenant.id,
       tipo: "acesso.negado",
       atorId: a.usuario.id,
       alvoTipo: "recurso",
-      detalhes: { recurso, acao, ...(contexto ? { dealId: contexto.dealId } : {}) },
+      detalhes: { recurso, acao, ...detalhes },
     }),
   );
+}
+
+/**
+ * Busca filtrada que voltou vazia (achado do teste de segurança de 2026-12-21): se o registro
+ * existe no tenant, a pessoa tentou abrir pelo link algo que não pode ver. A tela continua
+ * dizendo só "não encontrado" (não revela que existe), mas a tentativa vai para a auditoria,
+ * como já acontece quando o verificador nega.
+ */
+export async function registrarSeExistir(
+  a: AcessoTenant,
+  alvo: { tabela: PgTable; id: PgColumn },
+  id: string,
+  recurso: string,
+  acao: string = "ver",
+): Promise<void> {
+  if (!z.uuid().safeParse(id).success) return;
+  const achou = await comTenant(a.tenant.id, (tx) =>
+    tx.select({ id: alvo.id }).from(alvo.tabela).where(eq(alvo.id, id)).limit(1),
+  );
+  if (achou.length) await registrarAcessoNegado(a, recurso, acao, { alvoId: id });
+}
+
+/**
+ * Telas só do administrador abertas pelo link por quem não é: nega como exigirAdministrador
+ * e registra a tentativa na auditoria.
+ */
+export async function exigirAdministradorComRegistro(
+  acesso: Acesso | null,
+  area: string,
+): Promise<AcessoTenant> {
+  const a = exigirTenant(acesso);
+  if (a.administrador) return exigirAdministrador(a);
+  await registrarAcessoNegado(a, area, "ver");
   throw new AcessoNegado();
 }
