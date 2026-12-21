@@ -28,8 +28,10 @@ export function LiberarParaCompradoras({
   const [aberta, setAberta] = useState(false);
   const pendentes = versao.compradoras.filter((c) => !c.liberada);
   const [marcadas, setMarcadas] = useState<string[]>([]);
+  // Abre sem nenhuma marcada (teste de 2026-12-21): com todas pré-marcadas, um clique para
+  // "escolher" uma compradora a desmarcava e o material ia às demais.
   const abrir = () => {
-    setMarcadas(pendentes.map((c) => c.id));
+    setMarcadas([]);
     setAberta(true);
   };
   const todas = pendentes.length > 0 && pendentes.every((c) => marcadas.includes(c.id));

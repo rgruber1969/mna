@@ -3,7 +3,8 @@
 import { BotaoDeAssinatura } from "@/components/negocios/assinatura";
 import { pedirAba } from "@/components/ui/abas";
 import { BotaoDeIcone, EspacoDeIcone, LinkDeIcone } from "@/components/ui/icone-de-acao";
-import { Fragment, useMemo, useState, type ReactNode } from "react";
+import { Fragment, useMemo, useState, useTransition, type ReactNode } from "react";
+import { Atualizando } from "@/components/ui/atualizando";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { pedirConfirmacao } from "@/components/acesso/confirmacao-recente";
@@ -478,7 +479,6 @@ function FormEnvio({
   fechar: () => void;
 }) {
   const t = useTranslations("documentos");
-  const router = useRouter();
   const [erro, setErro] = useState<string | null>(null);
   const [progresso, setProgresso] = useState<number | null>(null);
   const [atual, setAtual] = useState<{ n: number; total: number; nome: string } | null>(null);
@@ -547,7 +547,6 @@ function FormEnvio({
     }
     setProgresso(null);
     setAtual(null);
-    router.refresh();
     const modelo = comoTemplate ? lista.find((x) => /\.(docx|pdf)$/i.test(x.name)) : undefined;
     aoEnviar?.(gravados, paraRevisar, modelo);
     if (falhas.length) return setErro(falhas.join(" · "));
@@ -770,6 +769,10 @@ export function DataRoomDoNegocio({
   const [revisar, setRevisar] = useState<string[]>([]);
   const [templateDe, setTemplateDe] = useState<File | null>(null);
   const router = useRouter();
+  // A lista nova demora alguns segundos para chegar (teste de 2026-12-21): enquanto isso,
+  // mostra "Gravado. Atualizando a tela…" para não parecer que nada aconteceu.
+  const [atualizando, iniciarAtualizacao] = useTransition();
+  const atualizar = () => iniciarAtualizacao(() => router.refresh());
   const etapas = dr.etapas.map((e) => [e.id, e.nome] as const);
   // Etapa que a pessoa não vê (endereço antigo ou de outra pessoa) vale como "Todas".
   const filtroValido = filtro === "geral" || dr.etapas.some((e) => e.id === filtro) ? filtro : "";
@@ -872,14 +875,14 @@ export function DataRoomDoNegocio({
     link.click();
     URL.revokeObjectURL(url);
     setSelecionados(new Set());
-    router.refresh();
+    atualizar();
   }
   const [editandoDoc, setEditandoDoc] = useState<string | null>(null);
   const [editandoComentario, setEditandoComentario] = useState<string | null>(null);
   const depoisDeEditar = () => {
     setEditandoDoc(null);
     setEditandoComentario(null);
-    router.refresh();
+    atualizar();
     aoMudar?.();
   };
   async function baixar(versaoId: string) {
@@ -979,6 +982,11 @@ export function DataRoomDoNegocio({
       </div>
       {erro && <Aviso>{erro}</Aviso>}
       {ok && <Aviso tipo="ok">{ok}</Aviso>}
+      {atualizando && (
+        <div className="mb-3">
+          <Atualizando />
+        </div>
+      )}
       {envio && (
         <FormEnvio
           dealId={dealId}
@@ -997,6 +1005,7 @@ export function DataRoomDoNegocio({
             setOk(gravados > 0 ? t("gravados", { n: gravados }) : null);
             setRevisar(paraRevisar);
             if (comoTemplate) setTemplateDe(comoTemplate);
+            atualizar();
             aoMudar?.();
           }}
         />
@@ -1019,7 +1028,7 @@ export function DataRoomDoNegocio({
           aoDecidir={(mensagem) => {
             setOk(mensagem);
             setRevisar((x) => x.slice(1));
-            router.refresh();
+            atualizar();
             aoMudar?.();
           }}
         />
@@ -1304,7 +1313,7 @@ export function DataRoomDoNegocio({
                                         const r = await converterEmPdfAcao({ tipo: "versao", id: v.id });
                                         if (r.erro) return setErro(r.erro);
                                         setOk(t("convertidoEmPdf"));
-                                        router.refresh();
+                                        atualizar();
                                         aoMudar?.();
                                       }}
                                     />
@@ -1367,7 +1376,7 @@ export function DataRoomDoNegocio({
                                       fechar={(mudou) => {
                                         setEditandoAcesso(null);
                                         if (mudou) {
-                                          router.refresh();
+                                          atualizar();
                                           aoMudar?.();
                                         }
                                       }}
@@ -1407,6 +1416,7 @@ function LiberacaoAoComprador({ versao }: { versao: Versao }) {
   const t = useTranslations("documentos.liberacao");
   const router = useRouter();
   const [ocupado, setOcupado] = useState(false);
+  const [atualizando, iniciarAtualizacao] = useTransition();
   const [erro, setErro] = useState<string | null>(null);
   if (!versao.liberacao || versao.liberacao === "aprovada") return null;
   const decidir = async (aprovar: boolean) => {
@@ -1416,7 +1426,7 @@ function LiberacaoAoComprador({ versao }: { versao: Versao }) {
     const r = await decidirLiberacaoAcao(versao.id, aprovar);
     setOcupado(false);
     if (r.erro) return setErro(r.erro);
-    router.refresh();
+    iniciarAtualizacao(() => router.refresh());
   };
   return (
     <span className="block whitespace-normal">
@@ -1434,7 +1444,7 @@ function LiberacaoAoComprador({ versao }: { versao: Versao }) {
         <span className="flex items-center gap-3">
           <button
             type="button"
-            disabled={ocupado}
+            disabled={ocupado || atualizando}
             onClick={() => decidir(true)}
             className="text-primary font-medium"
           >
@@ -1442,7 +1452,7 @@ function LiberacaoAoComprador({ versao }: { versao: Versao }) {
           </button>
           <button
             type="button"
-            disabled={ocupado}
+            disabled={ocupado || atualizando}
             onClick={() => decidir(false)}
             className="text-danger font-medium"
           >
@@ -1451,6 +1461,7 @@ function LiberacaoAoComprador({ versao }: { versao: Versao }) {
           <Ajuda texto={t("ajudaRecusar")} />
         </span>
       )}
+      {atualizando && <Atualizando />}
       {erro && <span className="text-danger block">{erro}</span>}
     </span>
   );

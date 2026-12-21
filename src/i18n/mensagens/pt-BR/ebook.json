@@ -31,7 +31,7 @@
     "confirmarLiberar": "Liberar a versão {numero} de \"{material}\" ao lado comprador? Quem pode vê-la é avisado no sino.",
     "liberada": "{n, plural, =0 {Liberada; nenhuma pessoa do lado comprador recebe este material ainda.} one {Liberada; # pessoa do lado comprador foi avisada.} other {Liberada; # pessoas do lado comprador foram avisadas.}}",
     "liberarPara": "Liberar a versão {numero} de \"{material}\" para",
-    "liberarExplicacao": "Só as compradoras escolhidas veem esta versão (quem trabalha para elas também). Os materiais completos só vão a compradoras que já assinaram o NDA. Quem recebe é avisado no sino.",
+    "liberarExplicacao": "Marque as compradoras que vão receber esta versão. Só as compradoras escolhidas veem esta versão (quem trabalha para elas também). Os materiais completos só vão a compradoras que já assinaram o NDA. Quem recebe é avisado no sino.",
     "todasAsCompradoras": "Todas as compradoras",
     "jaLiberada": "já liberada",
     "liberadaPara": "Liberada para: {nomes}",

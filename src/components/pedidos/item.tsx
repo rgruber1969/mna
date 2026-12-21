@@ -98,13 +98,13 @@ export function JanelaDoItem({
     if (!item || !documentoId) return;
     const r = await ligarDocumentoAcao(item.id, documentoId, sim);
     if (r.erro) return setErro({ texto: r.erro });
-    router.refresh();
+    iniciarAtualizacao(() => router.refresh());
   }
   async function aprovar(documentoId: string) {
     if (!item) return;
     const r = await aprovarEnvioSemNdaAcao(item.id, documentoId);
     if (r.erro) return setErro({ texto: r.erro });
-    router.refresh();
+    iniciarAtualizacao(() => router.refresh());
   }
   function escolherFonte(id: string) {
     const f = d.fontes.find((x) => x.id === id);
@@ -318,6 +318,11 @@ export function JanelaDoItem({
               <span className={rotulo}>
                 {t("documentos")} <Ajuda texto={t("semNdaAjuda")} />
               </span>
+              {atualizando && !gravado && (
+                <div className="mb-2">
+                  <Atualizando />
+                </div>
+              )}
               {item.documentos.length === 0 ? (
                 <p className="text-muted text-sm">{t("documentosVazio")}</p>
               ) : (
@@ -337,6 +342,7 @@ export function JanelaDoItem({
                       {doc.aguardandoAprovacao && d.podeAprovarSemNda && (
                         <button
                           type="button"
+                          disabled={atualizando}
                           onClick={() => aprovar(doc.id)}
                           className="text-primary shrink-0 text-xs font-semibold"
                         >
@@ -346,6 +352,7 @@ export function JanelaDoItem({
                       {d.podeEditar && (
                         <button
                           type="button"
+                          disabled={atualizando}
                           onClick={() => ligar(doc.id, false)}
                           className="text-danger text-xs"
                         >
