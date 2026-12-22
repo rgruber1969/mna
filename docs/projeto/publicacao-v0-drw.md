@@ -26,7 +26,25 @@ reais. O guia da produção futura e do piloto BT fica em
 | Tarefas | Inngest gratuito (só identificadores) | EUA | US$ 0 |
 | Editor de Word | OnlyOffice, contêiner na mesma máquina | São Paulo | US$ 0 |
 | IA externa (etapa 1) | Ligada no tenant DRW; só dados não pessoais e apelidos | EUA (Anthropic) | por uso |
-| Login Google/Microsoft | Depois | — | US$ 0 |
+| Login Google/Microsoft | Google Cloud (projeto "Login do sistema", modo Teste) e Microsoft Entra (diretório próprio da RGRUBER, conta Azure gratuita); ver abaixo | — | US$ 0 |
+
+### Login com Google e Microsoft (configurado em 2026-12-22)
+
+* **Google:** projeto "Login do sistema" no Google Cloud, cliente "Aplicativo
+  da Web", em modo **Teste** (só os usuários de teste cadastrados entram, até
+  100) até o sistema ter página inicial e política de privacidade públicas.
+* **Microsoft:** aplicativo no diretório da RGRUBER (conta Azure gratuita de
+  ricardo@rgruber.com.br; o Entra ID gratuito não vence com o fim do período
+  de avaliação; recusar o upgrade para "Pay as you go"). Uma primeira versão
+  criada no diretório da Quicksoft não é usada.
+* **Segredo da Microsoft vence em 2028-12-21** (criado em 2026-12-22, 730
+  dias; conferir a data exata em "Certificados e segredos"). Lembrete na
+  agenda do responsável em 2028-11-21: criar segredo novo, trocar
+  `MICROSOFT_CLIENT_SECRET` no `.env.producao` e na anotação do Bitwarden e
+  reiniciar a aplicação.
+* Chaves no `.env.producao` da máquina e na anotação do Bitwarden; valem
+  para todos os tenants (a cada tenant novo, só acrescentar o endereço de
+  retorno; o console mostra os próximos passos ao criar).
 
 ## 2. O que já está programado (2026-12-08)
 
