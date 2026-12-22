@@ -6,11 +6,13 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { obterAcesso } from "@/server/services/acesso";
 import { listarTenants, MOTIVOS_DE_REDEFINICAO } from "@/server/services/console";
+import { avisoDoSegredoMicrosoft } from "@/server/services/login-social";
+import { TextoDoVencimento } from "@/components/console/vencimento-do-segredo";
 import { EstruturaDoConsole } from "@/components/acesso/cabecalho";
 import { ExigeSegundoFator } from "@/components/acesso/telas";
 import { FormNovoTenant } from "@/components/acesso/formularios";
 import { FormRedefinirPelaPlataforma } from "@/components/usuarios/formularios";
-import { Cartao, Carregando, Titulo } from "@/components/ui/basicos";
+import { Aviso, Cartao, Carregando, Titulo } from "@/components/ui/basicos";
 
 async function Painel() {
   await connection();
@@ -21,11 +23,22 @@ async function Painel() {
   const tenants = await listarTenants(acesso);
   const dominio = process.env.APP_DOMINIO ?? "localhost:3000";
   const t = await getTranslations("console");
+  const aviso = avisoDoSegredoMicrosoft(acesso);
   const motivos = Object.fromEntries(MOTIVOS_DE_REDEFINICAO.map((m) => [m, t(`motivos.${m}`)]));
 
   return (
     <EstruturaDoConsole usuario={acesso.usuario}>
       <main className="bg-surface flex flex-1 flex-wrap items-start justify-start gap-6 px-4 py-10">
+        {aviso && (
+          <div className="w-full max-w-3xl">
+            <Aviso>
+              <TextoDoVencimento vencimento={aviso} />{" "}
+              <Link href="/login-google-microsoft" className="underline">
+                {t("loginSocial.vencimento.verPagina")}
+              </Link>
+            </Aviso>
+          </div>
+        )}
         <Cartao largura="max-w-2xl">
           <Titulo sobre={t("tenants.sobre")}>{t("tenants.titulo")}</Titulo>
           {tenants.length === 0 ? (

@@ -8,7 +8,7 @@ import { conviteParaAceiteSocial } from "@/server/services/convites";
 import { modoDa } from "@/config/funcionalidades";
 import { resolverArea, urlDaArea } from "@/server/enderecos";
 import { exigirAdministrador, type Acesso } from "@/server/services/acesso";
-import { listarTenants } from "@/server/services/console";
+import { exigirConsole, listarTenants } from "@/server/services/console";
 
 /**
  * Entrar com Google ou Microsoft (item 3; autenticacao-e-sessao.md). O
@@ -143,7 +143,61 @@ export function situacaoDoLoginSocial(
   return situacao(ambiente, configurados);
 }
 
+/** Dias antes do vencimento em que o console passa a avisar. */
+export const DIAS_DE_AVISO_DO_SEGREDO = 45;
+
+/**
+ * Vencimento do segredo do aplicativo da Microsoft (o do Google não vence),
+ * informado em MICROSOFT_CLIENT_SECRET_VENCIMENTO (AAAA-MM-DD), porque o
+ * sistema não tem como consultar a Microsoft. Vencido, o login com Microsoft
+ * para de funcionar.
+ */
+export type VencimentoDoSegredo =
+  | { situacao: "sem-data" | "data-invalida" }
+  | { situacao: "em-dia" | "perto" | "vencido"; data: string; dias: number };
+
+const DIA_EM_MS = 24 * 60 * 60 * 1000;
+
+export function vencimentoDoSegredoMicrosoft(
+  valor: string | undefined,
+  hoje: Date = new Date(),
+): VencimentoDoSegredo {
+  const texto = (valor ?? "").trim();
+  if (!texto) return { situacao: "sem-data" };
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(texto);
+  if (!m) return { situacao: "data-invalida" };
+  const vence = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  if (new Date(vence).toISOString().slice(0, 10) !== texto) return { situacao: "data-invalida" };
+  const dias = Math.round(
+    (vence - Date.UTC(hoje.getUTCFullYear(), hoje.getUTCMonth(), hoje.getUTCDate())) / DIA_EM_MS,
+  );
+  const situacao = dias < 0 ? "vencido" : dias <= DIAS_DE_AVISO_DO_SEGREDO ? "perto" : "em-dia";
+  return { situacao, data: texto, dias };
+}
+
+type AmbienteDaMicrosoft = { MICROSOFT_TENANT_ID?: string; MICROSOFT_CLIENT_SECRET_VENCIMENTO?: string };
+
+/**
+ * Aviso do início do console: só quando a Microsoft está configurada e o
+ * segredo vence em até DIAS_DE_AVISO_DO_SEGREDO dias, já venceu ou a data
+ * informada não é válida. Só a equipe da RGRUBER com 2FA na sessão.
+ */
+export function avisoDoSegredoMicrosoft(
+  acesso: Acesso | null,
+  ambiente: Ambiente & AmbienteDaMicrosoft = process.env,
+  configurados: ProvedorSocial[] = PROVEDORES_SOCIAIS_CONFIGURADOS,
+  hoje: Date = new Date(),
+): VencimentoDoSegredo | null {
+  exigirConsole(acesso);
+  const microsoft = situacao(ambiente, configurados).provedores.find((p) => p.id === "microsoft");
+  if (!microsoft?.configurado) return null;
+  const v = vencimentoDoSegredoMicrosoft(ambiente.MICROSOFT_CLIENT_SECRET_VENCIMENTO, hoje);
+  return v.situacao === "perto" || v.situacao === "vencido" || v.situacao === "data-invalida" ? v : null;
+}
+
 export type SituacaoDoLoginSocialNoConsole = SituacaoDoLoginSocial & {
+  /** Vencimento do segredo da Microsoft; null se a Microsoft não está configurada. */
+  microsoftVencimento: VencimentoDoSegredo | null;
   /** Diretório da Microsoft restrito (MICROSOFT_TENANT_ID preenchido) ou qualquer conta ("common"). */
   microsoftRestrito: boolean;
   /** Tenants ativos (não suspensos) com os endereços de retorno de cada provedor, para copiar. */
@@ -157,12 +211,18 @@ export type SituacaoDoLoginSocialNoConsole = SituacaoDoLoginSocial & {
  */
 export async function situacaoDoLoginSocialNoConsole(
   acesso: Acesso | null,
-  ambiente: Ambiente & { MICROSOFT_TENANT_ID?: string } = process.env,
+  ambiente: Ambiente & AmbienteDaMicrosoft = process.env,
   configurados: ProvedorSocial[] = PROVEDORES_SOCIAIS_CONFIGURADOS,
+  hoje: Date = new Date(),
 ): Promise<SituacaoDoLoginSocialNoConsole> {
   const tenants = (await listarTenants(acesso)).filter((t) => !t.suspensoEm);
+  const base = situacao(ambiente, configurados);
+  const microsoft = base.provedores.find((p) => p.id === "microsoft");
   return {
-    ...situacao(ambiente, configurados),
+    ...base,
+    microsoftVencimento: microsoft?.configurado
+      ? vencimentoDoSegredoMicrosoft(ambiente.MICROSOFT_CLIENT_SECRET_VENCIMENTO, hoje)
+      : null,
     microsoftRestrito: Boolean(ambiente.MICROSOFT_TENANT_ID && ambiente.MICROSOFT_TENANT_ID !== "common"),
     tenants: tenants.map((t) => ({
       slug: t.slug,

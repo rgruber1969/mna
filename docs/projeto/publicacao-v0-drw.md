@@ -41,7 +41,8 @@ reais. O guia da produção futura e do piloto BT fica em
   dias; conferir a data exata em "Certificados e segredos"). Lembrete na
   agenda do responsável em 2028-11-21: criar segredo novo, trocar
   `MICROSOFT_CLIENT_SECRET` no `.env.producao` e na anotação do Bitwarden e
-  reiniciar a aplicação.
+  reiniciar a aplicação. Com `MICROSOFT_CLIENT_SECRET_VENCIMENTO` preenchida,
+  o início do console também avisa a partir de 45 dias antes.
 * Chaves no `.env.producao` da máquina e na anotação do Bitwarden; valem
   para todos os tenants (a cada tenant novo, só acrescentar o endereço de
   retorno; o console mostra os próximos passos ao criar).

@@ -8,6 +8,7 @@ import { obterAcesso } from "@/server/services/acesso";
 import { situacaoDoLoginSocialNoConsole } from "@/server/services/login-social";
 import { EstruturaDoConsole } from "@/components/acesso/cabecalho";
 import { portaoDeDoisFatores } from "@/components/acesso/telas";
+import { TextoDoVencimento } from "@/components/console/vencimento-do-segredo";
 import { Cartao, Carregando, Etiqueta, Titulo } from "@/components/ui/basicos";
 
 const texto = "text-muted mb-4 text-sm leading-relaxed";
@@ -104,6 +105,13 @@ async function Painel() {
             </ul>
             {s.provedores.some((p) => p.id === "microsoft" && p.configurado) && (
               <p className={texto}>{t(s.microsoftRestrito ? "microsoftRestrito" : "microsoftQualquer")}</p>
+            )}
+            {s.microsoftVencimento && (
+              <p
+                className={`mb-4 text-sm leading-relaxed ${s.microsoftVencimento.situacao === "em-dia" ? "text-muted" : "text-danger"}`}
+              >
+                <TextoDoVencimento vencimento={s.microsoftVencimento} />
+              </p>
             )}
             <p className="text-muted text-xs">{t("semSegredos")}</p>
           </Cartao>

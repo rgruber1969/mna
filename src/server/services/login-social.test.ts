@@ -10,10 +10,12 @@ vi.hoisted(() => {
 import { auth } from "@/server/auth/auth";
 import { atenderPedidoDeAutenticacao } from "./oauth-mcp";
 import {
+  avisoDoSegredoMicrosoft,
   botoesDeLoginSocial,
   iniciarLoginSocial,
   situacaoDoLoginSocial,
   situacaoDoLoginSocialNoConsole,
+  vencimentoDoSegredoMicrosoft,
 } from "./login-social";
 import { AcessoNegado, type Acesso, type AcessoTenant } from "./acesso";
 
@@ -167,6 +169,47 @@ describe("login com Google e Microsoft", () => {
     expect(() => situacaoDoLoginSocial(null)).toThrow(AcessoNegado);
   });
 
+  it("calcula o vencimento do segredo da Microsoft (aviso a partir de 45 dias)", () => {
+    const hoje = new Date("2028-11-06T15:00:00Z");
+    expect(vencimentoDoSegredoMicrosoft(undefined, hoje)).toEqual({ situacao: "sem-data" });
+    expect(vencimentoDoSegredoMicrosoft("  ", hoje)).toEqual({ situacao: "sem-data" });
+    expect(vencimentoDoSegredoMicrosoft("21/12/2028", hoje)).toEqual({ situacao: "data-invalida" });
+    expect(vencimentoDoSegredoMicrosoft("2028-02-30", hoje)).toEqual({ situacao: "data-invalida" });
+    expect(vencimentoDoSegredoMicrosoft("2028-12-22", hoje)).toEqual({
+      situacao: "em-dia",
+      data: "2028-12-22",
+      dias: 46,
+    });
+    expect(vencimentoDoSegredoMicrosoft("2028-12-21", hoje)).toEqual({
+      situacao: "perto",
+      data: "2028-12-21",
+      dias: 45,
+    });
+    expect(vencimentoDoSegredoMicrosoft("2028-11-06", hoje)).toMatchObject({ situacao: "perto", dias: 0 });
+    expect(vencimentoDoSegredoMicrosoft("2028-11-05", hoje)).toMatchObject({ situacao: "vencido", dias: -1 });
+  });
+
+  it("avisa no início do console só com a Microsoft configurada e o segredo perto de vencer", () => {
+    const consoleComDoisFatores = { area: "console", segundoFatorNaSessao: true } as unknown as Acesso;
+    const hoje = new Date("2028-11-06T15:00:00Z");
+    const amb = (v?: string) => ({ NODE_ENV: "development", MICROSOFT_CLIENT_SECRET_VENCIMENTO: v });
+    expect(
+      avisoDoSegredoMicrosoft(consoleComDoisFatores, amb("2028-12-21"), ["microsoft"], hoje),
+    ).toMatchObject({
+      situacao: "perto",
+    });
+    expect(avisoDoSegredoMicrosoft(consoleComDoisFatores, amb("2028-12-21"), ["google"], hoje)).toBeNull();
+    expect(avisoDoSegredoMicrosoft(consoleComDoisFatores, amb("2029-12-21"), ["microsoft"], hoje)).toBeNull();
+    expect(avisoDoSegredoMicrosoft(consoleComDoisFatores, amb(undefined), ["microsoft"], hoje)).toBeNull();
+    expect(avisoDoSegredoMicrosoft(consoleComDoisFatores, amb("2028-13-01"), ["microsoft"], hoje)).toEqual({
+      situacao: "data-invalida",
+    });
+    expect(() => avisoDoSegredoMicrosoft(null)).toThrow(AcessoNegado);
+    expect(() =>
+      avisoDoSegredoMicrosoft({ area: "console", segundoFatorNaSessao: false } as unknown as Acesso),
+    ).toThrow(AcessoNegado);
+  });
+
   it("mostra ao console a situação e os endereços de retorno dos tenants ativos; nega ao tenant", async () => {
     const consoleComDoisFatores = { area: "console", segundoFatorNaSessao: true } as unknown as Acesso;
     const s = await situacaoDoLoginSocialNoConsole(
@@ -179,6 +222,7 @@ describe("login com Google e Microsoft", () => {
       ["microsoft", true],
     ]);
     expect(s.microsoftRestrito).toBe(false);
+    expect(s.microsoftVencimento).toEqual({ situacao: "sem-data" });
     const a = s.tenants.find((t) => t.slug === slugA);
     expect(a?.retornos.google).toMatch(new RegExp(`://${hostA}/api/auth/callback/google$`));
     expect(a?.retornos.microsoft).toMatch(new RegExp(`://${hostA}/api/auth/callback/microsoft$`));

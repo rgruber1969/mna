@@ -83,6 +83,13 @@ Todas as gratuitas, para todos os usuários:
   de retorno do Google e da Microsoft, prontos para copiar. As chaves
   (`*_CLIENT_ID`/`*_CLIENT_SECRET`) valem para todos os tenants; só a lista
   de endereços de retorno de cada provedor cresce.
+* **Vencimento do segredo da Microsoft (2026-12-22):** o segredo vence (até
+  24 meses; o do Google não vence). A data vai em
+  `MICROSOFT_CLIENT_SECRET_VENCIMENTO` (AAAA-MM-DD), porque o sistema não
+  consulta a Microsoft. A página "Login Google e Microsoft" do console mostra
+  a data; a partir de 45 dias antes (ou vencido, ou data inválida) o início
+  do console mostra um aviso com o que fazer. Sem a data, a página pede para
+  preenchê-la.
 
 ### Passo a passo: criar os aplicativos (gratuito)
 

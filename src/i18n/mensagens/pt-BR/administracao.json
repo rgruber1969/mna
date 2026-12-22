@@ -584,6 +584,14 @@
       "microsoftRestrito": "Microsoft restrita a um diretório (MICROSOFT_TENANT_ID preenchido).",
       "microsoftQualquer": "Microsoft aceita qualquer diretório e contas pessoais (MICROSOFT_TENANT_ID vazio).",
       "semSegredos": "Por segurança, as credenciais nunca são mostradas aqui.",
+      "vencimento": {
+        "emDia": "O segredo da Microsoft vence em {data} (faltam {dias} dias). O do Google não vence.",
+        "perto": "O segredo da Microsoft vence em {data} (faltam {dias} dias). Crie um segredo novo em “Certificados e segredos” do aplicativo na Microsoft, troque MICROSOFT_CLIENT_SECRET e MICROSOFT_CLIENT_SECRET_VENCIMENTO no .env.producao (e na anotação do Bitwarden) e reinicie a aplicação.",
+        "vencido": "O segredo da Microsoft venceu em {data}: o login com Microsoft não funciona. Crie um segredo novo em “Certificados e segredos” do aplicativo na Microsoft, troque MICROSOFT_CLIENT_SECRET e MICROSOFT_CLIENT_SECRET_VENCIMENTO no .env.producao (e na anotação do Bitwarden) e reinicie a aplicação.",
+        "semData": "Vencimento do segredo da Microsoft não informado: preencha MICROSOFT_CLIENT_SECRET_VENCIMENTO (AAAA-MM-DD) no .env.producao para o console avisar antes de vencer.",
+        "dataInvalida": "MICROSOFT_CLIENT_SECRET_VENCIMENTO não é uma data válida (use AAAA-MM-DD): o console não consegue avisar o vencimento do segredo da Microsoft.",
+        "verPagina": "Ver o login com Google e Microsoft"
+      },
       "provedores": {
         "google": "Google",
         "microsoft": "Microsoft"
