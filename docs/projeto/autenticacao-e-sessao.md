@@ -77,6 +77,12 @@ Todas as gratuitas, para todos os usuários:
   A parte técnica (este passo a passo, variáveis, quando fazer cada tarefa e
   os endereços de retorno de todos os tenants ativos) fica só no console,
   na página "Login Google e Microsoft" (equipe da RGRUBER).
+* **Ao criar um tenant (2026-12-22):** o console abre a página do tenant com
+  o quadro "Próximos passos para este endereço": registro no DNS (sem
+  curinga), endereço em `SITE_ENDERECOS` (HTTPS da máquina) e os endereços
+  de retorno do Google e da Microsoft, prontos para copiar. As chaves
+  (`*_CLIENT_ID`/`*_CLIENT_SECRET`) valem para todos os tenants; só a lista
+  de endereços de retorno de cada provedor cresce.
 
 ### Passo a passo: criar os aplicativos (gratuito)
 

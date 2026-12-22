@@ -89,6 +89,10 @@ test("console: convite, senha e 2FA obrigatório; cadastro de tenant e convite d
   await page.getByLabel("Endereço (subdomínio)").fill(slug);
   await page.getByRole("button", { name: "Criar tenant" }).click();
   await expect(page.getByRole("heading", { name: "Escritório E2E" })).toBeVisible();
+  // Logo após criar: o que falta fora do sistema, com os endereços de retorno do tenant.
+  await expect(page.getByRole("heading", { name: "Próximos passos para este endereço" })).toBeVisible();
+  await expect(page.getByText(`${slug}.`, { exact: false }).first()).toBeVisible();
+  await expect(page.locator("code", { hasText: `/api/auth/callback/google` })).toBeVisible();
 
   await page.getByLabel("Nome", { exact: true }).fill("Admin do Tenant");
   await page.getByLabel("E-mail", { exact: true }).fill(emailTenant);

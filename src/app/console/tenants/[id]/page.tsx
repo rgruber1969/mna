@@ -7,6 +7,7 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { obterAcesso } from "@/server/services/acesso";
 import { obterTenant } from "@/server/services/console";
+import { enderecoDeRetorno, PROVEDORES_SOCIAIS } from "@/server/services/login-social";
 import { EstruturaDoConsole } from "@/components/acesso/cabecalho";
 import { ExigeSegundoFator } from "@/components/acesso/telas";
 import { FormConvidarAdministrador } from "@/components/acesso/formularios";
@@ -16,7 +17,42 @@ import { Cartao, Carregando, Titulo } from "@/components/ui/basicos";
 
 const DATA_E_HORA = { dateStyle: "short", timeStyle: "medium" } as const;
 
-async function Detalhe({ id }: { id: Promise<string> }) {
+const codigo = "bg-surface text-text block rounded-md px-3 py-2 font-mono text-xs break-all select-all";
+
+/**
+ * Logo depois de criar o tenant (?novo=1): o que falta fora do sistema para o
+ * endereço funcionar (DNS sem curinga, HTTPS da máquina e endereços de retorno
+ * do login social, que os provedores não aceitam com curinga).
+ */
+async function ProximosPassos({ slug, endereco }: { slug: string; endereco: string }) {
+  const t = await getTranslations("console.tenant.proximos");
+  const tl = await getTranslations("console.loginSocial");
+  const subtitulo = "text-text mt-4 mb-1 text-sm font-semibold";
+  const texto = "text-muted mb-2 text-sm leading-relaxed";
+  return (
+    <Cartao largura="max-w-3xl">
+      <Titulo sobre={t("sobre")}>{t("titulo")}</Titulo>
+      <p className={texto}>{t("intro", { endereco })}</p>
+      <h2 className={subtitulo}>{t("dnsTitulo")}</h2>
+      <p className={texto}>{t("dnsTexto", { endereco })}</p>
+      <h2 className={subtitulo}>{t("httpsTitulo")}</h2>
+      <p className={texto}>{t("httpsTexto", { endereco })}</p>
+      <h2 className={subtitulo}>{t("loginTitulo")}</h2>
+      <p className={texto}>{t("loginTexto")}</p>
+      {PROVEDORES_SOCIAIS.map((p) => (
+        <div key={p} className="mb-2">
+          <p className="text-muted text-xs font-medium">{tl(`provedores.${p}`)}</p>
+          <code className={codigo}>{enderecoDeRetorno(slug, p)}</code>
+        </div>
+      ))}
+      <Link href="/login-google-microsoft" className="text-primary text-sm">
+        {t("verTodos")}
+      </Link>
+    </Cartao>
+  );
+}
+
+async function Detalhe({ id, novo }: { id: Promise<string>; novo: Promise<boolean> }) {
   await connection();
   const acesso = await obterAcesso(new Headers(await headers()));
   if (acesso?.area !== "console") redirect("/entrar");
@@ -32,6 +68,7 @@ async function Detalhe({ id }: { id: Promise<string> }) {
   return (
     <EstruturaDoConsole usuario={acesso.usuario}>
       <main className="bg-surface flex flex-1 flex-wrap items-start justify-start gap-6 px-4 py-10">
+        {(await novo) && <ProximosPassos slug={ten.slug} endereco={`${ten.slug}.${dominio}`} />}
         <Cartao largura="max-w-xl">
           <Link href="/" className="text-primary text-sm">
             {t("voltar")}
@@ -108,10 +145,10 @@ async function Detalhe({ id }: { id: Promise<string> }) {
   );
 }
 
-export default function Page({ params }: PageProps<"/console/tenants/[id]">) {
+export default function Page({ params, searchParams }: PageProps<"/console/tenants/[id]">) {
   return (
     <Suspense fallback={<Carregando />}>
-      <Detalhe id={params.then((p) => p.id)} />
+      <Detalhe id={params.then((p) => p.id)} novo={searchParams.then((q) => q.novo === "1")} />
     </Suspense>
   );
 }

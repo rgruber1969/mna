@@ -177,7 +177,7 @@ export async function criarTenantAcao(_: Estado, f: FormData): Promise<Estado> {
   const acesso = await obterAcesso(await cabecalhos());
   const r = await criarTenant(acesso, { nome: texto(f, "nome"), slug: texto(f, "slug") });
   if ("erro" in r) return { erro: await traduzirErro(r) };
-  return irPara(`/tenants/${r.id}`);
+  return irPara(`/tenants/${r.id}?novo=1`);
 }
 
 export async function convidarAdministradorAcao(_: Estado, f: FormData): Promise<Estado> {

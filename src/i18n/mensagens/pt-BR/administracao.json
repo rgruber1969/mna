@@ -522,7 +522,19 @@
       "enderecoFixo": "O endereço é fixo depois de criado.",
       "retencaoTitulo": "Retenção da auditoria",
       "redeSobre": "Segurança",
-      "redeTitulo": "Lista de IPs do escritório"
+      "redeTitulo": "Lista de IPs do escritório",
+      "proximos": {
+        "sobre": "Tenant criado",
+        "titulo": "Próximos passos para este endereço",
+        "intro": "O tenant já existe no sistema, mas o endereço {endereco} ainda depende de três acertos fora dele. Faça-os antes de convidar o administrador.",
+        "dnsTitulo": "1. DNS (Registro.br)",
+        "dnsTexto": "Crie o registro de {endereco} apontando para a mesma máquina dos outros endereços (o DNS não usa curinga). No ambiente local não é preciso.",
+        "httpsTitulo": "2. Cadeado (HTTPS) da máquina",
+        "httpsTexto": "No .env.producao da máquina, acrescente {endereco} em SITE_ENDERECOS (separado por vírgula) e reinicie o serviço web. Sem isso, o endereço fica sem cadeado e o navegador recusa.",
+        "loginTitulo": "3. Login com Google e Microsoft",
+        "loginTexto": "Se o login com o provedor estiver ligado, acrescente o endereço de retorno abaixo na lista do aplicativo de cada provedor (as chaves não mudam; os provedores não aceitam curinga).",
+        "verTodos": "Ver o passo a passo e os endereços de todos os tenants"
+      }
     },
     "equipe": {
       "sobre": "Console",
