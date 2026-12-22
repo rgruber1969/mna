@@ -27,6 +27,9 @@ nice -n 10 "${COMPOSE[@]}" build aplicacao
 echo "== 3. Trocando a aplicação e religando o editor"
 "${COMPOSE[@]}" up -d
 trap - EXIT
+# O Caddyfile é montado do repositório: "up -d" não percebe a mudança dele.
+"${COMPOSE[@]}" exec -T web caddy reload --config /etc/caddy/Caddyfile </dev/null \
+  && echo "OK: configuração do HTTPS (Caddy) recarregada."
 
 echo "== 4. Conferindo"
 for _ in $(seq 1 30); do

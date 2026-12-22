@@ -32,7 +32,18 @@
 }
 
 {$EDITOR_ENDERECO} {
-	import seguranca
-	header -X-Frame-Options
+	# O editor abre dentro da página do tenant (outro endereço), então aqui não
+	# vale o X-Frame-Options do bloco "seguranca": o mesmo bloco, sem ele, e
+	# apagando o SAMEORIGIN que o próprio OnlyOffice manda (em 2026-12-22 o
+	# navegador recusava o quadro). Quem pode abrir o editor fica a cargo do
+	# JWT assinado pela aplicação.
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		-X-Frame-Options
+		-Server
+		defer
+	}
+	encode zstd gzip
 	reverse_proxy editor-docx:80
 }
