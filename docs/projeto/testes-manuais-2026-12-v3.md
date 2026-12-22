@@ -14,8 +14,8 @@ Versão limpa de 2026-12-16: só o que falta testar, com os blocos renumerados. 
 
 Em `https://drw.mna.rgruber.com.br`, com dados fictícios e um negócio só de
 teste (ex.: codinome "Teste produção"), para apagar tudo no fim. Aprovados em
-22/12 (ver v1): documento até "Disponível", EICAR bloqueado e login com Google
-e Microsoft.
+22/12 (ver v1): documento até "Disponível", EICAR bloqueado, login com Google
+e Microsoft e "Melhorar resposta com IA".
 
 - [ ] **Abrir e salvar um Word no editor:**
   1. No negócio de teste, aba **Documentos**, envie um arquivo Word
@@ -34,20 +34,6 @@ e Microsoft.
      **versão nova** (abra o ▸ da linha para ver as versões), que também
      passa pelo antivírus antes de liberar o download.
   5. Baixe a versão nova e confira que a alteração está lá.
-- [ ] **"Melhorar resposta com IA"** (a IA externa está ligada no DRW):
-  1. Pressione **Ctrl K** (ou clique na busca da barra superior) e abra
-     **"Pergunte ao sistema"**.
-  2. Faça uma pergunta, por exemplo "Quais negócios estão atrasados?" ou
-     "Quais são as minhas tarefas?": a primeira resposta vem do motor
-     local, sem sair do sistema.
-  3. Clique em **"Melhorar resposta com IA"**: a resposta é reescrita
-     pela IA externa (CPF, CNPJ, e-mail e telefone mascarados e nomes
-     trocados por apelidos; documentos nunca são enviados).
-  4. Confira que a resposta faz sentido e não mostra apelidos estranhos no
-     lugar dos nomes (os apelidos voltam para os nomes reais na tela).
-  5. No console (`https://admin.mna.rgruber.com.br`), em **Inteligência
-     artificial**, confira que o uso apareceu para o DRW (chamadas e
-     custo).
 - [ ] **Apagar os dados do teste:**
   1. Em cada documento do negócio de teste, abra o ▸ e **exclua as
      versões** (a exclusão só vale nas primeiras horas depois do envio,
