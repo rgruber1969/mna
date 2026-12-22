@@ -96,6 +96,14 @@ Todas as gratuitas, para todos os usuários:
   Microsoft pedindo aprovação; o administrador do diretório do cliente
   precisa consentir o app uma vez. Contas pessoais e diretórios sem essa
   regra entram direto.
+* **Microsoft só com e-mail confirmado (decidido em 2026-12-22):** a conta
+  só é ligada (e o convite só é aceito) se a Microsoft confirmar o e-mail.
+  No Entra, em "Configuração do token › Adicionar declaração opcional ›
+  ID", marcar `verified_primary_email` e `verified_secondary_email`
+  (aceitar a permissão do Microsoft Graph que o portal oferece). Contas
+  Microsoft pessoais não trazem essa confirmação: entram com senha, passkey,
+  link ou Google. Em toda recusa da Microsoft a tela de entrada (e a do
+  convite) mostra essa dica, exista a conta ou não.
 * **Foto do provedor (2026-12-22):** não é usada (Google e Microsoft); a
   foto da conta é só a enviada em "Minha conta", que passa pelo antivírus.
 

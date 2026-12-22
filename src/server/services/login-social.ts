@@ -58,7 +58,7 @@ export async function iniciarLoginSocial(
       body: {
         provider: id,
         callbackURL: "/",
-        errorCallbackURL: ENTRADA_COM_ERRO_SOCIAL,
+        errorCallbackURL: `${ENTRADA_COM_ERRO_SOCIAL}&provedor=${id}`,
         disableRedirect: true,
       },
       headers,
@@ -92,7 +92,7 @@ export async function iniciarAceiteDeConviteSocial(
         provider: id,
         callbackURL: "/",
         newUserCallbackURL: "/",
-        errorCallbackURL: `/convite/${encodeURIComponent(token)}?erro=social`,
+        errorCallbackURL: `/convite/${encodeURIComponent(token)}?erro=social&provedor=${id}`,
         requestSignUp: true,
         additionalData: { [CAMPO_DO_CONVITE]: token },
         disableRedirect: true,

@@ -4,6 +4,18 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Aviso } from "@/components/ui/basicos";
 
+/**
+ * Recusa vinda da Microsoft: conta pessoal (Outlook, Hotmail ou com e-mail de
+ * outro provedor) não tem o e-mail confirmado pela Microsoft, e sem essa
+ * confirmação a conta não é ligada (regra contra o ataque "nOAuth"). A dica
+ * aparece em toda recusa da Microsoft, exista a conta ou não, e por isso não
+ * revela nada.
+ */
+function DicaDaMicrosoft({ chave }: { chave: "acesso.entrada.social" | "acesso.convite.social" }) {
+  const t = useTranslations(chave);
+  return <p className="text-muted mb-4 text-sm leading-relaxed">{t("microsoftPessoal")}</p>;
+}
+
 /** Mensagens da tela de entrada vindas de outras telas (ex.: passkey recém-cadastrada). */
 export function AvisoDaEntrada() {
   const t = useTranslations("acesso.entrada");
@@ -16,7 +28,13 @@ export function AvisoDaEntrada() {
   // convite, sem acesso a este endereço ou sem conta (não revela se a conta existe).
   if (params.get("erro") === "social") {
     const tl = (k: "cancelado" | "semConvite") => t(`social.${k}`);
-    return <Aviso>{params.get("error") === "access_denied" ? tl("cancelado") : tl("semConvite")}</Aviso>;
+    if (params.get("error") === "access_denied") return <Aviso>{tl("cancelado")}</Aviso>;
+    return (
+      <>
+        <Aviso>{tl("semConvite")}</Aviso>
+        {params.get("provedor") === "microsoft" && <DicaDaMicrosoft chave="acesso.entrada.social" />}
+      </>
+    );
   }
   return null;
 }
@@ -31,6 +49,18 @@ export function AvisoDoConvite() {
   if (params.get("erro") !== "social") return null;
   const motivo = params.get("error");
   if (motivo === "access_denied") return <Aviso>{t("cancelado")}</Aviso>;
-  if (motivo === "email_diferente_do_convite") return <Aviso>{t("emailDiferente")}</Aviso>;
-  return <Aviso>{t("naoAceito")}</Aviso>;
+  const dica = params.get("provedor") === "microsoft" && <DicaDaMicrosoft chave="acesso.convite.social" />;
+  if (motivo === "email_diferente_do_convite")
+    return (
+      <>
+        <Aviso>{t("emailDiferente")}</Aviso>
+        {dica}
+      </>
+    );
+  return (
+    <>
+      <Aviso>{t("naoAceito")}</Aviso>
+      {dica}
+    </>
+  );
 }
