@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Aviso } from "@/components/ui/basicos";
@@ -9,11 +10,19 @@ import { Aviso } from "@/components/ui/basicos";
  * outro provedor) não tem o e-mail confirmado pela Microsoft, e sem essa
  * confirmação a conta não é ligada (regra contra o ataque "nOAuth"). A dica
  * aparece em toda recusa da Microsoft, exista a conta ou não, e por isso não
- * revela nada.
+ * revela nada. Vai dentro do próprio aviso, num parágrafo à parte, para ser
+ * lida junto com a mensagem.
  */
-function DicaDaMicrosoft({ chave }: { chave: "acesso.entrada.social" | "acesso.convite.social" }) {
-  const t = useTranslations(chave);
-  return <p className="text-muted mb-4 text-sm leading-relaxed">{t("microsoftPessoal")}</p>;
+function AvisoComDica({ texto, dica }: { texto: string; dica: string | null }) {
+  const conteudo: ReactNode = dica ? (
+    <>
+      {texto}
+      <span className="mt-2 block">{dica}</span>
+    </>
+  ) : (
+    texto
+  );
+  return <Aviso>{conteudo}</Aviso>;
 }
 
 /** Mensagens da tela de entrada vindas de outras telas (ex.: passkey recém-cadastrada). */
@@ -27,14 +36,9 @@ export function AvisoDaEntrada() {
   // Retorno do Google ou da Microsoft sem sessão: mesma mensagem para e-mail sem
   // convite, sem acesso a este endereço ou sem conta (não revela se a conta existe).
   if (params.get("erro") === "social") {
-    const tl = (k: "cancelado" | "semConvite") => t(`social.${k}`);
-    if (params.get("error") === "access_denied") return <Aviso>{tl("cancelado")}</Aviso>;
-    return (
-      <>
-        <Aviso>{tl("semConvite")}</Aviso>
-        {params.get("provedor") === "microsoft" && <DicaDaMicrosoft chave="acesso.entrada.social" />}
-      </>
-    );
+    if (params.get("error") === "access_denied") return <Aviso>{t("social.cancelado")}</Aviso>;
+    const dica = params.get("provedor") === "microsoft" ? t("social.microsoftPessoal") : null;
+    return <AvisoComDica texto={t("social.semConvite")} dica={dica} />;
   }
   return null;
 }
@@ -49,18 +53,7 @@ export function AvisoDoConvite() {
   if (params.get("erro") !== "social") return null;
   const motivo = params.get("error");
   if (motivo === "access_denied") return <Aviso>{t("cancelado")}</Aviso>;
-  const dica = params.get("provedor") === "microsoft" && <DicaDaMicrosoft chave="acesso.convite.social" />;
-  if (motivo === "email_diferente_do_convite")
-    return (
-      <>
-        <Aviso>{t("emailDiferente")}</Aviso>
-        {dica}
-      </>
-    );
-  return (
-    <>
-      <Aviso>{t("naoAceito")}</Aviso>
-      {dica}
-    </>
-  );
+  const dica = params.get("provedor") === "microsoft" ? t("microsoftPessoal") : null;
+  const texto = motivo === "email_diferente_do_convite" ? t("emailDiferente") : t("naoAceito");
+  return <AvisoComDica texto={texto} dica={dica} />;
 }
