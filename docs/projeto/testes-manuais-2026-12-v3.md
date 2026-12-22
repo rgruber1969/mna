@@ -10,46 +10,7 @@ Antes de começar:
 
 Versão limpa de 2026-12-16: só o que falta testar, com os blocos renumerados. Os itens aprovados ficam em `testes-manuais-2026-12-v1.md` (inclusive o bloco 4 da versão anterior, Mensagens e e-mails, concluído em 16/12).
 
-## 1. Testar em produção (v0, tenant `drw`)
-
-Em `https://drw.mna.rgruber.com.br`, com dados fictícios e um negócio só de
-teste (ex.: codinome "Teste produção"), para apagar tudo no fim. Aprovados em
-22/12 (ver v1): documento até "Disponível", EICAR bloqueado, login com Google
-e Microsoft e "Melhorar resposta com IA".
-
-- [ ] **Abrir e salvar um Word no editor:**
-  1. No negócio de teste, aba **Documentos**, envie um arquivo Word
-     (`.docx`) qualquer, sem dados reais, e espere ficar disponível (o
-     antivírus confere antes). Não há rótulo "Disponível": enquanto não
-     está, aparece em amarelo, abaixo da versão, "envio não concluído" (ou
-     outro motivo); disponível, o aviso some e aparecem os botões da versão
-     (baixar, editar etc.).
-  2. Abra o detalhamento do documento (▸ ao lado do nome) e, na linha da
-     versão, clique no **2º ícone, "Editar no navegador"** (passe o mouse
-     para ver o nome): abre uma aba com o editor de Word (a primeira
-     abertura pode levar alguns segundos).
-  3. Altere um trecho do texto e clique no **botão de salvar do editor**
-     (disquete, no canto superior esquerdo), ou feche a aba do editor.
-  4. Volte à aba **Documentos** e recarregue a página: o documento tem uma
-     **versão nova** (abra o ▸ da linha para ver as versões), que também
-     passa pelo antivírus antes de liberar o download.
-  5. Baixe a versão nova e confira que a alteração está lá.
-- [ ] **Apagar os dados do teste:**
-  1. Em cada documento do negócio de teste, abra o ▸ e **exclua as
-     versões** (a exclusão só vale nas primeiras horas depois do envio,
-     prazo em Configurações → Prazos, e se ninguém além de você baixou;
-     excluir a única versão apaga o documento). As suas próprias baixadas
-     não impedem.
-  2. Apague também tarefas e mensagens criadas no teste, se houver.
-  3. Na aba **Resumo** do negócio, clique em **"Excluir negócio"** e
-     confirme (pede "Confirme que é você"). Se recusar por ainda ter
-     conteúdo, ou se o prazo de exclusão das versões já passou, **encerre**
-     o negócio no lugar de excluir.
-  4. Exclua as empresas e pessoas fictícias criadas para o teste, em
-     **Cadastros**.
-  5. A auditoria continua com os registros: é o esperado.
-
-## 2. Trocar a senha SMTP do SES, as chaves do Inngest e o segredo do editor
+## 1. Trocar a senha SMTP do SES, as chaves do Inngest e o segredo do editor
 
 Esses três valores apareceram numa conversa com o Claude (22/12, ao ler o
 terminal com o `.env.producao` aberto). Trocar os três e apagar os antigos.
