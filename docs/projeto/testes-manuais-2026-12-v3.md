@@ -19,16 +19,20 @@ e Microsoft.
 
 - [ ] **Abrir e salvar um Word no editor:**
   1. No negócio de teste, aba **Documentos**, envie um arquivo Word
-     (`.docx`) qualquer, sem dados reais, e espere a situação
-     **"Disponível"** (o antivírus confere antes).
-  2. Na linha do documento, clique em **"Editar no navegador"**: abre
-     uma aba com o editor de Word (a primeira abertura pode levar alguns
-     segundos).
+     (`.docx`) qualquer, sem dados reais, e espere ficar disponível (o
+     antivírus confere antes). Não há rótulo "Disponível": enquanto não
+     está, aparece em amarelo, abaixo da versão, "envio não concluído" (ou
+     outro motivo); disponível, o aviso some e aparecem os botões da versão
+     (baixar, editar etc.).
+  2. Abra o detalhamento do documento (▸ ao lado do nome) e, na linha da
+     versão, clique no **2º ícone, "Editar no navegador"** (passe o mouse
+     para ver o nome): abre uma aba com o editor de Word (a primeira
+     abertura pode levar alguns segundos).
   3. Altere um trecho do texto e clique no **botão de salvar do editor**
      (disquete, no canto superior esquerdo), ou feche a aba do editor.
   4. Volte à aba **Documentos** e recarregue a página: o documento tem uma
      **versão nova** (abra o ▸ da linha para ver as versões), que também
-     passa pelo antivírus até ficar "Disponível".
+     passa pelo antivírus antes de liberar o download.
   5. Baixe a versão nova e confira que a alteração está lá.
 - [ ] **"Melhorar resposta com IA"** (a IA externa está ligada no DRW):
   1. Pressione **Ctrl K** (ou clique na busca da barra superior) e abra
