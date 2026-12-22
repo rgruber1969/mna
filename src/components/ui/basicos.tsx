@@ -236,7 +236,8 @@ export function Avatar({
         width={tamanho}
         height={tamanho}
         unoptimized
-        className="border-border rounded-full border object-cover"
+        style={{ width: tamanho, height: tamanho }}
+        className="border-border shrink-0 overflow-hidden rounded-full border object-cover text-[0px]"
       />
     );
   return (

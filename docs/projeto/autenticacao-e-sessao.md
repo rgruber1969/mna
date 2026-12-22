@@ -90,6 +90,14 @@ Todas as gratuitas, para todos os usuários:
   a data; a partir de 45 dias antes (ou vencido, ou data inválida) o início
   do console mostra um aviso com o que fazer. Sem a data, a página pede para
   preenchê-la.
+* **Diretórios corporativos da Microsoft (2026-12-22):** empresas com
+  Microsoft 365 podem bloquear apps não aprovados pelo administrador delas
+  (aconteceu com uma conta da Quicksoft no teste). A pessoa vê a tela da
+  Microsoft pedindo aprovação; o administrador do diretório do cliente
+  precisa consentir o app uma vez. Contas pessoais e diretórios sem essa
+  regra entram direto.
+* **Foto do provedor (2026-12-22):** não é usada (Google e Microsoft); a
+  foto da conta é só a enviada em "Minha conta", que passa pelo antivírus.
 
 ### Passo a passo: criar os aplicativos (gratuito)
 

@@ -178,6 +178,9 @@ const google =
         clientId: process.env.GOOGLE_CLIENT_ID,
         clientSecret: process.env.GOOGLE_CLIENT_SECRET,
         disableImplicitSignUp: true, // só cria conta no aceite do convite (aceiteDeConvitePeloProvedor)
+        // A foto do Google não é usada (como na Microsoft, disableProfilePhoto): o campo
+        // image guarda só a chave da foto enviada em "Minha conta", que passa pelo antivírus.
+        mapProfileToUser: () => ({ image: undefined }),
         prompt: "select_account" as const,
       }
     : undefined;

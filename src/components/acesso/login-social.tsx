@@ -61,7 +61,7 @@ export function BotoesDeLoginSocial({ botoes, convite }: { botoes: BotaoSocial[]
   return (
     <div className="mt-4 space-y-2">
       {estado?.erro && <Aviso>{estado.erro}</Aviso>}
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className="grid gap-2">
         {botoes.map(({ id, real }) =>
           real ? (
             <form key={id} action={acao}>

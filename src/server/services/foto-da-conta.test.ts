@@ -3,7 +3,13 @@ import pg from "pg";
 import sharp from "sharp";
 import { auth } from "@/server/auth/auth";
 import type { Acesso } from "./acesso";
-import { enviarFotoDaConta, lerFotoDaConta, processarFoto, removerFotoDaConta } from "./foto-da-conta";
+import {
+  enderecoDaFoto,
+  enviarFotoDaConta,
+  lerFotoDaConta,
+  processarFoto,
+  removerFotoDaConta,
+} from "./foto-da-conta";
 
 /** Foto da conta (dados-pessoais.md), contra o banco e o armazenamento de testes. */
 const dono = new pg.Pool({ connectionString: process.env.DATABASE_URL_MIGRACAO_TESTE });
@@ -70,6 +76,14 @@ afterAll(async () => {
   await dono.query(`delete from tenant where id = any($1)`, [[tenants.A, tenants.B]]);
   await dono.query(`delete from usuario where email like '%-${sufixo}@exemplo.test'`);
   await dono.end();
+});
+
+describe("endereço da foto", () => {
+  it("usa só a foto enviada em Minha conta; ignora a foto externa do provedor", () => {
+    expect(enderecoDaFoto("u1", "conta/u1/foto-abc123.webp")).toBe("/api/conta/foto/u1?v=foto-abc123");
+    expect(enderecoDaFoto("u1", "https://lh3.googleusercontent.com/a/xyz=s96-c")).toBeNull();
+    expect(enderecoDaFoto("u1", null)).toBeNull();
+  });
 });
 
 describe("processamento da foto", () => {

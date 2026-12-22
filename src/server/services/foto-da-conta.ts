@@ -26,7 +26,9 @@ type Resultado = { ok: true } | ErroDeServico;
 
 /** Endereço da foto para o navegador; muda quando a foto muda (evita cache antigo). */
 export function enderecoDaFoto(usuarioId: string, chave: string | null | undefined): string | null {
-  if (!chave) return null;
+  // Só a chave da foto enviada em "Minha conta" (conta/<id>/foto-*.webp); um endereço
+  // externo (foto do provedor gravada antes de 2026-12-22) é ignorado.
+  if (!chave || !chave.startsWith("conta/")) return null;
   const versao =
     chave
       .split("/")
