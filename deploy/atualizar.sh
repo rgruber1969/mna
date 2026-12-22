@@ -16,6 +16,7 @@ cd /opt/mna
 COMPOSE=(docker compose -f deploy/docker-compose.producao.yml --env-file .env.producao)
 
 echo "== 1. Baixando a versão do GitHub"
+ANTES=$(git rev-parse HEAD)
 git pull --ff-only
 git log --oneline -1
 
@@ -27,9 +28,15 @@ nice -n 10 "${COMPOSE[@]}" build aplicacao
 echo "== 3. Trocando a aplicação e religando o editor"
 "${COMPOSE[@]}" up -d
 trap - EXIT
-# O Caddyfile é montado do repositório: "up -d" não percebe a mudança dele.
-"${COMPOSE[@]}" exec -T web caddy reload --config /etc/caddy/Caddyfile </dev/null \
-  && echo "OK: configuração do HTTPS (Caddy) recarregada."
+# O Caddyfile é montado como arquivo único: o "git pull" grava um arquivo novo e o
+# contêiner continua vendo o antigo (nem "caddy reload" resolve). Mudou: recria o
+# "web" (alguns segundos sem HTTPS; os certificados ficam no volume).
+# Obs.: mudanças neste próprio script só valem na atualização seguinte (o bash já
+# leu a versão antiga).
+if ! git diff --quiet "$ANTES" HEAD -- deploy/Caddyfile; then
+  "${COMPOSE[@]}" up -d --force-recreate web
+  echo "OK: Caddyfile novo aplicado (contêiner web recriado)."
+fi
 
 echo "== 4. Conferindo"
 for _ in $(seq 1 30); do
