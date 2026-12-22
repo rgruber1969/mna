@@ -165,3 +165,10 @@ Depois da v0 no ar: o celular só alcança o sistema com endereço público (o
   - [x] (testado em 2026-12-19) aprovado, o destinatário recebe o link; a página `/e/...` pede o código de 6 dígitos enviado em outro e-mail;
   - [x] (testado em 2026-12-19) o download aparece na auditoria; revogado ou vencido, o link não abre;
   - [x] (testado em 2026-12-19) **pedido de documentos:** em "Novo envio", marcar um pedido em "Pedidos de documentos"; aprovado, a página do link mostra a planilha respondida (`...-respondido.xlsx`) com as respostas do momento em que o envio foi montado.
+
+### Produção v0 e login social (aprovado em 2026-12-22, roteiro v3)
+
+- [x] (testado em 2026-12-22) **Documento até "Disponível"** em `https://drw.mna.rgruber.com.br` (antivírus ClamAV e tarefas no Inngest de produção).
+- [x] (testado em 2026-12-22) **Arquivo EICAR bloqueado** pelo ClamAV em produção, sem link de download.
+- [x] (testado em 2026-12-22) **Login com Google** em produção: convite aceito com "Aceitar com Google" e entrada com "Entrar com Google" (botões empilhados e foto do provedor ignorada corrigidos em 6c242f0).
+- [x] (testado em 2026-12-22) **Login com Microsoft** em produção até a regra do e-mail confirmado: aplicativo no diretório da RGRUBER, ID, segredo, endereço de retorno e troca do código funcionando; conta pessoal recusada com a dica (decisão "Microsoft só com e-mail confirmado", 799e554). Ligação de ponta a ponta fica para quando houver uma conta Microsoft corporativa de teste.

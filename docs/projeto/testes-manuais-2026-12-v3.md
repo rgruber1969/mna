@@ -12,23 +12,52 @@ Versão limpa de 2026-12-16: só o que falta testar, com os blocos renumerados. 
 
 ## 1. Testar em produção (v0, tenant `drw`)
 
-Em `https://drw.mna.rgruber.com.br`, com dados fictícios. Você faz nas
-telas; o Claude confere por trás (registro da máquina e execuções no Inngest)
-e gera o arquivo EICAR na hora.
+Em `https://drw.mna.rgruber.com.br`, com dados fictícios e um negócio só de
+teste (ex.: codinome "Teste produção"), para apagar tudo no fim. Aprovados em
+22/12 (ver v1): documento até "Disponível", EICAR bloqueado e login com Google
+e Microsoft.
 
-- [ ] envia um documento qualquer e vê se chega a "Disponível";
-- [ ] envia o arquivo de teste EICAR e vê se é bloqueado;
-- [ ] abre e salva um Word no editor;
-- [ ] usa "Melhorar a resposta com IA";
-- [ ] depois apaga esses dados.
-
-### Login com Google e Microsoft (em produção)
-
-- [ ] **Google e Microsoft** (no ambiente publicado com HTTPS, a v0, decidido em 2026-12-11: o Google recusa `http://...localhost`; o endereço de retorno é `https://drw.mna.rgruber.com.br/api/auth/callback/<provedor>`, um por escritório): entrar com as credenciais reais. Antes, uma vez só (gratuito; passo a passo completo em `autenticacao-e-sessao.md`, "Passo a passo: criar os aplicativos"):
-  - [ ] **Google** (console.cloud.google.com): projeto; tela de consentimento tipo **Externo**, escopos básicos, publicada ("Em produção"); credencial "ID do cliente OAuth" tipo **Aplicativo da Web** com o endereço de retorno `https://drw.mna.rgruber.com.br/api/auth/callback/google` (e o de cada escritório); copiar para `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET`;
-  - [ ] **Microsoft** (entra.microsoft.com): "Registros de aplicativo → Novo registro", contas de qualquer diretório e pessoais, plataforma **Web** com `https://drw.mna.rgruber.com.br/api/auth/callback/microsoft`; copiar o ID do aplicativo para `MICROSOFT_CLIENT_ID`, criar um segredo e copiar o **Valor** para `MICROSOFT_CLIENT_SECRET` (anotar o vencimento); `MICROSOFT_TENANT_ID` vazio;
-  - [ ] "Confirme que é você" com quem entra só com Google ou Microsoft, sem senha nem 2FA: recebe a orientação de cadastrar passkey ou autenticador;
-  - [ ] pôr as variáveis no `.env.producao` da máquina e publicar de novo (`deploy/atualizar.sh`, só quando o responsável pedir).
+- [ ] **Abrir e salvar um Word no editor:**
+  1. No negócio de teste, aba **Documentos**, envie um arquivo Word
+     (`.docx`) qualquer, sem dados reais, e espere a situação
+     **"Disponível"** (o antivírus confere antes).
+  2. Na linha do documento, clique em **"Editar no navegador"**: abre
+     uma aba com o editor de Word (a primeira abertura pode levar alguns
+     segundos).
+  3. Altere um trecho do texto e clique no **botão de salvar do editor**
+     (disquete, no canto superior esquerdo), ou feche a aba do editor.
+  4. Volte à aba **Documentos** e recarregue a página: o documento tem uma
+     **versão nova** (abra o ▸ da linha para ver as versões), que também
+     passa pelo antivírus até ficar "Disponível".
+  5. Baixe a versão nova e confira que a alteração está lá.
+- [ ] **"Melhorar resposta com IA"** (a IA externa está ligada no DRW):
+  1. Pressione **Ctrl K** (ou clique na busca da barra superior) e abra
+     **"Pergunte ao sistema"**.
+  2. Faça uma pergunta, por exemplo "Quais negócios estão atrasados?" ou
+     "Quais são as minhas tarefas?": a primeira resposta vem do motor
+     local, sem sair do sistema.
+  3. Clique em **"Melhorar resposta com IA"**: a resposta é reescrita
+     pela IA externa (CPF, CNPJ, e-mail e telefone mascarados e nomes
+     trocados por apelidos; documentos nunca são enviados).
+  4. Confira que a resposta faz sentido e não mostra apelidos estranhos no
+     lugar dos nomes (os apelidos voltam para os nomes reais na tela).
+  5. No console (`https://admin.mna.rgruber.com.br`), em **Inteligência
+     artificial**, confira que o uso apareceu para o DRW (chamadas e
+     custo).
+- [ ] **Apagar os dados do teste:**
+  1. Em cada documento do negócio de teste, abra o ▸ e **exclua as
+     versões** (a exclusão só vale nas primeiras horas depois do envio,
+     prazo em Configurações → Prazos, e se ninguém além de você baixou;
+     excluir a única versão apaga o documento). As suas próprias baixadas
+     não impedem.
+  2. Apague também tarefas e mensagens criadas no teste, se houver.
+  3. Na aba **Resumo** do negócio, clique em **"Excluir negócio"** e
+     confirme (pede "Confirme que é você"). Se recusar por ainda ter
+     conteúdo, ou se o prazo de exclusão das versões já passou, **encerre**
+     o negócio no lugar de excluir.
+  4. Exclua as empresas e pessoas fictícias criadas para o teste, em
+     **Cadastros**.
+  5. A auditoria continua com os registros: é o esperado.
 
 ## 2. Testes no celular (por último)
 
