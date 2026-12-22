@@ -49,41 +49,7 @@ e Microsoft e "Melhorar resposta com IA".
      **Cadastros**.
   5. A auditoria continua com os registros: é o esperado.
 
-## 2. Testes no celular (por último)
-
-Em `https://drw.mna.rgruber.com.br` (o celular só alcança o sistema pelo
-endereço público; o `localhost` existe só no computador). Use um usuário de
-teste do DRW, não a sua conta de administrador, para não trancar a sua
-entrada.
-
-- [ ] **Senha errada de outro endereço** (o bloqueio vale para a combinação
-  conta + endereço de rede, para ninguém trancar a conta de outra pessoa de
-  propósito):
-  1. No computador, na tela de entrada do DRW, digite o e-mail do usuário
-     de teste e uma senha errada **6 vezes** (o limite é de 5 falhas em
-     15 minutos). Na 6ª aparece "Muitas tentativas seguidas. Aguarde
-     alguns minutos".
-  2. No celular, **desligue o Wi-Fi** (para usar o 4G, outro endereço de
-     rede) e abra `https://drw.mna.rgruber.com.br`.
-  3. Entre com o mesmo e-mail e a **senha certa**: deve entrar normalmente
-     (e pedir o código do autenticador, se o usuário tiver 2FA).
-  4. Volte ao computador: o bloqueio continua lá até passar o tempo (cerca
-     de 15 minutos) ou até trocar a senha por "Esqueci minha senha".
-  5. Na auditoria do DRW, confira o evento de bloqueio ("acesso
-     bloqueado").
-- [ ] **Tour guiado no celular:**
-  1. Como administrador, no computador, abra **Usuários** › o usuário de
-     teste › **"Ver o tour de novo"** (ou, no celular, entre com ele e use
-     o "?" da barra superior › "Ver o tour guiado").
-  2. No celular, entre com o usuário de teste e vá ao **Painel**: o tour
-     abre sozinho.
-  3. Confira: o balão aparece como **cartão no rodapé** da tela (não em
-     cima do conteúdo); nos passos do menu, a **gaveta do menu abre
-     sozinha** e mostra o item destacado; "Voltar", "Próximo" e "Pular
-     tour" funcionam com o dedo.
-  4. Termine o tour: ele não abre mais ao voltar ao Painel.
-
-## 3. Trocar a senha SMTP do SES, as chaves do Inngest e o segredo do editor
+## 2. Trocar a senha SMTP do SES, as chaves do Inngest e o segredo do editor
 
 Esses três valores apareceram numa conversa com o Claude (22/12, ao ler o
 terminal com o `.env.producao` aberto). Trocar os três e apagar os antigos.

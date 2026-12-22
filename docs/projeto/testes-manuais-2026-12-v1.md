@@ -152,8 +152,8 @@ Com dois usuários fictícios do "exemplo" com perfis diferentes:
 Depois da v0 no ar: o celular só alcança o sistema com endereço público (o
 `localhost` existe só no computador).
 
-- [ ] **Senha errada de outro endereço:** com a conta bloqueada por senha errada no computador, o celular **no 4G** (fora do Wi-Fi) entra normalmente: o bloqueio vale para a combinação conta + endereço de rede, para ninguém trancar a conta de outra pessoa de propósito.
-- [ ] **Tour guiado no celular:** cartão no rodapé e gaveta do menu aberta nos passos do menu.
+- [x] (testado em 2026-12-22, em produção) **Senha errada de outro endereço:** com a conta bloqueada por senha errada no computador, o celular **no 4G** (fora do Wi-Fi) entra normalmente: o bloqueio vale para a combinação conta + endereço de rede, para ninguém trancar a conta de outra pessoa de propósito.
+- [x] (testado em 2026-12-22, em produção) **Tour guiado no celular:** cartão no rodapé e gaveta do menu aberta nos passos do menu.
 
 ### Data room e anonimização (aprovado em 2026-12-19, roteiro v3)
 
