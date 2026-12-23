@@ -5,11 +5,7 @@ import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
-import {
-  excluirNegocioAcao,
-  removerEmpresaDoNegocioAcao,
-  removerParticipanteAcao,
-} from "@/app/acoes/negocios";
+import { removerEmpresaDoNegocioAcao, removerParticipanteAcao } from "@/app/acoes/negocios";
 import { AcessoNegado, obterAcesso } from "@/server/services/acesso";
 import {
   listarTiposDeOperacao,
@@ -22,6 +18,7 @@ import { formatarCnpj } from "@/config/documentos";
 import { EstruturaDoTenant } from "@/components/acesso/cabecalho";
 import { portaoDeDoisFatores } from "@/components/acesso/telas";
 import { ExportarNegocio } from "@/components/negocios/exportar";
+import { ExcluirNegocio } from "@/components/negocios/excluir-negocio";
 import { estaLigada, estaSimulada, modoDa } from "@/config/funcionalidades";
 import { ebookDoNegocio } from "@/server/services/ebook";
 import { AbaDoEbook } from "@/components/ebook/aba";
@@ -392,13 +389,7 @@ async function Painel({
               )}
               {n.podeExcluir && (
                 <div className="border-border mt-6 border-t pt-4">
-                  <BotaoDeAcao
-                    acao={excluirNegocioAcao}
-                    campos={{ id: n.id }}
-                    rotulo={t("excluir")}
-                    confirmar={t("confirmarExcluir", { nome: n.nome })}
-                    perigo
-                  />
+                  <ExcluirNegocio id={n.id} nome={n.nome} codinome={n.codinome} />
                 </div>
               )}
             </PainelDeAba>

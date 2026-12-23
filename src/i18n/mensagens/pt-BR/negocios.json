@@ -91,8 +91,15 @@
       "abaParticipantes": "Participantes",
       "ladoVendedor": "lado vendedor",
       "ladoComprador": "lado comprador",
-      "excluir": "Excluir negócio",
-      "confirmarExcluir": "Excluir o negócio {nome}? Esta ação não pode ser desfeita.",
+      "exclusao": {
+        "botao": "Excluir negócio",
+        "titulo": "Excluir negócio",
+        "texto": "O negócio {nome} será excluído. Esta ação não pode ser desfeita. Se o negócio ainda tiver documentos, tarefas ou mensagens, a exclusão é recusada: nesse caso, encerre o negócio.",
+        "digite": "Para confirmar, digite o codinome: {codinome}",
+        "cancelar": "Cancelar",
+        "confirmar": "Excluir definitivamente",
+        "excluindo": "Excluindo…"
+      },
       "ajuda": "Dados, empresas e participantes do negócio. As demais abas (etapas, documentos, tarefas etc.) aparecem quando existirem.",
       "abaExclusividade": "Exclusividade",
       "abaHistorico": "Histórico",
