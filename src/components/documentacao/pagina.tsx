@@ -663,9 +663,10 @@ function Roteiro({ dados }: { dados: Documentacao }) {
       )}
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-text text-base font-bold">{r.titulo}</h2>
-        <span className="text-muted text-xs">{t("roteiro.progresso", { feitos, total })}</span>
+        {total > 0 && <span className="text-muted text-xs">{t("roteiro.progresso", { feitos, total })}</span>}
       </div>
-      <div className="divide-border border-border divide-y rounded-md border">
+      {r.blocos.length === 0 && <p className="text-muted text-sm">{t("roteiro.semPendencias")}</p>}
+      <div className="divide-border border-border divide-y rounded-md border empty:hidden">
         {r.blocos.map((b, n) => (
           <details key={n} className="group px-3 py-2">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3">

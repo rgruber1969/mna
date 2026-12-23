@@ -83,7 +83,8 @@
       "colunaItens": "Itens",
       "colunaProgresso": "Progresso",
       "somenteLeitura": "Só leitura: marcar continua sendo no arquivo {arquivo}.",
-      "semArquivo": "Nenhum roteiro de testes encontrado."
+      "semArquivo": "Nenhum roteiro de testes encontrado.",
+      "semPendencias": "Nenhum teste pendente: os itens aprovados ficam registrados na versão anterior do roteiro."
     },
     "pendencias": {
       "resolvidas": "Resolvidas ({quantidade})",

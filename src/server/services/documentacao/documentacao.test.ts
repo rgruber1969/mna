@@ -135,7 +135,8 @@ describe("fontes da documentação", () => {
     expect(d.ambientes?.cabecalho.length).toBeGreaterThan(3);
     expect(d.historico.length).toBeGreaterThan(0);
     expect(d.backlog.v1.length).toBeGreaterThan(0);
-    expect(d.roteiro?.blocos.length).toBeGreaterThan(0);
+    // Roteiro sem pendências (tudo aprovado) é válido: sem blocos.
+    expect(d.roteiro?.titulo).toBeTruthy();
     expect(d.procedimentos.length).toBeGreaterThan(0);
     expect(d.contas.map((c) => c.titulo)).toContain("AWS (arquivos, chaves e e-mail)");
   });
