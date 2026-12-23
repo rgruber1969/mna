@@ -5,6 +5,7 @@ import { pedirAba } from "@/components/ui/abas";
 import { BotaoDeIcone, EspacoDeIcone, LinkDeIcone } from "@/components/ui/icone-de-acao";
 import { Fragment, useMemo, useState, useTransition, type ReactNode } from "react";
 import { Atualizando } from "@/components/ui/atualizando";
+import { marcarEdicaoNoEditor, useAtualizarAposEditor } from "@/components/negocios/atualizar-apos-editor";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { pedirConfirmacao } from "@/components/acesso/confirmacao-recente";
@@ -773,6 +774,8 @@ export function DataRoomDoNegocio({
   // mostra "Gravado. Atualizando a tela…" para não parecer que nada aconteceu.
   const [atualizando, iniciarAtualizacao] = useTransition();
   const atualizar = () => iniciarAtualizacao(() => router.refresh());
+  // Volta do "Editar no navegador": a versão nova aparece sem recarregar a página.
+  useAtualizarAposEditor(() => router.refresh());
   const etapas = dr.etapas.map((e) => [e.id, e.nome] as const);
   // Etapa que a pessoa não vê (endereço antigo ou de outra pessoa) vale como "Todas".
   const filtroValido = filtro === "geral" || dr.etapas.some((e) => e.id === filtro) ? filtro : "";
@@ -1289,6 +1292,7 @@ export function DataRoomDoNegocio({
                                       tipo="editarDocumento"
                                       rotulo={t("editarNoNavegador")}
                                       href={`/documentos/editar/${v.id}`}
+                                      onClick={marcarEdicaoNoEditor}
                                       target="_blank"
                                       rel="noopener noreferrer"
                                     />

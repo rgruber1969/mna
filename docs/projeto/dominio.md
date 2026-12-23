@@ -1266,7 +1266,15 @@ Ajustes de 2026-11-24:
 * **Imutáveis no banco:** a aplicação só tem permissão de incluir mensagens
   e de ligá-las a uma tarefa (nada de editar ou apagar).
 * **Exclusão do negócio:** só sem documentos, tarefas e mensagens (passou a
-  ser verificado); com eles, só encerrar.
+  ser verificado); com eles, só encerrar. Na tela, abre uma janela do
+  sistema (não a caixinha do navegador) e o botão "Excluir definitivamente"
+  só é liberado depois de digitar o codinome do negócio (sem diferença de
+  maiúsculas); a confirmação recente ("Confirme que é você") continua
+  valendo (2026-12-23).
+* **Volta do editor de Word:** depois de "Editar no navegador", ao voltar
+  para a aba de Documentos a lista se atualiza sozinha na hora e a cada 5
+  segundos por até 1 minuto, para a versão nova aparecer sem recarregar a
+  página; sem edição aberta, nada é consultado (2026-12-23).
 * **Conversas** em deal, etapa, documento (versão) e tarefa, visíveis a
   todos que têm acesso àquele item. **Sem conversa privada** entre duas
   pessoas.
